@@ -1,0 +1,78 @@
+// Native vegetation states occupy an authenticated free range after the
+// optional custom geometry catalog and before the old height encodings.
+// Shapes are immutable low-poly convex solids, not billboard objects.
+import {hull,volume} from '../environment/geology.mjs';
+export const PLANT_START=6840;
+const oct=(y,r,cx=.5,cz=.5)=>Array.from({length:8},(_,i)=>[cx+r*Math.cos(Math.PI*i/4),y,cz+r*Math.sin(Math.PI*i/4)]);
+const form=(...rings)=>[hull(rings.flat())],vertical=r=>form(oct(0,r),oct(1,r));
+const turn=(parts,axis)=>parts.map(p=>hull(p.vertices.map(([x,y,z])=>axis===0?[y,x,z]:[x,z,y])));
+const bevel=(()=>{const v=[];for(const a of [0,1])for(const b of [0,1])for(const c of [0,1])for(let k=0;k<3;k++){const p=[a,b,c];p[k]=p[k]===0?.20:.80;v.push(p)}return [hull(v)]})();
+const sprig=(dx=0)=>[hull([[.39,0,.42],[.61,0,.42],[.58,0,.61],[.5+dx,.88,.49],[.54+dx,.88,.53]]),hull([[.44,0,.38],[.56,0,.61],[.43,.56,.36],[.29,.67,.24],[.34,.61,.32]])];
+const grass=[...sprig(-.16),...sprig(.18)],bush=form(oct(0,.26),oct(.33,.47),oct(.68,.40),oct(.83,.18));
+const mushroom=form(oct(0,.14),oct(.42,.14)).concat(form(oct(.36,.19),oct(.57,.49),oct(.78,.28)));
+const crystal=[hull([[.21,0,.33],[.73,0,.25],[.82,0,.65],[.3,0,.78],[.24,.67,.34],[.61,.87,.44],[.76,.58,.65]])];
+const root=form(oct(0,.46),oct(.42,.42),oct(1,.31));
+const trunk=vertical(.35),thick=vertical(.47),slim=vertical(.16),branch=vertical(.18),palm=vertical(.23);
+const crown=form(oct(0,.33),oct(.22,.49),oct(.72,.49),oct(1,.32));
+const cap=form(oct(0,.43),oct(.38,.49),oct(.82,.30),oct(1,.1));
+const cone=form(oct(0,.49),oct(.52,.36),oct(1,.12));
+const prism=vertical(.43),cactus=form(oct(0,.27),oct(.82,.31),oct(1,.21));
+const names=['Oak','Sporewood','Gloam','Rust acacia','Iron pine','Saurath palm','Amber','Gravewood','Frost fir','Island palm','Crystal','Skywood'];
+export const plantColors=[
+ '#64452e','#77523a','#9c8561','#533c36','#836c4c','#86534b',
+ '#5f8739','#b15cbb','#2c725f','#9aab50','#365f55','#23874c','#c6a33c','#756b63','#729aa0','#43a681','#9b55d8','#82b8b9',
+ '#79a94d','#c987d4','#83b99e','#c6b267','#9db59c','#82b66d','#e3c15b','#ab8d91','#b4cbd0','#a1cf71','#d28bf1','#c0dfc0',
+ '#e8c15c','#df8adb','#91b7df','#ef8e47','#d7b47c','#ed7770','#edc155','#b6a2d6','#d8edf1','#f3a9ad','#ce8bf4','#dcebb4'
+];
+export const vegetationStates=new Map(),Plant={};
+function add(name,parts,layer,base,{solid=true,opaque=true,work=.45,shape=name}={}){
+ const id=PLANT_START+vegetationStates.size,v=parts.reduce((n,p)=>n+volume(p),0);
+ const b=Object.freeze({id,name,baseId:base,material:base===13?'timber':'grass',color:plantColors[layer-26],renderLayer:layer,solid,opaque,render:opaque?'opaque':'transparent',shape,orientation:0,geometryId:100+vegetationStates.size,volume:v,work,parts,plant:true,resistance:work/Math.max(v,.01)});
+ vegetationStates.set(id,b);return id
+}
+for(let i=0;i<3;i++){
+ const layer=26+i*2;
+ Plant['root'+i]=add('Wild root '+i,root,layer,13,{work:22,shape:'wild_root'});
+ Plant['trunk'+i]=add('Wild trunk '+i,trunk,layer,13,{work:14,shape:'wild_trunk'});
+ Plant['thick'+i]=add('Wild ancient trunk '+i,thick,layer,13,{work:25,shape:'wild_thick'});
+ Plant['slim'+i]=add('Wild bough '+i,slim,layer,13,{work:6,shape:'wild_slim'});
+ Plant['branchX'+i]=add('Wild east-west limb '+i,turn(branch,0),layer,13,{work:5,shape:'wild_branchX'});
+ Plant['branchZ'+i]=add('Wild north-south limb '+i,turn(branch,2),layer,13,{work:5,shape:'wild_branchZ'});
+ Plant['palm'+i]=add('Wild slender trunk '+i,palm,layer,13,{work:10,shape:'wild_palm'});
+}
+for(let i=0;i<12;i++){
+ const layer=32+i,under=44+i;
+ Plant['leaf'+i]=add(names[i]+' rounded foliage',bevel,layer,1,{work:.5,shape:'wild_leaf'});
+ Plant['crown'+i]=add(names[i]+' crown',crown,layer,1,{work:.5,shape:'wild_crown'});
+ Plant['cap'+i]=add(names[i]+' cap',cap,layer,1,{work:.5,shape:'wild_cap'});
+ Plant['cone'+i]=add(names[i]+' pointed foliage',cone,layer,1,{work:.5,shape:'wild_cone'});
+ Plant['bush'+i]=add(names[i]+' bush',bush,under,1,{solid:false,work:.25,shape:'wild_bush'});
+ Plant['grass'+i]=add(names[i]+' ground tuft',grass,under,1,{solid:false,work:.08,shape:'wild_grass'});
+ Plant['mush'+i]=add(names[i]+' ground fungus',mushroom,under,1,{solid:false,work:.08,shape:'wild_mushroom'});
+}
+Plant.cactus=add('Rustland cactus',cactus,35,1,{work:1.5,shape:'wild_cactus'});
+Plant.crystal=add('Crystalline growth',crystal,42,1,{work:2,shape:'wild_crystal'});
+// IW03D: append only; the existing 107 native IDs remain exactly unchanged.
+// 53 free IDs before the elevation registry begins at 7000.
+export const UNDERSTORY_START=PLANT_START+vegetationStates.size;
+const lobe=(cx,cz,bottom,top,r)=>form(oct(bottom,r*.52,cx,cz),oct(bottom+(top-bottom)*.36,r,cx,cz),oct(bottom+(top-bottom)*.78,r*.85,cx,cz),oct(top,r*.25,cx,cz));
+const lowBush=[...lobe(.37,.48,0,.84,.32),...lobe(.70,.55,.02,.67,.26),...form(oct(0,.075,.50,.50),oct(1,.075,.50,.50))];
+const denseBush=form(oct(0,.35),oct(.25,.49),oct(.70,.47),oct(1,.34));
+const flowerTop=[...form(oct(0,.10),oct(.27,.10)),...lobe(.38,.39,.05,.40,.25),...lobe(.62,.59,.05,.47,.26),...lobe(.61,.30,.02,.31,.18)];
+const fern=Array.from({length:5},(_,i)=>{const a=i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a),px=-dz*.11,pz=dx*.11;
+ return hull([[.5,.02,.5],[.5+dx*.24+px,.57,.5+dz*.24+pz],[.5+dx*.24-px,.57,.5+dz*.24-pz],[.5+dx*.43,.42,.5+dz*.43],[.5+dx*.28,.68,.5+dz*.28]])});
+for(let i=0;i<12;i++){
+ Plant['fern'+i]=add(names[i]+' broad understory fern',fern,44+i,1,{solid:false,work:.12,shape:'wild_under_fern'});
+ Plant['youngBush'+i]=add(names[i]+' young rounded shrub',lowBush,32+i,1,{solid:false,work:.4,shape:'wild_under_shrub'});
+ Plant['thicket'+i]=add(names[i]+' dense thorn thicket',denseBush,32+i,1,{solid:true,work:1,shape:'wild_under_thicket'});
+ Plant['blossom'+i]=add(names[i]+' flowering crown',flowerTop,56+i,1,{solid:false,work:.18,shape:'wild_under_blossom'});
+}
+for(let i=0;i<3;i++)Plant['sapling'+i]=add(names[i]+' sapling stem',vertical(.11),26+i*2,13,{work:4,shape:'wild_under_sapling'});
+const log=(axis)=>form(...[0,1].map(t=>Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,q=.5+.23*Math.cos(a),y=.24+.23*Math.sin(a);return axis===0?[t,y,q]:[q,y,t]})));
+Plant.logX=add('Fallen rounded timber east-west',log(0),26,13,{work:8,shape:'wild_under_log_x'});
+Plant.logZ=add('Fallen rounded timber north-south',log(2),26,13,{work:8,shape:'wild_under_log_z'});
+if(PLANT_START+vegetationStates.size!==7000)throw Error('Understory registry overlaps elevation IDs');
+export const isUnderstory=id=>id>=UNDERSTORY_START&&id<7000&&vegetationStates.has(id);
+Object.freeze(Plant);
+export function vegetationState(id){return vegetationStates.get(id)}
+export function isVegetation(id){return vegetationStates.has(id)}

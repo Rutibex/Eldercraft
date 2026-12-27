@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maxxia · Object workshop</title>
+<style>
+*{box-sizing:border-box}html{background:#111718;color:#ede6d6;font:14px system-ui;color-scheme:dark;--gold:#ebc281;--line:#394340;--soft:#a7b5ac}body{margin:0}header,footer,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,footer{padding:11px 16px;background:#1b2424}header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line)}
+h1,h2{font:normal 24px Georgia,serif;margin:0}h2{font-size:clamp(20px,2vw,31px)}h1 span{font: bold 11px system-ui;letter-spacing:3px;color:var(--gold);display:block}
+h3,small,.tag{font:bold 11px system-ui;text-transform:uppercase;letter-spacing:1.45px;color:var(--gold);margin:0}h3{margin:18px 0 10px}p{color:var(--soft);line-height:1.5;margin:9px 0}
+button,select,input{font:inherit;border:1px solid #48534e;background:#212d2c;color:inherit;border-radius:5px;min-width:0;padding:7px 9px}select,input{max-width:100%;background:#121b1b}input[type=range]{padding:0;accent-color:var(--gold)}
+button{cursor:pointer}button:hover,button[aria-pressed=true],button.on{color:#ffda99;border-color:#ebb970;background:#3c3428}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--gold);color:#201b14;border-color:#f9d69e;font-weight:700}button.primary:hover{background:#f9dcaa}
+:focus-visible{outline:2px solid #75d8ca;outline-offset:2px}.push{margin-left:auto}.grow{flex:1}
+body{display:grid;height:100vh;grid-template-rows:auto minmax(0,1fr) auto}
+main{display:grid;grid-template-columns:minmax(244px,24%) minmax(300px,1fr) minmax(306px,28%);min-height:0}
+aside{background:#192222;padding:14px;overflow:auto;scrollbar-width:thin}aside:first-child{border-right:1px solid var(--line)}aside:last-child{border-left:1px solid var(--line)}
+#filter,#query{width:100%;margin-top:9px}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.card{padding:6px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;line-height:1.2}
+.card canvas{width:100%;max-width:109px}.card span{font-size:11px;color:var(--soft)}
+section{display:flex;flex-direction:column;min-width:0;min-height:0;text-align:center;padding:20px 12px 12px;background:radial-gradient(ellipse,#343e3a,#121818 77%)}
+.stage{display:grid;place-items:center;position:relative;flex:1;min-height:140px;overflow:hidden}
+canvas{image-rendering:pixelated}#view{position:absolute;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#meta{font-size:13px;margin-top:6px;color:#d2d5c8}.middle{justify-content:center}#notice{font-size:13px;max-width:48%;color:#bee0cb}#notice.bad{color:#ffac8f}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}nav button{font-size:13px;padding:6px 3px}label.field{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:5px;margin:9px 0;text-transform:capitalize}label.field select{width:100%}
+#locks label{display:inline-flex;align-items:center;gap:3px;margin-right:7px;text-transform:capitalize;font-size:12px}input[type=checkbox]{accent-color:var(--gold)}
+.swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:10px 0}.swatches button{border:1px solid #ffffff21;padding:0;aspect-ratio:1;border-radius:2px}.swatches button.on,.swatches button:hover{outline:2px solid white}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0}.tiles button{font-size:11px;padding:4px;overflow-wrap:anywhere}.tiles canvas{display:block;width:100%;margin-bottom:4px}
+details{margin:12px 0;border-top:1px solid var(--line);padding-top:9px}summary{cursor:pointer;color:var(--gold)}#stats{font-size:12px;color:var(--soft)}#stats div{border-bottom:1px solid var(--line);padding:5px 0}#stats b{color:#e2dacb}
+[hidden]{display:none!important}#page{font-size:12px}#idtag{margin-bottom:6px}#controls{font-size:13px;margin-top:7px}.hint{font-size:12px}
+@media(min-width:1480px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px),(max-height:570px){body{height:auto;display:block}main{grid-template-columns:minmax(220px,1fr) minmax(300px,1.5fr)}section{min-height:480px;grid-area:1/2}aside:first-child{grid-area:1/1;max-height:530px}aside:last-child{grid-column:1/-1}footer{position:sticky;bottom:0;z-index:2}#notice{max-width:100%}.tiles{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:560px){main{display:flex;flex-direction:column}section{order:-1;min-height:390px}aside:first-child{max-height:330px}#grid{grid-template-columns:repeat(3,1fr)}header button{font-size:12px}}
+</style></head>
+<body>
+<header><h1><span>MAXXIA &nbsp; / &nbsp; MD44</span>Object workshop</h1>
+<button class="push" id="undo">Undo</button><button id="redo">Redo</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json" hidden>
+<button id="export">Recipe JSON</button><button id="png">PNG</button><button id="close" hidden>Return to game</button></header>
+<main>
+<aside><div class="row"><small>Asset browser</small><button id="stars" class="push">★ Only</button></div>
+<input type="search" placeholder="Search name, style or ID" aria-label="Search assets" id="query"><select aria-label="Family" id="filter"></select>
+<div class="row middle" style="margin-top:10px"><button id="prev" aria-label="Previous page">‹</button><span id="page"></span><button id="next" aria-label="Next page">›</button></div>
+<div id="grid"></div></aside>
+<section><div id="idtag" class="tag"></div><h2 id="title"></h2><div id="meta"></div>
+<div class="stage"><canvas id="view" width="420" height="420" aria-label="Rotatable object preview"></canvas></div>
+<div class="row middle"><button id="left">−45°</button><button id="resetView">Centre</button><button id="right">+45°</button><button id="spin">Spin</button></div>
+<div id="controls" class="row middle"><button id="collision">Collision</button><button id="slots">Surfaces</button><button id="fav">☆ Favourite</button></div>
+<p class="hint">Drag to turn and tilt · Scroll to zoom · Preview lighting</p></section>
+<aside><nav id="tabs"></nav><div id="editor"></div>
+<details id="lockbox"><summary>Randomisation locks</summary><div id="locks"></div></details>
+<details><summary>Physical properties</summary><div id="stats"></div></details>
+<details open><summary>My presets</summary><div class="row" style="margin-top:8px"><input id="name" class="grow" placeholder="Preset name" aria-label="Preset name" maxlength="64"><button id="save">Save</button></div>
+<div class="row" style="margin-top:7px"><select class="grow" id="list" aria-label="Saved presets"></select><button id="load">Load</button><button id="delete">Delete</button></div></details>
+</aside></main>
+<footer><span role="status" id="notice">Choose a design or edit the current one.</span><button class="push" id="clean">Original art</button><button id="roll">Randomise</button><button id="place" class="primary" hidden>Place ahead</button></footer>
+<script>/*BUNDLE*/</script></body></html>

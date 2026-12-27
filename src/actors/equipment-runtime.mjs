@@ -1,0 +1,125 @@
+// EQ01: one shared humanoid presentation path for player and professions.
+// Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
+// No inventory mutation, no new gameplay items, no separate faction/profession body.
+import {buildRig,sample,meshVertices,dispose,semanticSocket} from './humanoids.mjs';
+import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs';
+import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs';
+import {plantDefinitions,plantMesh,plantSignature} from './plant-mesh.mjs';
+export {plantDefinitions,plantMesh};
+import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mjs';
+export {reagentDefinitions,reagentMesh};
+import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs';
+import {growthMesh,growthDefinitions} from './growth-mesh.mjs';
+import {WorldItemStream} from './world-item-stream.mjs';
+export {definitions,slots,looseMesh,wornMesh,rigidMesh,signature,propDefinitions,propMesh,placedMesh};
+export const hasModel=id=>!!(definitions[id]||propDefinitions[id]||plantDefinitions[id]||reagentDefinitions[id]);
+export const itemVisualSignature=x=>definitions[x?.templateId]?signature(x):propDefinitions[x?.templateId]?propSignature(x):plantDefinitions[x?.templateId]?plantSignature(x):reagentSignature(x);
+export const itemMesh=x=>definitions[x?.templateId]?looseMesh(x):propDefinitions[x?.templateId]?propMesh(x):plantDefinitions[x?.templateId]?plantMesh(x):reagentMesh(x);
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(v=>v*s),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+export function playerGear(st){const rows=Object.entries(st?.equipment??{}).filter(([slot,uid])=>st.instances[uid]&&definitions[st.instances[uid].templateId]?.slots.includes(slot)).map(([slot,uid])=>({slot,item:st.instances[uid]}));const w=rows.find(q=>q.slot==='weapon')?.item,def=definitions[w?.templateId];if(def?.ammo&&!rows.some(q=>q.slot==='ammo')){const id=st.inventories?.bag?.instanceIds?.find(uid=>st.instances[uid]?.templateId===def.ammo&&st.instances[uid]?.quantity>0);if(id)rows.push({slot:'ammo',item:st.instances[id]})}return rows}
+export function npcGear(rows){return (rows??[]).filter(q=>q.equipped===true&&q.item&&definitions[q.item.templateId]?.slots.includes(q.slot)).map(q=>({slot:q.slot,item:q.item}))}
+export function corpseGear(template,items){const ids=new Set((template.equipment??[]).map(x=>x.itemId)),taken=new Set(),rows=[];for(const q of items??[]){if(q.claimed||!q.item||!ids.has(q.item.templateId))continue;const d=definitions[q.item.templateId],slot=d?.slots.find(k=>!taken.has(k));if(slot){taken.add(slot);rows.push({slot,item:q.item})}}return rows}
+function validRows(rows){const out=[],used=new Set();const weapon=rows.find(q=>q.slot==='weapon'),def=definitions[weapon?.item?.templateId];for(const q of rows){if(!definitions[q.item?.templateId]?.slots.includes(q.slot)||used.has(q.slot)||q.slot==='offhand'&&def?.hands===2)continue;out.push(q);used.add(q.slot)}return out.sort((a,b)=>order.indexOf(a.slot)-order.indexOf(b.slot))}
+function pos(actor,name){return Array.from(actor.rig.bones[name].matrixWorld.elements.slice(12,15))}
+function palm(actor,side){return semanticSocket(actor,side==='Left'?'handLeft':'handRight').slice(12,15)}
+function aimBone(actor,name,target,side){const b=actor.rig.bones[name],dir=b.position.clone().set(...sub(target,pos(actor,name))).normalize(),q=b.quaternion.clone();b.parent.getWorldQuaternion(q);dir.applyQuaternion(q.invert());const x=b.position.clone().set(side==='Left'?1:-1,0,0);b.quaternion.setFromUnitVectors(x,dir);actor.rig.object.updateMatrixWorld(true)}
+function armIK(actor,side,target){const a=pos(actor,side+'Arm'),upper=actor.rig.bones[side+'ForeArm'].position.length(),lower=actor.rig.bones[side+'Hand'].position.length(),delta=sub(target,a),L=Math.min(upper+lower-.008,Math.max(.055,Math.hypot(...delta))),axis=unit(delta),s=side==='Left'?1:-1;const along=(upper*upper-lower*lower+L*L)/(2*L),h=Math.sqrt(Math.max(.0001,upper*upper-along*along)),bend=unit(cross(axis,cross([s,-.55,-.10],axis))),elbow=add(add(a,mul(axis,along)),mul(bend,h)),end=add(a,mul(axis,L));aimBone(actor,side+'Arm',elbow,side);aimBone(actor,side+'ForeArm',end,side)}
+function reskin(a){a.rig.object.updateMatrixWorld(true);a.rig.skeleton.update();const v=a.rig.bones.Head.position.clone();for(let i=0;i<a.position.count;i++){a.rig.mesh.getVertexPosition(i,v);a.local[i*3]=v.x;a.local[i*3+1]=v.y;a.local[i*3+2]=v.z}a.baked=null}
+function axisFrame(origin,y){const up=unit(y),x=unit(cross(up,Math.abs(up[2])>.95?[0,1,0]:[0,0,1])),z=cross(x,up);return (a,b,c)=>add(origin,add(mul(x,a),add(mul(up,b),mul(z,c))))}
+function equipPose(actor,rows,attack=0){
+ const weapon=rows.find(q=>q.slot==='weapon'),d=definitions[weapon?.item?.templateId],H=actor.description.height,C=pos(actor,'Chest');
+ const two=d?.hands===2,bow=d?.master==='W08',shield=rows.some(q=>q.slot==='offhand');if(two){const center=add(C,[0,.035*H,.20*H]);if(bow){armIK(actor,'Left',add(center,[.17*H,.065*H,.06*H]));armIK(actor,'Right',add(center,[-.09*H,.07*H,-.08*H]));}else{armIK(actor,'Right',add(center,[-.035*H,.04*H+attack*.075,.025*H]));armIK(actor,'Left',add(center,[.035*H,-.045*H,.012*H]));}}
+ else if(weapon||shield){if(weapon)armIK(actor,'Right',add(C,[-.13*H,-.11*H+attack*.14,.18*H+attack*.06]));if(shield)armIK(actor,'Left',add(C,[.15*H,-.07*H,.18*H]));}
+ // Skin exactly once, after animation and all weapon/shield IK adjustments.
+ reskin(actor);
+ const right=palm(actor,'Right'),left=palm(actor,'Left');let handGrip={shield:(x,y,z)=>add(left,[x,y,z+.035])};
+ if(bow){handGrip.weapon=axisFrame(left,[0,1,0]);if(rows.some(q=>q.slot==='ammo'&&q.item.templateId===d.ammo)){const axis=unit(sub(left,right));handGrip.arrow=axisFrame(add(right,mul(axis,.29)),axis)}}
+ else if(two){const axis=unit(sub(right,left));handGrip.weapon=axisFrame(right,axis)}
+ else if(weapon)handGrip.weapon=axisFrame(right,[0,.79+attack*.1,.42+attack*.7]);
+ return handGrip
+}
+const outfit={top:'shirt',bottom:'pants',sleeves:'short',belt:false,collar:false},palette={skin:[0xe8b58c,0xd29b6e,0xb87f54,0x8f5f3f,0xf0c8a0],hair:[0x3a2a1e,0x5d4030,0x8a6642,0x1e1a16],eyes:[0x3a2f26,0x2e4a6b,0x24211e],shirt:[0x6c6858],pants:[0x494842],boots:[0x41382d]};
+export function makeActor(id,opts={}){return buildRig(id,{height:opts.height??1.72,bodyType:opts.bodyType??'neutral',palette,outfit})}
+export function actorMesh(actor,rows,{dt=0,speed=0,attack=0,dead=false,age=420}={}){
+ rows=validRows(rows);actor.loco.update(Math.max(0,Math.min(.25,dt)),Math.max(0,Math.min(5,speed)));actor.rig.object.updateMatrixWorld(true);const grips=equipPose(actor,rows,attack);const v=meshVertices(actor);for(const q of rows){const g=wornMesh(q.item,q.slot,actor,{handGrip:grips});if(g)for(const a of g)v.push(a)}
+ if(dead){const angle=Math.min(1,Math.max(0,Number.isFinite(age)?age/420:1))*Math.PI*.48,c=Math.cos(angle),s=Math.sin(angle);let floor=Infinity;for(let i=0;i<v.length;i+=8){let y=v[i+1],z=v[i+2];v[i+1]=y*c-z*s;v[i+2]=y*s+z*c;floor=Math.min(floor,v[i+1])}for(let i=1;i<v.length;i+=8)v[i]-=floor}
+ return new Float32Array(v)
+}
+// Projection of the real triangles for inventory icons and player paper doll.
+// No pre-baked sprite files. Keep a bounded cache and generate only on demand.
+export function previewSVG(v,{width=96,height=96,yaw=.55,pitch=.28,pad=5}={}){
+ if(!v?.length)return null;const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let pts=[],xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;for(let i=0;i<v.length;i+=8){let x=v[i]*c-v[i+2]*s,z=v[i]*s+v[i+2]*c,y=v[i+1]*cp-z*sp;let p=[x,-y,v[i+1]*sp+z*cp];pts.push(p);xmin=Math.min(xmin,p[0]);xmax=Math.max(xmax,p[0]);ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1]);}
+ const sc=Math.min((width-pad*2)/Math.max(.001,xmax-xmin),(height-pad*2)/Math.max(.001,ymax-ymin));const q=p=>[(p[0]-(xmin+xmax)/2)*sc+width/2,(p[1]-(ymin+ymax)/2)*sc+height/2];const faces=[];for(let i=0;i<pts.length;i+=3){const rgb=Array.from(v.slice(i*8+3,i*8+6)).map(x=>Math.round(Math.max(0,Math.min(1,x))*255));faces.push({z:pts[i][2]+pts[i+1][2]+pts[i+2][2],p:[pts[i],pts[i+1],pts[i+2]].map(a=>q(a).map(x=>x.toFixed(1)).join(',')).join(' '),color:'#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('')})}
+ faces.sort((a,b)=>a.z-b.z);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'">'+faces.map(f=>'<polygon points="'+f.p+'" fill="'+f.color+'" stroke="'+f.color+'" stroke-width=".22"/>').join('')+'</svg>'
+}
+// Depth-buffered orthographic raster generated directly from the triangles.
+// Browser UI emits compact PNG; headless environment falls back to SVG.
+export function rasterRGBA(v,{width=96,height=96,yaw=.55,pitch=.28,pad=5}={}){
+ const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),pts=new Float32Array(v.length/8*3),rgba=new Uint8ClampedArray(width*height*4),depth=new Float32Array(width*height).fill(-Infinity);
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(let i=0,j=0;i<v.length;i+=8,j+=3){let x=v[i]*c-v[i+2]*s,z=v[i]*s+v[i+2]*c,y=-(v[i+1]*cp-z*sp);pts[j]=x;pts[j+1]=y;pts[j+2]=v[i+1]*sp+z*cp;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}
+ const sc=Math.min((width-pad*2)/Math.max(.001,xmax-xmin),(height-pad*2)/Math.max(.001,ymax-ymin));for(let j=0;j<pts.length;j+=3){pts[j]=(pts[j]-(xmin+xmax)/2)*sc+width/2;pts[j+1]=(pts[j+1]-(ymin+ymax)/2)*sc+height/2}
+ for(let j=0,i=0;j<pts.length;j+=9,i+=24){const ax=pts[j],ay=pts[j+1],az=pts[j+2],bx=pts[j+3],by=pts[j+4],bz=pts[j+5],cx=pts[j+6],cy=pts[j+7],cz=pts[j+8],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<1e-7)continue;
+ const lx=Math.max(0,Math.floor(Math.min(ax,bx,cx))),hx=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx))),ly=Math.max(0,Math.floor(Math.min(ay,by,cy))),hy=Math.min(height-1,Math.ceil(Math.max(ay,by,cy)));
+ for(let y=ly;y<=hy;y++)for(let x=lx;x<=hx;x++){const u=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/den,w=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/den,t=1-u-w;if(u<-.00001||w<-.00001||t<-.00001)continue;const z=u*az+w*bz+t*cz,k=y*width+x;if(z<=depth[k])continue;depth[k]=z;rgba[k*4]=v[i+3]*255;rgba[k*4+1]=v[i+4]*255;rgba[k*4+2]=v[i+5]*255;rgba[k*4+3]=255}
+ }return rgba
+}
+const uri=s=>'data:image/svg+xml,'+encodeURIComponent(s),icons=new Map();let lastPlayer=null,iconBytes=0,iconCanvas=null;
+export function previewImage(v,options={}){try{if(typeof document!=='undefined'){const width=options.width??96,height=options.height??96,c=iconCanvas??(iconCanvas=document.createElement('canvas'));if(c.width!==width)c.width=width;if(c.height!==height)c.height=height;const ctx=c.getContext('2d'),img=ctx.createImageData(width,height);img.data.set(rasterRGBA(v,{...options,width,height}));ctx.putImageData(img,0,0);return c.toDataURL('image/png')}}catch{}return uri(previewSVG(v,options))}
+export function icon(x){if(!hasModel(x?.templateId))return null;const key=itemVisualSignature(x);if(icons.has(key)){const result=icons.get(key);icons.delete(key);icons.set(key,result);return result}const v=itemMesh(x);if(!v?.length)return null;const out=previewImage(v,{yaw:.64,pitch:.45}),bytes=out.length*2;while(icons.size&&(icons.size>=150||iconBytes+bytes>8*1024*1024)){const k=icons.keys().next().value;iconBytes-=icons.get(k).length*2;icons.delete(k)}if(bytes<=8*1024*1024){icons.set(key,out);iconBytes+=bytes}return out}
+export function playerPreview(st,name,bodyRig){const rows=playerGear(st),key=[name,bodyRig,...rows.map(q=>q.slot+signature(q.item))].join('|');if(lastPlayer?.key===key)return lastPlayer.image;const actor=makeActor('player:'+name,{bodyType:bodyRig==='alternate'?'feminine':'masculine'});try{const image=previewImage(actorMesh(actor,rows),{width:180,height:300,yaw:.35,pitch:.15,pad:10});lastPlayer={key,image};return image}finally{dispose(actor)}}
+// Ground items: keep engine position/rotation, collision, pickup and ownership.
+// Render one real opaque mesh per nearby visible physical item, with budgets.
+const worldStream=new WorldItemStream();
+// Cultivated fields have their own admission budget; otherwise an old field
+// can consume the loose-item cap before the orchard enters the view.
+const farmStream=new WorldItemStream({maxItems:512,maxTriangles:80000,recordLimit:24*1024*1024,cellLimit:12*1024*1024});
+export function beginWorld(context){worldStream.begin(context);farmStream.begin(context)}
+export function offerWorld(x,position,basis=null,id=null,forceDynamic=false){
+ if(!hasModel(x?.templateId))return false;
+ return worldStream.offer({id:id??x.uid,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis,forceDynamic})
+}
+export function offerGarden(id,phase,position,w,h,yaw,key=null,lod=1){return worldStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
+export function offerFarmLegacy(id,phase,position,w,h,yaw,key,lod=0){return farmStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
+export function offerFarmCreature(kind,color,phase,size,position,yaw,id){const c=Math.cos(yaw),s=Math.sin(yaw);return farmStream.offer({id,visual:['fishery',kind,color,phase,size].join(':'),make:()=>farmCreatureMesh(kind,color,phase,size),p:position,b:[[c,0,s],[0,1,0],[-s,0,c]],forceDynamic:true})}
+export function offerFarm(key,stage,established,position,yaw,id){const c=Math.cos(yaw),s=Math.sin(yaw);return farmStream.offer({id,visual:'farm:'+key+':'+stage+':'+established,make:()=>farmPlantMesh(key,stage,established),p:position,b:[[c,0,s],[0,1,0],[-s,0,c]]})}
+// Display stand uses the same worn-equipment transforms as the player,
+// but only clothing/equipment triangles, not a humanoid body.
+const standCache=new Map();
+export function standRows(items){const rows=[],used=new Set();for(const item of items){const d=definitions[item?.templateId],slot=d?.slots.find(s=>!used.has(s));if(!slot)continue;used.add(slot);rows.push({slot,item})}return validRows(rows)}
+export function standMesh(items){
+ const rows=standRows(items),key=rows.map(q=>q.slot+':'+signature(q.item)).join('|');
+ if(standCache.has(key))return standCache.get(key);
+ const actor=makeActor('hearth-stand',{height:1.72,bodyType:'neutral'});let v=[];
+ try{actor.loco.update(0,0);actor.rig.object.updateMatrixWorld(true);const grips=equipPose(actor,validRows(rows));for(const q of validRows(rows)){const g=wornMesh(q.item,q.slot,actor,{handGrip:grips});if(g)for(const a of g)v.push(a)}}finally{dispose(actor)}
+ const data=new Float32Array(v);if(standCache.size>=32)standCache.delete(standCache.keys().next().value);standCache.set(key,data);return data;
+}
+export function offerStand(items,p,yaw,id){
+ const rows=standRows(items);if(!rows.length)return false;const c=Math.cos(yaw),s=Math.sin(yaw);
+ return worldStream.offer({id,visual:'stand:'+rows.map(q=>q.slot+':'+signature(q.item)).join('|'),make:()=>standMesh(items),p,b:[[c,0,s],[0,1,0],[-s,0,c]]});
+}
+export function endWorld(){return worldStream.flat()}
+export function endWorldBatches(){const a=worldStream.finish(),b=farmStream.finish();if(!b.stats.items)return a;const stats={};for(const k of Object.keys(a.stats))stats[k]=(a.stats[k]??0)+(b.stats[k]??0);let dynamic=a.dynamic.length?a.dynamic:b.dynamic;if(a.dynamic.length&&b.dynamic.length){dynamic=new Float32Array(a.dynamic.length+b.dynamic.length);dynamic.set(a.dynamic);dynamic.set(b.dynamic,a.dynamic.length)}return {statics:a.statics.concat(b.statics),dynamic,stats}}
+export function worldDiagnostics(){return {...worldStream.stats,farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
+const actors=new Map();let ctx=null,batch=[],counts={};
+export function beginProfessions(input){if(ctx?.owner!==input.owner||ctx?.loc!==input.loc){for(const a of actors.values())dispose(a.actor);actors.clear()}ctx=input;batch=[];counts={rigs:0,triangles:0,created:0,updated:0,fallback:0,deferred:0,urgent:0}}
+export function offerProfession({template,id,position,yaw=0,gear,options={},distance=0}){
+ if(!ctx||+template.id.slice(4)<206||+template.id.slice(4)>235||!position.every(Number.isFinite)||distance>40||counts.rigs>=12){counts.fallback++;return false}
+ let record=actors.get(id);if(!record){if(counts.created>=2){counts.fallback++;return false}if(actors.size>=24){const old=[...actors.entries()].filter(([k])=>!batch.some(x=>x.id===k)).sort((a,b)=>a[1].seen-b[1].seen)[0];if(!old)return false;dispose(old[1].actor);actors.delete(old[0])}record={actor:makeActor(id,{height:template.stats.heightM,bodyType:'neutral'}),seen:ctx.now,last:position.slice(),stamp:-Infinity};actors.set(id,record);counts.created++}
+ try{const now=ctx.now,dt=Math.max(.016,Math.min(.25,(now-record.seen)/1000)),travel=Math.hypot(position[0]-record.last[0],position[2]-record.last[2]),speed=Number.isFinite(options.walkSpeed)?Math.max(0,Math.min(2.8,options.walkSpeed)):travel<2?Math.min(2.8,travel/dt):0,beat=options.beat?.phase==='contact'?1:options.beat?.phase==='windup'?.55:0,rows=validRows(gear),key=rows.map(q=>q.slot+signature(q.item)).join('|')+'|'+!!options.dead+'|'+beat;
+ const change=key!==record.key,moving=speed>.08,motionChange=record.moving!==moving;
+ const interval=moving?(distance<12?55:distance<23?90:150):(distance<15?100:250);
+ const due=now-record.stamp>=(globalThis.MaxxiaGraphics?.cadence(interval,distance)??interval),urgent=!!record.vertices&&(change||motionChange)&&distance<16;
+ if(!record.vertices||change||motionChange||due){
+  const budget=Number.isFinite(options.walkSpeed)?3:2;
+  if(counts.updated<budget||urgent&&counts.urgent<1){if(urgent&&counts.updated>=budget)counts.urgent++;const poseDt=Number.isFinite(record.stamp)?Math.max(.016,Math.min(.25,(now-record.stamp)/1000)):dt;
+   record.vertices=actorMesh(record.actor,rows,{dt:poseDt,speed:options.dead?0:speed,attack:beat,dead:options.dead,age:options.age});record.key=key;record.moving=moving;record.stamp=now;counts.updated++
+  }else if(!record.vertices){counts.fallback++;return false}else counts.deferred++
+ }record.seen=now;record.last=position.slice();if(counts.triangles+record.vertices.length/24>36000){counts.fallback++;return false}
+ batch.push({id,v:record.vertices,p:position,yaw});counts.rigs++;counts.triangles+=record.vertices.length/24;return true
+ }catch(e){console.warn('EQ01 profession fallback',id,e);dispose(record.actor);actors.delete(id);counts.fallback++;return false}
+}
+export function endProfessions(){let out=[];for(const {v,p,yaw} of batch){const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=0;i<v.length;i+=8)out.push(p[0]+v[i]*c+v[i+2]*s,p[1]+v[i+1],p[2]-v[i]*s+v[i+2]*c,v[i+3],v[i+4],v[i+5],0,0)}batch=[];return new Float32Array(out)}
+export function endProfessionModels(){const out=batch.map(({v,p,yaw})=>({vertices:v,p,yaw:-yaw,tint:null}));batch=[];return out}
+export const diagnostics=()=>({...counts});
+export const api={definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};

@@ -1,0 +1,18 @@
+// GF01: reputation, initiation, conflict and rank independent of scene state.
+export const PRIMARY=[22,23,31,39,47,55,63,71,79,87],SECONDARY=[4,5,9,13,17,21,25,29,33,37],REPUTATION=[0,10,20,30,40,50,60,70,80,90];
+export function createFactionState(){return {version:1,members:{},reputation:{},record:[],initiations:{}}}
+const safe=x=>typeof x==='string'&&/^[a-z0-9.-]{1,100}$/.test(x)&&!['constructor','prototype','__proto__'].includes(x);
+export function validateFactionState(s,defs){if(s===undefined)return true;if(!s||s.version!==1||!s.members||!s.reputation||!s.initiations||!Array.isArray(s.record)||s.record.length>1024)throw Error('Invalid faction save');const groups=new Set();for(const [id,m] of Object.entries(s.members)){const d=defs.get(id);if(!d||!['active','left','expelled'].includes(m.status)||!Number.isInteger(m.rank)||m.rank<0||m.rank>9||!Number.isFinite(m.joined)||!Number.isFinite(m.promoted)||m.promoted<m.joined)throw Error('Invalid membership');if(m.status==='active'&&d.exclusive){if(groups.has(d.exclusive))throw Error('Conflicting memberships');groups.add(d.exclusive)}}for(const [id,n] of Object.entries(s.reputation))if(!defs.has(id)||!Number.isInteger(n)||n<-100||n>100)throw Error('Invalid reputation');for(const [id,n] of Object.entries(s.initiations))if(!defs.has(id)||n!==true)throw Error('Invalid initiation');return true}
+export class FactionEngine{
+ constructor(defs,s=createFactionState()){this.defs=new Map();for(const d of defs){if(!safe(d.id)||this.defs.has(d.id)||d.ranks.length!==10||d.skills.length<2)throw Error('Invalid faction definition');this.defs.set(d.id,d)}this.state=s;validateFactionState(s,this.defs)}
+ rep(id){return this.state.reputation[id]??0}
+ member(id){return this.state.members[id]?.status==='active'}
+ requirements(id,rank,skills){const d=this.defs.get(id);if(!d)return false;const values=d.skills.map(k=>skills[k]??0).sort((a,b)=>b-a);return this.rep(id)>=REPUTATION[rank]&&values[0]>=PRIMARY[rank]&&values[1]>=SECONDARY[rank]}
+ canJoin(id,skills){const d=this.defs.get(id);if(!d||!d.enabled||d.parent&&(!this.member(d.parent)||this.state.members[d.parent].rank<(d.parentRank??0))||this.member(id)||this.rep(id)<0||!this.requirements(id,0,skills)||d.initiation&&!this.state.initiations[id])return false;return !d.exclusive||![...this.defs.values()].some(r=>r.exclusive===d.exclusive&&this.member(r.id))}
+ initiate(id){if(!this.defs.has(id))return false;this.state.initiations[id]=true;return true}
+ join(id,skills,time){if(!this.canJoin(id,skills))return false;this.state.members[id]={status:'active',rank:0,joined:time,promoted:time};this.log(id,'join',time);return true}
+ leave(id,time,status='left'){if(!this.member(id))return false;this.state.members[id].status=status;this.log(id,status,time);return true}
+ promote(id,skills,time){const m=this.state.members[id];if(!this.member(id)||m.rank===9||time-m.promoted<1440||!this.requirements(id,m.rank+1,skills))return false;m.rank++;m.promoted=time;this.log(id,'rank',time);return true}
+ adjust(id,n,time,reason){if(!this.defs.has(id)||!Number.isInteger(n))return false;const touched=new Set(),update=(key,change)=>{this.state.reputation[key]=Math.max(-100,Math.min(100,this.rep(key)+change));touched.add(key)};update(id,n);for(const [k,rel] of Object.entries(this.defs.get(id).relations||{}))if(this.defs.has(k))update(k,Math.trunc(n*rel/100));this.log(id,'reputation',time,{n,reason:reason??null});for(const key of touched)if(this.rep(key)<-25&&this.member(key))this.leave(key,time,'expelled');return true}
+ log(id,event,time,extra={}){this.state.record.push({id,event,time,...extra});if(this.state.record.length>1024)this.state.record.shift()}
+}

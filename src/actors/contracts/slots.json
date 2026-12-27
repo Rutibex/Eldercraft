@@ -1,0 +1,209 @@
+{
+  "version": "HU01",
+  "coordinateSystem": "Y-up, metres; ANIMA forward +Z; local bone transforms",
+  "slots": {
+    "head": {
+      "mode": "shell",
+      "bones": [
+        "Head"
+      ],
+      "anchor": "Head"
+    },
+    "chest": {
+      "mode": "skinned",
+      "bones": [
+        "Hips",
+        "Spine",
+        "Chest"
+      ],
+      "anchor": "Chest"
+    },
+    "legs": {
+      "mode": "paired",
+      "bones": [
+        "LeftUpLeg",
+        "RightUpLeg",
+        "LeftLeg",
+        "RightLeg"
+      ]
+    },
+    "feet": {
+      "mode": "paired",
+      "bones": [
+        "LeftFoot",
+        "RightFoot"
+      ]
+    },
+    "shoulderLeft": {
+      "mode": "shell",
+      "bones": [
+        "LeftShoulder",
+        "LeftArm"
+      ],
+      "anchor": "LeftShoulder"
+    },
+    "shoulderRight": {
+      "mode": "shell",
+      "bones": [
+        "RightShoulder",
+        "RightArm"
+      ],
+      "anchor": "RightShoulder"
+    },
+    "hands": {
+      "mode": "skinned",
+      "bones": [
+        "RightHand",
+        "RightForeArm"
+      ],
+      "anchor": "RightHand"
+    },
+    "handLeft": {
+      "mode": "skinned",
+      "bones": [
+        "LeftHand",
+        "LeftForeArm"
+      ],
+      "anchor": "LeftHand"
+    },
+    "clothingChest": {
+      "mode": "skinned",
+      "bones": [
+        "Hips",
+        "Spine",
+        "Chest",
+        "LeftShoulder",
+        "RightShoulder",
+        "LeftArm",
+        "RightArm",
+        "LeftForeArm",
+        "RightForeArm"
+      ],
+      "anchor": "Chest"
+    },
+    "clothingLegs": {
+      "mode": "skinned",
+      "bones": [
+        "Hips",
+        "LeftUpLeg",
+        "RightUpLeg",
+        "LeftLeg",
+        "RightLeg"
+      ],
+      "anchor": "Hips"
+    },
+    "robe": {
+      "mode": "skinned",
+      "bones": [
+        "Hips",
+        "Spine",
+        "Chest",
+        "LeftShoulder",
+        "RightShoulder",
+        "LeftArm",
+        "RightArm",
+        "LeftForeArm",
+        "RightForeArm",
+        "LeftUpLeg",
+        "RightUpLeg",
+        "LeftLeg",
+        "RightLeg"
+      ],
+      "anchor": "Chest"
+    },
+    "skirt": {
+      "mode": "skinned",
+      "bones": [
+        "Hips",
+        "LeftUpLeg",
+        "RightUpLeg",
+        "LeftLeg",
+        "RightLeg"
+      ],
+      "anchor": "Hips"
+    },
+    "sash": {
+      "mode": "shell",
+      "bones": [
+        "Hips",
+        "Spine"
+      ],
+      "anchor": "Hips"
+    },
+    "amulet1": {
+      "mode": "rigid",
+      "bones": [
+        "Chest",
+        "Neck"
+      ],
+      "anchor": "Neck",
+      "offset": [
+        0,
+        -0.035,
+        0.055
+      ]
+    },
+    "ring1": {
+      "mode": "rigid",
+      "bones": [
+        "LeftHand"
+      ],
+      "anchor": "LeftHand",
+      "offset": [
+        0.025,
+        -0.004,
+        0.012
+      ]
+    },
+    "ring2": {
+      "mode": "rigid",
+      "bones": [
+        "RightHand"
+      ],
+      "anchor": "RightHand",
+      "offset": [
+        -0.025,
+        -0.004,
+        0.012
+      ]
+    },
+    "weapon": {
+      "mode": "rigid",
+      "bones": [
+        "RightHand"
+      ],
+      "socket": "handRight"
+    },
+    "offhand": {
+      "mode": "rigid",
+      "bones": [
+        "LeftHand"
+      ],
+      "socket": "handLeft"
+    },
+    "ammo": {
+      "mode": "rigid",
+      "bones": [
+        "Chest"
+      ],
+      "socket": "back"
+    }
+  },
+  "semanticSockets": [
+    "handRight",
+    "handLeft",
+    "back",
+    "hipRight",
+    "hipLeft",
+    "head",
+    "mouth"
+  ],
+  "creatureContract": {
+    "slots": "Explicit species capability; no unsupported slots inferred",
+    "units": "metres",
+    "matrix": "16-element column-major world or actor-local transform by adapter contract",
+    "riggedWearables": "Match body proportions and skin weights; paired parts use two named bones, not a single transform",
+    "rigidProps": "Call attachmentMatrices or slotMatrices, use local grip pivot",
+    "authoritativeState": "Existing inventory ID and equipment slot; render binding only"
+  }
+}

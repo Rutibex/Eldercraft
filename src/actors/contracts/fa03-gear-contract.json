@@ -1,0 +1,477 @@
+{
+  "version": "FA03",
+  "mode": "visual only",
+  "creatureTemplates": [
+    {
+      "id": "MX-B081",
+      "name": "Iron-tusk orc raider",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        }
+      ]
+    },
+    {
+      "id": "MX-B082",
+      "name": "Iron-tusk shieldbearer",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B083",
+      "name": "Iron-tusk bonecaller",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B084",
+      "name": "Iron-tusk war captain",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I124",
+          "materialId": "MX-M01",
+          "master": "W04"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B085",
+      "name": "Red Fen goblin",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I113",
+          "materialId": "MX-M00",
+          "master": "W01"
+        }
+      ]
+    },
+    {
+      "id": "MX-B086",
+      "name": "Red Fen slinger",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I116",
+          "materialId": "MX-M00",
+          "master": "W01"
+        }
+      ]
+    },
+    {
+      "id": "MX-B087",
+      "name": "Red Fen witch",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B088",
+      "name": "Red Fen chief",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B089",
+      "name": "Crag giant",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B090",
+      "name": "Crag stonehurler",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I124",
+          "materialId": "MX-M01",
+          "master": "W04"
+        }
+      ]
+    },
+    {
+      "id": "MX-B091",
+      "name": "Crag hearthkeeper",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B092",
+      "name": "Crag oaththane",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I124",
+          "materialId": "MX-M01",
+          "master": "W04"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B093",
+      "name": "Moonfang werewolf",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B094",
+      "name": "Bristleback wereboar",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B095",
+      "name": "Moonfang stalker",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B096",
+      "name": "Bristleback tuskguard",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B097",
+      "name": "Flint kobold scout",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I113",
+          "materialId": "MX-M00",
+          "master": "W01"
+        }
+      ]
+    },
+    {
+      "id": "MX-B098",
+      "name": "Flint kobold trapper",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B099",
+      "name": "Flint kobold firekeeper",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B100",
+      "name": "Flint kobold elder",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B101",
+      "name": "Saltstone ogre",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B102",
+      "name": "Saltstone breaker",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B103",
+      "name": "Saltstone wise woman",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B104",
+      "name": "Saltstone chieftain",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I124",
+          "materialId": "MX-M01",
+          "master": "W04"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B105",
+      "name": "Sootscale lizardfolk",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        }
+      ]
+    },
+    {
+      "id": "MX-B106",
+      "name": "Sootscale dart hunter",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I118",
+          "materialId": "MX-M01",
+          "master": "W01"
+        }
+      ]
+    },
+    {
+      "id": "MX-B107",
+      "name": "Sootscale tide priest",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B108",
+      "name": "Sootscale marsh captain",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I124",
+          "materialId": "MX-M01",
+          "master": "W04"
+        },
+        {
+          "templateId": "MX-I109",
+          "materialId": "MX-M01",
+          "master": "W10"
+        },
+        {
+          "templateId": "MX-D-ironcuirass",
+          "materialId": null,
+          "master": "C03"
+        }
+      ]
+    },
+    {
+      "id": "MX-B109",
+      "name": "Brassmask minotaur",
+      "existingEquipment": []
+    },
+    {
+      "id": "MX-B110",
+      "name": "Brassmask hierophant",
+      "existingEquipment": [
+        {
+          "templateId": "MX-I115",
+          "materialId": null,
+          "master": "W03"
+        }
+      ]
+    }
+  ],
+  "masters": {
+    "MX-I113": {
+      "displayName": "Dagger",
+      "master": "W01",
+      "kind": "blade",
+      "slots": [
+        "weapon",
+        "offhand"
+      ]
+    },
+    "MX-I116": {
+      "displayName": "Shortsword",
+      "master": "W01",
+      "kind": "blade",
+      "slots": [
+        "weapon",
+        "offhand"
+      ]
+    },
+    "MX-I118": {
+      "displayName": "Broadsword",
+      "master": "W01",
+      "kind": "blade",
+      "slots": [
+        "weapon",
+        "offhand"
+      ]
+    },
+    "MX-I115": {
+      "displayName": "Staff",
+      "master": "W03",
+      "kind": "staff",
+      "slots": [
+        "weapon"
+      ]
+    },
+    "MX-I124": {
+      "displayName": "Mace",
+      "master": "W04",
+      "kind": "mace",
+      "slots": [
+        "weapon",
+        "offhand"
+      ]
+    },
+    "MX-I109": {
+      "displayName": "Buckler",
+      "master": "W10",
+      "kind": "shield",
+      "slots": [
+        "offhand"
+      ]
+    },
+    "MX-D-ironcuirass": {
+      "displayName": "Iron cuirass",
+      "master": "C03",
+      "kind": "cuirass",
+      "slots": [
+        "chest"
+      ]
+    }
+  },
+  "semanticSockets": [
+    "handRight",
+    "handLeft",
+    "head",
+    "mouth",
+    "back",
+    "hipRight",
+    "hipLeft"
+  ],
+  "analyticBoneNames": [
+    "Chest",
+    "Head",
+    "Hips",
+    "LeftArm",
+    "LeftFoot",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftLeg",
+    "LeftShoulder",
+    "LeftUpLeg",
+    "Neck",
+    "RightArm",
+    "RightFoot",
+    "RightForeArm",
+    "RightHand",
+    "RightLeg",
+    "RightShoulder",
+    "RightUpLeg",
+    "Spine"
+  ],
+  "runtime": {
+    "live": "equipped public gear UIDs/data only",
+    "visualOnly": "template loadout for legacy/Wilds/gallery; no UID",
+    "corpse": "unclaimed equipment-matching loot receipts only",
+    "scope": "NPC geometry; no new inventory, world drop or player model replacements",
+    "matrix": "column-major, Y-up world metres, socket +Z is the semantic direction; not ANIMA skin-bind matrices"
+  }
+}

@@ -1,0 +1,39 @@
+body #panel[data-screen="folio"]{width:min(1260px,97vw);height:min(900px,94vh);max-width:none;max-height:none;background:#281b12;border:4px ridge #bd9756;box-shadow:0 0 0 6px #38271d,0 18px 70px #000b;padding:9px;overflow:hidden;color:#35251a;font:clamp(15px,1.17vw,19px)/1.4 Georgia,serif}
+#panel[data-screen="folio"] #heading{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.fbCover{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px}
+.fbCover nav,.fbCover footer,.fbTools,.fbSearch{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.fbCover nav,.fbCover footer{display:flex;flex-wrap:nowrap;justify-content:safe center;overflow:auto;padding:2px;scrollbar-width:thin}
+body #panel[data-screen="folio"] button{min-height:0;min-width:0;flex-shrink:0;background:#35241a;color:#f0d699;font:inherit;font-size:.92em;padding:4px 9px;border:1px solid #a27a43;box-shadow:none;letter-spacing:normal;text-shadow:none}
+body #panel[data-screen="folio"] button:focus-visible{outline:2px solid #478595;outline-offset:-2px}
+body #panel[data-screen="folio"] nav button:disabled{background:#dec498;color:#39291c;opacity:1}
+body #panel[data-screen="folio"] button:hover:not(:disabled){color:#fff4d5;text-decoration:underline;background:#593820}
+.fbSpread{display:grid;grid-template-columns:42% 58%;border-radius:6px;overflow:hidden;min-height:0;box-shadow:0 2px 5px #000b;border:2px solid #895d2e}
+.fbSpread section,.fbEditor{overflow:auto;padding:clamp(14px,2.4vw,32px);min-width:0;scrollbar-color:#986a42 #d8bd8d;scrollbar-width:thin;background-color:#e9d5a8;background-image:radial-gradient(ellipse at center,#fff4d990,transparent 75%),repeating-linear-gradient(126deg,#a8773010 1px,transparent 2px,transparent 5px);box-shadow:inset 0 0 26px #986b36aa;overflow-wrap:anywhere}
+.fbSpread .fbLeft{box-shadow:inset -19px 0 21px -8px #61401f88,inset 0 0 20px #9f743660;border-right:1px solid #624327}
+.fbSpread .fbRight{box-shadow:inset 19px 0 21px -8px #63422277,inset 0 0 20px #9f74365c}
+.fbArt{display:block;width:65%;max-height:80px;color:#725231;margin:0 auto 12px}
+.fbSpread h3,.fbEditor h3{color:#772f22;font:normal 1.65em Georgia;margin:3px 0 12px;letter-spacing:.015em;border-bottom:2px double #a4804e;padding-bottom:4px}
+.fbSpread small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#765334;font-size:.73em}
+.fbSearch{flex-wrap:nowrap;margin-bottom:7px}
+#panel[data-screen=folio] :is(input,textarea){font:inherit;color:#32261c;background:#fff1cc77;border:1px solid #967447;min-width:0;padding:5px 8px}
+#panel[data-screen=folio] input::placeholder,#panel[data-screen=folio] textarea::placeholder{color:#795937}
+.fbSearch input{flex:1;width:0}
+body #panel[data-screen=folio] .fbSpread button{background:none;color:#285272;border:0;padding:0;font:inherit;white-space:normal;text-align:left}
+body #panel[data-screen=folio] .fbIndex button{display:block;width:100%;padding:5px 9px;line-height:1.16;border-bottom:1px solid #88532945;color:#392718}
+body #panel[data-screen=folio] .fbIndex .fbSelected button{background:#a26b3022;border-left:3px solid #772f22;color:#772f22;font-weight:bold}
+body #panel[data-screen=folio] .fbSpread button:hover:not(:disabled){color:#833823;background:#955f1621}
+body #panel[data-screen=folio] .fbSpread :is(.fbSearch,.fbTools) button{border:1px solid #987447;color:#614028;background:#b99b5f20;padding:3px 7px;font-size:.9em}
+.fbIndex small{font-size:.69em;letter-spacing:.05em;margin-top:2px}
+.fbTools{margin:9px 0;font-size:.92em}
+.fbRecord{padding:10px 0;border-bottom:1px solid #96714a66}
+.fbRecord h4{margin:3px 0;font:normal 1.34em Georgia}
+.fbSource,.fbRefs,.fbCoords{font-size:.91em;color:#6e4b2b}
+.fbRight p{white-space:pre-wrap;line-height:1.5!important}
+.fbRecord .fbTools{justify-content:flex-start}
+.fbRefs button{margin-right:7px}
+.fbEditor{display:grid;grid-template-rows:auto auto minmax(95px,1fr) auto auto;height:100%;gap:12px}
+.fbEditor textarea{resize:none;line-height:1.6}
+.fbEditor label{cursor:pointer}
+.fbEditor button{margin-right:6px}
+.fbEditor [hidden]{display:none}
+@media(max-width:740px){.fbSpread{grid-template-columns:1fr;grid-template-rows:40% 60%}.fbSpread section{padding:10px 14px}.fbArt{display:none}.fbSpread h3{font-size:1.2em}.fbLeft{border-bottom:2px solid #986332}}

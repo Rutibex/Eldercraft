@@ -1,0 +1,70 @@
+{
+  "version": "FA04",
+  "scope": "pure visual meshes; no original undead template has equipped records",
+  "implemented_ornaments": {
+    "lantern": {
+      "function": "lantern",
+      "templateIds": [
+        "MX-B111"
+      ],
+      "futureMaster": "P09"
+    },
+    "bell": {
+      "function": "bell",
+      "templateIds": [
+        "MX-B123"
+      ],
+      "futureMaster": "P13"
+    },
+    "censer": {
+      "function": "censer",
+      "templateIds": [
+        "MX-B131"
+      ],
+      "futureMaster": "P10-like vessel"
+    },
+    "candle": {
+      "function": "candle",
+      "templateIds": [
+        "MX-B125"
+      ],
+      "futureMaster": "P10"
+    },
+    "banner": {
+      "function": "banner",
+      "templateIds": [
+        "MX-B118"
+      ],
+      "futureMaster": "P17"
+    },
+    "keyring": {
+      "function": "keyring",
+      "templateIds": [
+        "MX-B137"
+      ],
+      "futureMaster": "P07"
+    },
+    "folio": {
+      "function": "folio",
+      "templateIds": [
+        "MX-B140"
+      ],
+      "futureMaster": "P01 open-book variant"
+    },
+    "arbalist": {
+      "function": "arbalistProp",
+      "templateIds": [
+        "MX-B117"
+      ],
+      "futureMaster": "decorative crossbow form"
+    }
+  },
+  "priorGearMastersReused": [
+    "W01",
+    "W03",
+    "W10",
+    "C03"
+  ],
+  "publicGearRows": 0,
+  "noNewItemTemplates": true
+}

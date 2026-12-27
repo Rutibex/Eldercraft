@@ -1,0 +1,5833 @@
+[
+ {
+  "id": "gq.survey",
+  "version": 1,
+  "name": "A survey of the old road",
+  "description": "Find a nearby named site, then return and report its entrance.",
+  "roles": [
+   "Guard",
+   "Courier",
+   "Resident",
+   "Scholar",
+   "Farmer",
+   "Magistrate",
+   "Keeper of toll records"
+  ],
+  "repeatable": true,
+  "cooldown": 60,
+  "deadline": 2880,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "exclusive": true
+   }
+  },
+  "accept": "Locate {site}. Return to {giver} with a survey of its entrance.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Survey the entrance of {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    },
+    "do": [
+     {
+      "op": "log",
+      "text": "I reached {site} and identified the entrance."
+     },
+     {
+      "op": "objective",
+      "text": "Report to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "return",
+    "on": "talk",
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ],
+    "do": [
+     {
+      "op": "reward",
+      "gold": 24
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "Survey delivered to {giver}."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.hunt",
+  "version": 1,
+  "name": "A threat on the road",
+  "description": "Travel to a real location and defeat the dangerous creature identified there.",
+  "roles": [
+   "Guard",
+   "Farmer",
+   "Resident",
+   "Courier",
+   "Magistrate"
+  ],
+  "repeatable": true,
+  "cooldown": 120,
+  "deadline": 4320,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "accept": "A {foe} haunts {site}. Deal with that creature and come back to me.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "injury",
+    "on": "injure",
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "do": [
+     {
+      "op": "log",
+      "text": "I have wounded the creature."
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "do": [
+     {
+      "op": "log",
+      "text": "The marked creature is dead."
+     },
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "return",
+    "on": "talk",
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "kill"
+    ],
+    "do": [
+     {
+      "op": "reward",
+      "gold": 65
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The contract was fulfilled."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.dispatch",
+  "version": 1,
+  "name": "The sealed dispatch",
+  "description": "Carry this particular physical parcel to another resident.",
+  "roles": [
+   "Courier",
+   "Keeper of toll records",
+   "Magistrate",
+   "Scholar",
+   "Innkeeper",
+   "Resident"
+  ],
+  "repeatable": true,
+  "cooldown": 120,
+  "deadline": 2880,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient"
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "accept": "Deliver my sealed dispatch to {recipient}. Do not break the seal.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Bring the sealed dispatch to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    },
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 38
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The dispatch reached {recipient}."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.supplies",
+  "version": 1,
+  "name": "A little bread for the road",
+  "description": "Collect or bake three loaves and deliver them to the requesting resident.",
+  "roles": [
+   "Farmer",
+   "Innkeeper",
+   "Resident",
+   "Guard",
+   "Grocer"
+  ],
+  "repeatable": true,
+  "cooldown": 90,
+  "deadline": 1440,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "bread": {
+    "kind": "item",
+    "id": "MX-UT05-bread",
+    "name": "Bread"
+   }
+  },
+  "accept": "We are short of bread. Can you spare three loaves?",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver three loaves to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "bread"
+     },
+     "quantity": 3
+    },
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "bread"
+      },
+      "quantity": 3
+     },
+     {
+      "op": "reward",
+      "gold": 28
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "Delivered provisions."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.wilderness",
+  "version": 1,
+  "name": "The lost survey station",
+  "description": "A new physical expedition site can be founded in unvisited wilderness. Investigate the entrance and return.",
+  "roles": [
+   "Scholar",
+   "Courier",
+   "Guard",
+   "Magistrate",
+   "Keeper of toll records"
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   }
+  },
+  "accept": "Locate {site}, the missing survey station. I have marked the approach on your map.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Walk to {site} and inspect its entrance",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    },
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report the station to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "return",
+    "on": "talk",
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ],
+    "do": [
+     {
+      "op": "reward",
+      "gold": 80
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The survey station is now on the rolls."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.escort",
+  "version": 1,
+  "name": "A companion on the road",
+  "description": "Accompany this traveler to a nearby place, where they will part ways.",
+  "roles": [
+   "Courier",
+   "Resident",
+   "Farmer"
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 2880,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver",
+    "exclusive": true
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "exclusive": true
+   }
+  },
+  "accept": "I have business at {site}. Please accompany me there.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "giver"
+      },
+      "destination": {
+       "ref": "site"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {giver} to {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "arrival",
+    "on": "escort",
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "destination": {
+      "ref": "site"
+     }
+    },
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 42
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The traveler arrived safely."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.frontier",
+  "version": 1,
+  "name": "The survey station infestation",
+  "description": "A new ruin is reserved in unseen land, with a real hostile animal that can be fought and looted.",
+  "roles": [
+   "Guard",
+   "Scholar",
+   "Courier"
+  ],
+  "repeatable": true,
+  "cooldown": 360,
+  "deadline": 5760,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "spawn",
+    "site": "site",
+    "template": "MX-B005",
+    "exclusive": true
+   }
+  },
+  "accept": "A dangerous {foe} has claimed {site}. Clear the station and bring your report.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnFoe",
+      "target": {
+       "ref": "foe"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Clear {site} of {foe}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Search the fallen creature for evidence",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "return",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 95
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The station has been reclaimed."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.mechanism",
+  "version": 1,
+  "name": "An inspection of old machinery",
+  "description": "Locate a real switch, door or bell at a nearby structure and operate it before reporting.",
+  "roles": [
+   "Guard",
+   "Scholar",
+   "Smith",
+   "Courier"
+  ],
+  "repeatable": true,
+  "cooldown": 180,
+  "deadline": 2880,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "mechanismSite",
+    "exclusive": true
+   },
+   "device": {
+    "kind": "device",
+    "selector": "mechanism",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "accept": "Inspect the {device} at {site}. Operate it and report back.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Operate {device} at {site}",
+      "marker": {
+       "ref": "device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "test",
+    "on": "device",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "device"
+     }
+    }
+   },
+   {
+    "id": "return",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 42
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The mechanism was tested."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "test"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gq.rescue",
+  "version": 1,
+  "name": "The stranded archivist",
+  "description": "Find a real stranded traveler at a new wilderness station and escort them back to the resident who hired you.",
+  "roles": [
+   "Guard",
+   "Courier",
+   "Scholar"
+  ],
+  "repeatable": true,
+  "cooldown": 360,
+  "deadline": 5760,
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "traveler": {
+    "kind": "person",
+    "selector": "spawnPerson",
+    "site": "site",
+    "role": "Scholar",
+    "name": "Stranded archivist",
+    "exclusive": true
+   }
+  },
+  "accept": "An archivist is stranded at {site}. Find them and bring them home.",
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnNpc",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Find {traveler} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "find",
+    "on": "talk",
+    "where": {
+     "id": {
+      "ref": "traveler"
+     }
+    },
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "traveler"
+      },
+      "destination": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {traveler} to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "arrival",
+    "on": "escort",
+    "where": {
+     "id": {
+      "ref": "traveler"
+     },
+     "destination": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "find"
+    ],
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 110
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The archivist has returned safely."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gf02.academy.scribe",
+  "name": "Ink for the register",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "The academy has run short of ink. Bring three bottles for the expedition register.",
+  "accept": "The academy has run short of ink. Bring three bottles for the expedition register.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR03-ink",
+    "name": "Scribe ink"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 3 × Scribe ink",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 3
+     },
+     {
+      "op": "reward",
+      "gold": 55
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 3
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 3,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.academy.lens",
+  "name": "The polished lens",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 1,
+  "description": "Make two polished lenses; the observatory needs replacements.",
+  "accept": "Make two polished lenses; the observatory needs replacements.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR02-lens",
+    "name": "Polished lens"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Craft and deliver 2 × Polished lens",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "crafted",
+    "on": "craft",
+    "do": [
+     {
+      "op": "inc",
+      "name": "craftedCount",
+      "amount": {
+       "event": "quantity"
+      }
+     }
+    ],
+    "where": {
+     "template": "i:MX-CR02-lens"
+    },
+    "repeat": 1000
+   },
+   {
+    "id": "produceEnough",
+    "on": "pulse",
+    "do": [
+     {
+      "op": "log",
+      "text": "The required quantity was crafted during the commission."
+     },
+     {
+      "op": "objective",
+      "text": "Deliver 2 × Polished lens",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "when": {
+     "gte": [
+      {
+       "flag": "craftedCount"
+      },
+      2
+     ]
+    }
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 2
+     },
+     {
+      "op": "reward",
+      "gold": 85
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 2
+    },
+    "after": [
+     "produceEnough"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 2,
+   "mode": "template",
+   "after": [
+    "produceEnough"
+   ]
+  }
+ },
+ {
+  "id": "gf02.academy.spores",
+  "name": "Living specimens",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Gather or cultivate three Velvet stinkhorns for the botanical laboratory.",
+  "accept": "Gather or cultivate three Velvet stinkhorns for the botanical laboratory.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "AL-F02-03",
+    "name": "Velvet stinkhorn"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 3 × Velvet stinkhorn",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 3
+     },
+     {
+      "op": "reward",
+      "gold": 70
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 3
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 3,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.academy.letters",
+  "name": "Corresponding magisters",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Carry a signed sealed letter to a nearby resident. The seal matters.",
+  "accept": "Carry a signed sealed letter to a nearby resident. The seal matters.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 55
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.academy.survey",
+  "name": "Map the old stones",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Survey an ancient site and return a field report.",
+  "accept": "Survey an ancient site and return a field report.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "ruin",
+     "library",
+     "sanctum",
+     "fragment"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 66
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.spark",
+  "name": "A spark in the ruins",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Visit the assigned ruin and successfully cast Spark there before reporting.",
+  "accept": "Visit the assigned ruin and successfully cast Spark there before reporting.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "ruin",
+     "fragment",
+     "sanctum"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Cast Spark at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "spell",
+    "on": "cast",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report the field test to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "name": "Spark"
+    },
+    "after": [
+     "visit"
+    ],
+    "when": {
+     "eq": [
+      {
+       "event": "site"
+      },
+      {
+       "ref": "site"
+      }
+     ]
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 85
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "spell"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.mend",
+  "name": "Restoration field practicum",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Visit a nearby shelter and cast Mend successfully in its vicinity.",
+  "accept": "Visit a nearby shelter and cast Mend successfully in its vicinity.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "rest",
+     "service",
+     "farm"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Cast Mend at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "spell",
+    "on": "cast",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report the field test to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "name": "Mend"
+    },
+    "after": [
+     "visit"
+    ],
+    "when": {
+     "eq": [
+      {
+       "event": "site"
+      },
+      {
+       "ref": "site"
+      }
+     ]
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 75
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "spell"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.relay",
+  "name": "The dormant relay",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 1,
+  "description": "Operate a real device at a nearby historic site and report its state.",
+  "accept": "Operate a real device at a nearby historic site and report its state.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "mechanismSite",
+    "exclusive": true
+   },
+   "device": {
+    "kind": "device",
+    "selector": "mechanism",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Operate the {device} at {site}",
+      "marker": {
+       "ref": "device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "operate",
+    "on": "device",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "device"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 90
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "operate"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.study",
+  "name": "A specimen with teeth",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 1,
+  "description": "Investigate a dangerous creature at a nearby site; take its remains as proof.",
+  "accept": "Investigate a dangerous creature at a nearby site; take its remains as proof.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "mine",
+     "cave",
+     "ruin",
+     "sanctum"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 105
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.apprentice",
+  "name": "The missing apprentice",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 2,
+  "description": "Find a missing student at a newly reserved survey station and accompany them home.",
+  "accept": "Find a missing student at a newly reserved survey station and accompany them home.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "traveler": {
+    "kind": "person",
+    "selector": "spawnPerson",
+    "site": "site",
+    "role": "Courier",
+    "name": "Stranded Academy apprentice",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnNpc",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Find {traveler} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "find",
+    "on": "talk",
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "traveler"
+      },
+      "destination": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {traveler} back to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     }
+    }
+   },
+   {
+    "id": "arrive",
+    "on": "escort",
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 145
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The traveler has returned alive."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     },
+     "destination": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "find"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.masterwork",
+  "name": "The Magister’s trial",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 4,
+  "description": "An unstable construct occupies a fresh expedition site. Defeat it and recover the spoils before reporting.",
+  "accept": "An unstable construct occupies a fresh expedition site. Defeat it and recover the spoils before reporting.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "categories": [],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "spawn",
+    "site": "site",
+    "exclusive": true,
+    "template": "MX-B235"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnFoe",
+      "target": {
+       "ref": "foe"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 210,
+      "magic": "Magisters Focus"
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 8,
+  "onceSuccess": true
+ },
+ {
+  "id": "gf02.arms.rations",
+  "name": "Garrison rations",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Provision the garrison with six loaves.",
+  "accept": "Provision the garrison with six loaves.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-UT05-bread",
+    "name": "Hearth bread"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 6 × Hearth bread",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 6
+     },
+     {
+      "op": "reward",
+      "gold": 55
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 6
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 6,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.arms.billets",
+  "name": "The quartermaster’s iron",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Deliver four iron billets to the armory.",
+  "accept": "Deliver four iron billets to the armory.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR02-iron",
+    "name": "Iron billet"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 4 × Iron billet",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 4
+     },
+     {
+      "op": "reward",
+      "gold": 85
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 4
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 4,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.arms.arrows",
+  "name": "Fletchers’ writ",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 1,
+  "description": "Supply ten arrows after crafting them at a real workbench.",
+  "accept": "Supply ten arrows after crafting them at a real workbench.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-I131",
+    "name": "Arrow"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Craft and deliver 10 × Arrow",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "crafted",
+    "on": "craft",
+    "do": [
+     {
+      "op": "inc",
+      "name": "craftedCount",
+      "amount": {
+       "event": "quantity"
+      }
+     }
+    ],
+    "where": {
+     "template": "i:MX-I131"
+    },
+    "repeat": 1000
+   },
+   {
+    "id": "produceEnough",
+    "on": "pulse",
+    "do": [
+     {
+      "op": "log",
+      "text": "The required quantity was crafted during the commission."
+     },
+     {
+      "op": "objective",
+      "text": "Deliver 10 × Arrow",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "when": {
+     "gte": [
+      {
+       "flag": "craftedCount"
+      },
+      10
+     ]
+    }
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 10
+     },
+     {
+      "op": "reward",
+      "gold": 70
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 10
+    },
+    "after": [
+     "produceEnough"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 10,
+   "mode": "template",
+   "after": [
+    "produceEnough"
+   ]
+  }
+ },
+ {
+  "id": "gf02.arms.orders",
+  "name": "Orders for the next post",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Take sealed company orders to a neighboring resident.",
+  "accept": "Take sealed company orders to a neighboring resident.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 45
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.arms.road",
+  "name": "Road patrol",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Walk to the indicated roadside fort or farm and report back.",
+  "accept": "Walk to the indicated roadside fort or farm and report back.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "fort",
+     "farm",
+     "camp",
+     "rest"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 65
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.arms.wolf",
+  "name": "The road menace",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Kill the exact dangerous creature reported near the road.",
+  "accept": "Kill the exact dangerous creature reported near the road.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "camp",
+     "ambush",
+     "farm",
+     "fort"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Report to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 85
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.arms.mine",
+  "name": "Clear the old mine",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 1,
+  "description": "Clear one marked hostile from a mine or cavern; claim remains as proof.",
+  "accept": "Clear one marked hostile from a mine or cavern; claim remains as proof.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "mine",
+     "cave"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 120
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.arms.gate",
+  "name": "The damaged gate",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 1,
+  "description": "Test an actual gate, lever or bell and report to the quartermaster.",
+  "accept": "Test an actual gate, lever or bell and report to the quartermaster.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "mechanismSite",
+    "exclusive": true
+   },
+   "device": {
+    "kind": "device",
+    "selector": "mechanism",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Operate the {device} at {site}",
+      "marker": {
+       "ref": "device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "operate",
+    "on": "device",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "device"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 75
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "operate"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.arms.courier",
+  "name": "Missing company courier",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 2,
+  "description": "Escort the stranded company messenger home from a new wilderness station.",
+  "accept": "Escort the stranded company messenger home from a new wilderness station.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "traveler": {
+    "kind": "person",
+    "selector": "spawnPerson",
+    "site": "site",
+    "role": "Courier",
+    "name": "Stranded courier",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnNpc",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Find {traveler} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "find",
+    "on": "talk",
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "traveler"
+      },
+      "destination": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {traveler} back to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     }
+    }
+   },
+   {
+    "id": "arrive",
+    "on": "escort",
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 140
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The traveler has returned alive."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     },
+     "destination": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "find"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.arms.champion",
+  "name": "Captain’s challenge",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 4,
+  "description": "Defeat the hostile at a newly founded outpost and claim proof of victory.",
+  "accept": "Defeat the hostile at a newly founded outpost and claim proof of victory.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "categories": [],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "spawn",
+    "site": "site",
+    "exclusive": true,
+    "template": "MX-B085"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnFoe",
+      "target": {
+       "ref": "foe"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 230,
+      "magic": "Company Standardblade"
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 8,
+  "onceSuccess": true
+ },
+ {
+  "id": "gf02.unseen.initiation",
+  "name": "The folded invitation",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "A discreet test: deliver this sealed note to its named addressee. Completing it earns an invitation.",
+  "accept": "A discreet test: deliver this sealed note to its named addressee. Completing it earns an invitation.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "initiateFaction",
+      "faction": "unseen"
+     },
+     {
+      "op": "reward",
+      "gold": 30
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "introduction": true,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.unseen.quiet",
+  "name": "A quiet acquisition",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "Recover a specific privately owned object without a witness. Do not replace it with an equivalent item.",
+  "accept": "Recover a specific privately owned object without a witness. Do not replace it with an equivalent item.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "target": {
+    "kind": "item",
+    "selector": "display",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Recover {target} from its marked display",
+      "marker": {
+       "ref": "target"
+      }
+     }
+    ]
+   },
+   {
+    "id": "recover",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "set",
+      "name": "uid",
+      "value": {
+       "event": "uid"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "display": {
+      "ref": "target"
+     },
+     "stolen": true
+    }
+   },
+   {
+    "id": "witness",
+    "on": "crime",
+    "do": [
+     {
+      "op": "end",
+      "status": "failed",
+      "text": "A witness saw the assigned theft. The contact refuses the object."
+     }
+    ],
+    "where": {
+     "kind": "theft",
+     "target": {
+      "flag": "uid"
+     },
+     "witnessed": true
+    },
+    "after": [
+     "recover"
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "flag": "uid"
+      },
+      "quantity": 1,
+      "stolen": true
+     },
+     {
+      "op": "reward",
+      "gold": 80
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact object was passed to the guild."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "flag": "uid"
+     }
+    },
+    "after": [
+     "recover"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "uidFlag": "uid",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recover"
+   ],
+   "stolen": true
+  }
+ },
+ {
+  "id": "gf02.unseen.takeback",
+  "name": "The missing heirloom",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 1,
+  "description": "Recover the marked private display object. The owner must not see the theft.",
+  "accept": "Recover the marked private display object. The owner must not see the theft.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "target": {
+    "kind": "item",
+    "selector": "display",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Recover {target} from its marked display",
+      "marker": {
+       "ref": "target"
+      }
+     }
+    ]
+   },
+   {
+    "id": "recover",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "set",
+      "name": "uid",
+      "value": {
+       "event": "uid"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "display": {
+      "ref": "target"
+     },
+     "stolen": true
+    }
+   },
+   {
+    "id": "witness",
+    "on": "crime",
+    "do": [
+     {
+      "op": "end",
+      "status": "failed",
+      "text": "A witness saw the assigned theft. The contact refuses the object."
+     }
+    ],
+    "where": {
+     "kind": "theft",
+     "target": {
+      "flag": "uid"
+     },
+     "witnessed": true
+    },
+    "after": [
+     "recover"
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "flag": "uid"
+      },
+      "quantity": 1,
+      "stolen": true
+     },
+     {
+      "op": "reward",
+      "gold": 95
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact object was passed to the guild."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "flag": "uid"
+     }
+    },
+    "after": [
+     "recover"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "uidFlag": "uid",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recover"
+   ],
+   "stolen": true
+  }
+ },
+ {
+  "id": "gf02.unseen.bold",
+  "name": "The broker’s demand",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 2,
+  "description": "Bring back the exact marked object. A reported theft carries an ordinary local bounty.",
+  "accept": "Bring back the exact marked object. A reported theft carries an ordinary local bounty.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "target": {
+    "kind": "item",
+    "selector": "display",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Recover {target} from its marked display",
+      "marker": {
+       "ref": "target"
+      }
+     }
+    ]
+   },
+   {
+    "id": "recover",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "set",
+      "name": "uid",
+      "value": {
+       "event": "uid"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "display": {
+      "ref": "target"
+     },
+     "stolen": true
+    }
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "flag": "uid"
+      },
+      "quantity": 1,
+      "stolen": true
+     },
+     {
+      "op": "reward",
+      "gold": 100
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact object was passed to the guild."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "flag": "uid"
+     }
+    },
+    "after": [
+     "recover"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "uidFlag": "uid",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recover"
+   ],
+   "stolen": true
+  }
+ },
+ {
+  "id": "gf02.unseen.deadletter",
+  "name": "The blind courier",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "Bring a sealed message to the assigned resident, no substitutions.",
+  "accept": "Bring a sealed message to the assigned resident, no substitutions.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 65
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.unseen.paper",
+  "name": "False-bottom supplies",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "Deliver four sheets of pulp paper for the counting-house.",
+  "accept": "Deliver four sheets of pulp paper for the counting-house.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR02-paper",
+    "name": "Pulp paper"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 4 × Pulp paper",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 4
+     },
+     {
+      "op": "reward",
+      "gold": 65
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 4
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 4,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.unseen.rope",
+  "name": "Rope for the roof",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 1,
+  "description": "Bring two braided ropes for the guild’s storage runners.",
+  "accept": "Bring two braided ropes for the guild’s storage runners.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR02-rope",
+    "name": "Braided rope"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 2 × Braided rope",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 2
+     },
+     {
+      "op": "reward",
+      "gold": 70
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 2
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 2,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.unseen.routes",
+  "name": "The back route",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "Locate an old service building or rest shelter, then report its approach.",
+  "accept": "Locate an old service building or rest shelter, then report its approach.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "service",
+     "rest",
+     "camp"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 80
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.unseen.lock",
+  "name": "Examine the old latch",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 1,
+  "description": "Open or operate one particular native mechanism at a nearby location.",
+  "accept": "Open or operate one particular native mechanism at a nearby location.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "mechanismSite",
+    "exclusive": true
+   },
+   "device": {
+    "kind": "device",
+    "selector": "mechanism",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Operate the {device} at {site}",
+      "marker": {
+       "ref": "device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "operate",
+    "on": "device",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "device"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 100
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "operate"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.unseen.runner",
+  "name": "The runner has vanished",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 2,
+  "description": "Bring an isolated courier back alive from a remote hideout.",
+  "accept": "Bring an isolated courier back alive from a remote hideout.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "traveler": {
+    "kind": "person",
+    "selector": "spawnPerson",
+    "site": "site",
+    "role": "Courier",
+    "name": "Missing Unseen Hand runner",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnNpc",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Find {traveler} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "find",
+    "on": "talk",
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "traveler"
+      },
+      "destination": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {traveler} back to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     }
+    }
+   },
+   {
+    "id": "arrive",
+    "on": "escort",
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 155
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The traveler has returned alive."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     },
+     "destination": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "find"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.unseen.blackmail",
+  "name": "The threatening outlaw",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 4,
+  "description": "A hostile has learned too much. Find and defeat the marked creature and recover its spoils.",
+  "accept": "A hostile has learned too much. Find and defeat the marked creature and recover its spoils.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "ambush",
+     "camp",
+     "ruin"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 190,
+      "magic": "Ring of the Quiet Hand"
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 8,
+  "onceSuccess": true
+ },
+ {
+  "id": "gf02.veiled.initiation",
+  "name": "The black seal",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "A sealed invitation must reach the named contact; completion unlocks the oath.",
+  "accept": "A sealed invitation must reach the named contact; completion unlocks the oath.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "initiateFaction",
+      "faction": "veiled"
+     },
+     {
+      "op": "reward",
+      "gold": 35
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "introduction": true,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.veiled.whisper",
+  "name": "The sealed whisper",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "Deliver a private sealed order to its exact recipient.",
+  "accept": "Deliver a private sealed order to its exact recipient.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "recipient": {
+    "kind": "person",
+    "selector": "recipient",
+    "sameFaction": false
+   },
+   "parcel": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GQ-dispatch",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "give",
+      "target": {
+       "ref": "parcel"
+      },
+      "resource": "parcel",
+      "template": "MX-GQ-dispatch",
+      "quantity": 1,
+      "bound": true
+     },
+     {
+      "op": "objective",
+      "text": "Deliver the sealed message to {recipient}",
+      "marker": {
+       "ref": "recipient"
+      }
+     }
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "parcel"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 60
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact dispatch was received."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "recipient"
+     },
+     "uid": {
+      "ref": "parcel"
+     }
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "recipient",
+   "item": "parcel",
+   "quantity": 1,
+   "mode": "uid"
+  }
+ },
+ {
+  "id": "gf02.veiled.sanctuary",
+  "name": "The forgotten sanctuary",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "Survey a secluded barrow or sanctum and report its entrance.",
+  "accept": "Survey a secluded barrow or sanctum and report its entrance.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "nearby",
+    "categories": [
+     "barrow",
+     "sanctum",
+     "ruin",
+     "cave"
+    ],
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 70
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "visit"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.veiled.wax",
+  "name": "Candle offerings",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "Bring four measures of candle wax for the sanctuary.",
+  "accept": "Bring four measures of candle wax for the sanctuary.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR02-wax",
+    "name": "Candle wax"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 4 × Candle wax",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 4
+     },
+     {
+      "op": "reward",
+      "gold": 65
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 4
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 4,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.veiled.ink",
+  "name": "The vow in ink",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "Bring two measures of ink for the covenant’s register.",
+  "accept": "Bring two measures of ink for the covenant’s register.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "stock": {
+    "kind": "item",
+    "id": "MX-CR03-ink",
+    "name": "Scribe ink"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Deliver 2 × Scribe ink",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ]
+   },
+   {
+    "id": "delivery",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "template": {
+       "ref": "stock"
+      },
+      "quantity": 2
+     },
+     {
+      "op": "reward",
+      "gold": 60
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The quartermaster checked the materials."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "template": {
+      "ref": "stock"
+     },
+     "quantity": 2
+    }
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "stock",
+   "quantity": 2,
+   "mode": "template",
+   "after": []
+  }
+ },
+ {
+  "id": "gf02.veiled.silence",
+  "name": "A sealed testament",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 1,
+  "description": "Recover the exact private display object without a witness.",
+  "accept": "Recover the exact private display object without a witness.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "target": {
+    "kind": "item",
+    "selector": "display",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Recover {target} from its marked display",
+      "marker": {
+       "ref": "target"
+      }
+     }
+    ]
+   },
+   {
+    "id": "recover",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "set",
+      "name": "uid",
+      "value": {
+       "event": "uid"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "display": {
+      "ref": "target"
+     },
+     "stolen": true
+    }
+   },
+   {
+    "id": "witness",
+    "on": "crime",
+    "do": [
+     {
+      "op": "end",
+      "status": "failed",
+      "text": "A witness saw the assigned theft. The contact refuses the object."
+     }
+    ],
+    "where": {
+     "kind": "theft",
+     "target": {
+      "flag": "uid"
+     },
+     "witnessed": true
+    },
+    "after": [
+     "recover"
+    ]
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "flag": "uid"
+      },
+      "quantity": 1,
+      "stolen": true
+     },
+     {
+      "op": "reward",
+      "gold": 110
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The exact object was passed to the guild."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "flag": "uid"
+     }
+    },
+    "after": [
+     "recover"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "uidFlag": "uid",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recover"
+   ],
+   "stolen": true
+  }
+ },
+ {
+  "id": "gf02.veiled.marked",
+  "name": "The marked outlaw",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 1,
+  "description": "A hostile outlaw is bound to this contract. Defeat the exact actor and take proof.",
+  "accept": "A hostile outlaw is bound to this contract. Defeat the exact actor and take proof.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "ambush",
+     "camp",
+     "ruin"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 130
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.veiled.cult",
+  "name": "Unquiet cult",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 2,
+  "description": "A dangerous foe at a fresh isolated station must be dealt with. Return with proof.",
+  "accept": "A dangerous foe at a fresh isolated station must be dealt with. Return with proof.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "categories": [],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "spawn",
+    "site": "site",
+    "exclusive": true,
+    "template": "MX-B235"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnFoe",
+      "target": {
+       "ref": "foe"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 165
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.veiled.ward",
+  "name": "The silent mechanism",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 2,
+  "description": "Operate a marked mechanism in the old ruins before reporting.",
+  "accept": "Operate a marked mechanism in the old ruins before reporting.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "mechanismSite",
+    "exclusive": true
+   },
+   "device": {
+    "kind": "device",
+    "selector": "mechanism",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Operate the {device} at {site}",
+      "marker": {
+       "ref": "device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "operate",
+    "on": "device",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "device"
+     }
+    }
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 95
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "operate"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.veiled.witness",
+  "name": "The endangered witness",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 3,
+  "description": "Escort a stranded witness from a new wilderness station back to the sanctuary.",
+  "accept": "Escort a stranded witness from a new wilderness station back to the sanctuary.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "exclusive": true
+   },
+   "traveler": {
+    "kind": "person",
+    "selector": "spawnPerson",
+    "site": "site",
+    "role": "Courier",
+    "name": "Endangered witness",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnNpc",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Find {traveler} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "find",
+    "on": "talk",
+    "do": [
+     {
+      "op": "follow",
+      "target": {
+       "ref": "traveler"
+      },
+      "destination": {
+       "ref": "giver"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Escort {traveler} back to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     }
+    }
+   },
+   {
+    "id": "arrive",
+    "on": "escort",
+    "do": [
+     {
+      "op": "unfollow",
+      "target": {
+       "ref": "traveler"
+      }
+     },
+     {
+      "op": "reward",
+      "gold": 155
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The traveler has returned alive."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "traveler"
+     },
+     "destination": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "find"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.veiled.keeper",
+  "name": "The last whisper",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 4,
+  "description": "The Keeper has identified a hostile contract assassin. Eliminate the exact native combat actor in an isolated station.",
+  "accept": "The Keeper has identified a hostile contract assassin. Eliminate the exact native combat actor in an isolated station.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "newsite",
+    "categories": [],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "spawn",
+    "site": "site",
+    "exclusive": true,
+    "template": "MX-B210"
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "spawnFoe",
+      "target": {
+       "ref": "foe"
+      }
+     },
+     {
+      "op": "objective",
+      "text": "Defeat {foe} at {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Collect the spoils as proof",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    }
+   },
+   {
+    "id": "proof",
+    "on": "loot",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Bring news to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   },
+   {
+    "id": "report",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 260,
+      "magic": "Veilkeepers Blade"
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The commission is entered in the guild register."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "proof"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 5760,
+  "reputation": 8,
+  "onceSuccess": true
+ },
+ {
+  "id": "gf02.veiled.mercy",
+  "name": "A question of mercy",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 3,
+  "description": "Travel to the marked hostile’s site. Decide whether to withdraw or carry out the fictional combat contract.",
+  "accept": "Travel to the marked hostile’s site. Decide whether to withdraw or carry out the fictional combat contract.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "hunt",
+    "categories": [
+     "camp",
+     "ambush",
+     "ruin"
+    ],
+    "exclusive": true
+   },
+   "foe": {
+    "kind": "actor",
+    "selector": "siteFoe",
+    "site": "site",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Reach the marked site {site}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "on": "visit",
+    "do": [
+     {
+      "op": "prompt",
+      "text": "The contract permits withdrawal. What will you report?",
+      "options": [
+       {
+        "id": "spare",
+        "label": "Spare the target; return for a reduced fee"
+       },
+       {
+        "id": "fight",
+        "label": "Fulfill the original combat contract"
+       }
+      ]
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "site"
+     }
+    }
+   },
+   {
+    "id": "spare",
+    "on": "choose",
+    "do": [
+     {
+      "op": "set",
+      "name": "spared",
+      "value": true
+     },
+     {
+      "op": "objective",
+      "text": "Return to {giver} without killing the target",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "choice": "spare"
+    },
+    "after": [
+     "visit"
+    ]
+   },
+   {
+    "id": "fight",
+    "on": "choose",
+    "do": [
+     {
+      "op": "set",
+      "name": "fight",
+      "value": true
+     },
+     {
+      "op": "objective",
+      "text": "Defeat {foe}",
+      "marker": {
+       "ref": "site"
+      }
+     }
+    ],
+    "where": {
+     "choice": "fight"
+    },
+    "after": [
+     "visit"
+    ]
+   },
+   {
+    "id": "kill",
+    "on": "kill",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "foe"
+     }
+    },
+    "after": [
+     "fight"
+    ]
+   },
+   {
+    "id": "reportspare",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 45
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The Keeper accepted the lesser contract."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "spare"
+    ]
+   },
+   {
+    "id": "reportfight",
+    "on": "talk",
+    "do": [
+     {
+      "op": "reward",
+      "gold": 145
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The original contract was fulfilled."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     }
+    },
+    "after": [
+     "kill"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5
+ },
+ {
+  "id": "gf02.academy.lost-focus",
+  "name": "The lost focusing crystal",
+  "version": 1,
+  "faction": "academy",
+  "minRank": 0,
+  "description": "Recover the academy’s exact lost focusing crystal from a real chest in an old site.",
+  "accept": "Recover the academy’s exact lost focusing crystal from a real chest in an old site.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "recoverySite",
+    "categories": [
+     "ruin",
+     "library",
+     "sanctum",
+     "mine",
+     "cave"
+    ],
+    "exclusive": true
+   },
+   "cache": {
+    "kind": "device",
+    "selector": "questCache",
+    "site": "site",
+    "exclusive": true
+   },
+   "relic": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GF02-academy-focus",
+    "name": "Lost academy focusing crystal",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Retrieve {relic} from {cache}",
+      "marker": {
+       "ref": "cache"
+      }
+     },
+     {
+      "op": "placeItem",
+      "place": {
+       "ref": "cache"
+      },
+      "resource": "relic",
+      "template": "MX-GF02-academy-focus"
+     }
+    ]
+   },
+   {
+    "id": "recovered",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "uid": {
+      "ref": "relic"
+     }
+    }
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "relic"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 110
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The guild recovered the exact lost object."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "ref": "relic"
+     }
+    },
+    "after": [
+     "recovered"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "relic",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recovered"
+   ]
+  }
+ },
+ {
+  "id": "gf02.arms.lost-payroll",
+  "name": "The lost payroll chest",
+  "version": 1,
+  "faction": "arms",
+  "minRank": 0,
+  "description": "Find the Company’s missing silver billet at a real storage chest and return that exact item.",
+  "accept": "Find the Company’s missing silver billet at a real storage chest and return that exact item.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "recoverySite",
+    "categories": [
+     "camp",
+     "fort",
+     "mine",
+     "ruin"
+    ],
+    "exclusive": true
+   },
+   "cache": {
+    "kind": "device",
+    "selector": "questCache",
+    "site": "site",
+    "exclusive": true
+   },
+   "relic": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GF02-arms-payroll",
+    "name": "Company payroll ingot",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Retrieve {relic} from {cache}",
+      "marker": {
+       "ref": "cache"
+      }
+     },
+     {
+      "op": "placeItem",
+      "place": {
+       "ref": "cache"
+      },
+      "resource": "relic",
+      "template": "MX-GF02-arms-payroll"
+     }
+    ]
+   },
+   {
+    "id": "recovered",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "uid": {
+      "ref": "relic"
+     }
+    }
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "relic"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 100
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The guild recovered the exact lost object."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "ref": "relic"
+     }
+    },
+    "after": [
+     "recovered"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "relic",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recovered"
+   ]
+  }
+ },
+ {
+  "id": "gf02.unseen.smuggler-cache",
+  "name": "The abandoned cache",
+  "version": 1,
+  "faction": "unseen",
+  "minRank": 0,
+  "description": "Recover the old broker’s exact silver billet from a real chest in a remote hideout.",
+  "accept": "Recover the old broker’s exact silver billet from a real chest in a remote hideout.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "recoverySite",
+    "categories": [
+     "camp",
+     "rest",
+     "service",
+     "ruin",
+     "mine"
+    ],
+    "exclusive": true
+   },
+   "cache": {
+    "kind": "device",
+    "selector": "questCache",
+    "site": "site",
+    "exclusive": true
+   },
+   "relic": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GF02-unseen-cache",
+    "name": "Smuggler cache ingot",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Retrieve {relic} from {cache}",
+      "marker": {
+       "ref": "cache"
+      }
+     },
+     {
+      "op": "placeItem",
+      "place": {
+       "ref": "cache"
+      },
+      "resource": "relic",
+      "template": "MX-GF02-unseen-cache"
+     }
+    ]
+   },
+   {
+    "id": "recovered",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "uid": {
+      "ref": "relic"
+     }
+    }
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "relic"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 115
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The guild recovered the exact lost object."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "ref": "relic"
+     }
+    },
+    "after": [
+     "recovered"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "relic",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recovered"
+   ]
+  }
+ },
+ {
+  "id": "gf02.veiled.sealed-relic",
+  "name": "The sealed relic",
+  "version": 1,
+  "faction": "veiled",
+  "minRank": 0,
+  "description": "Recover the Covenant’s distinctive focusing crystal from the marked chest; a duplicate will not satisfy the Keeper.",
+  "accept": "Recover the Covenant’s distinctive focusing crystal from the marked chest; a duplicate will not satisfy the Keeper.",
+  "resources": {
+   "giver": {
+    "kind": "person",
+    "selector": "giver"
+   },
+   "site": {
+    "kind": "place",
+    "selector": "recoverySite",
+    "categories": [
+     "sanctum",
+     "ruin",
+     "cave",
+     "barrow"
+    ],
+    "exclusive": true
+   },
+   "cache": {
+    "kind": "device",
+    "selector": "questCache",
+    "site": "site",
+    "exclusive": true
+   },
+   "relic": {
+    "kind": "item",
+    "selector": "parcel",
+    "template": "MX-GF02-veiled-relic",
+    "name": "Veiled oath crystal",
+    "exclusive": true
+   }
+  },
+  "tasks": [
+   {
+    "id": "start",
+    "on": "accept",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Retrieve {relic} from {cache}",
+      "marker": {
+       "ref": "cache"
+      }
+     },
+     {
+      "op": "placeItem",
+      "place": {
+       "ref": "cache"
+      },
+      "resource": "relic",
+      "template": "MX-GF02-veiled-relic"
+     }
+    ]
+   },
+   {
+    "id": "recovered",
+    "on": "acquire",
+    "do": [
+     {
+      "op": "objective",
+      "text": "Return the exact object to {giver}",
+      "marker": {
+       "ref": "giver"
+      }
+     }
+    ],
+    "where": {
+     "uid": {
+      "ref": "relic"
+     }
+    }
+   },
+   {
+    "id": "deliver",
+    "on": "deliver",
+    "do": [
+     {
+      "op": "take",
+      "target": {
+       "ref": "relic"
+      },
+      "quantity": 1
+     },
+     {
+      "op": "reward",
+      "gold": 125
+     },
+     {
+      "op": "end",
+      "status": "success",
+      "text": "The guild recovered the exact lost object."
+     }
+    ],
+    "where": {
+     "id": {
+      "ref": "giver"
+     },
+     "uid": {
+      "ref": "relic"
+     }
+    },
+    "after": [
+     "recovered"
+    ]
+   }
+  ],
+  "repeatable": true,
+  "cooldown": 240,
+  "deadline": 4320,
+  "reputation": 5,
+  "delivery": {
+   "recipient": "giver",
+   "item": "relic",
+   "quantity": 1,
+   "mode": "uid",
+   "after": [
+    "recovered"
+   ]
+  }
+ }
+]

@@ -1,0 +1,2080 @@
+{
+  "title": "The Roads of the Malicite Empire",
+  "format": "maxxia-midi-score-v1",
+  "tracks": [
+    {
+      "id": "malidor-road",
+      "title": "Under Malidor’s Morning Sky",
+      "file": "malidor-road.mid",
+      "kind": "explore",
+      "region": "heartlands",
+      "seconds": 316.41,
+      "bpm": 66,
+      "meter": "4/4",
+      "mode": "major",
+      "notes": 1057,
+      "bytes": 19615,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 68,
+          "instrument": "Oboe melody"
+        },
+        {
+          "channel": 3,
+          "program": 40,
+          "instrument": "Violin counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "e89fe3c374c1acfc15b1507a0ee78aece9261776b72def85ff6ee3d43b9a3340"
+    },
+    {
+      "id": "mycoria",
+      "title": "The Forest Breathes in Spores",
+      "file": "mycoria.mid",
+      "kind": "explore",
+      "region": "mycoria",
+      "seconds": 223.52,
+      "bpm": 70,
+      "meter": "6/8",
+      "mode": "dorian",
+      "notes": 1090,
+      "bytes": 19741,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 73,
+          "instrument": "Flute melody"
+        },
+        {
+          "channel": 3,
+          "program": 71,
+          "instrument": "Clarinet counterline"
+        },
+        {
+          "channel": 4,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "4c5be1ab293966e4541395cc6ace182bff11b6c5f8c5b8e0a7ffb70c1cfb2013"
+    },
+    {
+      "id": "gloamweald",
+      "title": "The Lantern Boughs",
+      "file": "gloamweald.mid",
+      "kind": "explore",
+      "region": "gloamweald",
+      "seconds": 248.0,
+      "bpm": 63,
+      "meter": "3/4",
+      "mode": "minor",
+      "notes": 771,
+      "bytes": 16974,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 69,
+          "instrument": "English horn melody"
+        },
+        {
+          "channel": 3,
+          "program": 41,
+          "instrument": "Viola counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "f7a882360bf50f348f576c46098641dd11d89322fac91284ee1c39eff50f0727"
+    },
+    {
+      "id": "rustlands",
+      "title": "Wind Across the Ochre Plains",
+      "file": "rustlands.mid",
+      "kind": "explore",
+      "region": "rustlands",
+      "seconds": 346.35,
+      "bpm": 75,
+      "meter": "5/4",
+      "mode": "mixolydian",
+      "notes": 986,
+      "bytes": 19169,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "String ensemble"
+        },
+        {
+          "channel": 2,
+          "program": 70,
+          "instrument": "Bassoon melody"
+        },
+        {
+          "channel": 3,
+          "program": 75,
+          "instrument": "Pan flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 24,
+          "instrument": "Nylon guitar"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "4793c41c4230557a35e5329551601529908bd18c1fa73d6a63cfaba3fcaaa4d7"
+    },
+    {
+      "id": "ironspine",
+      "title": "The Pass of Seven Cairns",
+      "file": "ironspine.mid",
+      "kind": "explore",
+      "region": "ironspine",
+      "seconds": 336.42,
+      "bpm": 62,
+      "meter": "4/4",
+      "mode": "dorian",
+      "notes": 1069,
+      "bytes": 19745,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 60,
+          "instrument": "French horn melody"
+        },
+        {
+          "channel": 3,
+          "program": 42,
+          "instrument": "Cello counterline"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 40,
+          "instrument": "Violin swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "0800a1176cd3391d17a7307fa913a63dd84613b931a1b7810f2f6a2420133e42"
+    },
+    {
+      "id": "saurath",
+      "title": "Sunlight Through the Bronze Canopy",
+      "file": "saurath.mid",
+      "kind": "explore",
+      "region": "saurath",
+      "seconds": 204.29,
+      "bpm": 77,
+      "meter": "6/8",
+      "mode": "phrygian",
+      "notes": 1063,
+      "bytes": 19503,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 69,
+          "instrument": "English horn melody"
+        },
+        {
+          "channel": 3,
+          "program": 75,
+          "instrument": "Pan flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 15,
+          "instrument": "Dulcimer"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "3855ead81381dbfd3a954794f0720c753ab5206d9312c3c38af4cd4722491558"
+    },
+    {
+      "id": "amber-hives",
+      "title": "The Amber Gardens",
+      "file": "amber-hives.mid",
+      "kind": "explore",
+      "region": "amber",
+      "seconds": 222.26,
+      "bpm": 71,
+      "meter": "3/4",
+      "mode": "lydian",
+      "notes": 1057,
+      "bytes": 19415,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "String ensemble"
+        },
+        {
+          "channel": 2,
+          "program": 73,
+          "instrument": "Flute melody"
+        },
+        {
+          "channel": 3,
+          "program": 8,
+          "instrument": "Celesta counterline"
+        },
+        {
+          "channel": 4,
+          "program": 108,
+          "instrument": "Kalimba"
+        },
+        {
+          "channel": 5,
+          "program": 41,
+          "instrument": "Viola swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "21c603f289b284af03a91d9aacda32bdfc740670547f1859f310bb28c1f05fc7"
+    },
+    {
+      "id": "sepulchral",
+      "title": "The Quiet Procession",
+      "file": "sepulchral.mid",
+      "kind": "explore",
+      "region": "sepulchral",
+      "seconds": 356.49,
+      "bpm": 59,
+      "meter": "4/4",
+      "mode": "minor",
+      "notes": 702,
+      "bytes": 16511,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 42,
+          "instrument": "Cello melody"
+        },
+        {
+          "channel": 3,
+          "program": 69,
+          "instrument": "English horn counterline"
+        },
+        {
+          "channel": 4,
+          "program": 14,
+          "instrument": "Tubular bells"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "816eb95a860e173f4912efd64eb1035af459256817f4b52770b2d6834a1de15e"
+    },
+    {
+      "id": "pale-crown",
+      "title": "Beyond the Pale Crown",
+      "file": "pale-crown.mid",
+      "kind": "explore",
+      "region": "pale",
+      "seconds": 263.35,
+      "bpm": 60,
+      "meter": "3/4",
+      "mode": "major",
+      "notes": 754,
+      "bytes": 16840,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 73,
+          "instrument": "Flute melody"
+        },
+        {
+          "channel": 3,
+          "program": 40,
+          "instrument": "Violin counterline"
+        },
+        {
+          "channel": 4,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "edd8146ce197324d3f10fbbcd75766e0cf608650f017904e53b704e14830633f"
+    },
+    {
+      "id": "thousand-isles",
+      "title": "Sails at the Edge of the Sea",
+      "file": "thousand-isles.mid",
+      "kind": "explore",
+      "region": "isles",
+      "seconds": 207.46,
+      "bpm": 76,
+      "meter": "6/8",
+      "mode": "major",
+      "notes": 1063,
+      "bytes": 19490,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "String ensemble"
+        },
+        {
+          "channel": 2,
+          "program": 74,
+          "instrument": "Recorder melody"
+        },
+        {
+          "channel": 3,
+          "program": 73,
+          "instrument": "Flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "87d34b3165cb6d43e9c21d4214e27cd720a4d44f9d479972e2983456a48f5ae9"
+    },
+    {
+      "id": "violet-crucible",
+      "title": "Glass Dreams of the Crucible",
+      "file": "violet-crucible.mid",
+      "kind": "explore",
+      "region": "violet",
+      "seconds": 378.48,
+      "bpm": 69,
+      "meter": "5/4",
+      "mode": "dorian",
+      "notes": 775,
+      "bytes": 17413,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 92,
+          "instrument": "Bowed glass"
+        },
+        {
+          "channel": 2,
+          "program": 8,
+          "instrument": "Celesta melody"
+        },
+        {
+          "channel": 3,
+          "program": 71,
+          "instrument": "Clarinet counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "3e3afebb2145491da3f11c644d33e9eb106734b7ebd6110af013826f4cb65d2c"
+    },
+    {
+      "id": "aether",
+      "title": "Clouds Beneath Our Feet",
+      "file": "aether.mid",
+      "kind": "explore",
+      "region": "aether",
+      "seconds": 325.76,
+      "bpm": 64,
+      "meter": "4/4",
+      "mode": "lydian",
+      "notes": 1076,
+      "bytes": 19830,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 40,
+          "instrument": "Violin melody"
+        },
+        {
+          "channel": 3,
+          "program": 73,
+          "instrument": "Flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "441947cc40d06a2a5a1ee2c6a72287f49f165cf51e78d631ce598b65a877160d"
+    },
+    {
+      "id": "the-long-road",
+      "title": "The Road Between Names",
+      "file": "the-long-road.mid",
+      "kind": "explore",
+      "region": "any",
+      "seconds": 320.03,
+      "bpm": 65,
+      "meter": "4/4",
+      "mode": "major",
+      "notes": 1054,
+      "bytes": 19585,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 40,
+          "instrument": "Violin melody"
+        },
+        {
+          "channel": 3,
+          "program": 68,
+          "instrument": "Oboe counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "cc5c511d22b8444d393f032cb6c7805f62ba40f1f8f40117c911c6681eb30152"
+    },
+    {
+      "id": "silver-reeds",
+      "title": "Where the Silver Reeds Grow",
+      "file": "silver-reeds.mid",
+      "kind": "explore",
+      "region": "any",
+      "seconds": 211.15,
+      "bpm": 74,
+      "meter": "6/8",
+      "mode": "dorian",
+      "notes": 1059,
+      "bytes": 19444,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 73,
+          "instrument": "Flute melody"
+        },
+        {
+          "channel": 3,
+          "program": 74,
+          "instrument": "Recorder counterline"
+        },
+        {
+          "channel": 4,
+          "program": 24,
+          "instrument": "Nylon guitar"
+        },
+        {
+          "channel": 5,
+          "program": 41,
+          "instrument": "Viola swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "f6e14ca06c92852209ce08e2f206b472437685d10ed543965157e534f9fc2380"
+    },
+    {
+      "id": "hearth",
+      "title": "A Hearth at the End of the Road",
+      "file": "hearth.mid",
+      "kind": "town",
+      "region": "any",
+      "seconds": 211.52,
+      "bpm": 74,
+      "meter": "3/4",
+      "mode": "major",
+      "notes": 905,
+      "bytes": 18134,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "String ensemble"
+        },
+        {
+          "channel": 2,
+          "program": 74,
+          "instrument": "Recorder melody"
+        },
+        {
+          "channel": 3,
+          "program": 68,
+          "instrument": "Oboe counterline"
+        },
+        {
+          "channel": 4,
+          "program": 24,
+          "instrument": "Nylon guitar"
+        },
+        {
+          "channel": 5,
+          "program": 42,
+          "instrument": "Cello swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "311868a91bd487da240e6eb962f8e5db2b4692b7725a8ef171ea1be5ae43de16"
+    },
+    {
+      "id": "market",
+      "title": "The Lantern Market",
+      "file": "market.mid",
+      "kind": "town",
+      "region": "any",
+      "seconds": 182.6,
+      "bpm": 86,
+      "meter": "6/8",
+      "mode": "mixolydian",
+      "notes": 904,
+      "bytes": 18126,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "String ensemble"
+        },
+        {
+          "channel": 2,
+          "program": 71,
+          "instrument": "Clarinet melody"
+        },
+        {
+          "channel": 3,
+          "program": 74,
+          "instrument": "Recorder counterline"
+        },
+        {
+          "channel": 4,
+          "program": 15,
+          "instrument": "Dulcimer"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "4a061775b634a84de1b6be9ebd447dcc4db3c8e262e35262d442a53f7bcf9a09"
+    },
+    {
+      "id": "vesper",
+      "title": "Vesper’s Lamp and the Last Page",
+      "file": "vesper.mid",
+      "kind": "town",
+      "region": "any",
+      "seconds": 343.76,
+      "bpm": 61,
+      "meter": "4/4",
+      "mode": "minor",
+      "notes": 756,
+      "bytes": 17014,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 41,
+          "instrument": "Viola melody"
+        },
+        {
+          "channel": 3,
+          "program": 73,
+          "instrument": "Flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "8764a428b4999f8cfb30f735bb01d13a8580de46878d7de2742fe190df042358"
+    },
+    {
+      "id": "starlight",
+      "title": "The Sleepless Stars",
+      "file": "starlight.mid",
+      "kind": "night",
+      "region": "any",
+      "seconds": 362.44,
+      "bpm": 58,
+      "meter": "4/4",
+      "mode": "dorian",
+      "notes": 727,
+      "bytes": 16763,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 94,
+          "instrument": "Halo pad"
+        },
+        {
+          "channel": 2,
+          "program": 73,
+          "instrument": "Flute melody"
+        },
+        {
+          "channel": 3,
+          "program": 8,
+          "instrument": "Celesta counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "483401ec851ccd4838e64e768fb6fc176e813d8bfc37cc8c102bedb1a7d7c0c3"
+    },
+    {
+      "id": "blue-moon",
+      "title": "Beneath a Waning Moon",
+      "file": "blue-moon.mid",
+      "kind": "night",
+      "region": "any",
+      "seconds": 246.99,
+      "bpm": 64,
+      "meter": "3/4",
+      "mode": "minor",
+      "notes": 722,
+      "bytes": 16550,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 69,
+          "instrument": "English horn melody"
+        },
+        {
+          "channel": 3,
+          "program": 42,
+          "instrument": "Cello counterline"
+        },
+        {
+          "channel": 4,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "ec811ed8bae704d0b01bd79ace15c797141a6671253abc2fa059c608a683fbe6"
+    },
+    {
+      "id": "rain",
+      "title": "Rain on the Pilgrim Stones",
+      "file": "rain.mid",
+      "kind": "explore",
+      "region": "any",
+      "seconds": 300.1,
+      "bpm": 70,
+      "meter": "4/4",
+      "mode": "major",
+      "notes": 1082,
+      "bytes": 19857,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 68,
+          "instrument": "Oboe melody"
+        },
+        {
+          "channel": 3,
+          "program": 71,
+          "instrument": "Clarinet counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 40,
+          "instrument": "Violin swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "15958cbd505cf49fb5be6ecd0bad51caaaca2f2a1bad2891a34f27f290119655"
+    },
+    {
+      "id": "vaults",
+      "title": "Vaults Below the Known World",
+      "file": "vaults.mid",
+      "kind": "dungeon",
+      "region": "any",
+      "seconds": 367.52,
+      "bpm": 57,
+      "meter": "4/4",
+      "mode": "phrygian",
+      "notes": 706,
+      "bytes": 16548,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 42,
+          "instrument": "Cello melody"
+        },
+        {
+          "channel": 3,
+          "program": 70,
+          "instrument": "Bassoon counterline"
+        },
+        {
+          "channel": 4,
+          "program": 14,
+          "instrument": "Tubular bells"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "f856468c0192b5f49d147c62d480854d5fab4d9702b2573129117cdbdb3275a7"
+    },
+    {
+      "id": "candle",
+      "title": "The Last Candle",
+      "file": "candle.mid",
+      "kind": "dungeon",
+      "region": "any",
+      "seconds": 257.19,
+      "bpm": 61,
+      "meter": "3/4",
+      "mode": "minor",
+      "notes": 702,
+      "bytes": 16349,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 41,
+          "instrument": "Viola melody"
+        },
+        {
+          "channel": 3,
+          "program": 69,
+          "instrument": "English horn counterline"
+        },
+        {
+          "channel": 4,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "05793a2a4b5a63412fce8226895b370ef1e1b7521d86e8a2f68dee290e012888"
+    },
+    {
+      "id": "subterrane",
+      "title": "The River Under Stone",
+      "file": "subterrane.mid",
+      "kind": "dungeon",
+      "region": "any",
+      "seconds": 237.03,
+      "bpm": 66,
+      "meter": "6/8",
+      "mode": "dorian",
+      "notes": 1055,
+      "bytes": 19448,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 92,
+          "instrument": "Bowed glass"
+        },
+        {
+          "channel": 2,
+          "program": 70,
+          "instrument": "Bassoon melody"
+        },
+        {
+          "channel": 3,
+          "program": 75,
+          "instrument": "Pan flute counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 42,
+          "instrument": "Cello swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "434086b5e21e12cb4b680fef045434d8179ef1feb7da769ad08c64237e13282c"
+    },
+    {
+      "id": "title",
+      "title": "The Roads of the Malicite Empire",
+      "file": "title.mid",
+      "kind": "title",
+      "region": "any",
+      "seconds": 259.98,
+      "bpm": 62,
+      "meter": "4/4",
+      "mode": "major",
+      "notes": 833,
+      "bytes": 15364,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low cello"
+        },
+        {
+          "channel": 1,
+          "program": 49,
+          "instrument": "Slow strings"
+        },
+        {
+          "channel": 2,
+          "program": 60,
+          "instrument": "French horn melody"
+        },
+        {
+          "channel": 3,
+          "program": 40,
+          "instrument": "Violin counterline"
+        },
+        {
+          "channel": 4,
+          "program": 46,
+          "instrument": "Harp"
+        },
+        {
+          "channel": 5,
+          "program": 52,
+          "instrument": "Choir swells"
+        },
+        {
+          "channel": 6,
+          "program": 41,
+          "instrument": "Viola desk"
+        },
+        {
+          "channel": 7,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 8,
+          "program": 47,
+          "instrument": "Timpani / distant pulse"
+        }
+      ],
+      "sha256": "488375caa6f5146d37c2270591d9492511f595efcadaf36d3e9cb630ceaa8cea"
+    },
+    {
+      "id": "iron-and-ember",
+      "title": "Iron and Ember",
+      "file": "iron-and-ember.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 94.9,
+      "bpm": 128,
+      "meter": "4/4",
+      "mode": "minor",
+      "notes": 1154,
+      "bytes": 16050,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 3,
+          "program": 40,
+          "instrument": "Violin"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "3604ebf8f7ee9800b6f267a54d31d8cdbdfbf6a2108c1b1e07657fc163948f27"
+    },
+    {
+      "id": "gates-broken",
+      "title": "When the Gates Break",
+      "file": "gates-broken.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 102.56,
+      "bpm": 118,
+      "meter": "4/4",
+      "mode": "harmonic",
+      "notes": 1152,
+      "bytes": 16033,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 44,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 3,
+          "program": 42,
+          "instrument": "Cello"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "c434d5f2801d9f69dc3d7192eea2cbd44eef00e0ce8a1f050e112560b1f18b1e"
+    },
+    {
+      "id": "wolves",
+      "title": "Wolves at the Treeline",
+      "file": "wolves.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 63.93,
+      "bpm": 142,
+      "meter": "6/8",
+      "mode": "dorian",
+      "notes": 1016,
+      "bytes": 14579,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 68,
+          "instrument": "Oboe"
+        },
+        {
+          "channel": 3,
+          "program": 41,
+          "instrument": "Viola"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "fbf08eca09ae189e90cb3133fdb4eec8a9892003129351b8659d6a055abd06a6"
+    },
+    {
+      "id": "tomb-guard",
+      "title": "The Unwaking Guard",
+      "file": "tomb-guard.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 134.2,
+      "bpm": 112,
+      "meter": "5/4",
+      "mode": "phrygian",
+      "notes": 1297,
+      "bytes": 17581,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 44,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 70,
+          "instrument": "Bassoon"
+        },
+        {
+          "channel": 3,
+          "program": 42,
+          "instrument": "Cello"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "04cdaf3a6af19b7edb285f58fa750ee3950ae4dc976325b3e0c36302c5420239"
+    },
+    {
+      "id": "storm",
+      "title": "A Storm of Blades",
+      "file": "storm.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 87.38,
+      "bpm": 138,
+      "meter": "4/4",
+      "mode": "harmonic",
+      "notes": 1158,
+      "bytes": 16107,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 40,
+          "instrument": "Violin"
+        },
+        {
+          "channel": 3,
+          "program": 56,
+          "instrument": "Trumpet"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "6c7ca96e68e49363c1921c0fe19029d51b4c25fecd995f79a3057139db3f3b75"
+    },
+    {
+      "id": "ashes",
+      "title": "Ashes and Arrowheads",
+      "file": "ashes.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 86.84,
+      "bpm": 122,
+      "meter": "7/8",
+      "mode": "minor",
+      "notes": 969,
+      "bytes": 14386,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 44,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 3,
+          "program": 69,
+          "instrument": "English horn"
+        },
+        {
+          "channel": 4,
+          "program": 15,
+          "instrument": "Dulcimer"
+        },
+        {
+          "channel": 5,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "d6054e72f3a5f954434c32135f37c675bd7c2976e393df58035ea9135d44c86b"
+    },
+    {
+      "id": "war-wheels",
+      "title": "The War Wheels Turn",
+      "file": "war-wheels.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 104.61,
+      "bpm": 116,
+      "meter": "4/4",
+      "mode": "dorian",
+      "notes": 1152,
+      "bytes": 16041,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 3,
+          "program": 70,
+          "instrument": "Bassoon"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "6daf0864158077b6f5b174fe2b2e6d457a3a5a7b2ef993f98b82c41cf871aa87"
+    },
+    {
+      "id": "scourge",
+      "title": "The Violet Scourge",
+      "file": "scourge.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 96.63,
+      "bpm": 126,
+      "meter": "4/4",
+      "mode": "phrygian",
+      "notes": 1154,
+      "bytes": 16033,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 44,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 68,
+          "instrument": "Oboe"
+        },
+        {
+          "channel": 3,
+          "program": 40,
+          "instrument": "Violin"
+        },
+        {
+          "channel": 4,
+          "program": 8,
+          "instrument": "Celesta"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "2c0e8264c861a90ee49933ca1ff4914be23d513ea5dec27f418f0939381d1566"
+    },
+    {
+      "id": "charge",
+      "title": "Carry the Banner Forward",
+      "file": "charge.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 69.54,
+      "bpm": 132,
+      "meter": "6/8",
+      "mode": "mixolydian",
+      "notes": 1016,
+      "bytes": 14579,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 48,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 56,
+          "instrument": "Trumpet"
+        },
+        {
+          "channel": 3,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "1949a7bb8aecdaedb4ab6797956a984953ef50c9c7b0a194c08eaeb179c82059"
+    },
+    {
+      "id": "dark-descent",
+      "title": "No Quarter in the Deep",
+      "file": "dark-descent.mid",
+      "kind": "combat",
+      "region": "any",
+      "seconds": 111.87,
+      "bpm": 109,
+      "meter": "4/4",
+      "mode": "harmonic",
+      "notes": 1154,
+      "bytes": 16047,
+      "programs": [
+        {
+          "channel": 0,
+          "program": 42,
+          "instrument": "Low strings"
+        },
+        {
+          "channel": 1,
+          "program": 44,
+          "instrument": "Rhythmic strings"
+        },
+        {
+          "channel": 2,
+          "program": 42,
+          "instrument": "Cello"
+        },
+        {
+          "channel": 3,
+          "program": 57,
+          "instrument": "Trombone"
+        },
+        {
+          "channel": 4,
+          "program": 45,
+          "instrument": "Pizzicato strings"
+        },
+        {
+          "channel": 5,
+          "program": 60,
+          "instrument": "French horn"
+        },
+        {
+          "channel": 6,
+          "program": 48,
+          "instrument": "High strings"
+        },
+        {
+          "channel": 7,
+          "program": 47,
+          "instrument": "Timpani"
+        },
+        {
+          "channel": 9,
+          "program": 48,
+          "instrument": "Orchestral percussion"
+        }
+      ],
+      "sha256": "c793641fbd45f426618c1465b381aa814ed196dd1b245972baf5d673a75f1b00"
+    }
+  ]
+}

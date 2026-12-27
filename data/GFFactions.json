@@ -1,0 +1,3162 @@
+[
+ {
+  "id": "academy",
+  "name": "Witches' Academy",
+  "skills": [
+   "Destruction",
+   "Restoration",
+   "Alteration",
+   "Mysticism",
+   "Conjuration",
+   "Enchanting",
+   "Illusion"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Witches' Academy"
+  ],
+  "ranks": [
+   "Novice",
+   "Apprentice",
+   "Evoker",
+   "Adept",
+   "Spellwright",
+   "Magister",
+   "Witch",
+   "High Witch",
+   "Archwitch",
+   "Archmagister"
+  ],
+  "regions": [],
+  "relations": {},
+  "chapterBatch": 2,
+  "serviceRanks": {
+   "training": 0,
+   "barter": 0,
+   "spellmaking": 2,
+   "enchanting": 3
+  }
+ },
+ {
+  "id": "arms",
+  "name": "Imperial Arms Company",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Axe",
+   "Blunt Weapon",
+   "Archery"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Imperial Arms Company"
+  ],
+  "ranks": [
+   "Recruit",
+   "Footman",
+   "Sellsword",
+   "Veteran",
+   "Sergeant",
+   "Lieutenant",
+   "Captain",
+   "Commander",
+   "Marshal",
+   "Grand Marshal"
+  ],
+  "regions": [],
+  "relations": {
+   "unseen": -20
+  },
+  "chapterBatch": 2,
+  "serviceRanks": {
+   "training": 0,
+   "barter": 0,
+   "repair": 0,
+   "lodging": 1
+  }
+ },
+ {
+  "id": "unseen",
+  "name": "Guild of the Unseen Hand",
+  "skills": [
+   "Sneaking",
+   "Security",
+   "Streetwise",
+   "Mercantile"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Guild of the Unseen Hand"
+  ],
+  "ranks": [
+   "Runner",
+   "Cutpurse",
+   "Prowler",
+   "Shadow",
+   "Smuggler",
+   "Broker",
+   "Hand",
+   "Underboss",
+   "Master Hand",
+   "Unseen Master"
+  ],
+  "regions": [],
+  "relations": {
+   "legion": -40,
+   "arms": -20,
+   "rootmarket-syndicate": -75
+  },
+  "initiation": true,
+  "chapterBatch": 2,
+  "serviceRanks": {
+   "training": 0,
+   "barter": 0,
+   "fence": 1
+  }
+ },
+ {
+  "id": "legion",
+  "name": "Malicite Legion",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Archery"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {
+   "unseen": -40,
+   "provincial-banner": -75
+  },
+  "exclusive": "military"
+ },
+ {
+  "id": "communion",
+  "name": "Imperial Communion",
+  "skills": [
+   "Restoration",
+   "Etiquette",
+   "Mysticism"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "secret",
+  "name": "Crown's Secret Service",
+  "skills": [
+   "Sneaking",
+   "Etiquette",
+   "Blades"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "initiation": true
+ },
+ {
+  "id": "veiled",
+  "name": "Veiled Covenant",
+  "skills": [
+   "Sneaking",
+   "Short Blade",
+   "Security",
+   "Illusion"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Veiled Covenant"
+  ],
+  "ranks": [
+   "Petitioner",
+   "Listener",
+   "Whisper",
+   "Shade",
+   "Veil",
+   "Nightblade",
+   "Silent Hand",
+   "Votary",
+   "Keeper",
+   "Voice of the Veil"
+  ],
+  "regions": [],
+  "relations": {
+   "writbound": -80
+  },
+  "initiation": true,
+  "chapterBatch": 2,
+  "serviceRanks": {
+   "training": 0,
+   "barter": 0,
+   "lodging": 1
+  }
+ },
+ {
+  "id": "writbound",
+  "name": "Writbound Tribunal",
+  "skills": [
+   "Sneaking",
+   "Blades",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {
+   "veiled": -80
+  },
+  "initiation": true
+ },
+ {
+  "id": "letters",
+  "name": "College of Letters",
+  "skills": [
+   "Mysticism",
+   "Etiquette",
+   "Perception",
+   "Enchanting"
+  ],
+  "enabled": true,
+  "aliases": [
+   "College of Letters"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "apothecaries",
+  "name": "Apothecaries Guild",
+  "skills": [
+   "Restoration",
+   "Scavenging",
+   "Mercantile"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Apothecaries Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "coopers",
+  "name": "Coopers Guild",
+  "skills": [
+   "Axe",
+   "Athletics",
+   "Mercantile"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Coopers Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "merchants",
+  "name": "Merchants Guild",
+  "skills": [
+   "Mercantile",
+   "Etiquette",
+   "Streetwise"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Merchants Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "smiths",
+  "name": "Smiths Guild",
+  "skills": [
+   "Blades",
+   "Blunt Weapon",
+   "Mercantile"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Smiths Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "weavers",
+  "name": "Weavers Guild",
+  "skills": [
+   "Mercantile",
+   "Etiquette",
+   "Scavenging"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Weavers Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "innkeepers",
+  "name": "Innkeepers Guild",
+  "skills": [
+   "Etiquette",
+   "Mercantile",
+   "First Aid"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Innkeepers Guild"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "imperial-post",
+  "name": "Imperial Post",
+  "skills": [
+   "Athletics",
+   "Streetwise",
+   "Perception"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Imperial Post"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "chancery",
+  "name": "Imperial Chancery",
+  "skills": [
+   "Etiquette",
+   "Mercantile",
+   "Perception"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Imperial Chancery"
+  ],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "dawn",
+  "name": "Dawn Chapter",
+  "skills": [
+   "Restoration",
+   "Blades",
+   "First Aid"
+  ],
+  "enabled": true,
+  "aliases": [
+   "Dawn Chapter"
+  ],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "vellorin",
+  "name": "Crowncap House Vellorin",
+  "skills": [
+   "Etiquette",
+   "Mysticism",
+   "Blades"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {
+   "thornmantle": -35,
+   "sporeglass": -35
+  },
+  "exclusive": "great-house"
+ },
+ {
+  "id": "thornmantle",
+  "name": "Crowncap House Thornmantle",
+  "skills": [
+   "Etiquette",
+   "Mysticism",
+   "Blades"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {
+   "vellorin": -35,
+   "sporeglass": -35
+  },
+  "exclusive": "great-house"
+ },
+ {
+  "id": "sporeglass",
+  "name": "Crowncap House Sporeglass",
+  "skills": [
+   "Etiquette",
+   "Mysticism",
+   "Blades"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {
+   "vellorin": -35,
+   "thornmantle": -35
+  },
+  "exclusive": "great-house"
+ },
+ {
+  "id": "knights-of-the-imperial-kestrel",
+  "name": "Knights of the Imperial Kestrel",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Malidor Heartlands"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "knights-of-the-ember-wheel",
+  "name": "Knights of the Ember Wheel",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Rustlands"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "order-of-the-high-pinion",
+  "name": "Order of the High Pinion",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Aether Principalities"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "order-of-the-silver-owl",
+  "name": "Order of the Silver Owl",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Gloamweald"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "knights-of-the-crowncap",
+  "name": "Knights of the Crowncap",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "knights-of-the-forged-wheel",
+  "name": "Knights of the Forged Wheel",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Ironspine Dominion"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "order-of-the-sun-lantern",
+  "name": "Order of the Sun Lantern",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Saurath"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "knights-of-the-last-vigil",
+  "name": "Knights of the Last Vigil",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Sepulchral Marches"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "order-of-the-golden-carapace",
+  "name": "Order of the Golden Carapace",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Amber Hives"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "host-of-the-frost-horn",
+  "name": "Host of the Frost Horn",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "knights-of-the-tide-compass",
+  "name": "Knights of the Tide Compass",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "order-of-the-prism-lance",
+  "name": "Order of the Prism Lance",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Violet Crucible"
+  ],
+  "relations": {},
+  "exclusive": "knight-order"
+ },
+ {
+  "id": "sable-lexicon",
+  "name": "Sable Lexicon",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "chalcedon-line",
+  "name": "Chalcedon Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "twin-tempest-line",
+  "name": "Twin Tempest Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "stillfang-line",
+  "name": "Stillfang Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "veilwraith-line",
+  "name": "Veilwraith Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "wayfarer-revenants",
+  "name": "Wayfarer Revenants",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "cinderfrost-line",
+  "name": "Cinderfrost Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "mercy-of-night",
+  "name": "Mercy of Night",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "swiftvein-line",
+  "name": "Swiftvein Line",
+  "skills": [
+   "Mysticism",
+   "Sneaking",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "bloodline",
+  "initiation": true
+ },
+ {
+  "id": "grand-arena",
+  "name": "Grand Arena",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Malidor Heartlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "college-of-songs-and-stories",
+  "name": "College of Songs and Stories",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Malidor Heartlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "tablemasters",
+  "name": "Tablemasters",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Malidor Heartlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "hawthorn-table",
+  "name": "Hawthorn Table",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Malidor Heartlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "keepers-of-the-living-crown",
+  "name": "Keepers of the Living Crown",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "rootwanderers",
+  "name": "Rootwanderers",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "rootmarket-syndicate",
+  "name": "Rootmarket Syndicate",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {
+   "unseen": -75
+  }
+ },
+ {
+  "id": "hollow-crown",
+  "name": "Hollow Crown",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "nocturne-collegium",
+  "name": "Nocturne Collegium",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Mycoria"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "briarwardens",
+  "name": "Briarwardens",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Gloamweald"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "thornroot-resistance",
+  "name": "Thornroot Resistance",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Gloamweald"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "corvid-court",
+  "name": "Corvid Court",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Gloamweald"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "moss-moon-coven",
+  "name": "Moss Moon Coven",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Gloamweald"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "ash-buriers",
+  "name": "Ash-Buriers",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Rustlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "iron-contract-company",
+  "name": "Iron Contract Company",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Rustlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "red-salt-coven",
+  "name": "Red Salt Coven",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Rustlands"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "forge-masters-of-anvilgate",
+  "name": "Forge Masters of Anvilgate",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Ironspine Dominion"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "deep-surveyors",
+  "name": "Deep Surveyors",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Ironspine Dominion"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "imperial-war-magic-college-branch",
+  "name": "Imperial War-Magic College branch",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Ironspine Dominion"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "white-reed-riders",
+  "name": "White Reed Riders",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Saurath"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "house-reed-law",
+  "name": "House Reed-Law",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Saurath"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "jungle-drake-watch",
+  "name": "Jungle Drake Watch",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Saurath"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "delta-wardens",
+  "name": "Delta Wardens",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Saurath"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "amber-herders",
+  "name": "Amber-Herders",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Amber Hives"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "house-goldhusk",
+  "name": "House Goldhusk",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Amber Hives"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "hive-keepers",
+  "name": "Hive Keepers",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Amber Hives"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "deep-veil-kin",
+  "name": "Deep-Veil Kin",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Amber Hives"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "quiet-dead-collegium",
+  "name": "Quiet Dead Collegium",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Sepulchral Marches"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "house-duskward",
+  "name": "House Duskward",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Sepulchral Marches"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "sunward-bastion",
+  "name": "Sunward Bastion",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Sepulchral Marches"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "nightwatch-society",
+  "name": "Nightwatch Society",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Sepulchral Marches"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "hearthbound-fellowship",
+  "name": "Hearthbound Fellowship",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "moon-bound-circle",
+  "name": "Moon-Bound Circle",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "northmoon-pack",
+  "name": "Northmoon Pack",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "hearth-kin",
+  "name": "Hearth-Kin",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "frost-horn-hall",
+  "name": "Frost Horn Hall",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "tundra-sprites-lodge",
+  "name": "Tundra Sprites' Lodge",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "stonefang-kin",
+  "name": "Stonefang Kin",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Pale Crown"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "imperial-charter-company",
+  "name": "Imperial Charter Company",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "free-sail-league",
+  "name": "Free Sail League",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "salt-rats",
+  "name": "Salt Rats",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "pearl-divers-guild",
+  "name": "Pearl Divers' Guild",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "drowned-moon",
+  "name": "Drowned Moon",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Thousand Isles"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "glassspire-college",
+  "name": "Glassspire College",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Violet Crucible"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "court-of-mirrors",
+  "name": "Court of Mirrors",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Violet Crucible"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "cauldron-circle",
+  "name": "Cauldron Circle",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Violet Crucible"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "dragonward-wing",
+  "name": "Dragonward Wing",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Violet Crucible"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "order-of-the-folded-hour",
+  "name": "Order of the Folded Hour",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Aether Principalities"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "still-sky-monastery",
+  "name": "Still Sky monastery",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Aether Principalities"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "celestial-surveyors",
+  "name": "Celestial Surveyors",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Aether Principalities"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "aerie-intelligence-office",
+  "name": "Aerie Intelligence Office",
+  "skills": [
+   "Etiquette",
+   "Perception",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [
+   "Aether Principalities"
+  ],
+  "relations": {}
+ },
+ {
+  "id": "turning-hour",
+  "name": "Chantry of the Turning Hour",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "last-door",
+  "name": "Order of the Last Door",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "rose-window",
+  "name": "House of the Rose Window",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "measured-word",
+  "name": "Temple of the Measured Word",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "wandering-wind",
+  "name": "Shrine of the Wandering Wind",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "open-hand",
+  "name": "Order of the Open Hand",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "honest-measure",
+  "name": "Temple of the Honest Measure",
+  "skills": [
+   "Restoration",
+   "Mysticism",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Petitioner",
+   "Acolyte",
+   "Novice",
+   "Lay Brother",
+   "Reader",
+   "Curate",
+   "Priest",
+   "Prelate",
+   "High Priest",
+   "Hierophant"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple"
+ },
+ {
+  "id": "uncrowned",
+  "name": "The Uncrowned Court",
+  "skills": [
+   "Mysticism",
+   "Illusion",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "initiation": true
+ },
+ {
+  "id": "open-road",
+  "name": "Open Road Fellowship",
+  "skills": [
+   "Athletics",
+   "Security",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "soldiers-oath",
+  "name": "Soldiers' Oath Society",
+  "skills": [
+   "Blades",
+   "Etiquette",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "parent": "legion",
+  "parentRank": 4,
+  "initiation": true
+ },
+ {
+  "id": "provincial-banner",
+  "name": "Provincial Free Banner",
+  "skills": [
+   "Blades",
+   "Athletics",
+   "Archery"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {
+   "legion": -75
+  },
+  "exclusive": "military"
+ },
+ {
+  "id": "veiled-gate",
+  "name": "Keepers of the Veiled Gate",
+  "skills": [
+   "Sneaking",
+   "Security",
+   "Illusion"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "parent": "unseen",
+  "parentRank": 4,
+  "initiation": true
+ },
+ {
+  "id": "remnant-crown",
+  "name": "Remnant of the Living Crown",
+  "skills": [
+   "Mysticism",
+   "Restoration",
+   "Etiquette"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "temple",
+  "initiation": true
+ },
+ {
+  "id": "aerie-concord",
+  "name": "Aerie Concord",
+  "skills": [
+   "Etiquette",
+   "Mysticism",
+   "Mercantile"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "alliance"
+ },
+ {
+  "id": "forge-tide",
+  "name": "Forge and Tide Compact",
+  "skills": [
+   "Mercantile",
+   "Blades",
+   "Athletics"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "alliance"
+ },
+ {
+  "id": "frontier-mutual",
+  "name": "Frontier Mutual Defense Pact",
+  "skills": [
+   "Athletics",
+   "Blades",
+   "First Aid"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "exclusive": "alliance"
+ },
+ {
+  "id": "delvers",
+  "name": "Delvers' Company",
+  "skills": [
+   "Blades",
+   "Perception",
+   "Security"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "antiquarians",
+  "name": "Antiquarian Circle",
+  "skills": [
+   "Mysticism",
+   "Perception",
+   "Scavenging"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "parent": "letters",
+  "parentRank": 4
+ },
+ {
+  "id": "quiet-dead",
+  "name": "Sepulchral Collegium of the Quiet Dead",
+  "skills": [
+   "Mysticism",
+   "Conjuration",
+   "Enchanting"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {}
+ },
+ {
+  "id": "returning-witness",
+  "name": "Recognition of the Returning Witness",
+  "skills": [
+   "Mysticism",
+   "Etiquette",
+   "Perception"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "initiation": true
+ },
+ {
+  "id": "provincial-advocate",
+  "name": "Provincial Advocate",
+  "skills": [
+   "Etiquette",
+   "Mercantile",
+   "First Aid"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "initiation": true
+ },
+ {
+  "id": "still-sky",
+  "name": "Monastery of the Still Sky",
+  "skills": [
+   "Mysticism",
+   "Alteration",
+   "Restoration"
+  ],
+  "enabled": false,
+  "aliases": [],
+  "ranks": [
+   "Initiate",
+   "Apprentice",
+   "Journeyman",
+   "Adept",
+   "Associate",
+   "Senior",
+   "Warden",
+   "Master",
+   "High Master",
+   "Grand Master"
+  ],
+  "regions": [],
+  "relations": {},
+  "initiation": true
+ }
+]
