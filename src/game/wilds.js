@@ -20,7 +20,7 @@ const Wilds=(()=>{
   85:[6,2,2,11,'249',5],97:[8,2,2.4,12,'072',6],121:[10,3,1.35,10,'073',4],
   73:[22,5,1.85,15,'001',18],109:[26,6,2.1,15,'000',24],169:[32,7,1.65,16,'003',35]
  };
- const actors=new Map(),grid=new Map(),ecActive=new Map(),ecArchive=new Map(),ecPlans=new Map(),ecAttempts=new Map();
+ const actors=new Map(),grid=new Map(),ecActive=new Map(),ecArchive=new Map(),ecPlans=new Map(),ecAttempts=new Map(),ecWait=new Map();
  let ecToken=null,ecSeed=null,ecSites=[],ecRoads=new Map(),ecRestored=false,ecCreated=0,ecRefilled=0;
  // UW15: bounded underground population, separate from authored encounters
  // and surface ecology. The serial guarantees a corpse and soul have one life.
@@ -111,7 +111,7 @@ const Wilds=(()=>{
   }}return out}
  function ecRoadDistance(q,x,z){const [ax,az,bx,bz]=q,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-ax-t*dx,z-az-t*dz)}
  function ecRoadNear(x,z){return ecRoads.get(EC.key(...EC.tile(x,z)))||[]}
- function ecClear(token,seed){for(const a of ecActive.values())ecRemove(a);ecArchive.clear();ecPlans.clear();ecAttempts.clear();ecToken=token;ecSeed=seed;ecSites=[];ecRoads=ecRoadIndex(token);ecRestored=false;ecCreated=ecRefilled=0}
+ function ecClear(token,seed){for(const a of ecActive.values())ecRemove(a);ecArchive.clear();ecPlans.clear();ecAttempts.clear();ecWait.clear();ecToken=token;ecSeed=seed;ecSites=[];ecRoads=ecRoadIndex(token);ecRestored=false;ecCreated=ecRefilled=0}
  function ecEnsure(){const E=globalThis.MaxxiaEngine,seed=E?.imperialSeed?.(),token=globalThis.iw07Network??null;if(seed==null||!iwActive()||!token){if(ecSeed!==null)ecClear(null,null);return false}if(ecToken!==token||ecSeed!==seed)ecClear(token,seed);return true}
  function ecHome(a){return [a.id,a.X,a.Y,a.Z]}
  function ecRow(a){return [a.id,a.x,a.y,a.z,a.hp,a.death,a.claimed,a.cycle,Math.max(0,a.cool-now),a.harvested]}
@@ -143,10 +143,11 @@ const Wilds=(()=>{
   if(slot.kind==='hostile'&&slot.n>=206&&slot.n<=235&&attempt%4!==3){const roads=ecRoads.get(EC.key(slot.cx,slot.cz))||[];if(roads.length){const q=roads[EC.hash(slot.id,attempt,'verge')%roads.length],dx=q[2]-q[0],dz=q[3]-q[1],len=Math.hypot(dx,dz)||1,f=EC.unit(slot.id,attempt,'verge-f'),side=EC.hash(slot.id,attempt,'side')%2?1:-1,r=9+EC.unit(slot.id,attempt,'setback')*8;x=q[0]+dx*f-dz/len*r*side;z=q[1]+dz*f+dx/len*r*side;if(Math.floor(x/EC.SIZE)!==slot.cx||Math.floor(z/EC.SIZE)!==slot.cz)[x,z]=EC.candidate(slot,attempt)}}
   const d=Math.hypot(x-feet[0],z-feet[2]);if(d<17||d>106||ecProtected(x,z,slot.kind))return null;
   const info=E.imperialInfo(x,z);if(!EC.dry(info))return null;
+  const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],margin=Math.max(.5,t.stats.radiusM+.2);if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([x-margin,info.height-4,z-margin],[x+margin,info.height+Math.max(4,t.stats.heightM+4),z+margin]))return undefined;
   const f=E.floorSurface([x,info.height+3,z],6);if(!f?.support||f.objectId||f.entityId||Math.abs(f.position[1]-info.height)>1.25)return null;
-  const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],flying=t.locomotion==='flight'||t.locomotion==='spectral';
+  const flying=t.locomotion==='flight'||t.locomotion==='spectral';
   const p=[x,f.position[1]+(t.locomotion==='spectral'?1.1:flying?2.8+EC.unit(slot.id,'altitude')*1.8:0),z],body={radius:Math.max(.12,t.stats.radiusM),height:Math.max(.25,t.stats.heightM),mode:flying?'flight':'ground'};
-  if(MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor)))||!E.navigationSegment(p,p,body)||!EC.outsideView(p,eye,yaw,(a,b)=>E.navigationRay(a,b)))return null;
+  if(MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor)))||!E.navigationSegment(p,p,body)||!EC.outsideView(p,eye,yaw,(a,b)=>(E.backgroundRay??E.navigationRay).call(E,a,b)))return null;
   for(const a of ecActive.values())if(a.hp&&Math.hypot(a.x-x,a.y-p[1],a.z-z)<a.radius+body.radius+.25)return null;
   if(AH.bodies(x,z,3).some(a=>Math.hypot(a.x-x,a.z-z)<body.radius+(a.radius??.5)))return null;
   return p
@@ -155,7 +156,7 @@ const Wilds=(()=>{
   if(!ecEnsure()||!s||s.loc!=='island')return;
   const E=MaxxiaEngine,player=E.position(),feet=player.feet,eye=player.eye,yaw=player.yaw??s.a;
   const dark=EC.night(globalThis.MaxxiaSolarClock?.time(s)??s.hours);
-  for(const a of [...ecActive.values()])if(Math.hypot(a.x-feet[0],a.z-feet[2])>142||!a.alert&&(a.ec.nocturnal&&!dark&&a.hp&&EC.outsideView([a.x,a.y,a.z],eye,yaw,(x,y)=>E.navigationRay(x,y)))){ecRemember(a);ecRemove(a)}
+  for(const a of [...ecActive.values()])if(Math.hypot(a.x-feet[0],a.z-feet[2])>142||!a.alert&&(a.ec.nocturnal&&!dark&&a.hp&&EC.outsideView([a.x,a.y,a.z],eye,yaw,(x,y)=>(E.backgroundRay??E.navigationRay).call(E,x,y)))){ecRemember(a);ecRemove(a)}
   if(E.imperialHeritage?.(feet[0],feet[2])||feet[1]<E.imperialHeight(feet[0],feet[2])-5)return;
   const nearby=(ecToken.pois?.sites||[]).filter(r=>Math.hypot(r.entry[0]-feet[0],r.entry[2]-feet[2])<220);
   ecSites=[...nearby,...(E.imperialPOIs?.(feet[0],feet[2],145)||[])];
@@ -167,7 +168,7 @@ const Wilds=(()=>{
    const slots=plan.slots;
    for(const slot of slots){
     const a=ecActive.get(slot.id),saved=ecArchive.get(slot.id),row=a?ecRow(a):saved?.row;
-    if(a?.hp||slot.nocturnal&&!dark&&(!row||row[4]>0))continue;
+    if(a?.hp||slot.nocturnal&&!dark&&(!row||row[4]>0)||(ecWait.get(slot.id)??0)>now)continue;
     const cohort=slots.filter(q=>slot.kind==='hostile'?q.kind==='hostile'&&q.nocturnal===slot.nocturnal:q.kind!=='hostile'),alive=cohort.filter(q=>{const a=ecActive.get(q.id),r=ecArchive.get(q.id)?.row;return a?a.hp>0:r?r[4]>0:true}).length;
     const refill=row&&row[4]===0&&(!slot.nocturnal||dark)&&EC.mayRefill(slot.kind,alive,cohort.length,now,row[5]);
     if(a&&!refill)continue;
@@ -176,14 +177,13 @@ const Wilds=(()=>{
    }
   }
   candidates.sort((a,b)=>(ecAttempts.get(a.slot.id)??0)-(ecAttempts.get(b.slot.id)??0)||a.d-b.d||a.slot.id.localeCompare(b.slot.id));
-  for(const c of candidates){if(jobs>=5||attempts>=20||ecActive.size>=EC.MAX_ACTIVE)break;
+  const started=performance.now();for(const c of candidates){if(jobs>=5||attempts>=8||ecActive.size>=EC.MAX_ACTIVE||attempts>0&&performance.now()-started>4)break;
    const {slot,a,saved,row,refill}=c;
    if(ecArchive.size>=EC.MAX_RECORDS&&!row)break;
    if(saved&&!a&&!refill){const q=ecRestore(ecActor(slot.id,saved.home.slice(1)),row);if(ecProtected(q.x,q.z,slot.kind)&&q.hp)continue;
-    if(ecRestored||!q.hp||EC.outsideView([q.x,q.y,q.z],eye,yaw,(x,y)=>E.navigationRay(x,y))){if(ecAdd(q)){ecArchive.delete(slot.id);jobs++}}continue}
-   if(refill&&row&&!EC.outsideView([row[1],row[2],row[3]],eye,yaw,(x,y)=>E.navigationRay(x,y)))continue;
-   const count=ecAttempts.get(slot.id)??0;if(ecAttempts.size>=512)ecAttempts.delete(ecAttempts.keys().next().value);ecAttempts.set(slot.id,count+1);attempts++;
-   const p=ecSpawnPoint(slot,count,feet,eye,yaw);if(!p)continue;
+    if(ecRestored||!q.hp||EC.outsideView([q.x,q.y,q.z],eye,yaw,(x,y)=>(E.backgroundRay??E.navigationRay).call(E,x,y))){if(ecAdd(q)){ecArchive.delete(slot.id);jobs++}}continue}
+   if(refill&&row&&!EC.outsideView([row[1],row[2],row[3]],eye,yaw,(x,y)=>(E.backgroundRay??E.navigationRay).call(E,x,y)))continue;
+   const count=ecAttempts.get(slot.id)??0;attempts++;const p=ecSpawnPoint(slot,count,feet,eye,yaw);if(p===undefined){if(ecWait.size>=512)ecWait.delete(ecWait.keys().next().value);ecWait.set(slot.id,now+.65);continue}ecWait.delete(slot.id);if(ecAttempts.size>=512)ecAttempts.delete(ecAttempts.keys().next().value);ecAttempts.set(slot.id,count+1);if(!p)continue;
    const fresh=ecActor(slot.id,p);if(refill){fresh.cycle=row[7]+1;ecRefilled++;if(a)ecRemove(a)}else ecCreated++;
    if(ecAdd(fresh)){ecArchive.delete(slot.id);ecAttempts.delete(slot.id);jobs++}
   }
@@ -236,7 +236,8 @@ const Wilds=(()=>{
  function darkCheck(E,p,t,player){
   const depth=darkDepth(E,p);if(depth<12||!darkLight(E,[p[0],p[1]+.35,p[2]])||!darkLight(E,[p[0],p[1]+Math.min(1.45,Math.max(.35,darkHeight(t)*.75)),p[2]]))return false;
   const d=Math.hypot(p[0]-player.feet[0],p[1]-player.feet[1],p[2]-player.feet[2]);
-  if(d<17||d>40||Math.abs(p[1]-player.feet[1])>13||!EC.outsideView(p,player.eye,player.yaw??s.a,(a,b)=>E.navigationRay(a,b)))return false;
+  if(d<17||d>40||Math.abs(p[1]-player.feet[1])>13||!EC.outsideView(p,player.eye,player.yaw??s.a,(a,b)=>(E.backgroundRay??E.navigationRay).call(E,a,b)))return false;
+  const margin=Math.max(.5,t.stats.radiusM+.2);if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([p[0]-margin,p[1]-2,p[2]-margin],[p[0]+margin,p[1]+darkHeight(t)+2,p[2]+margin]))return false;
   const wet=MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor))),mode=t.locomotion;
   if(wet?mode!=='water-only'&&mode!=='amphibious':mode==='water-only')return false;
   if(mode==='water-only'&&!MaxxiaAgriculture.waterId(E.mxRead([Math.floor(p[0]),Math.floor(p[1]+darkHeight(t)*.7),Math.floor(p[2])])))return false;
@@ -290,7 +291,7 @@ const Wilds=(()=>{
    let p=[Math.floor(feet[0]+Math.cos(angle)*r)+.5,feet[1]+[0,0,0,-3,3,-7,7][serial%7],Math.floor(feet[2]+Math.sin(angle)*r)+.5];
    if(j%2===0&&darkRoutes.length){const q=darkRoutes[EC.hash(seed,serial,'route')%darkRoutes.length];p=[Math.floor(q[0]+(EC.hash(serial,'x')%3-1))+.5,q[1],Math.floor(q[2]+(EC.hash(serial,'z')%3-1))+.5]}
    const d=Math.hypot(p[0]-feet[0],p[2]-feet[2]);if(d<17||d>39||darkDepth(E,p)<12||!darkLight(E,[p[0],p[1]+.6,p[2]]))continue;
-   queries++;
+   queries++;if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([p[0]-1,p[1]-3,p[2]-1],[p[0]+1,p[1]+3,p[2]+1]))continue;
    const water=MaxxiaAgriculture.waterId(E.mxRead([Math.floor(p[0]),Math.floor(p[1]+.35),Math.floor(p[2])]));
    const t=darkChoice(darkDepth(E,p),water,serial);if(!t)continue;
    if(!water){

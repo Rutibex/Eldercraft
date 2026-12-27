@@ -1,7 +1,8 @@
 let checkpointFailed=false;const volatileSnapshots=Object.create(null);
 function writeSnapshot(key,data){
- const raw=JSON.stringify(combinedSave(data));
- if(globalThis.MaxxiaArchive)return MaxxiaArchive.write(key,raw).then(v=>{if(key.includes('recovery'))checkpointFailed=false;return v});
+ const envelope=combinedSave(data);
+ if(globalThis.MaxxiaArchive)return MaxxiaArchive.writeEnvelope(key,envelope).then(v=>{if(key.includes('recovery'))checkpointFailed=false;return v});
+ const raw=JSON.stringify(envelope);
  try{localStorage.setItem(key,raw);delete volatileSnapshots[key];if(key.includes('recovery'))checkpointFailed=false}catch(e){if(key.includes('recovery'))volatileSnapshots[key]=raw;throw e}
 }
 function verifyEnvironment(){

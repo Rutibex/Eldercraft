@@ -1,9 +1,12 @@
 # Maxxia: The Malicite Empire
-**Public Demo — GP01** · Created by Michael Robinson, Witches Mirror Games.
+**Public Demo — GP02** · Created by Michael Robinson, Witches Mirror Games.
 
 **[Join the Maxxia Discord](https://discord.gg/c6QQsGUF3d)** for community, feedback, and development updates.
 
 An open-world fantasy RPG set in the twelve provinces of the Malicite Empire. Explore a seeded voxel world, delve into the Underworld, join guilds, uncover original stories, learn magic, grow crops, craft equipment, and construct a home. The demo has a 34-track original MIDI score.
+
+## GP02 — Smooth traversal update
+This release avoids rebuilding the entire generated world on automatic recovery saves. Optional terrain probes, wildlife and botanical generation share bounded worker jobs, while fixed machine geometry is cached in smaller cells. Existing characters, named saves, exported JSON, the Discord link, soundtrack, draw distance, and all authored content are retained. See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Play
 Open the published GitHub Pages URL in a desktop browser with WebGL 2 and Web Audio support. No account, installation, Python server, or multiplayer service is needed. Choose New game → The Malicite Empire → name and class → Enter Maxxia. The first preparation can take a little while. Click the game to hold the mouse.

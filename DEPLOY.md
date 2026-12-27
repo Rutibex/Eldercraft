@@ -18,7 +18,7 @@
 - Open that URL. Start a new game, enter the world, verify a town NPC, listen to the music after clicking the page, save, reload, and continue. Confirm the Join the Maxxia Discord link opens the community invite in a new tab. Export a save backup.
 
 ## Updating later
-Replace the changed website files in the same local repository, then commit and click **Push origin** in GitHub Desktop. Pages redeploys automatically. Do not delete the repository or change its name/address unnecessarily, because browser saves belong to that address. The release manifest describes a particular build; regenerate it when rebuilding Maxxia.
+Extract a supplied update ZIP directly into the existing repository root, allowing Windows to replace the matching files (preserve the existing .git folder). Then commit and click **Push origin** in GitHub Desktop. Pages redeploys automatically. After deployment, refresh the game with Ctrl+F5 once so your browser retrieves the updated modules. Do not delete the repository or change its name/address unnecessarily, because browser saves belong to that address. The release manifest describes a particular build; regenerate it when rebuilding Maxxia.
 
 ## If something goes wrong
 - 404: Check that Pages is set to main and /(root) and that index.html and .nojekyll are at the top level.

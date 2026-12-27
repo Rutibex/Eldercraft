@@ -97,11 +97,11 @@ export class LightAtlas{
   // New/changed pages are considered in insertion order. Keep the old complete
   // page until both texture uploads and the page-table update finish.
   const budget=globalThis.MaxxiaUploadBudget,brickBytes=N*3,tableBytes=this.pages.byteLength;
-  let old=null,constants=0,uploads=0;
+  let old=null,constants=0,uploads=0;const started=performance.now();
   const pixel=()=>{if(old===null){old=g.getParameter(g.UNPACK_ALIGNMENT);g.pixelStorei(g.UNPACK_ALIGNMENT,1)}};
   try{
    for(const k of this.dirty){
-    if(uploads>=maxUploads&&constants>=64||this.recordsExamined>=160)break;
+    if(uploads>=maxUploads&&constants>=64||this.recordsExamined>=160||(uploads+constants>0&&performance.now()-started>=3))break;
     this.recordsExamined++;const r=field.records.get(k),slot=this.slots.get(k);
     if(!r){if(slot){if(slot.slot!==null){this.free.push(slot.slot);freed=true}else this.uniformCount--;this.slots.delete(k);pageDirty=true;}this.dirty.delete(k);continue;}
     const p=pos(k),uniform=typeof r.light==='number'&&typeof r.opacity==='number'&&offsets.every(d=>{const q=field.records.get((p[0]+d[0])+','+(p[1]+d[1])+','+(p[2]+d[2]));return !q||q.light===r.light&&q.opacity===r.opacity});
@@ -109,7 +109,7 @@ export class LightAtlas{
      if(slot?.code!==code)pageDirty=true;this.slots.set(k,{slot:null,code,version:r.version});this.dirty.delete(k);this.blocked.delete(k);constants++;continue}
     if(uploads>=maxUploads||budget&&!budget.allow('light',brickBytes+(pageDirty||!slot||slot.slot===null?tableBytes:0)))continue;
     const i=slot?.slot??this.free.pop();if(i===undefined){this.blocked.add(k);this.dirty.delete(k);continue;}
-    const {out,occOut}=lightBrick(field,k,this.blank,this.blankOcc),x=(i%10)*B,y=(Math.floor(i/10)%10)*B,z=Math.floor(i/100)*B,t=performance.now();pixel();
+    const t=performance.now(),{out,occOut}=lightBrick(field,k,this.blank,this.blankOcc),x=(i%10)*B,y=(Math.floor(i/10)%10)*B,z=Math.floor(i/100)*B;pixel();
     g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_3D,this.light);g.texSubImage3D(g.TEXTURE_3D,0,x,y,z,B,B,B,g.RGBA,g.UNSIGNED_SHORT_4_4_4_4,out);
     g.activeTexture(g.TEXTURE6);g.bindTexture(g.TEXTURE_3D,this.occ);g.texSubImage3D(g.TEXTURE_3D,0,x,y,z,B,B,B,g.RED,g.UNSIGNED_BYTE,occOut);
     if(slot?.slot===null)this.uniformCount--;

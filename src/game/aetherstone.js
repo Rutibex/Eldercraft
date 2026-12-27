@@ -284,7 +284,7 @@ const UT=(()=>{
  // World fixtures are generated marker cells. Only materialize their native
  // circuit records in the vicinity of the player. Never restore mined blocks.
  const furnished=new WeakMap()
- let lastNetwork,lastTile,fixtureIndex,fixtureRows
+ let lastNetwork,lastTile,fixtureIndex,fixtureRows,fixturePending=[],fixtureFrame=-1
  function townFixtures(){
   const rows=globalThis.iw07Network?.districts?.fixtures
   if(!rows||!iwActive()||s.loc!=='island')return
@@ -297,16 +297,28 @@ const UT=(()=>{
     fixtureIndex.get(k).push(r)
    }
   }
-  if(net===lastNetwork&&lastTile===tile)return
-  lastTile=tile;lastNetwork=net
-  for(const r of net.rows.values())if(Math.max(Math.abs(r.p[0]-x),Math.abs(r.p[2]-z),Math.abs(r.p[1]-y))>95&&untouched(r))net.remove(r.p)
-  const nearby=y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])],activeRows=[]
-  if(y>=-65)for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++)activeRows.push(...(fixtureIndex.get(i+','+j)||[]))
-  for(const row of nearby)if(Math.abs(Math.floor(row[0]/16)-cx)<=3&&Math.abs(Math.floor(row[2]/16)-cz)<=3)activeRows.push(row)
-  for(const [X,Y,Z,kind,dir,config,lit] of activeRows){
-    if(Math.abs(Y-y)>24)continue;const p=[X,Y,Z],existing=net.get(p)
-    if(existing){if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);continue}
-    if(read(p)!==markerId(kind,lit?15:0)||net.rows.size>=4096)continue
+  const paced=typeof MaxxiaEngine.backgroundTerrainReady==='function';
+  if(net!==lastNetwork||lastTile!==tile){
+   lastTile=tile;lastNetwork=net;
+   for(const r of net.rows.values())if(Math.max(Math.abs(r.p[0]-x),Math.abs(r.p[2]-z),Math.abs(r.p[1]-y))>95&&untouched(r))net.remove(r.p)
+   const nearby=y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])],activeRows=[]
+   if(y>=-65)for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++)activeRows.push(...(fixtureIndex.get(i+','+j)||[]))
+   for(const row of nearby)if(Math.abs(Math.floor(row[0]/16)-cx)<=3&&Math.abs(Math.floor(row[2]/16)-cz)<=3)activeRows.push(row)
+   fixturePending=activeRows.filter(r=>Math.abs(r[1]-y)<=24);
+   if(paced)fixturePending.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y,a[2]-z)-Math.hypot(b[0]-x,b[1]-y,b[2]-z))
+  }
+  if(!fixturePending.length)return;
+  const frame=globalThis.MaxxiaUploadBudget?.frame??-1;if(paced&&frame>=0&&fixtureFrame===frame)return;fixtureFrame=frame;
+  const started=performance.now(),count=fixturePending.length;let processed=0;
+  // Only materialize nearby, authoritative marker cells. Pending work is
+  // revisited across display frames, rather than generating dozens of
+  // out-of-view chunks synchronously whenever the player crosses a tile.
+  for(let i=0;i<count;i++){
+    if(paced&&(i>=24||processed>=8||i>0&&performance.now()-started>=3))break;
+    const entry=fixturePending.shift(),[X,Y,Z,kind,dir,config,lit]=entry,p=[X,Y,Z],existing=net.get(p)
+    if(existing){if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);processed++;continue}
+    if(paced&&Math.hypot(X-x,Y-y,Z-z)>7&&!MaxxiaEngine.backgroundTerrainReady([X-1,Y-1,Z-1],[X+1,Y+(kind==='wooddoor'?2:1),Z+1])){fixturePending.push(entry);continue}
+    processed++;if(read(p)!==markerId(kind,lit?15:0)||net.rows.size>=4096)continue
     if(kind==='wooddoor'&&read([X,Y+1,Z])!==markerId(kind,0,1))continue
     const row=net.place(p,kind,{dir,mount:5,...config},read)
     if(lit){row.toggle=true;row.value=15;}
@@ -991,11 +1003,26 @@ const UT=(()=>{
    return new Float32Array(v);
   });
  }
- let renderEpochCache=null;
- function render(d){UT06.render(d);renderPhysical(d);if(!s||s.loc!=='island'||!net.rows.size){d.geometry.remove('utIndicators');d.geometry.remove('utMotion');return}const p=MaxxiaEngine.position().feet,c=p.map(v=>Math.floor(v/16)),center=c.map(v=>v*16+8),tag=geometryEpoch+'|'+net.visualSerial+'|'+c.join(',');if(renderEpochCache?.tag!==tag||renderEpochCache.net!==net)renderEpochCache={tag,net,stamp:net.visualStamp(center,66)};const localRevision=renderEpochCache.stamp,key=geometryEpoch+'|'+localRevision+'|'+c.join(',');
- d.geometry.draw(d,'utIndicators',key,()=>{const v=[],tri=(a,b,c,col,emissive=false)=>{for(const t of [a,b,c])v.push(...t,...col,emissive?-2:0,0)},quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
- const nearby=net.nearby(c.map(x=>x*16+8),46);
- const drawParts=(parts,cell)=>{for(const part of parts??[])for(const f of part.faces){const pts=f.points.map(a=>a.map((q,i)=>q+cell[i]));const shade=.72+.28*Math.max(0,f.normal[1])+.12*Math.max(0,-f.normal[2]);const c=f.color.map(q=>Math.min(1,q*shade));for(let i=1;i<pts.length-1;i++)tri(pts[0],pts[i],pts[i+1],c,!!f.emissive)}};
+ let renderEpochCache=null,indicatorSlots=new Set(),indicatorNet=null;
+ function clearIndicators(d){for(const k of indicatorSlots)d.geometry.remove(k);indicatorSlots.clear();indicatorNet=null;d.geometry.remove('utIndicators')}
+ function render(d){UT06.render(d);renderPhysical(d);if(!s||s.loc!=='island'||!net.rows.size){clearIndicators(d);d.geometry.remove('utMotion');return}
+ const p=MaxxiaEngine.position().feet,c=p.map(v=>Math.floor(v/16)),center=c.map(v=>v*16+8),tag=geometryEpoch+'|'+net.visualSerial+'|'+c.join(',');
+ if(indicatorNet!==net){clearIndicators(d);indicatorNet=net;renderEpochCache=null}
+ if(renderEpochCache?.tag!==tag||renderEpochCache.net!==net){
+  const groups=new Map();for(const r of net.nearby(center,46)){
+   const ck=r.p.map(v=>Math.floor(v/16)).join(',');let g=groups.get(ck);if(!g){g=[];groups.set(ck,g)}g.push(r)
+  }
+  const batches=[];for(const [ck,rows] of groups){const a=ck.split(',').map(Number).map(v=>v*16+8),stamp=net.visualStamp(a,20),
+    signature=geometryEpoch+'|'+stamp+'|'+rows.map(r=>cellKey(r.p)).join(';');batches.push({slot:'utCell:'+ck,rows,signature})}
+  renderEpochCache={tag,net,stamp:net.visualStamp(center,66),batches};
+ }
+ const localRevision=renderEpochCache.stamp;
+ const slots=new Set(renderEpochCache.batches.map(g=>g.slot));for(const k of indicatorSlots)if(!slots.has(k))d.geometry.remove(k);indicatorSlots=slots;
+ for(const group of renderEpochCache.batches)d.geometry.draw(d,group.slot,group.signature,()=>{const v=[],tri=(a,b,c,col,emissive=false)=>{for(const t of [a,b,c])v.push(t[0],t[1],t[2],col[0],col[1],col[2],emissive?-2:0,0)},quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
+ const nearby=group.rows;
+ // Convert each face directly to the existing interleaved format. Chunks
+ // retain their own VBO; changing one lamp no longer rebuilds a whole town.
+ const drawParts=(parts,cell)=>{for(const part of parts??[])for(const f of part.faces){const pts=f.points,shade=.72+.28*Math.max(0,f.normal[1])+.12*Math.max(0,-f.normal[2]),R=Math.min(1,f.color[0]*shade),G=Math.min(1,f.color[1]*shade),B=Math.min(1,f.color[2]*shade),em=f.emissive?-2:0;for(let i=1;i<pts.length-1;i++){const a=pts[0],b=pts[i],c=pts[i+1];v.push(a[0]+cell[0],a[1]+cell[1],a[2]+cell[2],R,G,B,em,0,b[0]+cell[0],b[1]+cell[1],b[2]+cell[2],R,G,B,em,0,c[0]+cell[0],c[1]+cell[1],c[2]+cell[2],R,G,B,em,0)}}};
  for(const r of nearby){if(r.kind==='web')continue;const [x,y,z]=r.p,dir=DIRS[r.dir],col=r.value?[1,.88,.36]:[.58,.71,.77];
   if(A.UTILITY.has(r.kind)){
    for(const p of A.PLATFORMS.has(r.kind)?[r.p]:A.cellsOf(r)){const geom=utilityShape(r,p);if(geom)drawParts([{faces:geom.faces}],p);for(const t of net.terminals(r,read,p))drawParts(A.terminalGeometry(t.dir,t.mount,t.value),p)}

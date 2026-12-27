@@ -1,4 +1,4 @@
-import {createBrowserArchive} from './browser-archive.mjs';
+import {createBrowserArchive} from './browser-archive.mjs?v=GP02';
 globalThis.MaxxiaArchive=createBrowserArchive();
 import * as FactionKernel from './engine/faction-engine.mjs';globalThis.MaxxiaFactionKernel=FactionKernel;
 import * as QuestKernel from './engine/quest-machine.mjs';globalThis.MaxxiaQuestKernel=QuestKernel;
@@ -65,7 +65,7 @@ import {createResourceRuntime} from './resource-residency.mjs';
 import {loadResponse,checkedBytes,parseBytes,validateCompiledManifest,decodeAtlasImage,createAtlasLibrary} from './compiled-assets.mjs';
 import {createStartupPolicy} from './startup-policy.mjs';
 const $=id=>document.getElementById(id),panel=$('panel'),status=$('bootStatus'),titleHTML=panel.innerHTML,dev=$('devToggle');
-const load=loadResponse,base='assets/compiled/';
+const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=GP02'),base='assets/compiled/';
 const stats={titleMs:performance.now(),creationMs:null,coreMs:null,coreStages:[]};
 const mark=(stage,t)=>stats.coreStages.push({stage,ms:performance.now()-t});
 window.MaxxiaStartupStats=()=>structuredClone(stats);
@@ -108,7 +108,7 @@ async function core(){
   }
   return (await load(url)).json()
  }
- const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js')]);
+ const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=GP02')]);
  mark('manifest and engine',t);const t2=performance.now();
  const [entries,source,meta,frames,imageBytes]=await Promise.all([
   Promise.all(names.filter(n=>n!=='MB05AtlasData').map(async n=>[n,await catalogue(n)])),
@@ -119,7 +119,7 @@ async function core(){
  // HU01: optional renderer-only adapter; a failed module load must not break the base game.
  globalThis.MaxxiaHumanoids=(await import('./actors/humanoids.mjs').catch(err=>{console.warn('HU01 unavailable; using legacy sprites',err);return null}))?.api??null;
  globalThis.MaxxiaWolves=(await import('./actors/wolves.mjs').catch(err=>{console.warn('PA01 unavailable; using compact wolf stills',err);return null}))?.api??null;
- globalThis.MaxxiaEquipment=(await import('./actors/equipment-runtime.mjs').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null}))?.api??null;
+ globalThis.MaxxiaEquipment=(await import('./actors/equipment-runtime.mjs?v=GP02').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null}))?.api??null;
  globalThis.MaxxiaGrowth=(await import('./actors/growth-renderer.mjs').catch(err=>{console.warn('Growth models unavailable',err);return null}))?.api??null;
  globalThis.MaxxiaFauna=(await import('./actors/fauna.mjs').catch(err=>{console.warn('FA01 unavailable; using placeholders',err);return null}))?.api??null;
  globalThis.MaxxiaVerifiedBakes=verified;globalThis.MaxxiaData=Object.fromEntries(entries);globalThis.MaxxiaPixels=Object.fromEntries(m.static.sourceIds.map(k=>[k,k]));

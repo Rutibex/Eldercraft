@@ -8,7 +8,20 @@ const digest=async bytes=>hex(await crypto.subtle.digest('SHA-256',bytes));
 const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 const done=t=>new Promise((resolve,reject)=>{t.oncomplete=()=>resolve();t.onabort=t.onerror=()=>reject(t.error||Error('Browser storage transaction failed'))});
 export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL('../',import.meta.url),getNetwork=()=>globalThis.iw07Network,workerFactory=()=>new Worker(new URL('./engine/browser-census-worker.mjs',import.meta.url),{type:'module'}),fetcher=globalThis.fetch}={}){
- const cache=new Map(),pending=new Map();let dbPromise,contentPromise,world=null,storageProblem=null;
+ // GP02: fixed generated layouts are serialized once per graph identity. Recovery
+ // saves store the mutable envelope separately. The original IndexedDB DB/version,
+ // portable JSON exports and full manual save strings stay compatible with GP01.
+ const cache=new Map(),pending=new Map(),graphs=new WeakMap(),committedGraphs=new Map();
+ let graphSerializations=0,compactWrites=0,graphWrites=0,bodyBytes=0;
+ const splitFormat='maxxia-recovery-split-1';
+ function prepareGraph(g){
+  if(!g)return 'null';
+  const version=String(g.underworldVersion??'')+'|'+(g.underworldLegacy??[]).join(';');
+  const previous=graphs.get(g);if(previous?.version===version)return previous.raw;
+  const raw=JSON.stringify(g);graphs.set(g,{version,raw});graphSerializations++;return raw;
+ }
+ const portable=r=>typeof r==='string'?r:r&&typeof r.body==='string'&&typeof r.graph==='string'?r.body.slice(0,-1)+',"iw07":'+r.graph+'}':null;
+ let dbPromise,contentPromise,world=null,storageProblem=null;
  const db=()=>dbPromise??=new Promise((resolve,reject)=>{
   if(!factory)return reject(Error('IndexedDB is unavailable. Use Export save file to keep progress.'));
   const r=factory.open('Maxxia archive v1:'+base.pathname,1);
@@ -16,17 +29,35 @@ export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL(
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>d.close();resolve(d)};r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Close other Maxxia tabs and refresh.'))
  });
  async function transaction(names,mode,fn){const t=(await db()).transaction(names,mode);const completion=done(t);completion.catch(()=>{});let result;try{result=await fn(t)}catch(e){try{t.abort()}catch{}throw e}await completion;return result}
- async function init(){try{await transaction(['latest'],'readonly',async t=>{const store=t.objectStore('latest');await Promise.all(keys.map(async k=>{const v=await request(store.get(k));if(typeof v==='string'&&!cache.has(k))cache.set(k,v)}))});return true}catch(e){storageProblem=e.message;return false}}
- function read(k){if(cache.has(k))return cache.get(k); // Old localhost exports can still be opened on the old origin.
+ async function init(){try{await transaction(['latest'],'readonly',async t=>{const store=t.objectStore('latest');await Promise.all(keys.map(async k=>{const v=await request(store.get(k));if(cache.has(k))return;if(typeof v==='string')cache.set(k,v);else if(v?.format===splitFormat&&typeof v.body==='string'){const graph=await request(store.get('graph:'+k));if(typeof graph==='string'){const row={body:v.body,graph};cache.set(k,row);committedGraphs.set(k,graph)}}}))});return true}catch(e){storageProblem=e.message;return false}}
+ function read(k){if(cache.has(k))return portable(cache.get(k)); // Old localhost exports can still be opened on the old origin.
   try{if(['127.0.0.1','localhost','[::1]'].includes(base.hostname))return globalThis.localStorage?.getItem(k)??null}catch{}return null}
+ function recovery(k,value){
+  cache.set(k,value);
+  if(pending.has(k)){const p=pending.get(k);p.value=value;return p.promise}
+  let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b}),p={value,promise};pending.set(k,p);
+  setTimeout(async()=>{pending.delete(k);const v=p.value;
+   try{const compact=typeof v!=='string';let graphWritten=false;
+    await transaction(['latest'],'readwrite',async t=>{
+      const store=t.objectStore('latest');
+      if(compact){
+       if(committedGraphs.get(k)!==v.graph){await request(store.put(v.graph,'graph:'+k));graphWritten=true}
+       await request(store.put({format:splitFormat,body:v.body},k));
+      }else await request(store.put(v,k));
+    });
+    if(compact){committedGraphs.set(k,v.graph);compactWrites++;bodyBytes=v.body.length;if(graphWritten)graphWrites++}else committedGraphs.delete(k);
+    resolve(true);
+   }catch(e){storageProblem=e.message;reject(e)}
+  },500);return promise;
+ }
  async function write(k,raw){if(typeof raw!=='string')throw Error('Invalid save');if(!keys.includes(k))throw Error('Unsupported latest save key');
-  if(k.includes('recovery')){
-   cache.set(k,raw);
-   if(pending.has(k)){const p=pending.get(k);p.raw=raw;return p.promise}
-   let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b}),p={raw,promise};pending.set(k,p);
-   setTimeout(async()=>{pending.delete(k);try{await transaction(['latest'],'readwrite',t=>request(t.objectStore('latest').put(p.raw,k)));resolve(true)}catch(e){storageProblem=e.message;reject(e)}},500);return promise;
-  }
+  if(k.includes('recovery'))return recovery(k,raw);
   try{await transaction(['latest'],'readwrite',t=>request(t.objectStore('latest').put(raw,k)));cache.set(k,raw);return true}catch(e){storageProblem=e.message;throw e}
+ }
+ function writeEnvelope(k,envelope){
+  if(!keys.includes(k)||!envelope||typeof envelope!=='object')return Promise.reject(Error('Invalid save'));
+  const {iw07,...mutable}=envelope,graph=prepareGraph(iw07),body=JSON.stringify(mutable);
+  return k.includes('recovery')?recovery(k,{body,graph}):write(k,portable({body,graph}));
  }
  async function content(){
   return contentPromise??=(async()=>{const response=await fetcher(new URL('data/world-records.bin',base));if(!response.ok)throw Error('World content unavailable: '+response.status);const bytes=await response.arrayBuffer();const records=JSON.parse(new TextDecoder().decode(gunzipSync(new Uint8Array(bytes))));if(!records['empire.census'])throw Error('Incomplete world content');return {records,fingerprint:await digest(bytes)}})().catch(e=>{contentPromise=null;throw e});
@@ -52,5 +83,5 @@ export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL(
   if(action==='remove')return transaction(['named','snapshots'],'readwrite',async t=>{await Promise.all([request(t.objectStore('named').delete(args.id)),request(t.objectStore('snapshots').delete(args.id))]);return true});
   throw Error('Unknown archive action');
  }
- return {init,read,write,call,problem:()=>storageProblem};
+ return {init,read,write,writeEnvelope,prepareGraph,diagnostics:()=>({graphSerializations,compactWrites,graphWrites,bodyBytes}),call,problem:()=>storageProblem};
 }

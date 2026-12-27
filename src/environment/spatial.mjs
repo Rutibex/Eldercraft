@@ -53,12 +53,14 @@ export class SpatialIndex{
  set(o){
   if(!o.position){this.remove(o.id);return}
   if(!o.map||!o.id)throw Error('Missing map or ID');
-  const [lo,hi]=bounds(o);validBox(lo,hi);
   const prev=this.#entries.get(o.id);
-  if(prev&&prev.o.map===o.map&&lo.every((x,i)=>x===prev.lo[i]&&hi[i]===prev.hi[i])){prev.o=o;return}
+  const signature=[o.map,o.kind,o.template,o.sceneryType,spriteMode(o),!!o.independent,o.position.join(','),o.size?.join(','),o.rotation?.join(','),o.collisionBounds?.flat().join(',')].join('|');
+  if(prev?.signature===signature){prev.o=o;return}
+  const [lo,hi]=bounds(o);validBox(lo,hi);
+  if(prev&&prev.o.map===o.map&&lo.every((x,i)=>x===prev.lo[i]&&hi[i]===prev.hi[i])){prev.o=o;prev.signature=signature;return}
   const keys=[...cells(o.map,lo,hi)];
   this.remove(o.id);
-  this.#entries.set(o.id,{o,lo,hi,keys});
+  this.#entries.set(o.id,{o,lo,hi,keys,signature});
   for(const k of keys){if(!this.#buckets.has(k))this.#buckets.set(k,new Set());this.#buckets.get(k).add(o.id)}
  }
  sync(records){

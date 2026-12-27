@@ -43,7 +43,7 @@ const AL06=(()=>{
   if(!masters||!defs)return source;
   const rows=source.filter(i=>masters.includes(defs[species[i].id]?.master));const pool=rows.length>=3?rows:source;habitatPools.set(key,pool);return pool
  }
- function wildRows(cx,cz){const out=[],dominant=new Map();const rows=MaxxiaEngine.imperialPlants(cx,cz);
+ function wildRows(cx,cz,prepared=null){const out=[],dominant=new Map();const rows=prepared??MaxxiaEngine.imperialPlants(cx,cz);
   for(const q of rows){
    const pool=q.habitat?habitatPool(q.province,q.habitat):provincePool(q.province);
    let tile=pool[Math.min(pool.length-1,Math.floor(q.kind*pool.length))];
@@ -53,10 +53,10 @@ const AL06=(()=>{
    out.push({x:q.x,y:q.y,z:q.z,w,h,tile,id,angle:q.angle,tint:q.tint,flora:tile>=160&&tile<288,frontier:tile>=288&&tile<480,hive:tile>=480&&tile<672,sky:tile>=672,wild:true,habitat:q.habitat,colony:q.colony,companion:!!q.companion})
   }return out
  }
- function patch(cx,cz){
+ function patch(cx,cz,prepared=null){
   const key=patchKey(cx,cz)
   if(cache.has(key)){const c=cache.get(key);cache.delete(key);cache.set(key,c);return c}
-  if(wildTile(cx,cz)){const rows=wildRows(cx,cz);cache.set(key,rows);sourceEpoch++;if(cache.size>150)cache.delete(cache.keys().next().value);return rows}
+  if(wildTile(cx,cz)){const rows=wildRows(cx,cz,prepared);cache.set(key,rows);sourceEpoch++;if(cache.size>150)cache.delete(cache.keys().next().value);return rows}
   const rows=[],X=cx*16,Z=cz*16
   function add(x,z,r,slot=-1,cluster=0){
    if(!anchor(x,z))return
@@ -124,7 +124,11 @@ const AL06=(()=>{
  }
  function pumpSources(eye,maxMs=2,maxNew=3){
   const t=performance.now(),list=sourceList(eye);let n=0
-  for(const {i,j} of list){if(peekPatch(i,j))continue;patch(i,j);if(++n>=maxNew||performance.now()-t>=maxMs)break}
+  let requests=0;for(const {i,j} of list){if(peekPatch(i,j))continue;
+   const prepared=wildTile(i,j)&&MaxxiaEngine.backgroundPlants?MaxxiaEngine.backgroundPlants(i,j):false;
+   if(prepared===null){if(++requests>=8||performance.now()-t>=maxMs)break;continue}
+   patch(i,j,Array.isArray(prepared)?prepared:null);if(++n>=maxNew||performance.now()-t>=maxMs)break
+  }
   stats.sourcePending=list.reduce((n,p)=>n+Number(!peekPatch(p.i,p.j)),0);stats.lastSourceMs=performance.now()-t
  }
  // Only growth-relevant ledger contents invalidate the presentation. MI transactions
