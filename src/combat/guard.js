@@ -28,7 +28,7 @@ const MC07=(()=>{
    const off=materialWeapon('offhand'),slot=off?'offhand':'weapon',item=materialItem(slot);
    if(!item||!(item.currentCondition>0))return null;
    const alias=MI.alias(CAT,item),def=off||ArsenalByAlias[alias];
-   if(!MC06.models[alias]||def?.ammoId)return null;
+   if(def?.ammoId||(!MC06.models[alias]&&!ArmamentView.profile(item,def)))return null;
    return {uid:item.uid,family:def?.skillFamily??MC04.legacy(alias)};
  }
  function canParry(){

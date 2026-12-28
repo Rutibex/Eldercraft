@@ -69,7 +69,7 @@ const Runes=(()=>{
  function restock(stock,tools){
   EN.invalidate()
   Object.assign(stock,tools)
-  for(const kind of ['bucket','water','lava'])stock[kind]=Math.max(4,s.en01.buckets.filter(b=>b.kind===kind&&binding(b.uid)).length)
+  for(const kind of ['bucket','water','lava','slime','oil','acid'])stock[kind]=Math.max(4,s.en01.buckets.filter(b=>b.kind===kind&&binding(b.uid)).length)
   s.en01.buckets.sort((a,b)=>Number(!!binding(b.uid))-Number(!!binding(a.uid)))
  }
  function prefer(uid){

@@ -196,17 +196,17 @@ const Field=(()=>{
   cancelArsenal(false)
   s.ready=!magic&&!lower
   s.flags.magicReady=!!magic&&!s.flags.magicReady
-  if(!s.ready&&!s.flags.magicReady)MS.stop()
+  if(!s.ready&&!s.flags.magicReady)MS.stop();else if(offhandReserved())MS.stop('off')
   updateHUD();note(s.ready?'Weapon ready':s.flags.magicReady?s.spell+' ready':'Hands lowered')
  }
  function select(){
-  const x=keys.has('KeyD')-keys.has('KeyA'),z=Number(keys.has('KeyW')||autorun&&!keys.has('KeyS'))-keys.has('KeyS')
-  const name=materialItem('weapon')?materialName(materialItem('weapon')):''
-  const best=/spear|pike|dagger|knife|rapier/i.test(name)?2:/sword|sabre|blade/i.test(name)?1:0
-  const variant=config.best?best:x&&z?0:x?1:z?2:0
-  return {variant,kind:['chop','slash','thrust'][variant],power:1,scale:variant===best?1:.85}
+  const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyW')||autorun&&!keys.has('KeyS'))-Number(keys.has('KeyS'));
+  const w=meleeDefinition(),variant=MeleeRules.choose(x,z,config.best,w);
+  return {variant,kind:MeleeRules.kinds[variant],power:0,prepared:0,chargeMs:MeleeRules.chargeMs(w)}
  }
- function press(source){
+ // Use input event time, not handler latency, so a render hitch cannot charge a tap.
+ function inputTime(at){const n=performance.now();return Number.isFinite(at)&&at>=0&&at<=n+100?Math.min(at,n):n}
+ function press(source,at){
   if(!MC02.active()||held||grip)return
   if(s.flags.magicReady)return MS.cast(s.spell)||MC02.press(true,source)
   if(!s.ready)return note('F · Weapon　 R · Magic　 E · Activate')
@@ -214,21 +214,21 @@ const Field=(()=>{
   const now=performance.now()
   if(now<Math.max(hitUntil,arsenalReadyAt)||arsenalPending)return
   chosen=select()
-  held={source,started:now,uid:slotUID('weapon'),owner:s,loc:s.loc,variant:chosen.variant}
+  held={source,started:inputTime(at),uid:slotUID('weapon'),owner:s,loc:s.loc,variant:chosen.variant,chargeMs:chosen.chargeMs}
  }
- function release(source){
+ function release(source,at){
   if(held?.source!==source)return MC02.release(source)
   const a=held;held=null
   if(!MC02.active()||a.owner!==s||a.loc!==s.loc||!s.ready||a.uid!==slotUID('weapon')||MC02.guard())return
-  chosen.power=.45+.55*Math.min(1,(performance.now()-a.started)/550)
+  chosen.prepared=Math.max(0,Math.min(1,(inputTime(at)-a.started)/a.chargeMs));chosen.power=chosen.prepared
   MC02.press(false,source)
   if(Meridian.area()===5)note(chosen.kind+' · '+Math.round(chosen.power*100)+'% power')
  }
- function windup(now){if(held){const start=Math.max(now-550,held.started);return {started:start,variant:held.variant,impact:start+551,duration:1250}}}
- const damage=n=>n>0?Math.max(1,Math.round(Traits.damage(n)*chosen.power*(chosen.scale??1))):n
+ function windup(now){if(held){const start=Math.max(now-held.chargeMs,held.started);return {started:start,variant:held.variant,impact:start+held.chargeMs+1,duration:held.chargeMs+700,preparing:true}}}
+ const damage=n=>Traits.damage(n)
  function prompt(){
   if(grip)return ''
-  if(held)return chosen.kind+' · '+Math.min(100,Math.floor((performance.now()-held.started)/5.5))+'%'
+  if(held){const power=Math.min(1,(performance.now()-held.started)/held.chargeMs),r=MeleeRules.strike(meleeDefinition(),{variant:held.variant,prepared:power});return MeleeRules.names[held.variant]+' · '+Math.floor(power*100)+'%'+(r?' · '+r.damage+' base damage':'')}
   const seller=NexusMarket.near();if(seller)return 'E · '+seller.name+' · '+seller.trade
   const tutor=Academy.near();if(tutor)return 'E · '+tutor.name+' · '+tutor.school
  const person=Borough.target()
@@ -251,7 +251,7 @@ const Field=(()=>{
  function controls(i=null){
   const slot=i??1;
   const assign=val=>{const uid=invIds('bag').find(k=>s.inventoryState.instances[k].templateId===val);MX.assign(slot-1,!val?null:uid?'i:'+uid:'s:'+val);config.quick[slot]=val;persist();controls(slot)};
-  const rows=[['Explore',[['W A S D','Move'],['Mouse / arrows','Look around'],['Shift','Run'],['Space','Jump / swim up'],['Ctrl','Crouch'],['E','Talk, open, harvest or use'],['G / Shift+G','Grab or drag an object'],['T','Rest']]],['Fight & build',[['F','Ready / sheath hands'],['R','Ready selected spell'],['Left mouse','Use main hand / attack'],['Right mouse','Use off hand'],['B','Guard'],['1–9 / wheel','Choose belt slot'],['F2 / F3','Configure / rotate device'],['Q','Autorun']]],['Adventure',[['Tab / I','Open character windows'],['V / M','Local / world map'],['J','Journal'],['N','Personal note'],['F1','This controls guide'],['H','Toggle beginner hints'],['F9 / F11','Quick save / load'],['Esc','Back / pause']]]];
+  const rows=[['Explore',[['W A S D','Move'],['Mouse / arrows','Look around'],['Shift','Run'],['Space','Jump / swim up'],['Ctrl','Crouch'],['E','Talk, open, harvest or use'],['G / Shift+G','Grab or drag an object'],['T','Rest']]],['Fight & build',[['F','Ready / sheath hands'],['R','Ready selected spell'],['Left mouse','Use main hand / hold to charge attack, release to strike'],['Still / diagonal','Chop'],['A / D','Slash when starting a swing'],['W / S','Thrust when starting a swing'],['Right mouse','Use off hand'],['B','Guard'],['1–9 / wheel','Choose belt slot'],['F2 / F3','Configure / rotate device'],['Q','Autorun']]],['Adventure',[['Tab / I','Open character windows'],['V / M','Local / world map'],['J','Journal'],['N','Personal note'],['F1','This controls guide'],['H','Toggle beginner hints'],['F9 / F11','Quick save / load'],['Esc','Back / pause']]]];
   windowUI('controls','Controls & help',()=>'<p class="dp-subtitle">Look at an object and press E. Most activities happen directly in the world.</p><div class="dp-control-grid">'+rows.map(([title,pairs])=>'<section><h3>'+title+'</h3>'+pairs.map(([key,desc])=>'<div><kbd>'+esc(key)+'</kbd><span>'+esc(desc)+'</span></div>').join('')+'</section>').join('')+'</div><div class="dp-actions">'+button('Beginner hints: '+(MaxxiaDemo.settings().hints?'On':'Off'),()=>{MaxxiaDemo.set({hints:!MaxxiaDemo.settings().hints});controls(i)})+btn('Auto-select best attack: '+(config.best?'On':'Off'),()=>{config.best=!config.best;persist();controls(i)})+button('Back',closeWindow)+'</div><details class="dp-disclosure" '+(i!==null?'open':'')+'><summary>Assign belt slots manually</summary><p>Or drag an item or spell onto the belt from your pack.</p><div class="row">'+Array.from({length:9},(_,j)=>btn(j+1,()=>controls(j+1),slot===j+1)).join('')+'</div><p>Slot '+slot+' · '+esc(MX.label(MX.state().slots[slot-1]))+'</p><div class="dp-belt-assign">'+btn('Clear slot',()=>assign(''))+Craft.names().map(n=>btn(esc(n),()=>assign(n))).join('')+invIds('bag').map(k=>s.inventoryState.instances[k]).map(x=>btn(materialName(x),()=>assign(x.templateId))).join('')+'</div></details>');
  }
  const dev={...hotkeys}

@@ -45,6 +45,8 @@ const MC06=(()=>{
   greataxe:[[216,123,-26,1],[247,82,37,.84],[220,138,-51,.8],[139,161,-103,.77]],
   mace:[[257,143,-26,1],[274,89,18,.8],[213,136,-50,.86],[185,165,-74,.82]],
   hammer:[[218,119,-28,.96],[234,70,22,.78],[208,141,-42,.78],[178,171,-69,.77]],
+  spear:[[231,146,-43,.84],[271,163,-34,.68],[160,100,-53,.34],[188,116,-49,.53]],
+  pole:[[224,133,-26,1],[266,110,45,.88],[192,113,-67,.85],[106,145,-105,.8]],
   staff:[[219,120,-36,1],[249,148,-20,.92],[194,110,-59,.38],[177,97,-65,.35]],
   flail:[[218,125,-25,1],[261,100,48,.9],[258,139,-65,.91],[131,149,-114,.8]],
   fist:[[258,154,-32,1],[290,166,-18,1],[167,96,-55,.74],[161,93,-66,.72]]
@@ -63,11 +65,33 @@ const MC06=(()=>{
    }else{
     back=[267,161,-46,.85];contact=[172,100,-52,.36];finish=[188,118,-49,.54]
    }
+   // Each weapon keeps its own weight and reach in the three directional
+   // motions. Light blade and fist strikes have shorter, tighter arcs.
+   if(f==='knife'||f==='short'){
+    if(variant===0){back=[267,88,10,.83];contact=[214,135,-20,.81];finish=[199,161,-40,.74]}
+    else if(variant===1){back=[291,135,54,.90];contact=[213,124,-55,.85];finish=[149,145,-100,.76]}
+    else{back=[282,160,-30,.92];contact=[177,108,-48,.39];finish=[196,121,-43,.60]}
+   }else if(f==='fist'){
+    if(variant===0){back=[252,78,7,.95];contact=[189,111,-18,.77];finish=[192,162,-25,.80]}
+    else if(variant===1){back=[294,142,38,1];contact=[184,100,-64,.78];finish=[122,123,-94,.77]}
+    else{back=prep;contact=hit;finish=end}
+   }else if(!['spear','pole','staff'].includes(f)){
+    back=mix(back,prep,.21);contact=mix(contact,hit,.18);finish=mix(finish,end,.22);
+   }
+   if(f==='spear'){
+    if(variant===2){back=prep;contact=hit;finish=end}
+    else if(variant===0){back=[235,76,14,.76];contact=[180,138,-18,.72];finish=[151,171,-37,.68]}
+    else{back=[282,132,62,.78];contact=[188,116,-69,.78];finish=[112,146,-102,.72]}
+   }
+   else if(f==='pole'&&variant===1){back=prep;contact=hit;finish=end}
+   else if(f==='staff'&&variant===2){back=prep;contact=hit;finish=end}
    let grip=idle,lag=0,extension=0;
    const p=view.p??0;
    if(view.state==='windup'){
      const split=heavy?.66:f==='knife'?.42:.57;
-     grip=p<split?mix(idle,back,smooth(p/split)):mix(back,contact,((p-split)/(1-split))**1.8);
+     const t=view.preparing?p:split*(view.prepared??0)+(1-split*(view.prepared??0))*p;
+     grip=view.preparing?mix(idle,back,smooth(t)):
+       t<split?mix(idle,back,smooth(t/split)):mix(back,contact,((t-split)/(1-split))**1.8);
      extension=p*p;lag=Math.sin(p*Math.PI)*(variant===1?-1:1);
    }else if(view.state==='contact'||view.state==='recover'){
      const split=heavy?.36:f==='knife'?.18:.26;

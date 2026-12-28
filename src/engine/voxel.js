@@ -1,3 +1,5 @@
+import {UG_LIQUIDS,UG_ORES,UG_DECOS,UG_BY_ID} from './living-depths.mjs';
+import {hull as ugHull,volume as ugVolume} from '../environment/geology.mjs';
 import {planQuestSite,surveyWrites} from './quest-sites.mjs';
 import {DRY as FARM_DRY,WET as FARM_WET,CROP as FARM_CROP,TRELLIS as FARM_TRELLIS,TRELLIS_Z as FARM_TRELLIS_Z,TRUNK as FARM_TRUNK,CACTUS as FARM_CACTUS,HIVE as FARM_HIVE,EXOTIC as FARM_EXOTIC} from './agriculture.mjs?v=IT17';
 import {WorldLightClient} from './world-light-client.mjs';
@@ -29,7 +31,7 @@ import {GameScheduler} from './game-scheduler.mjs';
 import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs';
 import {slopeKey,exactSlopeProfile,slopeHalo,maybeClampedSlope} from './imperial-slopes.mjs';
 import {poiFixtures} from './poi-system.mjs';
-import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs';
+import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=ST08';
 import {vegetationState,isVegetation,isUnderstory,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs';
 import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs';
 import {IMPERIAL_02_GENERATOR,ImperialProvinceTerrain,PROVINCES,provinceTintCorners,isProvinceHeritage} from './imperial-provinces.mjs';
@@ -83,12 +85,42 @@ function terrainState(id){
 }
 // MX01 reserves the gap below the height-field encodings. Keep historical IDs intact.
 const mxStates=new Map(),mxWater=id=>id===21||id>=6800&&id<=6808
+const UG_TEXTURE=26+plantColors.length+utColors.length+utStickyColors.length+3,UG_FLUID_COLORS=['#74ad41','#353844','#9fe34d'];
 for(const id of [6800,6810,6820,6821,6822,6823,6824]){
  const fluid=id<6820,base=fluid?21:[6,11,19,23,5][id-6820]
  for(let i=0;i<(fluid?9:1);i++){
   const name=fluid?(id===6800?'water':'lava'):['stone','cobblestone','obsidian','bedrock','mud'][id-6820]
   mxStates.set(id+i,Object.freeze({...BLOCKS[base],id:id+i,baseId:base,name:fluid?name+'_'+i:name,mx:name,fluid,level:i}))
  }
+}
+
+for(const [index,[name,start]] of Object.entries(UG_LIQUIDS).entries())for(let i=0;i<=8;i++){
+ const id=start+i;mxStates.set(id,Object.freeze({...BLOCKS[21],id,baseId:21,name:name+'_'+i,mx:name,fluid:true,level:i,renderLayer:UG_TEXTURE+index,color:UG_FLUID_COLORS[index]}))
+}
+mxStates.set(66050,Object.freeze({...BLOCKS[21],id:66050,baseId:21,name:"Burning oil",mx:"burningOil",fluid:true,level:0,color:"#f67825",renderLayer:10.75}));
+for(const r of UG_ORES)mxStates.set(r.id,Object.freeze({...BLOCKS[9],id:r.id,baseId:9,name:r.name,mx:'ore',ug:r,renderLayer:UG_TEXTURE+3+r.palette,color:r.color}))
+// Low polygon shapes use the existing, authenticated geometry kernel.
+const ugShape=(form)=>{
+ const ring=(y,r,x=.5,z=.5)=>Array.from({length:6},(_,i)=>[x+Math.cos(i*Math.PI/3)*r,y,z+Math.sin(i*Math.PI/3)*r]);
+ const cone=(x,z,r,h)=>ugHull([...ring(0,r,x,z),...ring(h*.75,r*.72,x,z),[x+.06,h,z-.04]]);
+ let shapes;
+ if(form==='crystal'||form==='ceiling'||form.startsWith('wall'))shapes=[cone(.30,.31,.16,.60),cone(.60,.56,.21,.93),cone(.71,.28,.13,.46)]
+ else if(form==='fungus')shapes=[ugHull([...ring(0,.10),...ring(.48,.10)]),ugHull([...ring(.42,.18),...ring(.58,.45),...ring(.74,.30)])]
+ else if(form==='cache')shapes=[ugHull([[.12,0,.18],[.88,0,.18],[.88,0,.82],[.12,0,.82],[.12,.48,.18],[.88,.48,.18],[.88,.48,.82],[.12,.48,.82]]),ugHull([...ring(.46,.35),...ring(.66,.28)])]
+ else if(form==='support')shapes=[ugHull([...ring(0,.18),...ring(.92,.14)])]
+ else if(form==='lamp')shapes=[cone(.5,.5,.25,.80)]
+ else if(form==='stem')shapes=[ugHull([...ring(0,.28),...ring(1,.25)])]
+ else if(form==='cap')shapes=[ugHull([...ring(0,.37),...ring(.35,.49),...ring(.72,.27),...ring(.87,.08)])]
+ else if(form==='moss')shapes=[ugHull([...ring(0,.40),...ring(.16,.34)])]
+ else if(form==='vine')shapes=[ugHull([...ring(.22,.11,.42,.44),...ring(.7,.11,.51,.46),...ring(1,.15)])]
+ else shapes=Array.from({length:5},(_,i)=>{const a=i*2*Math.PI/5,x=.5+Math.sin(a)*.38,z=.5+Math.cos(a)*.38;return ugHull([[.46,0,.46],[.54,0,.54],[x-.03,.65,z+.02],[x+.05,.73,z-.03],[.5,.30,.5]])})
+ if(form.startsWith('wall'))shapes=shapes.map(p=>ugHull(p.vertices.map(([x,y,z])=>form==='wallX'?[y,x,z]:form==='wallNX'?[1-y,x,z]:form==='wallZ'?[x,z,y]:[x,z,1-y])))
+ if(form==='ceiling')shapes=shapes.map(p=>ugHull(p.vertices.map(([x,y,z])=>[x,1-y,z])))
+ return shapes
+}
+for(const r of UG_DECOS){
+ const parts=ugShape(r.form),v=parts.reduce((n,p)=>n+ugVolume(p),0),crystal=['crystal','ceiling','lamp'].includes(r.form)||r.form.startsWith('wall');
+ mxStates.set(r.id,Object.freeze({...BLOCKS[crystal?9:1],id:r.id,baseId:crystal?9:1,name:r.name,mx:crystal?'crystal':'caveplant',ug:r,plant:true,solid:crystal||r.form==='stem',opaque:true,volume:v,work:crystal?1.8:.15,parts,shape:'ug_'+r.form,renderLayer:r.layer,color:plantColors[r.layer-26],geometryId:400+r.id-66060}))
 }
 const utStates=new Map(),utDynamic=new Set(['wire','lever','button',...UT_UTILITY]);
 for(const kind of UT_KINDS)for(const active of [false,true])for(let part=0;part<utParts(kind);part++){
@@ -174,6 +206,7 @@ class VoxelWorld{
   const q=locate(x,y,z);return this.#base(q.cx,q.cy,q.cz).get(q.i)===c.after?c:null;
  }
 
+ ugBaseBlock(x,y,z){const p=locate(x,y,z);return this.contains(x,y,z)?this.#base(p.cx,p.cy,p.cz).get(p.i):0}
  getBlock(x,y,z){const p=locate(x,y,z);if(!this.contains(x,y,z))return ID.air;const v=this.#edits.get(p.key)?.get(p.i);return v===undefined?this.#base(p.cx,p.cy,p.cz).get(p.i):v}
  // Caller owns returned bytes. Safe for transfer to worker; cannot mutate world.
  snapshotChunk(cx,cy,cz,patches=this.#edits,revision=this.revision){const k=key(cx,cy,cz),base=this.#base(cx,cy,cz),patch=patches.get(k);if(!patch)return {key:k,uniform:base.uniform,data:base.uniform===null?base.snapshot():null,revision};let data=base.snapshot();if(!(data instanceof Uint32Array)&&[...patch.values()].some(v=>v>65535))data=Uint32Array.from(data);for(const [i,v] of patch)data[i]=v;const first=data[0];return data.every(v=>v===first)?{key:k,uniform:first,data:null,revision}:{key:k,uniform:null,data,revision}}
@@ -238,7 +271,7 @@ class VoxelWorld{
  clearCache(){this.#cache.clear();this.#cacheBytes=0;this.#terrain?.clear()}
  stats(){let bytes=0,uniform=0;for(const c of this.#cache.values()){bytes+=c.bytes;if(c.uniform!==null)uniform++}return {...(this.#terrain?.stats()??{}),generationMs:this.#generationMs,revision:this.revision,cached:this.#cache.size,uniform,mixed:this.#cache.size-uniform,blockBytes:bytes,peakBlockBytes:this.#cachePeakBytes,editedCells:this.#count,editedChunks:this.#edits.size,dirtyChunks:this.#dirty.size,hits:this.#hits,misses:this.#misses,evictions:this.#evictions}}
  exportDelta(){return {schema:SCHEMA,generator:this.generator,registry:[...this.#edits.values()].some(m=>[...m.values()].some(v=>v>=25))?REGISTRY_VERSION:LEGACY_REGISTRY,seed:this.seed,chunks:[...this.#edits].sort((a,b)=>sorted(a[0],b[0])).map(([k,m])=>[k,[...m].sort((a,b)=>a[0]-b[0])])}}
- static fromDelta(d,opts={}){if(!d||d.schema!==SCHEMA||![GENERATOR,ISLAND_GENERATOR,GEOGRAPHY_GENERATOR,SETTLEMENT_GENERATOR,CITY_GENERATOR,DUNGEON_GENERATOR,VEYR_GENERATOR,FLAT_GENERATOR,IMPERIAL_GENERATOR,IMPERIAL_02_GENERATOR,IMPERIAL_03_GENERATOR,IMPERIAL_03B_GENERATOR].includes(d.generator)||![LEGACY_REGISTRY,OLD_REGISTRY,ME21_REGISTRY,ME22_REGISTRY,ME23_REGISTRY,ME24_REGISTRY,ME25_REGISTRY,ME26_REGISTRY,ME27_REGISTRY,ME28_REGISTRY,ME31_REGISTRY,ME32_REGISTRY,ME33_REGISTRY,ME34_REGISTRY,ME35_REGISTRY,REGISTRY_VERSION].includes(d.registry)||!Array.isArray(d.chunks))throw new TypeError('incompatible delta');const w=new VoxelWorld({...opts,seed:d.seed,generator:d.generator});const seen=new Set();let count=0,scanned=0;for(const pair of d.chunks){if(!Array.isArray(pair)||pair.length!==2)throw new TypeError('delta chunk');const [k,cells]=pair,[cx,cy,cz]=parseKey(k);if(seen.has(k)||!w.intersects(cx,cy,cz)||!Array.isArray(cells)||!cells.length||cells.length>CELLS)throw new RangeError('invalid delta chunk');seen.add(k);const m=new Map(),indices=new Set();for(const p of cells){if(!Array.isArray(p)||p.length!==2)throw new TypeError('delta cell');const [i,v]=p,[x,y,z]=local(i);state(v);if(d.registry===LEGACY_REGISTRY&&v>=25||d.registry===OLD_REGISTRY&&v>=57||d.registry===ME21_REGISTRY&&v>=370||d.registry===ME22_REGISTRY&&v>=1106||d.registry===ME23_REGISTRY&&v>=2210||d.registry===ME24_REGISTRY&&v>=2739||d.registry===ME25_REGISTRY&&v>=3659||d.registry===ME26_REGISTRY&&v>=4901||d.registry===ME27_REGISTRY&&v>=6097||d.registry===ME28_REGISTRY&&v>=land.START||d.registry===ME31_REGISTRY&&v>=land.CROSS||d.registry===ME32_REGISTRY&&v>=roads.START||d.registry===ME33_REGISTRY&&v>=shore.START||d.registry===ME34_REGISTRY&&v>=ridge.START||d.registry!==REGISTRY_VERSION&&cave.mask(v))throw new RangeError('shape in legacy delta');const wx=cx*16+x,wy=cy*16+y,wz=cz*16+z;if(!w.contains(wx,wy,wz)||indices.has(i))throw new RangeError('invalid/redundant delta');indices.add(i);if(++scanned>w.#editLimit)throw new RangeError('edit limit');const base=w.#terrain?w.#base(cx,cy,cz).get(i):baseBlock(w.seed,wx,wy,wz);if(base===v){if(w.civicPanelChange(wx,wy,wz)?.after===v)continue;throw new RangeError('invalid/redundant delta')}m.set(i,v);count++}if(m.size)w.#edits.set(k,m)}w.#count=count;return w}
+ static fromDelta(d,opts={}){if(!d||d.schema!==SCHEMA||![GENERATOR,ISLAND_GENERATOR,GEOGRAPHY_GENERATOR,SETTLEMENT_GENERATOR,CITY_GENERATOR,DUNGEON_GENERATOR,VEYR_GENERATOR,FLAT_GENERATOR,IMPERIAL_GENERATOR,IMPERIAL_02_GENERATOR,IMPERIAL_03_GENERATOR,IMPERIAL_03B_GENERATOR].includes(d.generator)||![LEGACY_REGISTRY,OLD_REGISTRY,ME21_REGISTRY,ME22_REGISTRY,ME23_REGISTRY,ME24_REGISTRY,ME25_REGISTRY,ME26_REGISTRY,ME27_REGISTRY,ME28_REGISTRY,ME31_REGISTRY,ME32_REGISTRY,ME33_REGISTRY,ME34_REGISTRY,ME35_REGISTRY,REGISTRY_VERSION].includes(d.registry)||!Array.isArray(d.chunks))throw new TypeError('incompatible delta');const w=new VoxelWorld({...opts,seed:d.seed,generator:d.generator});const seen=new Set();let count=0,scanned=0;for(const pair of d.chunks){if(!Array.isArray(pair)||pair.length!==2)throw new TypeError('delta chunk');const [k,cells]=pair,[cx,cy,cz]=parseKey(k);if(seen.has(k)||!w.intersects(cx,cy,cz)||!Array.isArray(cells)||!cells.length||cells.length>CELLS)throw new RangeError('invalid delta chunk');seen.add(k);const m=new Map(),indices=new Set();for(const p of cells){if(!Array.isArray(p)||p.length!==2)throw new TypeError('delta cell');const [i,v]=p,[x,y,z]=local(i);state(v);if(d.registry===LEGACY_REGISTRY&&v>=25||d.registry===OLD_REGISTRY&&v>=57||d.registry===ME21_REGISTRY&&v>=370||d.registry===ME22_REGISTRY&&v>=1106||d.registry===ME23_REGISTRY&&v>=2210||d.registry===ME24_REGISTRY&&v>=2739||d.registry===ME25_REGISTRY&&v>=3659||d.registry===ME26_REGISTRY&&v>=4901||d.registry===ME27_REGISTRY&&v>=6097||d.registry===ME28_REGISTRY&&v>=land.START||d.registry===ME31_REGISTRY&&v>=land.CROSS||d.registry===ME32_REGISTRY&&v>=roads.START||d.registry===ME33_REGISTRY&&v>=shore.START||d.registry===ME34_REGISTRY&&v>=ridge.START||d.registry!==REGISTRY_VERSION&&cave.mask(v))throw new RangeError('shape in legacy delta');const wx=cx*16+x,wy=cy*16+y,wz=cz*16+z;if(!w.contains(wx,wy,wz)||indices.has(i))throw new RangeError('invalid/redundant delta');indices.add(i);if(++scanned>w.#editLimit)throw new RangeError('edit limit');const base=w.#terrain?w.#base(cx,cy,cz).get(i):baseBlock(w.seed,wx,wy,wz);if(base===v){if(w.civicPanelChange(wx,wy,wz)?.after===v||d.generator===IMPERIAL_03B_GENERATOR&&wy<96)continue;throw new RangeError('invalid/redundant delta')}m.set(i,v);count++}if(m.size)w.#edits.set(k,m)}w.#count=count;return w}
 }
 
 // VX09 fixed-point baseline. All terrain decisions use safe integer arithmetic.
@@ -560,7 +593,7 @@ function underworldSurveyFaces(world,tiles,low=-256,high=-65){
 function shapeOf(id){
  if(utStates.has(id))return makeShape(utStates.get(id),registry,utShapes);
  if(isVegetation(id))return makeShape(vegetationState(id),registry,plantShapes);
- if(mxStates.has(id))return SHAPES[mxStates.get(id).baseId];if(id<land.START)return SHAPES[state(id).id];
+ if(mxStates.has(id)){const b=mxStates.get(id);return b.parts?makeShape(b,registry,plantShapes):SHAPES[b.baseId];}if(id<land.START)return SHAPES[state(id).id];
  const b=state(id),shape=makeShape(b,registry,landShapes);
  if(landShapes.size>512)landShapes.delete(landShapes.keys().next().value);
  return shape;
@@ -580,6 +613,8 @@ function voxelLightRule(id){
  else if(b.trellis||b.farmCrop)rule=b.shape==='farm_trunk'?lightRule(63,2,1):LIGHT_AIR;
  else if(mxWater(id))rule=lightRule(63,2,1);
  else if(b.mx==='lava')rule=lightRule(63,2,2,[15,8,2]);
+ else if(b.fluid)rule=lightRule(63,2,2,b.mx==='acid'?[3,7,1]:b.mx==='burningOil'?[15,7,1]:0);
+ else if(b.ug?.light)rule=lightRule(63,1,1,b.ug.light,3);
  else if(b.material==='glass'||b.baseId===20||id===20)rule=LIGHT_AIR;
  else if(id===22||b.baseId===22)rule=lightRule(63,2,1);
  else if(k){
@@ -747,7 +782,7 @@ function cubeMeshChunk(halo,{greedy=true,shapeAware=false}={}){
     if(low>=top)continue
     const pts=f.face.points.map(([u,v,w])=>[u,v?top:low,w])
     const solids=opaque&&partial(other)?shapeAt(other,x+dx,y+dy,z+dz).parts.map(p=>({planes:p.planes.map(pl=>({normal:pl.normal,plane:pl.plane+pl.normal[0]*dx+pl.normal[1]*dy+pl.normal[2]*dz}))})):null;
-    for(const face of solids?subtractWaterSolid(pts,solids):[pts])if(face.length>=3){part.pending.push(face,f,block.mx==='lava'?10.75:21,x,y,z);part.extraV+=face.length*9;part.extraI+=(face.length-2)*3;exposed+=face.length-2}
+    for(const face of solids?subtractWaterSolid(pts,solids):[pts])if(face.length>=3){part.pending.push(face,f,block.mx==='lava'?10.75:block.renderLayer??21,x,y,z);part.extraV+=face.length*9;part.extraI+=(face.length-2)*3;exposed+=face.length-2}
    }
    continue
   }
@@ -824,13 +859,14 @@ function meshChunk(halo,options={}){const shapeAware=!!halo.slopes||!!halo.natur
 function maxShapeCellBytes(){let max=168*6;for(const a of BLOCKS.slice(1).filter((b,i,all)=>all.findIndex(c=>shapeOf(c.id)===shapeOf(b.id))===i)){let total=0;for(const f of shapeOf(a.id).faces){const bytes=p=>p.length*36+(p.length-2)*12;const d=f.normal.findIndex(v=>Math.abs(v)>1-1e-9),sign=d<0?0:Math.sign(f.normal[d]);if(d>=0&&f.points.every(p=>Math.abs(p[d]-(sign>0?1:0))<1e-9)){total+=Math.max(...BLOCKS.map(b=>clippedFace(a.id,f,b.id,d,sign).reduce((s,p)=>s+bytes(p),0)))}else total+=bytes(f.points)}max=Math.max(max,total)}return max;}
 
 // Original 16x16 pixel textures, array layers avoid atlas bleed on repeated greedy faces.
-function makeTextures(){const size=16,colors=[...plantColors,...utColors,...utStickyColors,'#6fbbeb','#95704d','#62432e'],layers=26+colors.length,data=new Uint8Array(size*size*layers*4);for(let id=0;id<layers;id++)for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+function makeTextures(){const size=16,colors=[...plantColors,...utColors,...utStickyColors,'#6fbbeb','#95704d','#62432e',...UG_FLUID_COLORS,...UG_ORES.slice(0,10).map(r=>r.color)],layers=26+colors.length,data=new Uint8Array(size*size*layers*4);for(let id=0;id<layers;id++)for(let y=0;y<size;y++)for(let x=0;x<size;x++){
  const base=(id>=26?colors[id-26]:BLOCKS[id===25?2:id].color).match(/[a-f\d]{2}/gi).map(s=>parseInt(s,16));let shade=id>=26?0:(hash32(id+91,x,y,0)%29)-14;
  if(id===LT02_CRYSTAL_LAYER+1||id===LT02_CRYSTAL_LAYER+2)shade=(hash32(id+91,x,y,0)%17)-8+(x%5===0?-26:x%5===1?12:0);
  if([10,11,15,16].includes(id)){if(y%8===0||(x+(y>=8?4:0))%8===0)shade-=35;else if(y%8===1)shade+=16}
  if([13,14,18].includes(id)){shade+=Math.sin(x*3+y*.24)*12;if(x%5===0)shade-=25}
+ if(id>=UG_TEXTURE+3){const n=hash32(id*23,Math.floor(x/2),Math.floor(y/2),0)%13;if(n<7){base.splice(0,3,84+(n*4),85+(n*4),91+(n*3));shade=(hash32(id+91,x,y,0)%19)-9}else shade=(hash32(id+91,x,y,0)%33)-16}
  if(id===25&&y>11){base.splice(0,3,104,137,72);shade+=5}if(id===20)shade+=x===y||x===0||y===0?28:0;if(id===21)shade+=Math.sin(y*.8+x*.35)*10;
- const i=4*(x+size*(y+size*id));for(let k=0;k<3;k++)data[i+k]=Math.max(0,Math.min(255,base[k]+shade));data[i+3]=id===20?80:id===21?128:id===22?176:255;
+ const i=4*(x+size*(y+size*id));for(let k=0;k<3;k++)data[i+k]=Math.max(0,Math.min(255,base[k]+shade));data[i+3]=id===20?80:id===21?128:id===22?176:id>=UG_TEXTURE&&id<UG_TEXTURE+3?190:255;
  }return {size,layers,data}}
 const VX02_VERTEX_SHADER=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNormal;layout(location=2) in vec2 aUV;layout(location=3) in float aLayer;
@@ -912,7 +948,7 @@ class MeshPool{
 function browserPoolOptions(source,concurrency){
  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return {concurrency};
  // Capture only authored terrain inputs, once per pool; structured-clone to each slot.
- try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=GP02',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
+ try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=ST08',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
  return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js',import.meta.url),{type:'module'})};
 }
 // Copy only resident compressed packs relevant to the seven chunk snapshots. A hard
@@ -1450,11 +1486,12 @@ function immersionAt(q,feet,height=BODY.standing,eyeHeight=BODY.eyeStanding){if(
  if(natural&&!natural.dry&&hi>natural.bed&&lo<natural.surface){
   const amount=Math.min(hi,natural.surface)-Math.max(lo,natural.bed);return {...natural,wet:amount>.05,wading:natural.depth<=1.55,submerged:lo+eyeHeight<natural.surface&&lo+eyeHeight>=natural.bed,fraction:envClamp(amount/height,0,1),unknown:false};
  }
- const fluidAt=id=>mxWater(id)&&!(natural&&id===ID.water);
- let amount=0,top=null,unknown=!!coast?.unknown;for(let y=Math.floor(lo);y<hi;y++){const c=q.cell(x,y,z);if(c.kind==='unknown')unknown=true;if(fluidAt(c.id)){const h=c.id===21||c.id===6808||fluidAt(q.cell(x,y+1,z).id)?1:(8-c.id%10)/9;amount+=Math.max(0,Math.min(y+h,hi)-Math.max(y,lo));top=y+1}}const head=q.cell(x,Math.floor(lo+eyeHeight),z);if(head.kind==='unknown')unknown=true;if(top!==null){for(let i=0;i<SWIM.scan;i++){const c=q.cell(x,top,z);if(c.kind==='unknown'){unknown=true;break}if(!fluidAt(c.id))break;top++}}return {wet:amount>0.05,submerged:fluidAt(head.id),fraction:envClamp(amount/height,0,1),surface:top,unknown};}
+ const fluidAt=id=> (mxWater(id)||id>=66000&&id<=66028&&mxStates.get(id)?.fluid)&&!(natural&&id===ID.water);
+ let amount=0,top=null,kind=null,unknown=!!coast?.unknown;for(let y=Math.floor(lo);y<hi;y++){const c=q.cell(x,y,z);if(c.kind==='unknown')unknown=true;if(fluidAt(c.id)){kind??=mxStates.get(c.id)?.mx??'water';const h=c.id===21||c.id%10===8||fluidAt(q.cell(x,y+1,z).id)?1:(8-c.id%10)/9;amount+=Math.max(0,Math.min(y+h,hi)-Math.max(y,lo));top=y+1}}const head=q.cell(x,Math.floor(lo+eyeHeight),z);if(head.kind==='unknown')unknown=true;if(top!==null){for(let i=0;i<SWIM.scan;i++){const c=q.cell(x,top,z);if(c.kind==='unknown'){unknown=true;break}if(!fluidAt(c.id))break;top++}}return {wet:amount>0.05,submerged:fluidAt(head.id),fraction:envClamp(amount/height,0,1),surface:top,kind,unknown};}
 class SwimMotor extends PlayerMotor{
  constructor(feet){super(feet);this.immersion={wet:false,submerged:false,fraction:0,surface:null,unknown:false}}
  step(q,dt,input={}){const {forward=0,strafe=0,yaw=0,run=false,crouch=false,jump=false,climb=0,detach=false,swimVertical=0}=input;if(![dt,forward,strafe,yaw,climb,swimVertical].every(Number.isFinite)||dt<0)throw TypeError('motor input');const time=Math.min(dt,BODY.maxDt),height=this.height;let water=immersionAt(q,this.feet,height,this.crouched?BODY.eyeCrouching:BODY.eyeStanding);this.immersion=water;
+ if(water.kind==='slime'||water.kind==='oil')input={...input,pace:(input.pace??1)*(water.kind==='slime'?.4:.72)};
  if(water.unknown){this.velocity=[0,0,0];this.grounded=false;this.contact='unknown';this.status='unknown';this.jumpHeld=!!jump;this.droppedTime+=dt-time;return this}
  // Existing dry motor and attached ladders remain authoritative. No new wet attachment.
  const column=water.wet?physicalContacts(p=>q.cell(...p).id,this.feet,height).bubble:0;
@@ -1481,7 +1518,7 @@ function environmentAt(q,eye){
  const coast=shore.waterAt(q,eye[0],eye[2]);
  if(coast&&eye[1]<coast.surface&&eye[1]>=coast.bed)return environmentStyle('underwater');
  const nw=naturalWaterAt(q,eye[0],eye[2],eye[1],eye[1]+.001);if(nw?.unknown)return environmentStyle('unknown');if(nw&&!nw.dry&&eye[1]>=nw.bed&&eye[1]<nw.surface)return environmentStyle('underwater');
- const x=Math.floor(eye[0]),y=Math.floor(eye[1]),z=Math.floor(eye[2]),c=q.cell(x,y,z);if(c.kind==='unknown'||c.kind==='boundary')return environmentStyle('unknown');if(mxWater(c.id)&&!(nw&&c.id===ID.water))return environmentStyle('underwater');let cover=false;const limit=q.world.provincePlanner?Math.min(48,Math.max(LIGHT_PROBE,Math.ceil(q.world.provincePlanner.height(eye[0],eye[2])-eye[1])+2)):LIGHT_PROBE;for(let i=0;i<=limit;i++){const yy=y+i,cell=q.cell(x,yy,z);if(cell.kind==='unknown')return environmentStyle('unknown');if(cell.kind==='boundary')break;if(cell.id!==null&&!isVegetation(cell.id)&&state(cell.id).opaque){if(!partial(cell.id)||shapeRay(cell.id,[eye[0]-x,eye[1]-yy,eye[2]-z],[0,1,0],Math.max(0,yy-eye[1]),yy+1-eye[1],cellShape(cell))){cover=true;break}}}return environmentStyle(cover?(eye[1]<0?'underground':'interior'):'daylight');}
+ const x=Math.floor(eye[0]),y=Math.floor(eye[1]),z=Math.floor(eye[2]),c=q.cell(x,y,z);if(c.kind==='unknown'||c.kind==='boundary')return environmentStyle('unknown');if(mxWater(c.id)&&!(nw&&c.id===ID.water))return environmentStyle('underwater');if(mxStates.get(c.id)?.fluid&&c.id>=66000){const k=mxStates.get(c.id).mx;return {mode:'underwater',light:.55,fog:k==='oil'?[.09,.08,.10]:k==='acid'?[.32,.48,.08]:[.18,.30,.08],fogRange:8}}let cover=false;const limit=q.world.provincePlanner?Math.min(48,Math.max(LIGHT_PROBE,Math.ceil(q.world.provincePlanner.height(eye[0],eye[2])-eye[1])+2)):LIGHT_PROBE;for(let i=0;i<=limit;i++){const yy=y+i,cell=q.cell(x,yy,z);if(cell.kind==='unknown')return environmentStyle('unknown');if(cell.kind==='boundary')break;if(cell.id!==null&&!isVegetation(cell.id)&&state(cell.id).opaque){if(!partial(cell.id)||shapeRay(cell.id,[eye[0]-x,eye[1]-yy,eye[2]-z],[0,1,0],Math.max(0,yy-eye[1]),yy+1-eye[1],cellShape(cell))){cover=true;break}}}return environmentStyle(cover?(eye[1]<0?'underground':'interior'):'daylight');}
 function environmentStyle(mode){switch(mode){case 'underwater':return {mode,light:.72,fog:[.065,.24,.34],fogRange:14};case 'underground':return {mode,light:.48,fog:[.055,.06,.075],fogRange:32};case 'interior':return {mode,light:.72,fog:[.18,.19,.19],fogRange:48};case 'unknown':return {mode,light:.55,fog:[.12,.13,.14],fogRange:24};default:return {mode:'daylight',light:1,fog:[.49,.62,.69],fogRange:Infinity}}}
 // Recompute only on cell change, world revision, or bounded refresh (unknown can retry).
 class EnvironmentProbe{
@@ -2145,8 +2182,8 @@ $('cityRoof').onclick=()=>{if(!hasCity(world))return;const b=CITY_PLAN.buildings
  function frame(now,ctx){uploadBudget.begin((globalThis.MaxxiaGraphics?.visual.upload??786432)+262144,4);modeChanged();const raw=ctx.deltaMs,graphics=globalThis.MaxxiaGraphics;graphics?.observe(raw,renderer.lost?'hidden':policy.mode);const dt=Math.min(.05,raw/1000),dev=devVisible();if(!dev&&graphics)scheduler.setRange(graphics.config.distance);const changed=policy.mode==='menu'&&sceneChanged();const workActive=!!window.MaxxiaRPG?.workActive?.()||labour.running;const pendingMagic=!!magic.lease||magic.structure.pending.size>0;const plan=policy.plan({activeWork:workActive,magicPending:pendingMagic,busy:!!persistence?.busy,streamPending:scheduler.queue.size>0||scheduler.inflight.size>0||scheduler.ready.size>0,contextLost:renderer.lost,changed});const diagnostic=policy.diagnosticDue(now,dev);ctx.counter('devPaints',0);ctx.counter('diagnosticRaycasts',0);ctx.counter('diagnosticStats',0);ctx.counter('menuRenderSkipped',0);ctx.counter('menuRenderRefresh',0);ctx.counter('nativeSimulationSkipped',Number(!plan.simulate));ctx.counter('devPaintSkipped',Number(!diagnostic));ctx.counter('renderSkipped',Number(!plan.render||renderer.lost));ctx.counter('benchmarkCapture',Number(!!gameClock.capture));
  if(plan.frozen){paintPerformance(now,raw,false);sampleGpu(false);keys.clear();mineHeld=false;window.MaxxiaRPG?.stopWork?.();ctx.resetSimulation();labour.sync();persistence?.observe();ctx.phase('persistence');uploadBudget.end();return;}
  if(dev)profile.push(raw);if(!plan.simulate||policy.mode==='menu'){keys.clear();mineHeld=false;}
- let physicsMs=0,rayMs=0,agentStats=agents.last;
- if(plan.simulate){const turn=1.6*dt;camera.yaw+=turn*((keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0));camera.pitch+=turn*((keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0));clampPitch();const b=cameraBasis(camera.yaw,0),f=Number(keys.has('KeyW')||(!keys.has('KeyS')&&window.MaxxiaRPG?.autorun?.()))-Number(keys.has('KeyS')),r=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),y=Number(keys.has('Space')||keys.has('KeyE')||keys.has('KeyU'))-Number((keys.has('KeyC')||keys.has('ControlLeft')||keys.has('ControlRight'))||keys.has('KeyQ')||keys.has('KeyJ')),speed=(keys.has('ShiftLeft')?20:6)*dt/Math.max(1,Math.hypot(f,r,y));query.beginFrame();const pt=performance.now();if(motor){
+ let physicsMs=0,rayMs=0,agentStats=agents.last;const originCinema=!!(plan.simulate&&window.MaxxiaRPG?.scenarioCinematicTick?.(dt,now));
+ if(plan.simulate&&!originCinema){const turn=1.6*dt;camera.yaw+=turn*((keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0));camera.pitch+=turn*((keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0));clampPitch();const b=cameraBasis(camera.yaw,0),f=Number(keys.has('KeyW')||(!keys.has('KeyS')&&window.MaxxiaRPG?.autorun?.()))-Number(keys.has('KeyS')),r=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),y=Number(keys.has('Space')||keys.has('KeyE')||keys.has('KeyU'))-Number((keys.has('KeyC')||keys.has('ControlLeft')||keys.has('ControlRight'))||keys.has('KeyQ')||keys.has('KeyJ')),speed=(keys.has('ShiftLeft')?20:6)*dt/Math.max(1,Math.hypot(f,r,y));query.beginFrame();const pt=performance.now();if(motor){
  const player=!stress&&isRpgWorld(world)&&window.MaxxiaRPG?.playing();
  const run=keys.has('ShiftLeft')||keys.has('ShiftRight'),jump=jumpQueued||keys.has('Space');jumpQueued=false;
  const input=player?window.MaxxiaRPG.physicalInput(run,jump,(keys.has('KeyC')||keys.has('ControlLeft')||keys.has('ControlRight'))):{run,jump,pace:1};
@@ -2336,6 +2373,7 @@ Collision cache ${stats.physics.cached}/12 · ${kb(stats.physics.bytes)} KiB`);w
   const b=mxBounds;mxBounds=null;
   return b?.world===world&&b.start===previous&&b.end===world.revision?b:null
  },
+ ugBase:p=>world.ugBaseBlock(...p),
  mxBase(p){const [x,y,z]=p;const k=[x>>4,y>>4,z>>4].join(',');if(!mxOriginal.has(k))mxOriginal.set(k,grounds(x>>4,y>>4,z>>4,ID,registry));const a=mxOriginal.get(k);return typeof a==='number'?a:a[(x&15)+16*((z&15)+16*(y&15))]},
  mxCurrent(v){if(motor&&v.every(Number.isFinite))for(const i of [0,2]){const q=new PhysicsQueries(world,{arch,maxChunks:8,maxNew:4,maxQueries:500});q.beginFrame();motor.feet[i]+=sweepAxis(q,motor.feet,motor.height,i,v[i]).move}},
 
@@ -2731,11 +2769,31 @@ Collision cache ${stats.physics.cached}/12 · ${kb(stats.physics.bytes)} KiB`);w
   if(!rows.length||rows.some(r=>!world.contains(...r.slice(0,3))||edits.has(r[0]+','+r[2])))return null;
   return {site,rows,revision:world.revision};
  },
+ questObjectivePlan(id,at,selector,underground=false,existing=[]){
+  if(!world.provincePlanner||this.structureBusy()||!/^q[0-9]+$/.test(id))return null;
+  const seed=world.seed,p=world.provincePlanner,edits=new Set(world.editedColumns()),positions=[];
+  const [ax,ay,az]=at,base=hash32(seed,Number(id.slice(1)),Math.floor(ax),Math.floor(az));
+  const kind=selector==='mechanismSite'?'lever':selector==='recoverySite'?'storage':null;
+  // Find a currently existing empty volume with support, NOT a reachable route.
+  // No dungeon is nominated, repaired or rebuilt. Even a sealed cave is valid.
+  const usable=(x,y,z)=>world.contains(x,y,z)&&!world.hasPatchAt(x,y,z)&&!world.hasPatchAt(x,y-1,z)&&!world.hasPatchAt(x,y+1,z)&&world.getBlock(x,y,z)===0&&world.getBlock(x,y+1,z)===0&&state(world.getBlock(x,y-1,z)).solid&&state(world.getBlock(x,y-1,z)).shape==='cube'&&!existing.some(r=>Math.hypot(r.entry[0]-x,r.entry[1]-y,r.entry[2]-z)<12);
+  for(let i=0;i<24;i++){
+   const a=hash32(base,i,121,0)/4294967296*2*Math.PI,d=65+hash32(base,i,122,0)%170,x=Math.floor(ax+Math.cos(a)*d),z=Math.floor(az+Math.sin(a)*d);
+   if(p.isHeritage(x,z)||edits.has(x+','+z))continue;
+   const h=p.height(x,z),y=underground&&i<16?Math.max(-235,Math.min(-8,ay< -12?Math.floor(ay)+((i%5)-2)*12:-22-(hash32(base,i,123,0)%125))):Math.ceil(h);
+   for(let dy=0;dy<=12;dy++){const Y=y-dy;if(!usable(x,Y,z))continue;const entry=[x+.5,Y,z+.5],site={id:'questsite.'+id,name:(Y<h-7?'Buried objective ':'Remote objective ')+String(base%10000).padStart(4,'0'),entry,origin:[x,Y,z],box:[x-10,Y-10,z-10,x+11,Y+10,z+11],category:'cave',layer:Y<h-7?'underground':'surface',tier:'minor',monsters:[],generatedObjective:true};
+    return {site,rows:kind?[[x,Y,z,utMarkerId(kind,0)]]:[],kind,revision:world.revision}
+   }
+  }return null;
+ },
  questSiteCommit(plan){
   if(!plan?.site||!Array.isArray(plan.rows)||plan.revision!==world.revision||this.structureBusy())return false;
-  return this.mxWrite(plan.rows);
+  return !plan.rows.length||this.mxWrite(plan.rows);
  },
  underworldMapFaces:(tiles,lo,hi)=>underworldSurveyFaces(world,tiles,lo,hi),
+ deepPOIs:(x,y,z,radius=60,vertical=20)=>world.provincePlanner?.buriedSites?.range(x,y,z,Math.min(200,radius),Math.min(60,vertical))??[],
+ deepPOIId:id=>{const graph=globalThis.iw07Network;if(world.provincePlanner?.routeGraph===graph)return world.provincePlanner?.buriedSites?.byId(id)??null;if(!graph)return null;if(stagedWildGraph!==graph){stagedWildGraph=graph;stagedWildTerrain=new ImperialWildsTerrain(graph.seed,{routes:graph})}return stagedWildTerrain.planner.buriedSites?.byId(id)??null},
+ deepPOIFixtures:(x,y,z,radius=55)=>world.provincePlanner?.buriedSites?.nearbyFixtures(x,y,z,Math.min(90,radius))??[],
  underworldSites:(x,y,z,radius=80)=>world.provincePlanner?.underworld?.range(x,y,z,Math.min(200,radius))??[],
  underworldSiteId:id=>{const graph=globalThis.iw07Network;if(world.provincePlanner?.routeGraph===graph)return world.provincePlanner?.underworld?.byId(id)??null;if(!graph)return null;if(stagedWildGraph!==graph){stagedWildGraph=graph;stagedWildTerrain=new ImperialWildsTerrain(graph.seed,{routes:graph})}return stagedWildTerrain.planner.underworld?.byId(id)??null},
  underworldFixtures:(x,y,z,radius=55)=>world.provincePlanner?.underworld?.nearbyFixtures(x,y,z,Math.min(90,radius))??[],
@@ -2769,6 +2827,8 @@ Collision cache ${stats.physics.cached}/12 · ${kb(stats.physics.bytes)} KiB`);w
  navigationSegment(from,to,body){const q=navigationState();q.beginFrame();return navigationSegment(q,from,to,body);},
  navigationRay(from,to){if(!vec(from)||!vec(to))return false;const d=to.map((v,i)=>v-from[i]),n=Math.hypot(...d);if(n<1e-6)return true;if(n>150)return false;const q=navigationState();q.beginFrame();const hit=voxelRaycast(q,from,d.map(v=>v/n),n,'opaque');return hit.status==='miss'||hit.status==='range';},
  invalidatePresentation, execution:()=>({mode:currentMode(),benchmark:!!gameClock.capture,transitions:policy.transitions}),
+ scenarioReady(p){if(!vec(p)||renderer.lost)return false;const y=Math.floor((p[1]-1.05)/16),z=Math.floor(p[2]/16),required=[0,8,14].map(dx=>key(Math.floor((p[0]+dx)/16),y,z));return required.every(k=>renderer.meshes.has(k))&&lastRender.visible>0},
+ scenarioPose(p,yaw,pitch){if(!motor||!vec(p)||!world.contains(...p))return false;motor.feet=p.slice();motor.velocity=[0,0,0];motor.grounded=true;camera.yaw=yaw;camera.pitch=Math.max(-1.48,Math.min(1.48,pitch));camera.eye=motor.eye;return true},
  position:()=>({eye:camera.eye.slice(),submerged:motor?.immersion?.submerged,feet:(motor?.feet??camera.eye.map((x,i)=>i===1?x-1.6:x)).slice(),yaw:camera.yaw,pitch:camera.pitch,grounded:!!motor?.grounded,climbing:!!motor?.ladderId}),
  newVeyr(){setCatalog([]);syncMeshMenu();replace(new VoxelWorld({generator:VEYR_GENERATOR,cacheLimit:256}));},
  relocate(feet,yaw=0,pitch=0){if(!vec(feet)||!world.contains(...feet))return false;exitWalk();setCamera([feet[0],feet[1]+1.6,feet[2]],yaw,pitch);if(!enterWalk()){query.beginFrame();motor=(isRpgWorld(world)||isIslandWorld(world))?new IslandMotor(feet):new SwimMotor(feet);camera.eye=motor.eye;updateMode()}scheduler.invalidate();return !!motor;},

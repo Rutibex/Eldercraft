@@ -2,7 +2,7 @@
 // world coordinates as quests and Mark/Recall.
 const UWMap=(()=>{
  const floors=[-88,-136,-184],names=['Upper Underworld','Middle Underworld','Deep Underworld'];let chosen=null,last=null,elapsed=0,yaw=.66,tilt=.70,zoom=1,pan=[0,0],cut=null,allLevels=false,surveyCache=null,drag=null;
- const engine=()=>globalThis.MaxxiaEngine,feet=()=>engine()?.position()?.feet??[0,0,0],active=()=>!!(iwActive()&&engine()?.underworldSector&&feet()[1]<-65),deck=()=>floors.reduce((best,y,i)=>Math.abs(y-feet()[1])<Math.abs(floors[best]-feet()[1])?i:best,0);
+ const engine=()=>globalThis.MaxxiaEngine,feet=()=>engine()?.position()?.feet??[0,0,0],active=()=>!!(iwActive()&&engine()?.underworldSector&&(feet()[1]<-65||BuriedPOI.underground())),deck=()=>floors.reduce((best,y,i)=>Math.abs(y-feet()[1])<Math.abs(floors[best]-feet()[1])?i:best,0);
  const flag=k=>'uw.discovered.'+k;
  // Preserve touched UW01–08 sectors, not the entire previous world.
  // Save data within those sectors keeps exact old terrain, device and actor IDs.
@@ -20,12 +20,17 @@ const UWMap=(()=>{
   for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(x*x+z*z>10||!x&&!z)continue;const q=[base[0]+x,base[1],base[2]+z];if(s.flags[surveyKey(q)])continue;const target=[q[0]*4+2,eye[1],q[2]*4+2];if(engine()?.ray?.(eye,target)===true){reveal(q);reveal([q[0],Math.floor((p[1]-.5)/4),q[2]])}}
   if(dirty)surveyCache=null;return dirty
  }
- function tick(dt){if(!active()||!s||page!=='play')return;elapsed+=dt;if(elapsed<.65)return;elapsed=0;let dirty=scan();const [x,y,z]=feet(),sector=engine().underworldSector(x,z),site=sector?.sites[deck()];if(site&&Math.abs(y-site.entry[1])<25){
-  const r=site.rooms.find(r=>Math.abs(y-(r.y??site.entry[1]))<=Math.max(3,r.h??4)&&Math.abs(x-r.x)<=r.rx&&Math.abs(z-r.z)<=r.rz);if(r){const id=site.id+'.'+r.id;if(!s.flags[flag(id)]){s.flags[flag(id)]=true;dirty=true}}
-  if(!s.flags['poi.discovered.'+site.id]){s.flags['poi.discovered.'+site.id]=true;GQ.event('visit',{id:site.id,site:site.id});note(site.name+' · '+names[site.level]);dirty=true}
- }if(dirty)checkpoint()}
+ function tick(dt){if(!active()||!s||page!=='play')return;elapsed+=dt;if(elapsed<.65)return;elapsed=0;let dirty=scan();const [x,y,z]=feet();
+  // Existing Underworld precincts also need actual room membership, not
+  // discovery by walking above one at an unrelated height.
+  if(y<-65){const sector=engine().underworldSector(x,z),site=sector?.sites[deck()];if(site&&Math.abs(y-site.entry[1])<25){
+   const r=site.rooms.find(r=>Math.abs(y-(r.y??site.entry[1]))<=Math.min(6,Math.max(3,r.h??4))&&Math.abs(x-r.x)<=r.rx&&Math.abs(z-r.z)<=r.rz);
+   if(r){const id=site.id+'.'+r.id;if(!s.flags[flag(id)]){s.flags[flag(id)]=true;dirty=true}
+    if(!s.flags['poi.discovered.'+site.id]){s.flags['poi.discovered.'+site.id]=true;GQ.event('visit',{id:site.id,site:site.id});note(site.name+' · '+names[site.level]);dirty=true}
+   }
+  }}if(dirty)checkpoint()}
  function set(n){chosen=n;cut=null;Meridian.open(3)}
- function controls(){return active()?'<div class="row">'+names.map((n,i)=>button(n,()=>set(i),(chosen??deck())===i)).join('')+button('Current elevation',()=>set(null))+button('3D automap',menu)+'</div>':''}
+ function controls(){return active()?'<div class="row">'+button('Current elevation',()=>set(null),chosen===null)+names.map((n,i)=>button(n,()=>set(i),chosen===i)).join('')+button('3D automap',menu)+'</div>':''}
  function tileRows(level,span,full,lo,hi){const p=feet(),out=[];for(const k of Object.keys(s.flags)){if(!k.startsWith('uw.survey.')||!s.flags[k])continue;const a=k.slice(10).split(',').map(Number);if(a.length!==3||!a.every(Number.isSafeInteger))continue;const [x,y,z]=a.map(v=>v*4);if(Math.abs(x+2-p[0])>span*.68||Math.abs(z+2-p[2])>span*.68||y+4<lo||y-1>hi)continue;out.push(a)}
   if(!out.length&&full===false)out.push(tile(p));
   return out.sort((a,b)=>Math.hypot(a[0]*4-p[0],a[2]*4-p[2],(a[1]*4-p[1])*.35)-Math.hypot(b[0]*4-p[0],b[2]*4-p[2],(b[1]*4-p[1])*.35)).slice(0,160)
@@ -34,22 +39,24 @@ const UWMap=(()=>{
   if(surveyCache?.key===k)return surveyCache.faces;const f=engine()?.underworldMapFaces?.(rows,lo,hi)??[];surveyCache={key:k,faces:f};return f
  }
  function markers(g,project,lo,hi){const mark=(p,label,color)=>{if(!p||p[1]<lo-2||p[1]>hi+2)return;const [x,y]=project(p);if(x<8||x>g.canvas.width-8||y<12||y>g.canvas.height-8)return;g.fillStyle=color;g.strokeStyle='#211821';g.lineWidth=2;g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y);g.lineTo(x,y+5);g.lineTo(x-5,y);g.closePath();g.fill();g.stroke();if(label){g.font='10px Georgia';g.strokeText(label,x+7,y-3);g.fillText(label,x+7,y-3)}};
+  const origin=StartScenario.marker();if(origin)mark(origin.p,origin.name,'#f3d69b');
+  for(const m of BuriedPOI.markers(feet(),lo,hi,180))mark(m.p,m.name,'#e2a7ff');
   for(const m of s.markRecall?.marks??[])if(m.seed===engine().imperialSeed())mark(m.p,m.name,'#84fff0');
   try{const terms=GQ.get().state,q=terms.instances[terms.tracked],p=q&&GQ.marker(q);if(p)mark(p,'Quest','#f9a7ff')}catch{}
   const p=feet();if(p[1]>=lo-2&&p[1]<=hi+2){const [x,y]=project(p),f=project([p[0]+Math.cos(s.a)*2,p[1],p[2]+Math.sin(s.a)*2]),a=Math.atan2(f[1]-y,f[0]-x);g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#fff3ab';g.strokeStyle='#412b19';g.beginPath();g.moveTo(9,0);g.lineTo(-6,5);g.lineTo(-6,-5);g.closePath();g.fill();g.stroke();g.restore()}
  }
- function paint(canvas,view3=false){if(!canvas?.getContext)return;scan();const g=canvas.getContext('2d');canvas.width=view3?640:512;canvas.height=view3?540:512;const [x,y,z]=feet(),level=chosen??deck(),mid=chosen===null?y:floors[level],span=view3?160/zoom:144,lo=Math.floor(view3?(allLevels?-240:floors[level]-23):mid-5),hi=Math.ceil(view3?(cut??(allLevels?-65:floors[level]+22)):mid+5);
+ function paint(canvas,view3=false){if(!canvas?.getContext)return;scan();const g=canvas.getContext('2d');canvas.width=view3?640:512;canvas.height=view3?540:512;const [x,y,z]=feet(),level=chosen??deck(),mid=chosen===null?y:floors[level],span=view3?160/zoom:144,lo=Math.floor(view3?(allLevels?-248:mid-23):mid-5),hi=Math.ceil(view3?(cut??(allLevels?-7:mid+22)):mid+5);
   const f=faces(tileRows(level,span,view3,lo,hi),lo,hi);g.fillStyle='#151318';g.fillRect(0,0,canvas.width,canvas.height);
-  const w=canvas.width,h=canvas.height,scale=Math.min(w,h)/span,cy=view3?(allLevels?y:floors[level]):mid,A=view3?yaw:0,T=view3?tilt:Math.PI/2;
+  const w=canvas.width,h=canvas.height,scale=Math.min(w,h)/span,cy=view3?(allLevels?y:mid):mid,A=view3?yaw:0,T=view3?tilt:Math.PI/2;
   const project=p=>{const dx=p[0]-x-pan[0],dy=p[1]-cy,dz=p[2]-z-pan[1],u=dx*Math.cos(A)-dz*Math.sin(A),v=dx*Math.sin(A)+dz*Math.cos(A);return [w/2+u*scale,h/2+(v*Math.sin(T)-dy*Math.cos(T))*scale,v*Math.cos(T)+dy*Math.sin(T)]};
   const sorted=f.filter(f=>view3||!f.side).map(f=>{const ps=f.p.map(project);return {f,ps,depth:ps.reduce((v,p)=>v+p[2],0)/ps.length}}).sort((a,b)=>a.depth-b.depth);
   for(const {f,ps} of sorted){if(ps.every(p=>p[0]<0)||ps.every(p=>p[0]>w)||ps.every(p=>p[1]<0)||ps.every(p=>p[1]>h))continue;g.beginPath();g.moveTo(ps[0][0],ps[0][1]);for(const p of ps.slice(1))g.lineTo(p[0],p[1]);g.closePath();g.globalAlpha=f.side?.62:.91;g.fillStyle=f.color??'#8c8270';g.fill();g.globalAlpha=1;if(view3&&f.side){g.strokeStyle='#2e2521';g.lineWidth=.35;g.stroke()}}
   markers(g,project,lo,hi);
-  const sector=engine().underworldSector(x,z),site=sector?.sites[level];g.fillStyle='#efd39c';g.font='bold 13px Georgia';g.fillText((site?.name||names[level])+' · '+(view3?'cutaway':'Y '+Math.round(mid)+' m'),10,18);
+  const sector=y<-65?engine().underworldSector(x,z):null,site=sector?.sites[level],label=site&&s.flags['poi.discovered.'+site.id]?site.name:'Underground survey';g.fillStyle='#efd39c';g.font='bold 13px Georgia';g.fillText(label+' · '+(view3?'cutaway':'Elevation '+Math.round(mid)+' m'),10,18);
   g.font='11px Georgia';g.fillText(view3?'Explored native geometry · Cut Y '+hi+' · drag to orbit':'Explored floor geometry · 3D automap for other elevations',10,h-10);g.strokeStyle='#b79b66';g.strokeRect(1,1,w-2,h-2)
  }
  function draw(canvas){return paint(canvas,false)}
- function menu(){const level=chosen??deck();if(cut===null)cut=allLevels?-65:floors[level]+22;windowUI('uwMap','Underworld · three-dimensional automap',()=>back()+'<canvas id="uwcanvas" width="640" height="540" style="display:block;width:min(100%,70vh);margin:auto;touch-action:none"></canvas><div class="row">'+names.map((n,i)=>button(n,()=>{chosen=i;cut=null;allLevels=false;menu()},level===i&&!allLevels)).join('')+button('All explored depths',()=>{allLevels=!allLevels;cut=null;menu()})+button('Current floor',()=>{chosen=null;allLevels=false;cut=null;menu()})+'</div><div class="row">'+button('Rotate left',()=>{yaw-=.35;paint($('uwcanvas'),true)})+button('Rotate right',()=>{yaw+=.35;paint($('uwcanvas'),true)})+button('Top',()=>{tilt=Math.PI/2;paint($('uwcanvas'),true)})+button('Perspective',()=>{tilt=.70;paint($('uwcanvas'),true)})+button('Zoom +',()=>{zoom=Math.min(3,zoom*1.25);surveyCache=null;paint($('uwcanvas'),true)})+button('Zoom −',()=>{zoom=Math.max(.6,zoom/1.25);surveyCache=null;paint($('uwcanvas'),true)})+'</div><div class="row"><label>Height cut <input id="uwclip" type="range" min="'+(allLevels?-240:floors[level]-22)+'" max="'+(allLevels?-65:floors[level]+22)+'" value="'+cut+'"></label>'+button('Reset view',()=>{yaw=.66;tilt=.70;zoom=1;pan=[0,0];cut=null;menu()})+'</div>');
+ function menu(){const level=chosen??deck(),mid=chosen===null?feet()[1]:floors[level];if(cut===null||!allLevels&&(cut<mid-22||cut>mid+22))cut=allLevels?-7:mid+22;windowUI('uwMap','Underworld · three-dimensional automap',()=>back()+'<canvas id="uwcanvas" width="640" height="540" style="display:block;width:min(100%,70vh);margin:auto;touch-action:none"></canvas><div class="row">'+names.map((n,i)=>button(n,()=>{chosen=i;cut=null;allLevels=false;menu()},chosen===i&&!allLevels)).join('')+button('All explored depths',()=>{allLevels=!allLevels;cut=null;menu()})+button('Current floor',()=>{chosen=null;allLevels=false;cut=null;menu()})+'</div><div class="row">'+button('Rotate left',()=>{yaw-=.35;paint($('uwcanvas'),true)})+button('Rotate right',()=>{yaw+=.35;paint($('uwcanvas'),true)})+button('Top',()=>{tilt=Math.PI/2;paint($('uwcanvas'),true)})+button('Perspective',()=>{tilt=.70;paint($('uwcanvas'),true)})+button('Zoom +',()=>{zoom=Math.min(3,zoom*1.25);surveyCache=null;paint($('uwcanvas'),true)})+button('Zoom −',()=>{zoom=Math.max(.6,zoom/1.25);surveyCache=null;paint($('uwcanvas'),true)})+'</div><div class="row"><label>Height cut <input id="uwclip" type="range" min="'+(allLevels?-248:mid-22)+'" max="'+(allLevels?-7:mid+22)+'" value="'+cut+'"></label>'+button('Reset view',()=>{yaw=.66;tilt=.70;zoom=1;pan=[0,0];cut=null;menu()})+'</div>');
   const c=$('uwcanvas'),clip=$('uwclip');if(clip)clip.oninput=()=>{cut=Number(clip.value);surveyCache=null;paint(c,true)};
   if(c){c.onpointerdown=e=>{drag=[e.clientX,e.clientY,e.shiftKey||e.button===2];c.setPointerCapture?.(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(drag[2]){pan[0]-=dx*.25;pan[1]-=dy*.25}else{yaw+=dx*.009;tilt=Math.max(.25,Math.min(Math.PI/2,tilt+dy*.007))}drag=[e.clientX,e.clientY,drag[2]];paint(c,true)};c.onpointerup=c.onpointercancel=()=>{drag=null};c.oncontextmenu=e=>e.preventDefault();c.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));surveyCache=null;paint(c,true)};paint(c,true)}
  }

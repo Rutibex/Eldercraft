@@ -2,7 +2,7 @@
 const Matter=(()=>{
  const materials={Stone:6820,Timber:13,Planks:14,Brick:10,Glass:20,Ice:22,Sand:3,Gravel:4,Clay:5,Dirt:2,Granite:6,Limestone:7,Sandstone:8,Obsidian:6822}
  const stable=Object.keys(materials).filter(k=>!['Sand','Gravel'].includes(k))
- const rock=[6,7,8,9,10,11,15,16,19,24,6820,6821,6822],wood=[13,14,17,18],soil=[1,2,3,4,5,6824]
+ const rock=[6,7,8,9,10,11,15,16,19,24,6820,6821,6822,...MaxxiaDepths.UG_ORES.map(r=>r.id)],wood=[13,14,17,18],soil=[1,2,3,4,5,6824]
  const specs={}
  function add(k,name,tip,form='patch',size=1,material='',modes='single ritual',price=2){
   specs['MX.'+k]={k,name,tip,form,size,material,modes:modes.split(' '),price}
@@ -212,7 +212,7 @@ const Matter=(()=>{
    if(k==='mend-structure')msg=arcApply(Craft.field['field.repair'],h,false)
    else{
     const t=h.objectId||h.cell?fireTarget(h.objectId||MaxxiaFire.key(h.cell)):null
-    if(k==='ignite'){check(t,'Aim at exposed fuel.');fireWorld.light(t);msg='Ignited '+t.material}
+    if(k==='ignite'){if(h.cell&&MX.fluid(read(h.cell))===66010){check(MX.write([[...h.cell,66050]]),'Oil source busy.');msg='Ignited oil'}else{check(t,'Aim at exposed fuel.');fireWorld.light(t);msg='Ignited '+t.material}}
     else msg='Doused '+waterBurst(at,t)+' targets'
    }
   }else if(rows.length){

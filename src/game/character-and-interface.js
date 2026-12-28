@@ -107,7 +107,7 @@ const dpCommunityLink=()=>'<a class="dp-community-link" href="https://discord.gg
 function title(){MC16.reset();hud.hidden=true;windowUI('title','<span class="imprint">WITCHES MIRROR GAMES</span><span class="wordmark">Maxxia</span><span class="maintitle">The Malicite Empire</span>',()=>'<p class="tagline">Twelve provinces of ruins, magic and machinery</p><div class="titleActions">'+button('New game',()=>worldPicker(false))+button('Continue',()=>worldPicker(true),!(readCurrentSlot()||readFlatSlot()||readSlot()||readRecovery()||[1,2,3,4].some(v=>readImperialSlot(false,v))))+button('Saved worlds',()=>iw04Shelf(false))+'<div class="titleSecondary">'+button('Options',options)+button('Import save',importSave)+'</div>'+button('Credits',()=>windowUI('credits','Credits',()=>'<div class="dp-credits"><h3>Maxxia: The Malicite Empire</h3><p>Created by Michael Robinson</p><p>Witches Mirror Games · Public demo</p></div>'+button('Back',title)))+dpCommunityLink()+'</div><div class="byline">By Michael Robinson · Public demo</div>');}
 function worldPicker(continuing=false){
  const rows=[['normal','The Malicite Empire','Explore twelve provinces, discover ruins and build a home.',()=>readImperialSlot(false,4)],['flat','Superflat','An empty building sandbox.',()=>readFlatSlot()],['demo','Meridian','Legacy testing grounds and workshops.',()=>readSlot()||readRecovery()]];
- const start=(mode,read)=>{if(mode!=='normal'&&!dpDev())return;if(read()&&!window.confirm('Create a new world? This replaces the manual and recovery save for this world type. Export or name the previous save first.'))return;utFreshWorld=true;creator(mode==='normal',824719,mode)};
+ const start=(mode,read)=>{if(mode!=='normal'&&!dpDev())return;if(read()&&!window.confirm('Create a new world? This replaces the manual and recovery save for this world type. Export or name the previous save first.'))return;utFreshWorld=true;if(mode==='normal')StartScenario.open(true);else{StartScenario.clear();creator(false,824719,mode)}};
  const tile=([mode,label,desc,read])=>'<section class="worldTile"><h3>'+label+'</h3><p>'+desc+'</p>'+button(continuing?'Continue':'Begin',continuing?()=>{if(!load(read()))note('No valid save.');}:()=>start(mode,read),continuing&&!read())+'</section>';
  windowUI(continuing?'continue':'worlds',continuing?'Continue your journey':'Begin your journey',()=>'<div class="worldGrid dp-world">'+tile(rows[0])+'</div>'+((continuing||dpDev())?'<details class="dp-disclosure"><summary>'+(continuing?'Other and legacy saves':'Developer worlds')+'</summary><div class="worldGrid">'+rows.slice(1).map(tile).join('')+'</div>'+(continuing?[3,2,1].map(v=>button('Earlier Heartlands '+v,()=>{if(!load(readImperialSlot(false,v)))note('No valid save.');},!readImperialSlot(false,v))).join(' '):'')+'</details>':'')+'<div class="worldFooter">'+button('Back',title)+'</div>');
 }
@@ -121,10 +121,10 @@ function chapter(title,subtitle){
 }
 const careerCopy=Object.fromEntries(Object.entries(LV.config).map(([k,d])=>[k,[d.attribute,d.major.join(' · '),['⚔','⚙','✧','⚿','➶','⛨','♫','✦'][LV.index[d.attribute]]]]));
 function creator(imperial=false,seed=824719,mode=imperial?'normal':'demo'){iwCreation=imperial===true;iwSeed=seed;utCreationMode=mode;mi08CreationRig='classic';
- windowUI('creator','Choose your explorer',()=>'<label class="nameLabel">Name <input id="name" maxlength="28" value="Wayfarer"></label>'+((iwCreation||utCreationMode==='flat')?'<details class="dp-disclosure"><summary>Advanced world options</summary><label class="nameLabel">World seed <input id="iwSeed" type="number" min="0" max="4294967295" step="1" value="'+iwSeed+'"> '+(utCreationMode==='flat'?'(Sandbox)':'')+'</label></details>':'')+mi08CreationControl()+'<div class="careers">'+Object.keys(LV.config).map(k=>{
+ windowUI('creator','Choose your explorer',()=>((iwCreation&&StartScenario.chosen())?StartScenario.caption():'')+'<label class="nameLabel">Name <input id="name" maxlength="28" value="Wayfarer"></label>'+((iwCreation||utCreationMode==='flat')?'<details class="dp-disclosure"><summary>Advanced world options</summary><label class="nameLabel">World seed <input id="iwSeed" type="number" min="0" max="4294967295" step="1" value="'+iwSeed+'"> '+(utCreationMode==='flat'?'(Sandbox)':'')+'</label></details>':'')+mi08CreationControl()+'<div class="careers">'+Object.keys(LV.config).map(k=>{
   const [motto,detail,glyph]=careerCopy[k];
   return '<section><span class="careerIcon">'+glyph+'</span><small>'+motto+'</small><p>'+detail+'</p>'+button(k,()=>begin(k,$('name').value))+'</section>'
- }).join('')+'</div><div class="row">'+(iwCreation?button('Random seed',()=>{const old=Number($('iwSeed').value);do{iwSeed=crypto.getRandomValues(new Uint32Array(1))[0]}while(iwSeed===old);$('iwSeed').value=iwSeed}):'')+button('Design a custom class',()=>{mi08CreationRig=$('mi08Rig').value;if(iwCreation||utCreationMode==='flat')iwSeed=Number($('iwSeed').value);custom($('name').value)})+button('Back',()=>worldPicker(false))+'</div>');
+ }).join('')+'</div><div class="row">'+(iwCreation?button('Random seed',()=>{const old=Number($('iwSeed').value);do{iwSeed=crypto.getRandomValues(new Uint32Array(1))[0]}while(iwSeed===old);$('iwSeed').value=iwSeed}):'')+button('Design a custom class',()=>{mi08CreationRig=$('mi08Rig').value;if(iwCreation||utCreationMode==='flat')iwSeed=Number($('iwSeed').value);custom($('name').value)})+button('Back',()=>iwCreation&&StartScenario.chosen()?StartScenario.scenarios():worldPicker(false))+'</div>');
 }
 function custom(name){
  const choices=(rank,i)=>'<label>'+rank+' '+(i+1)+'<select class="skill">'+Object.entries(LV.groups).map(([g,ks])=>'<optgroup label="'+g+'">'+ks.map(k=>'<option '+(k===LV.skills[i+(rank==='Minor'?5:0)]?'selected':'')+'>'+k+'</option>').join('')+'</optgroup>').join('')+'</select></label>';
@@ -146,11 +146,11 @@ function begin(k,name,customData){
 function iw04Start(k,name,customData){if(iwCreation||utCreationMode==='flat'){const seed=page==='creator'?Number($('iwSeed').value):iwSeed;if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295){note('World seed must be an integer from 0 to 4294967295.');return}iwSeed=seed;if(utCreationMode==='flat')window.MaxxiaEngine.newFlat(seed);else window.MaxxiaEngine.newImperial(seed)}else window.MaxxiaEngine?.newVeyr();const rig=$('mi08Rig')?.value||mi08CreationRig;if(!mi08RigValid(rig))return;
  const preset=LV.classFor(k),groups=customData?.groups??LV.preset(k);
  const advance=customData?.adv, drawback=customData?.dis;
- const maxHP=16,maxSP=8,weapon=preset?.weapon??(groups[0].includes('Long Blade')?'sword':'knife');
+ const maxHP=16,maxSP=8,defaultWeapon=preset?.weapon??(groups[0].includes('Long Blade')?'sword':'knife');
  const skills=LV.initial(groups),origin=LV.startFor(k,customData?.origin);
- const loadout=buildLoadout(preset?.gear??'Merchant',weapon);
+ const normal=buildLoadout(preset?.gear??'Merchant',defaultWeapon),loadout=(iwCreation&&StartScenario.chosen()?StartScenario.legacyLoadout(k,defaultWeapon,normal):{...normal,weapon:defaultWeapon}),weapon=loadout.weapon;
  s={version:1,bodyRig:rig,name:name.trim()||'Wayfarer',career:customData?.c.trim()||k,groups,advance,drawback,skills,progress:{},loc:'island',x:(iwCreation||utCreationMode==='flat')?.5:1504.5,y:(iwCreation||utCreationMode==='flat')?(globalThis.iw07Network?.terrainVersion===6?-189.5:.5):1206.5,feet:10,a:iwCreation||utCreationMode==='flat'?(globalThis.iw07Network?.terrainVersion===6?-Math.PI/2:0):-1.57,bag:loadout.bag,worn:loadout.worn,cartBag:{},equipped:weapon,gold:75,hp:maxHP,maxHP,sp:maxSP,maxSP,fatigue:12,hours:8,flags:{me01:true,dpGuideStarted:iwCreation&&utCreationMode==='normal'},seen:{},ready:true,spell:'Spark'};
- MC01.reset();mi23Reset();materialShop='base';s=attachViews(convertLegacy(JSON.parse(JSON.stringify(s)),(crypto.getRandomValues(new Uint32Array(1))[0]||1)));LV.initialize(s,origin);LVServices.starter(k);if(customData){const a=Object.fromEntries(LV.attrs.map(k=>[k,k===origin?55:38]));s.attributes=a;s.hp=s.maxHP=Math.floor((a.Strength+a.Endurance)/2);s.sp=s.maxSP=a.Intelligence;s.inventoryState.inventories.bag.capacity=Math.max(s.inventoryState.inventories.bag.capacity,a.Strength*5000)}selectedPileId=null;uiSelected={uid:null,source:'bag'};inventoryTab='All';grantRenewal(s);AL01.migrate(s);UT.reset();enterArea();meStart();play();UT.startWorld();FieldBook.arrive();GQ.reset(true);checkpoint();if(utFreshWorld){utFreshWorld=false;save()}if(utFlat()){lastDistrict='Superflat';updateHUD();chapter('Superflat','Empty testing world · F2 Aetherstone workshop');note('Build freely · F2 devices · Home returns to origin')}else if(iwActive()){lastDistrict='Malidor Heartlands';updateHUD();chapter('Malidor Heartlands','Your journey begins');note('WASD move · E interact · Tab inventory · M map')}else{chapter('The Meridian','Meridian Market · 16 merchants and a banker');note('E · Trade at a stall    Esc · Meridian Market    Home · Nexus')}
+ MC01.reset();mi23Reset();materialShop='base';s=attachViews(convertLegacy(JSON.parse(JSON.stringify(s)),(crypto.getRandomValues(new Uint32Array(1))[0]||1)));LV.initialize(s,origin);if(!iwCreation||StartScenario.classKit())LVServices.starter(k);if(customData){const a=Object.fromEntries(LV.attrs.map(k=>[k,k===origin?55:38]));s.attributes=a;s.hp=s.maxHP=Math.floor((a.Strength+a.Endurance)/2);s.sp=s.maxSP=a.Intelligence;s.inventoryState.inventories.bag.capacity=Math.max(s.inventoryState.inventories.bag.capacity,a.Strength*5000)}selectedPileId=null;uiSelected={uid:null,source:'bag'};inventoryTab='All';grantRenewal(s);AL01.migrate(s);UT.reset();Wilds.stageOrigin(null);enterArea();meStart();GQ.reset(true);let originIntro=null;if(iwCreation&&StartScenario.chosen())originIntro=StartScenario.install();play();UT.startWorld();FieldBook.arrive();checkpoint();if(utFreshWorld){utFreshWorld=false;save()}if(utFlat()){lastDistrict='Superflat';updateHUD();chapter('Superflat','Empty testing world · F2 Aetherstone workshop');note('Build freely · F2 devices · Home returns to origin')}else if(iwActive()){lastDistrict=MaxxiaEngine.imperialLabel(s.x,s.y);updateHUD();const o=s.startOrigin;chapter(o?.name??'Malidor Heartlands',o?'Your new life begins':'Your journey begins');note('WASD move · E interact · Tab inventory · M map');if(originIntro)StartScenario.startIntro(originIntro)}else{chapter('The Meridian','Meridian Market · 16 merchants and a banker');note('E · Trade at a stall    Esc · Meridian Market    Home · Nexus')}
 }
 const hudButtons={character:()=>Meridian.open(0),inventory:()=>Meridian.open(1),spellbook:()=>Meridian.open(2),map:()=>Meridian.map(false),journal:journal,pause:pause,status:statusWindow,rest:restWindow,travel:()=>Meridian.map(true)};
 hud.onclick=e=>{const k=e.target.closest('[data-key]')?.dataset.key;if(page==='play'&&k)hudButtons[k]?.()};
@@ -219,12 +219,12 @@ function iw11Nearby(visit,decorate,raw=false){
  }
  // Local resident identities at repeat sites are deterministic; the authored
  // census stays immutable and unvisited residents never occupy save space.
- if(!raw)for(const r of py<-65?(MaxxiaEngine.underworldSites?.(px,py,pz,42)||[]):(MaxxiaEngine.imperialPOIs?.(px,pz,42)||[])){
+ if(!raw)for(const r of [...StartScenario.siteRows(px,py,pz,42),...(py<0?(MaxxiaEngine.deepPOIs?.(px,py,pz,42,16)||[]):[]),...(py<-65?(MaxxiaEngine.underworldSites?.(px,py,pz,42)||[]):(MaxxiaEngine.imperialPOIs?.(px,pz,42)||[]))]){
   for(const n of r.npcs){
    const seed=r.residents?.find(a=>a.id===n.id),person=c.people[seed?.source]??(r.underworld||seed?.role?Object.values(c.people).find(p=>p.role===(seed?.role??n.role)):null);if(!person)continue
-   const [x,y,z]=n.p,X=x+.5,Z=z+.5,dist=Math.hypot(px-X,py-y,pz-Z);if(dist>=30)continue
+   const [x,y,z]=n.p,X=x+.5,Z=z+.5,dist=Math.hypot(px-X,py-y,pz-Z);if(dist>=30||r.deepLandmark&&(!MaxxiaEngine.backgroundTerrainReady?.([x,y-1,z],[x,y+2,z])||MaxxiaEngine.mxRead([x,y,z])!==0||MaxxiaEngine.mxRead([x,y+1,z])!==0||!MaxxiaEngine.structureRead([x,y-1,z]).solid))continue
    const h=[...n.id].reduce((k,c)=>Math.imul(k^c.charCodeAt(0),16777619)>>>0,2166136261),given=['Mara','Tamsin','Alda','Fen','Bren','Runa','Kest','Nessa','Iona','Venn','Pell','Nell']
-   const p={...person,name:given[h%given.length]+' of '+r.name.split(' ')[0],wildernessSite:r.id,disposition:44+h%19,look:h%5,patrol:null}
+   const p={...person,name:n.name??(given[h%given.length]+' of '+(r.shortName??r.name.split(' ')[0])),wildernessSite:r.id,disposition:44+h%19,look:h%5,patrol:null}
    if(!GQ.overlay(n.id)){const yaw=Math.atan2(px-X,pz-Z),a=raw?[X,y,Z,yaw]:NPCSocial.resolve(n.id,X,y,Z,yaw);visit(n.id,p,...a,Math.hypot(px-a[0],py-a[1],pz-a[2]))}
   }
  }
@@ -298,8 +298,8 @@ function iw11Talk(){
  if(GQ.overlay(who)?.muted){note('They will not speak right now.');return true}
  s.flags['met_'+who]=true
  if(person?.wildernessSite){
-  const site=MaxxiaEngine.underworldSiteId?.(person.wildernessSite)??MaxxiaEngine.imperialPOIId(person.wildernessSite)??s.gq?.sites[person.wildernessSite],nearby=()=>{let ok=false;iw11Nearby((id,_,x,y,z)=>{if(id===who){const eye=MaxxiaEngine.position().eye;ok=Math.hypot(eye[0]-x,eye[1]-y-1.35,eye[2]-z)<3.35&&MaxxiaEngine.ray(eye,[x,y+1.35,z])}});return ok}
-  if(site)Voices.start({...person,id:'iw:'+who,service:'conversation',kit:{skills:[]},nearby,b:{faction:person.faction,name:site.name,story:site.design?.story?.premise||'Welcome to '+site.name+'. I keep this place.'},answers:{work:'I am a '+person.role.toLowerCase()+'. These tools and grounds are my livelihood.',place:'This is '+site.name+' in '+MaxxiaEngine.imperialInfo(site.entry[0],site.entry[2]).name+'.',news:site.design?.story?.documents?.[0]?.text||'There are camps and old stonework scattered throughout the countryside. Look for doors and carved stone to distinguish their entrances from the natural caves.',background:'My home is here, at '+site.name+'.',localgroup:person.faction,advice:'Take only what you need and leave the roots of medicinal herbs if you want them to regrow.'}})
+  const site=StartScenario.siteForId(person.wildernessSite)??MaxxiaEngine.deepPOIId?.(person.wildernessSite)??MaxxiaEngine.underworldSiteId?.(person.wildernessSite)??MaxxiaEngine.imperialPOIId(person.wildernessSite)??s.gq?.sites[person.wildernessSite],nearby=()=>{let ok=false;iw11Nearby((id,_,x,y,z)=>{if(id===who){const eye=MaxxiaEngine.position().eye;ok=Math.hypot(eye[0]-x,eye[1]-y-1.35,eye[2]-z)<3.35&&MaxxiaEngine.ray(eye,[x,y+1.35,z])}});return ok}
+  if(site)Voices.start({...person,id:'iw:'+who,service:'conversation',kit:{skills:[]},nearby,b:{faction:person.faction,name:site.name,story:StartScenario.originGreeting(person)??site.design?.story?.premise??'Welcome to '+site.name+'. I keep this place.'},answers:{work:'I am a '+person.role.toLowerCase()+'. These tools and grounds are my livelihood.',place:'This is '+site.name+' in '+MaxxiaEngine.imperialInfo(site.entry[0],site.entry[2]).name+'.',news:site.design?.story?.documents?.[0]?.text||'There are camps and old stonework scattered throughout the countryside. Look for doors and carved stone to distinguish their entrances from the natural caves.',background:'My home is here, at '+site.name+'.',localgroup:person.faction,advice:'Take only what you need and leave the roots of medicinal herbs if you want them to regrow.'}})
  }else if(globalThis.iw07Network.census.kits)Voices.start(iwContact(who));else iw11Card(who,true)
  return true
 }
@@ -626,7 +626,7 @@ function iwMap(canvas=null,span=8192,layer=iwMapLayer){
  g.strokeStyle='#dfcca0';g.strokeRect(1,1,510,510);g.font='bold 12px Georgia';g.fillStyle='#f2dba5';g.fillText('N ↑',238,18);g.fillText(span+' m',10,501);
  if(span>=1024){for(const p of MaxxiaEngine.imperialProvinces()){const x=256+(p.x-s.x)*512/span,z=256+(p.z-s.y)*512/span;if(x<8||x>504||z<8||z>504)continue;g.fillStyle='#1b1711';g.fillRect(x-3,z-3,7,7);g.fillStyle='#f3d382';g.fillRect(x-2,z-2,5,5);g.strokeStyle='#171913';g.lineWidth=3;g.strokeText(p.capital,x+6,z-4);g.fillText(p.capital,x+6,z-4)}}
  if(iwVersion()===4&&span<=1024){for(const f of MaxxiaEngine.imperialGeology(s.x,s.y,Math.min(90,span*.48))){if(f.type==='Buried cavern system'||Math.hypot(f.x-s.x,f.z-s.y)>90)continue;const x=256+(f.x-s.x)*512/span,z=256+(f.z-s.y)*512/span;if(x<5||x>507||z<5||z>507)continue;g.fillStyle=f.path?'#eed29a':'#b8cf8d';g.beginPath();g.arc(x,z,3,0,Math.PI*2);g.fill();if(span<=192){g.font='10px Georgia';g.lineWidth=2;g.strokeStyle='#1b2423';const label=f.path?'Natural '+f.type:f.type;g.strokeText(label,x+5,z-4);g.fillText(label,x+5,z-4)}}}
- UWMap.surface(g,span);GF.mapOffices(g,span);GQ.map(g,span);MarkRecall.map(g,x=>256+(x-s.x)*512/span,z=>256+(z-s.y)*512/span);g.fillStyle='#fff9e5';g.save();g.translate(256,256);g.rotate(s.a);g.beginPath();g.moveTo(12,0);g.lineTo(-7,6);g.lineTo(-7,-6);g.closePath();g.fill();g.restore();
+ UWMap.surface(g,span);GF.mapOffices(g,span);GQ.map(g,span);StartScenario.map(g,span);MarkRecall.map(g,x=>256+(x-s.x)*512/span,z=>256+(z-s.y)*512/span);g.fillStyle='#fff9e5';g.save();g.translate(256,256);g.rotate(s.a);g.beginPath();g.moveTo(12,0);g.lineTo(-7,6);g.lineTo(-7,-6);g.closePath();g.fill();g.restore();
 }
 function veyrMap(canvas=null){if(iwActive())return iwMap(canvas); if(!canvas?.getContext)
  windowUI('travel','Kestrel Island · '+PP.region(s.x,s.y),()=>back()+'<canvas id="isleChart" width="512" height="512" style="display:block;width:min(100%,54vh);margin:auto" aria-label="Island map, north up"></canvas><p>North up · Gold marks your heading. Each square is 128 metres. Green numbers mark cleared encounters.</p><p>A · Amber Warrens &nbsp; B · Salt Archive &nbsp; C · Cinder Foundry</p>'+Wilds.sites.map(([label,x,z,n,count,line],i)=>'<p><b>'+(i+1)+' · '+label+'</b> · '+line+'</p>').join('')+'');
@@ -885,7 +885,7 @@ function interact(details=false){
 }
 function death(){AH.detachForTravel();mi17Cleanup(s.inventoryState,true);mi13Cleanup();if(s.inventoryState.magic15)s.inventoryState.magic15.effects={};windowUI('death','The tide comes in',()=>'<p>Your voyage ends below the cliffs. Return to your last safe arrival or load a manual save.</p><div class="row">'+(MC16.prefs.log?button('Combat log',()=>MC16.log()):'')+(s.loc==='island'&&remains?.rows.size<1024?(UT.boundBed()?button('Revive at bound bed',()=>UT.respawnHome()):'')+button('Revive · leave loose pack items behind',()=>reviveHere()):'')+button('Return to safe arrival',()=>{if(!load(currentRecovery()))note('No safe arrival saved.')},!currentRecovery())+button('Load manual save',()=>{if(!load(currentManual()))note('No valid saved game.')},!currentManual())+button('Title screen',()=>{s=null;title()})+'</div>');if(!settings.reducedFX&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
  panel.animate?.([{opacity:.45,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'ease-out'});}
-function legacyAttack(spell=false){
+function legacyAttack(spell=false,intent=null,swingStarted=null,weaponTiming=null){
  if(!s||page!=='play')return;
  if(spell&&performance.now()<hitUntil)return;
  if(spell&&MaxxiaArcana.lookup(s.spell))return castArc(MaxxiaArcana.lookup(s.spell));
@@ -900,10 +900,10 @@ function legacyAttack(spell=false){
  if(!spell&&!s.ready){note('Press F to ready your weapon.');return}
  if(performance.now()<hitUntil)return;
  const uid=slotUID('weapon'),k=spell?'Destruction':MC04.legacy(uid?s.equipped:null);
- const level=mi15Skill(k), timing=MC04.technique(LVPerks.derived(s,k,{attackRecoveryMs:420,fatigueCost:Traits.cost(1),damageMin:materialStats(materialItem('weapon'))?.damageMin??1,damageMax:materialStats(materialItem('weapon'))?.damageMax??1}),level);
+ const level=mi15Skill(k),timing=spell?MC04.technique(LVPerks.derived(s,k,{attackRecoveryMs:420,fatigueCost:Traits.cost(1),damageMin:1,damageMax:1}),level):(weaponTiming??meleeDefinition()),direction=spell?null:MeleeRules.strike(timing,intent??Field.strike);
  if(spell&&s.sp<3){note('Not enough spell points.');return}
  if(!spell&&s.fatigue<timing.fatigueCost){note('Too exhausted to attack.');return}
- let contact=MC03.pick(spell?5:1.85,spell?'spell':Field.strike.kind);
+ let contact=MC03.pick(spell?5:direction.reach,spell?'spell':direction.kind);
  const weapon=materialItem('weapon'),material=weapon?.materialId??null;
  if(!spell&&contact?.id&&!Traits.hit(level))contact=null;
  let damage,quality,pierce=0;
@@ -912,7 +912,7 @@ function legacyAttack(spell=false){
   mi14Dispatch('on-use','spell:Spark','player',{},'MI14:spell-spark');
  }else{
   const rng=ArsenalRules.roll(s.inventoryState.rngState);
-  const strike=MC04.strike(timing.damageMin,level,s.fatigue,rng.value,timing.lvPerk);
+  const strike=MC04.strike(direction.damage,level,s.fatigue,rng.value,timing.lvPerk);
   const res=MI.transact(CAT,s.inventoryState,{type:uid?'legacyWear':'unarmedStrike',uid,nextSeed:rng.seed,expectedRevision:s.inventoryState.revision});
   if(!res.ok){note(res.error);return}
   s.inventoryState=res.state;
@@ -920,16 +920,18 @@ function legacyAttack(spell=false){
   quality=strike.quality;pierce=strike.pierce;
   s.fatigue=hpDisplay(Math.max(0,s.fatigue-timing.fatigueCost));
  }
- return MC01.run(MC01.begin(spell?'spell':'legacy',uid),()=>{
+ const finish=()=>{
   legacyDuration=spell?420:timing.attackRecoveryMs;
   const started=performance.now();
-  arsenalAnimation={variant:spell?0:Field.strike.variant,alias:s.equipped,started,impact:started,duration:legacyDuration,cast:spell};
-  hitUntil=started+legacyDuration;cue(spell?'spark':'swing');
+  if(spell||swingStarted===null)arsenalAnimation={variant:spell?0:direction.variant,alias:s.equipped,started,impact:started,duration:legacyDuration,cast:spell};
+  hitUntil=spell||swingStarted===null?started+legacyDuration:meleeDeadline(swingStarted,legacyDuration,started);
+  if(!spell){arsenalReadyAt=hitUntil;MC01.publish('strike-profile',{source:'player',weapon:timing.id,direction:direction.kind,charge:direction.charge,rawDamage:direction.damage,range:[direction.min,direction.max],reach:direction.reach})}
+  if(spell||swingStarted===null)cue(spell?'spark':'swing');
   if(spell)MC13.cast('Spark',contact?.id?[contact.id]:[],contact?.blocked?'BLOCKED':contact?.id?'SPARK':'DISSIPATED',contact);
   MC01.aim(contact);if(contact?.id)MC01.quality(quality);
   if(contact?.group==='beast'){
    const dealt=MB03.damage(contact.id,damage,spell?'arcane':'physical',material,null,!spell,pierce);
-   mark(k);if(dealt){cue('hit');LVPerks.finishMelee(null,k,contact.id,dealt,quality)}note((!spell&&AL05.melee(uid,contact.id,dealt))||MC04.label(quality,dealt));
+   mark(k);if(dealt){cue('hit');LVPerks.finishMelee(timing,k,contact.id,dealt,quality,direction)}note((!spell&&AL05.melee(uid,contact.id,dealt))||MC04.label(quality,dealt));
   }else if(contact?.group==='reagent'){
    mi11Strike(MI11BySource[contact.id],damage,k,quality);if(!spell)AL05.melee(uid,contact.id,damage);
   }else if(contact?.group==='rat'){
@@ -938,7 +940,8 @@ function legacyAttack(spell=false){
    MC01.publish('result',{source:'player',damage:0,outcome:contact?.blocked?'blocked':'miss'});
    note(contact?.blocked?'Stopped by cover.':spell?'Spark disperses.':'Your swing hits air.');
   }
- updateHUD();});
+ updateHUD();return true;};
+ return swingStarted===null?MC01.run(MC01.begin(spell?'spell':'legacy',uid),finish):finish();
 }
 let creatureFlash=0;
 function canHitCrawler(rat,spell){

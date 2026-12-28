@@ -3,7 +3,7 @@ const EN=(()=>{
  const triggers=Object.freeze('use strike power critical kill block parry hurt equip remove break mine place fill pour lowHealth depleted'.split(' '))
  const mods=Object.freeze(['hardness','refine','feather','Strength','Endurance','Intelligence','Speed','Personality','Luck','Willpower','Agility','damage','mining','pace','protection','healthRate','fatigueRate','manaRate','resist-fire','resist-frost','resist-shock','resist-magicka','reflect','spell-absorption','shield','ward','sanctuary','muffle','night-eye','water-breathing','water-walking'])
  const conditions=Object.freeze(['always','day','night','injured','critical','exhausted','fullCharge','wet','moving','healthy','lowCharge','outOfMagicka','rested','still','undead','beast','stone','wood','sand','power'])
- const kit=['pickaxe','axe','shovel','hammer'],liquids=['bucket','water','lava']
+ const kit=['pickaxe','axe','shovel','hammer'],liquids=['bucket','water','lava','slime','oil','acid']
  const check=(v,msg='Invalid enchantment')=>{if(!v)throw Error(msg)}
  const num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b
  const compiled=new WeakMap()
@@ -269,6 +269,7 @@ const EN=(()=>{
  }
  const get=k=>k?.startsWith('e:')?powers(k)[0]:null
  function use(k,hand){
+  if(hand==='off'&&offhandReserved())return offhandDenied();
   const a=get(k)
   if(!a)return note('Item unavailable')
   if(!a.sp&&a.charge<a.cost)return note('Item depleted')
@@ -276,6 +277,7 @@ const EN=(()=>{
   a.run(hand)
  }
  function current(hand){
+  if(hand==='off'&&offhandReserved())return null;
   const a=s?.mx
   if(!a||grip||mi20ActiveKind()||a.manual&&(hand==='main'||!s.ready&&!s.flags.magicReady))return null
   return get(a.slots[hand==='off'?9:a.index])

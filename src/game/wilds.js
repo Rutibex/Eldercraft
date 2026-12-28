@@ -92,10 +92,21 @@ const Wilds=(()=>{
   for(const id of wanted){const r=overlays[id].spawn;if(!MB01.catalogue.byId[r.monster.template])throw Error('Invalid quest actor template');const a=addWild(r.site,r.monster);a.quest=true}
   local=[];nextScan=0;
  }
- let wildTile=null;
+ let wildTile=null,deepAdmission=0,originSite=null;
+ function stageOrigin(v){const next=v?.site??null;if(next===originSite)return;for(const [id,a] of actors)if(id.startsWith('poi:origin.')){actors.delete(id);const k=cell(a.X,a.Z),rows=grid.get(k);if(rows){const i=rows.indexOf(a);if(i>=0)rows.splice(i,1);if(!rows.length)grid.delete(k)}}originSite=next;wildTile=null;nextScan=0}
+ function admitOrigin(x,y,z){if(!originSite)return;for(const m of originSite.monsters){if(actors.has('poi:'+m.id)||Math.hypot(x-m.p[0],y-m.p[1],z-m.p[2])>45||Math.abs(y-m.p[1])>20)continue;const p=m.p.map(Math.floor);if(MaxxiaEngine.backgroundTerrainReady?.([p[0],p[1]-1,p[2]],[p[0],p[1]+2,p[2]])===false)continue;if(MaxxiaEngine.mxRead(p)===0&&MaxxiaEngine.mxRead([p[0],p[1]+1,p[2]])===0&&MaxxiaEngine.structureRead([p[0],p[1]-1,p[2]]).solid)addWild(originSite,m)}}
+
+ function admitBuried(x,y,z){
+  if(y>=0||!BuriedPOI.underground([x,y,z]))return;
+  let jobs=0;for(const r of BuriedPOI.local([x,y,z],52,18))for(const m of r.monsters){
+   if(jobs>=3||actors.has('poi:'+m.id)||Math.hypot(m.p[0]-x,m.p[1]-y,m.p[2]-z)>35||Math.abs(m.p[1]-y)>14)continue;
+   const p=m.p.map(Math.floor);if(MaxxiaEngine.backgroundTerrainReady?.([p[0]-1,p[1]-1,p[2]-1],[p[0]+1,p[1]+2,p[2]+1])===false)continue;
+   jobs++;if(MaxxiaEngine.mxRead(p)!==0||MaxxiaEngine.mxRead([p[0],p[1]+1,p[2]])!==0||!MaxxiaEngine.structureRead([p[0],p[1]-1,p[2]]).solid)continue;addWild(r,m)
+  }
+ }
  function syncWilderness(x,z){
   if(!poiGraph?.wildernessVersion)return
-  const y=MaxxiaEngine.position().feet[1],k=Math.floor(x/32)+','+Math.floor(y/16)+','+Math.floor(z/32);if(k===wildTile)return;wildTile=k
+  const y=MaxxiaEngine.position().feet[1];admitOrigin(x,y,z);const k=Math.floor(x/32)+','+Math.floor(y/16)+','+Math.floor(z/32);if(k===wildTile){if(y<0&&now>=deepAdmission){deepAdmission=now+1.1;admitBuried(x,y,z)}return}wildTile=k;deepAdmission=now+1.1;if(y<0)admitBuried(x,y,z)
   const sites=y<-65?(MaxxiaEngine.underworldSites?.(x,y,z,84)||[]):(MaxxiaEngine.imperialPOIs?.(x,z,110)||[]);for(const r of sites)for(const m of r.monsters)addWild(r,m)
   // Only visited/changed encounters persist; untouched far actors are cheap
   // to regenerate. Claimed corpses and wounded monsters retain their identity.
@@ -232,8 +243,8 @@ const Wilds=(()=>{
   if(level>Math.ceil(target)+2)return 0;
   return Math.max(1,10-Math.abs(level-target)*2)*(t.disposition==='hostile'?3:t.disposition==='territorial'?1.5:.22)*(t.boss ? .08 : 1)
  }
- function darkChoice(depth,wet,nonce){
-  const pool=darkCatalog.map(t=>[t,darkWeight(t,depth,wet)]).filter(r=>r[1]>0);
+ function darkChoice(depth,wet,nonce,biome=0){
+  const pool=darkCatalog.map(t=>[t,darkWeight(t,depth,wet)*(biome===1&&/spore|fung|moth/i.test(t.name)?9:biome===4&&/fire|flame|salamander|ember/i.test(t.name)?8:biome===3&&/water|marsh|cave/i.test(t.habitat)?4:biome===7&&/undead|planar/i.test(t.family)?3:t.habitat==='cave'?2:1)]).filter(r=>r[1]>0);
   let roll=EC.unit(darkSeed,nonce,'species')*pool.reduce((n,r)=>n+r[1],0);for(const [t,w] of pool){roll-=w;if(roll<0)return t}return pool.at(-1)?.[0]??null
  }
  function darkLight(E,p){const l=E.lightAt?.(...p);return !!l&&Number.isFinite(l.sky)&&Number.isFinite(l.artificial)&&l.sky<=1&&l.artificial<DARK_THRESHOLD&&(l.occlusion??0)<12}
@@ -298,7 +309,7 @@ const Wilds=(()=>{
    const d=Math.hypot(p[0]-feet[0],p[2]-feet[2]);if(d<17||d>39||darkDepth(E,p)<12||!darkLight(E,[p[0],p[1]+.6,p[2]]))continue;
    queries++;if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([p[0]-1,p[1]-3,p[2]-1],[p[0]+1,p[1]+3,p[2]+1]))continue;
    const water=MaxxiaAgriculture.waterId(E.mxRead([Math.floor(p[0]),Math.floor(p[1]+.35),Math.floor(p[2])]));
-   const t=darkChoice(darkDepth(E,p),water,serial);if(!t)continue;
+   const t=darkChoice(darkDepth(E,p),water,serial,MaxxiaDepths.biomeAt(seed,...p));if(!t)continue;
    if(!water){
     const f=E.floorSurface([p[0],p[1]+1.4,p[2]],3.8);
     if(!f?.support||f.objectId||f.entityId)continue;p[1]=f.position[1];
@@ -310,9 +321,10 @@ const Wilds=(()=>{
  function darkStats(){return {active:darkActive.size,living:[...darkActive.values()].filter(a=>a.hp).length,pending:darkPending.size,created:darkSpawns,serial:darkSerial,history:darkHistory.size}}
  function materializeSaved(id){
   if(actors.has(id))return actors.get(id)
-  const m=/^poi:((?:wild\.-?\d+\.-?\d+)|(?:uw\.-?\d+\.-?\d+\.[012])):/.exec(id)
+  if(id.startsWith('poi:origin.')){const m=originSite?.monsters.find(a=>'poi:'+a.id===id);return m?addWild(originSite,m):null}
+  const m=/^poi:((?:wild\.-?\d+\.-?\d+)|(?:uw\.-?\d+\.-?\d+\.[012])|(?:deep\.[LS]\.-?\d+\.-?\d+\.-?\d+)):/.exec(id)
   if(!m)return null
-  const r=m[1].startsWith('uw.')?MaxxiaEngine.underworldSiteId?.(m[1]):MaxxiaEngine.imperialPOIId?.(m[1]),row=r?.monsters.find(a=>'poi:'+a.id===id)
+  const r=m[1].startsWith('deep.')?MaxxiaEngine.deepPOIId?.(m[1]):m[1].startsWith('uw.')?MaxxiaEngine.underworldSiteId?.(m[1]):MaxxiaEngine.imperialPOIId?.(m[1]),row=r?.monsters.find(a=>'poi:'+a.id===id)
   return row?addWild(r,row):null
  }
  const dist=a=>hypot(a.x-s.x,a.z-s.y);
@@ -532,5 +544,5 @@ const Wilds=(()=>{
 
   };
  }
- return {syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,parley,hint,stage,save,wound};
+ return {stageOrigin,syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,parley,hint,stage,save,wound};
 })();

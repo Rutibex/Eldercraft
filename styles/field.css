@@ -196,3 +196,6 @@ body #panel[data-screen=banker]{max-width:min(470px,94vw);text-align:center}
 
 #plantTip{left:calc(50% + 20px);top:calc(50% - 8px);transform:translateY(-30%);max-width:min(330px,calc(50vw - 30px));width:max-content;white-space:pre-line;text-align:left;overflow-wrap:anywhere;z-index:6}
 #plantTip[hidden]{display:none}
+
+#mxbar button.reserved{opacity:.52;border-color:#9e8c70;background:#241c16}
+#mxbar button.reserved b{color:#ffd18a}

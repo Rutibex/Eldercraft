@@ -130,4 +130,18 @@ export function endProfessions(){let out=[];for(const {v,p,yaw} of batch){const 
 export function endProfessionModels(){const out=batch.map(({v,p,yaw})=>({vertices:v,p,yaw:-yaw,tint:null}));batch=[];return out}
 export const diagnostics=()=>({...counts});
 export const heldPreview=x=>previewImage(rigidMesh(x)??itemMesh(x),{width:256,height:256,pitch:.08,yaw:.25,pad:10});
-export const api={heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};
+// A hand-local projection of the actual equipped mesh, not an inventory icon.
+const gripPreviews=new Map();
+export function heldGripPreview(x){
+ const key=itemVisualSignature(x);if(gripPreviews.has(key)){const q=gripPreviews.get(key);gripPreviews.delete(key);gripPreviews.set(key,q);return q}
+ const v=rigidMesh(x);if(!v?.length||typeof document==='undefined')return null;
+ const width=256,height=256,yaw=.30,pitch=.10,pad=8,c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(let i=0;i<v.length;i+=8){const a=v[i]*c-v[i+2]*s,z=v[i]*s+v[i+2]*c,b=-(v[i+1]*cp-z*sp);xmin=Math.min(xmin,a);xmax=Math.max(xmax,a);ymin=Math.min(ymin,b);ymax=Math.max(ymax,b)}
+ const sc=Math.min((width-pad*2)/Math.max(.001,xmax-xmin),(height-pad*2)/Math.max(.001,ymax-ymin));
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d'),img=ctx.createImageData(width,height);
+ img.data.set(rasterRGBA(v,{width,height,pitch,yaw,pad}));ctx.putImageData(img,0,0);
+ const q={canvas,x:width/2-(xmin+xmax)/2*sc,y:height/2-(ymin+ymax)/2*sc,scale:sc,span:Math.max(xmax-xmin,ymax-ymin)};
+ if(gripPreviews.size>=24)gripPreviews.delete(gripPreviews.keys().next().value);gripPreviews.set(key,q);return q
+}
+export const api={heldGripPreview,heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};

@@ -27,7 +27,7 @@ const POI=(()=>{
   return rows
  }
  function dynamicCache(p){
-  for(const r of p[1]<-65?(MaxxiaEngine.underworldSites?.(p[0],p[1],p[2],64)||[]):(MaxxiaEngine.imperialPOIs?.(p[0],p[2],64)||[])){
+  for(const r of [...(p[1]<0?(MaxxiaEngine.deepPOIs?.(...p,40,16)||[]):[]),...(p[1]<-65?(MaxxiaEngine.underworldSites?.(p[0],p[1],p[2],64)||[]):(MaxxiaEngine.imperialPOIs?.(p[0],p[2],64)||[]))]){
    for(const d of r.design.devices||[])if(d.seed&&key(d.at.map((v,i)=>v+r.origin[i]))===key(p))return {p,id:r.id+':crop:'+d.at.join('.'),items:[[d.seed,1]],kind:'cropBed'}
    for(const a of r.caches)if(key(a.p)===key(p)){
     const spec=r.design.caches.find(c=>r.id+':'+c.id===a.id);return {...a,magic:spec?.magic??null,site:r.name}
@@ -35,15 +35,15 @@ const POI=(()=>{
   }
   return null
  }
- function lock(r){if(!s||!iwActive()||r.kind!=='storage'||r.p[1]>=-65)return false;sync();const c=cacheIndex.get(key(r.p))??dynamicCache(r.p);if(!c||c.magic||hash(c.id)%4!==0||s.flags[flag('stocked',c.id)]||s.flags['lv.unlocked.'+c.id])return false;const has=LVPerks.r('lock.kit')>0||MI.ids(s.inventoryState,'bag').some(uid=>s.inventoryState.instances[uid].templateId==='MX-LV-lockpick');const difficulty=20+hash(c.id)%40,n=LVTree.effective(s,'Lockpick'),chance=Math.max(8,Math.min(95,45+n-difficulty+Traits.bonus('Agility')+LVPerks.r('lock')*100));windowUI('lvLock','Locked treasure chest',()=>'<p>Lock difficulty '+difficulty+' · '+chance+'% chance with your Lockpick skill.</p>'+(!has?'<p>Carry a lockpick kit, available from adventurer provisioners.</p>':button('Pick lock',()=>{if(UT.network().get(r.p)!==r||Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return play();if(!LVServices.once('Lockpick',c.id,.3*(1-LVPerks.cap('lock.cool',.75)),2)){note('The tumblers need a moment before another attempt.');return}if(Math.random()*100<chance){s.flags['lv.unlocked.'+c.id]=true;stock(r);checkpoint();UT04.open(r)}else{checkpoint();note('The lock resists. Try again after a short rest.');play()}}))+exitButton());return true}
+ function lock(r){if(!s||!iwActive()||r.kind!=='storage'||r.p[1]>=-7||r.p[1]>=-65&&!(MaxxiaEngine.deepPOIs?.(...r.p,16,10)||[]).some(a=>a.caches.some(c=>key(c.p)===key(r.p))))return false;sync();const c=cacheIndex.get(key(r.p))??dynamicCache(r.p);if(!c||c.magic||hash(c.id)%4!==0||s.flags[flag('stocked',c.id)]||s.flags['lv.unlocked.'+c.id])return false;const has=LVPerks.r('lock.kit')>0||MI.ids(s.inventoryState,'bag').some(uid=>s.inventoryState.instances[uid].templateId==='MX-LV-lockpick');const difficulty=20+hash(c.id)%40,n=LVTree.effective(s,'Lockpick'),chance=Math.max(8,Math.min(95,45+n-difficulty+Traits.bonus('Agility')+LVPerks.r('lock')*100));windowUI('lvLock','Locked treasure chest',()=>'<p>Lock difficulty '+difficulty+' · '+chance+'% chance with your Lockpick skill.</p>'+(!has?'<p>Carry a lockpick kit, available from adventurer provisioners.</p>':button('Pick lock',()=>{if(UT.network().get(r.p)!==r||Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return play();if(!LVServices.once('Lockpick',c.id,.3*(1-LVPerks.cap('lock.cool',.75)),2)){note('The tumblers need a moment before another attempt.');return}if(Math.random()*100<chance){s.flags['lv.unlocked.'+c.id]=true;stock(r);checkpoint();UT04.open(r)}else{checkpoint();note('The lock resists. Try again after a short rest.');play()}}))+exitButton());return true}
  function stock(r){
-  sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-65&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
+  sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-7&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
   let roll=hash((c.magic==='random'?MaxxiaEngine.imperialSeed():'artifact')+':'+c.id);if(c.uwLevel>0){const tier=c.uwLevel===2?85+roll%15:55+roll%45;roll=(Math.floor(roll/100)*100+tier)>>>0}const magic=c.magic?reward(c.magic,roll,c.site):null
   const stock=c.items.slice();if(!c.magic&&r.kind==='storage')stock.push(...ITExpansion.extraLoot(c,r),...BookDistribution.loot(c,r));if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
   s.flags[flag('stocked',c.id)]=true;checkpoint();return true
  }
  function seedCart(r){
-  sync();let id=cartIndex.get(key(r.p));if(!id)for(const site of (r.p[1]<-65?MaxxiaEngine.underworldSites?.(r.p[0],r.p[1],r.p[2],64):MaxxiaEngine.imperialPOIs?.(r.p[0],r.p[2],64))||[])for(const d of site.design.devices||[])if(d.cart&&key(d.at.map((v,i)=>v+site.origin[i]))===key(r.p))id=site.id+':cart:'+d.at.join('.');if(!id||!s||!iwActive()||s.flags[flag('stocked',id)])return false
+  sync();let id=cartIndex.get(key(r.p));if(!id)for(const site of [...(r.p[1]<0?(MaxxiaEngine.deepPOIs?.(...r.p,32,12)||[]):[]),...((r.p[1]<-65?MaxxiaEngine.underworldSites?.(r.p[0],r.p[1],r.p[2],64):MaxxiaEngine.imperialPOIs?.(r.p[0],r.p[2],64))||[])])for(const d of site.design.devices||[])if(d.cart&&key(d.at.map((v,i)=>v+site.origin[i]))===key(r.p))id=site.id+':cart:'+d.at.join('.');if(!id||!s||!iwActive()||s.flags[flag('stocked',id)])return false
   const f=flag('stocked',id);s.flags[f]=true
   if(!UT06.spawn(r.p,r.dir,true)){delete s.flags[f];return false}
   checkpoint();return true
@@ -56,9 +56,9 @@ const POI=(()=>{
  }
  function documentMeta(r,d){return {poiDocument:{site:r.id,id:d.id,title:d.title,text:d.text,location:r.name}}}
  function sceneRows(x,y,z,radius=36){
-  sync();const rows=y<-65?[]:[...(MaxxiaEngine.imperialPOIs?.(x,z,radius)||[])];
+  sync();const rows=[...(y<0?(MaxxiaEngine.deepPOIs?.(x,y,z,radius,18)||[]):[]),...(y<-65?[]:(MaxxiaEngine.imperialPOIs?.(x,z,radius)||[]))];
   for(let i=Math.floor((x-radius-20)/128);i<=Math.floor((x+radius+20)/128);i++)for(let j=Math.floor((z-radius-20)/128);j<=Math.floor((z+radius+20)/128);j++)rows.push(...(entries.get(i+','+j)||[]));
-  return [...new Map(rows.filter(r=>(r.design.story||ITExpansion.modernSite(r))&&Math.hypot(x-r.origin[0],z-r.origin[2])<radius+45&&Math.abs(y-r.origin[1])<35).map(r=>[r.id,r])).values()]
+  return [...new Map(rows.filter(r=>(r.design.story||ITExpansion.modernSite(r))&&Math.hypot(x-r.origin[0],z-r.origin[2])<radius+55&&Math.abs(y-r.origin[1])<35).map(r=>[r.id,r])).values()]
  }
  function documentAt(r){
   for(const site of sceneRows(...r.p,12))for(const d of site.design.story?.documents||[])if(d.at.every((v,i)=>v+site.origin[i]===r.p[i]))return {site,d}
@@ -73,7 +73,7 @@ const POI=(()=>{
   stockDocument(r);const uid=s.inventoryState.inventories[UT04.id(r.p)]?.instanceIds.find(k=>s.inventoryState.instances[k]?.metadata?.poiDocument);
   return uid?readItem(uid,()=>UT04.open(r)):false
  }
- function storySite(id){sync();return graph?.sites.find(r=>r.id===id)??MaxxiaEngine.imperialPOIId?.(id)??null}
+ function storySite(id){sync();return StartScenario.siteForId(id)??graph?.sites.find(r=>r.id===id)??(id.startsWith('deep.')?MaxxiaEngine.deepPOIId?.(id):null)??MaxxiaEngine.imperialPOIId?.(id)??null}
  function related(site){
   const t=site?.design?.story?.thread;if(!t)return null;if(leadCache.has(site.id))return leadCache.get(site.id);
   const [x,,z]=site.entry,rows=[...(MaxxiaEngine.imperialPOIs?.(x,z,180)||[]),...(graph?.sites||[])];
@@ -105,7 +105,7 @@ const POI=(()=>{
   let st=null,seeded=[],jobs=0;
   for(const r of rows){
    const story=r.design.story??{};if(!r.underworld&&!r.design.story&&!ITExpansion.modernSite(r))continue;
-   for(const d of [...(r.underworld?Clutter.deepProps(r):[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...ITExpansion.extraProps(r),...BookDistribution.props(r),...Clutter.storyProps(r)])]){
+   for(const d of [...(r.deepLandmark?[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...Clutter.deepProps(r)]:r.underworld?Clutter.deepProps(r):[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...ITExpansion.extraProps(r),...BookDistribution.props(r),...Clutter.storyProps(r)])]){
     if(jobs>=8)break;const k=sceneKey(r,d),p=d.at.map((v,i)=>v+r.origin[i]);if(s.flags[k]||Math.hypot(p[0]+.5-feet[0],p[1]-feet[1],p[2]+.5-feet[2])>24)continue;
     const fixture=r.design.devices?.find(a=>a.kind==='lectern'&&a.at.join()===d.at.join());
     if(d.doc&&fixture){if(st)continue;const row=UT.network().get(p);if(row?.kind==='lectern'&&stockDocument(row))jobs++;continue}
@@ -127,7 +127,7 @@ const POI=(()=>{
   sync();if(!graph)return
   claimMagic();elapsed+=dt;if(elapsed<.6)return;elapsed=0
   const [x,y,z]=MaxxiaEngine.position().feet
-  const sight=38+Math.floor(LVTree.effective(s,'Perception')*.12)+Math.min(45,LVPerks.r('discover')),rows=MaxxiaEngine.imperialPOIs?.(x,z,sight+7)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z]);else seedScenes(MaxxiaEngine.underworldSites(x,y,z,30),[x,y,z])
+  const sight=38+Math.floor(LVTree.effective(s,'Perception')*.12)+Math.min(45,LVPerks.r('discover')),rows=MaxxiaEngine.imperialPOIs?.(x,z,sight+7)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z]);else seedScenes([...MaxxiaEngine.underworldSites(x,y,z,30),...(MaxxiaEngine.deepPOIs?.(x,y,z,30,20)||[])],[x,y,z])
   for(let i=Math.floor((x-sight)/128);i<=Math.floor((x+sight)/128);i++)for(let j=Math.floor((z-sight)/128);j<=Math.floor((z+sight)/128);j++)rows.push(...(entries.get(i+','+j)||[]))
   for(const r of rows){
    if(discovered(r)||Math.hypot(x-r.entry[0],z-r.entry[2])>sight||Math.abs(y-r.entry[1])>20)continue
@@ -205,11 +205,11 @@ const POI=(()=>{
  }
  function survey(reveal=false){
   reveal=dpDev()&&reveal;sync();if(!graph)return false
-  const [x,,z]=MaxxiaEngine.position().feet,rows=[...new Map([...graph.sites,...remembered(),...(MaxxiaEngine.imperialPOIs?.(x,z,400)||[])].map(r=>[r.id,r])).values()].sort((a,b)=>Math.hypot(x-a.entry[0],z-a.entry[2])-Math.hypot(x-b.entry[0],z-b.entry[2]))
+  const [x,y,z]=MaxxiaEngine.position().feet,deep=BuriedPOI.underground([x,y,z]),rows=[...new Map((deep?[...BuriedPOI.known([x,y,z],180,true),...(reveal?BuriedPOI.local([x,y,z],80,45):[])]:[...graph.sites,...remembered(),...(MaxxiaEngine.imperialPOIs?.(x,z,400)||[])]).map(r=>[r.id,r])).values()].sort((a,b)=>Math.hypot(x-a.entry[0],z-a.entry[2])-Math.hypot(x-b.entry[0],z-b.entry[2]))
   windowUI('poi-survey','Points of interest',()=>{
-   let out=back()+'<p>'+rows.filter(discovered).length+' discovered locations'+(dpDev()?' / '+rows.length+' surveyed':'')+'.</p>'
+   let out=back()+'<p>'+(deep?'Underground discoveries · ':'')+rows.filter(discovered).length+' discovered locations'+(dpDev()?' / '+rows.length+' surveyed':'')+'.</p>'
    if(dpDev())out+=button(reveal?'Hide authoring coordinates':'Show authoring survey',()=>survey(!reveal))
-   for(const r of rows){if(!reveal&&!discovered(r))continue;out+='<h3>'+esc(r.name)+'</h3><p>'+esc(r.category+' · '+r.province+' · '+r.layer)+' · '+Math.round(Math.hypot(x-r.entry[0],z-r.entry[2]))+' m'+(reveal?' · X '+r.entry[0]+' Y '+r.entry[1]+' Z '+r.entry[2]:'')+'</p>'}
+   for(const r of rows){if(!reveal&&!discovered(r))continue;out+='<h3>'+esc(r.name)+'</h3><p>'+esc(r.category+' · '+r.province+' · '+r.layer)+' · '+Math.round(Math.hypot(x-r.entry[0],r.deepLandmark?y-r.entry[1]:0,z-r.entry[2]))+' m'+(r.deepLandmark?' · elevation '+r.entry[1]+' m':'')+(reveal?' · X '+r.entry[0]+' Y '+r.entry[1]+' Z '+r.entry[2]:'')+'</p>'}
    if(reveal){out+='<h3>Regional density budget</h3>';for(const [id,r] of Object.entries(graph.regions))out+='<p>'+esc(id)+' · '+r.landKm2+' km² · major '+r.majorPlaced+'/'+r.majorTarget+' ['+r.majorCapacity+' capacity], minor '+r.minorPlaced+'/'+r.minorTarget+' ['+r.minorCapacity+' capacity]</p>'}
    return out
   });return true

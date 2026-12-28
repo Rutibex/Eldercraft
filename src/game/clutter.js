@@ -115,7 +115,7 @@ const Clutter=(()=>{
   return out;
  }
  function siteRows(p){const [x,y,z]=p,tx=Math.floor(x/64),tz=Math.floor(z/64),tile=[tx,Math.floor(y/16),tz].join(','),X=tx*64+32,Z=tz*64+32;if(siteCache.has(tile))return siteCache.get(tile);
-  const a=y<-65?MaxxiaEngine.underworldSites(X,y,Z,88):MaxxiaEngine.imperialPOIs(X,Z,98);
+  const a=[...(y<0?MaxxiaEngine.deepPOIs(X,y,Z,88,24):[]),...(y<-65?MaxxiaEngine.underworldSites(X,y,Z,88):MaxxiaEngine.imperialPOIs(X,Z,98))];
   let baked=[];if(y>=-65)baked=(globalThis.iw07Network?.pois?.sites??[]).filter(r=>Math.abs(r.origin[0]-X)<140&&Math.abs(r.origin[2]-Z)<140);
   const rows=[...new Map([...a,...baked].map(r=>[r.id,r])).values()];siteCache.set(tile,rows);if(siteCache.size>96)siteCache.delete(siteCache.keys().next().value);return rows
  }

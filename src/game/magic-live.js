@@ -109,6 +109,7 @@ const MS=(()=>{
   })
  }
  function itemCast(sp,hand,uid,remaining,payItem,display){
+  if((hand==='off'||hand==='linked')&&offhandReserved())return offhandDenied();
   const eng=ensure(),old=eng.hands.get(hand)
   if(old&&(old.sp.host!==uid||old.sp.name!==sp.name))eng.cancel(hand)
   const meter={elapsed:0},bound={...sp,id:sp.id+'.'+uid,host:uid}
@@ -122,6 +123,7 @@ const MS=(()=>{
   note(sp.name+' · '+(result==='empty'?'Item depleted':result))
  }
  function cast(name,hand='main'){
+  if((hand==='off'||hand==='linked')&&offhandReserved())return offhandDenied();
   let sp=library.get(name)||Craft.find(name)||baseSpell(name)
   if(!sp)return false
   if(!MC02.active()||mi20ActiveKind())return true
@@ -149,6 +151,7 @@ const MS=(()=>{
  }
  function tick(dt){
   const eng=ensure()
+  if(offhandReserved()&&(eng.hands.has('off')||eng.hands.has('linked')))stop('off');
   if(eng.hands.size&&player().silenced)eng.interrupt()
   Stage03.tick(dt,eng);eng.tick(dt);Pact.tick(dt,eng,player);Academy.tick(dt,eng,player)
   if(value('muffle'))s.quiet=Math.max(s.quiet,.15)

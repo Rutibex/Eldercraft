@@ -92,7 +92,7 @@ const Meridian=(()=>{
  }
  function tip(x){
   const d=materialStats(x)
-  return [materialName(x),Field.describe(x),EN.describe(x.uid),mi23Category(x)+' · '+(d.weightGrams/1000)+' kg · '+d.baseValue+' gold',d.maxCondition?'Condition '+d.condition+'/'+d.maxCondition:'',d.armor?'Armour '+d.armor:d.damageMax?'Damage '+d.damageMin+'–'+d.damageMax:'',materialDescription(x)].filter(Boolean).join('\n')
+  return [materialName(x),Field.describe(x),EN.describe(x.uid),mi23Category(x)+' · '+(d.weightGrams/1000)+' kg · '+d.baseValue+' gold',d.maxCondition?'Condition '+d.condition+'/'+d.maxCondition:'',d.armor?'Armour '+d.armor:physicalMelee(x)?MeleeRules.summary(physicalMelee(x)):d.damageMax?'Damage '+d.damageMin+'–'+d.damageMax:'',materialDescription(x)].filter(Boolean).join('\n')
  }
  function bag(){
   const st=s.inventoryState,items=invIds('bag').map(k=>st.instances[k]),tabs=[...Field.tabs,"Kit"]
@@ -240,7 +240,7 @@ const Meridian=(()=>{
    if(!mini){mini=document.createElement('canvas');mini.width=mini.height=72;mini.id='mini01';mini.title='Local map · V';mini.dataset.key='map';compass.after(mini)}
    const g=mini.getContext('2d');g.save()
    g.fillStyle='#242a26';g.fillRect(0,0,72,72)
-   if(a===3||inLab){
+   if(BuriedPOI.mini(g)){}else if(a===3||inLab){
     const x=inLab?1632.5:1504.5
     for(let i=inLab?-1:-3;i<=(inLab?1:3);i++){g.fillStyle=['#e49570','#e8c773','#86dfee','#c6aaf0'][i+1]||'#fed';g.fillRect(32+(x+i*8-s.x)*2,34+(1191.5-s.y)*2,8,4)}
     }else if(a===7){g.fillStyle='#ceb2ff';MX.bays.forEach((_,i)=>{const [x,,z]=MX.origin(i);g.fillRect(34+x-s.x,40+z-s.y,4,4)})}else if(a>=5){g.fillStyle='#eac781';for(const dx of [-8,0,8])g.fillRect(33+(pads[a][0]+dx-s.x)*2,34+(pads[a][2]-15-s.y)*2,7,4)}else if(a===4){

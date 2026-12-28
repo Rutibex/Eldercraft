@@ -85,6 +85,7 @@ const Implements=(()=>{
  function cast(hand,a){tick(0);casts[hand]={a,start:now}}
  const icons=new Map()
  function render(c,w,h,hand){
+  if(hand==='off'&&offhandReserved())return;
   if(!s?.mx||grip||owner&&owner!==s)return
   const last=casts[hand],age=last?now-last.start:10
   const current=EN.current(hand)

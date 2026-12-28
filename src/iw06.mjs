@@ -68,7 +68,7 @@ export function review(seed,call,active){
   status.textContent='Settings changed. Survey again.'
  }
  function show(result){
-  worker.terminate();plan=result;if(publicMode){status.textContent=plan.issues.length?'The world could not be prepared with this seed. Try another seed.':'Your world is ready.';detail.textContent=plan.issues.length?plan.issues[0]:'Your adventure in the Malidor Heartlands awaits. Select Enter Maxxia to begin.';commit.disabled=!!plan.issues.length;run.hidden=!plan.issues.length;return;}draw()
+  worker.terminate();plan=result;if(publicMode){status.textContent=plan.issues.length?'The world could not be prepared with this seed. Try another seed.':'Your world is ready.';detail.textContent=plan.issues.length?plan.issues[0]:'Your adventure in '+(globalThis.MaxxiaOriginCatalogue?.ORIGIN_PROVINCES.find(p=>p.id===globalThis.MaxxiaStartScenario?.selection()?.province)?.name??'the Malidor Heartlands')+' awaits. Select Enter Maxxia to begin.';commit.disabled=!!plan.issues.length;run.hidden=!plan.issues.length;return;}draw()
   status.textContent=plan.issues.length?plan.issues.length+' unmet requirements · creation blocked':plan.sites.length+' reservations · '+(plan.routes?.edges.length||0)+' links · '+(plan.routes?.districts?.lots.length||0)+' buildings'
   for(const reason of plan.issues){const p=document.createElement('p');p.textContent=reason;list.append(p)}
   for(const s of plan.sites){

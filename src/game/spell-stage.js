@@ -18,6 +18,7 @@ const Stage03=(()=>{
   for(const k of ['main','off','linked']){delete poses[k];delete sounds[k]}
  }
  function selected(k){
+  if(k==='off'&&offhandReserved())return null;
   const a=s?.mx
   if(!a||grip||mi20ActiveKind()||a.manual&&!s.ready&&!s.flags.magicReady)return
   if(k==='main'&&a.manual)return s.flags.magicReady?s.spell:null

@@ -32,7 +32,7 @@ const MC05=(()=>{
    const impact=a.impact??a.started;
    if(now<impact||pending){
      const wind=clamp((now-a.started)/Math.max(1,impact-a.started));
-     return {state:'windup',frame:frame('windup',wind),p:wind};
+     return {state:'windup',frame:frame('windup',wind),p:wind,preparing:!!a.preparing,prepared:a.prepared??0};
    }
    const follow=clamp((now-impact)/Math.max(1,a.started+a.duration-impact));
    return {state:follow<.22?'contact':'recover',frame:frame('follow',follow),p:follow};
@@ -71,7 +71,7 @@ const MC05=(()=>{
      const drop=(1-ease(raise))*102;
      const p=action?.p??0;
      const recoil=state==='release'?Math.sin(p*Math.PI)*4:state==='cast'?Math.sin(p*Math.PI)*16:0;
-     return {state,parry: ease(parry),visible:raise>0,frame:action?.frame??0,p,
+     return {state,parry: ease(parry),visible:raise>0,frame:action?.frame??0,p,preparing:!!action?.preparing,prepared:action?.prepared??0,
        x:Math.round(sway-24*ease(parry)),y:Math.round(drop+lift+recoil),
        shield:Math.round(4*ease(guard)),sx:Math.round(-sway*.55),sy:Math.round(drop+lift*.75)};
    }

@@ -4,7 +4,7 @@
 import {FEED as HERD_FEED,SHEARS,LEAD,KNIFE,EGG,MILK,PREFIX as HERD_PREFIX} from "./husbandry.mjs";
 import {PROFILES as FARM_PROFILES,NEW_PROFILES,TRELLIS,BOTANICAL_PROFILES,ROOTSTOCK,AQUA_PROFILES,SEA_PROFILES,CORAL_PROFILE,HIVE_PROFILE,QUEEN,FEED,NET,HONEY,COMB,CORAL,EXOTIC_PROFILES,APPARATUS,MEDIA,EXOTIC_PREFIX} from './agriculture.mjs?v=IT17';
 import {markerId} from './aetherstone.mjs';
-import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs?v=IT17';
+import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs?v=UG09';
 import {appendCR03} from './cr03-recipes.mjs';export {CR03_MATERIAL_INPUTS} from './cr03-recipes.mjs';
 import {FOOD_RECIPES} from './food-data.mjs?v=IT17';
 import {appendUT05,stationFor,stationAllows} from './ut05-recipes.mjs?v=IT17';export * from './ut05-recipes.mjs?v=IT17';

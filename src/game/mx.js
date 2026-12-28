@@ -2,17 +2,19 @@
 const MX=(()=>{
  const dirs=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],up=[0,1,0],down=[0,-1,0],around=[...dirs,up,down]
  const add=(p,d)=>[p[0]+d[0],p[1]+d[1],p[2]+d[2]],key=p=>p.join(','),point=k=>k.split(',').map(Number)
- const fluid=id=>id===21||id>=6800&&id<=6808?6800:id>=6810&&id<=6818?6810:0
+ const newLiquids=MaxxiaDepths.UG_LIQUIDS,fluidNames={6800:'water',6810:'lava',...Object.fromEntries(Object.entries(newLiquids).map(([k,v])=>[v,k]))},liquidIds={water:6800,lava:6810,...newLiquids},liquidKeys=Object.keys(liquidIds),pailKeys=['bucket',...liquidKeys]
+ const fluid=id=>id===21||id>=6800&&id<=6808?6800:id>=6810&&id<=6818?6810:id>=66000&&id<=66028&&id%10<=8?Math.floor(id/10)*10:0
  const level=id=>id===21?0:id%10,fall=id=>id===3||id===4
  const names=['Air','Grass','Dirt','Sand','Gravel','Clay','Granite','Limestone','Sandstone','Ore rock','Brick','Masonry','Plaster','Timber','Planks','Flagstone','Tile','Thatch','Shingles','Slate','Glass','Water','Ice','Wardstone','Rubble']
  for(const kind of MaxxiaAetherstone.KINDS)names[MaxxiaAetherstone.markerId(kind)]=MaxxiaAetherstone.DEVICES[kind].name;
  names[MaxxiaAgriculture.TRELLIS]='Wooden trellis';
  Object.assign(names,MaxxiaAetherstone.STICKY_NAMES,{6820:'Stone',6821:'Cobblestone',6822:'Obsidian',6823:'Bedrock',6824:'Mud'})
  for(const shape of MaxxiaCrafting.CR02_SHAPES)names[shape.id]=shape.label;
+ for(const r of MaxxiaDepths.UG_BY_ID.values())names[r.id]=r.name;
  const shapes=MaxxiaCrafting.CR02_SHAPE_BY_ID,shapeKinds=MaxxiaCrafting.CR02_SHAPE_BY_KIND;let shapeRotation={};
  const tools={pickaxe:240,axe:180,shovel:160,hammer:200,hoe:180,bucket:1}
  const bays=['Material gallery','Tool workshop','Quarry','Gravity columns','Water channel','Cascade tower','Lava pool','Mixing chamber','Sluice','Flood basin','Building yard','Stress basin']
- const title=k=>names[k]||({pickaxe:'Pickaxe',axe:'Axe',shovel:'Shovel',hammer:'Hammer',hoe:'Iron hoe',bucket:'Bucket',water:'Water bucket',lava:'Lava bucket'})[k]||k
+ const title=k=>names[k]||(newLiquids[k]?k[0].toUpperCase()+k.slice(1)+' bucket':null)||({pickaxe:'Pickaxe',axe:'Axe',shovel:'Shovel',hammer:'Hammer',hoe:'Iron hoe',bucket:'Bucket',water:'Water bucket',lava:'Lava bucket'})[k]||k
  const read=p=>MaxxiaEngine.mxRead(p)
  let owner,job,elapsed=0,pauseUntil=0,change=null,busy=false,bar,last='',hover=null,fx=[],clock=0
  const idOf=k=>'i:'+k
@@ -24,7 +26,7 @@ const MX=(()=>{
   if(!a||a.manual||grip||s.hp<=0||AH.mounted()||mi20ActiveKind()||!(a.stock[torchKey]>0))return [];
   const hands=[];
   if(a.slots[a.index]===torchKey)hands.push('main');
-  const twoHanded=s.ready&&(weaponDefinition()?.hands===2||s.equipped==='staff');
+  const twoHanded=offhandReserved();
   if(a.slots[9]===torchKey&&!twoHanded&&a.stock[torchKey]>hands.length)hands.push('off');
   return hands;
  }
@@ -67,15 +69,15 @@ const MX=(()=>{
   if(!a||!Number.isSafeInteger(a.tick)||a.tick<0||!Number.isInteger(a.index)||a.index<0||a.index>8||!Array.isArray(a.slots)||a.slots.length!==10||a.slots.some(k=>k!==null&&(typeof k!=='string'||k.length>160))||typeof a.manual!=='boolean')throw Error('Invalid toolbar')
   for(const b of [a.queue,a.stock,a.hot])if(!b||Array.isArray(b)||typeof b!=='object'||Object.values(b).some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Invalid field supplies')
   for(const k of [...Object.keys(a.queue),...Object.keys(a.hot)])if(!/^-?\d{1,7},-?\d{1,7},-?\d{1,7}$/.test(k))throw Error('Invalid flow position')
-  for(const k of Object.keys(a.stock))if(!Object.hasOwn(tools,k)&&!['water','lava'].includes(k)&&!Object.hasOwn(names,k))throw Error('Invalid material')
+  for(const k of Object.keys(a.stock))if(!Object.hasOwn(tools,k)&&!liquidKeys.includes(k)&&!Object.hasOwn(names,k))throw Error('Invalid material')
  }
- const delay=id=>fluid(id)===6810?30:fluid(id)?5:2
+ const delay=id=>id===66050?35:({6800:5,6810:30,66000:40,66010:12,66020:19})[fluid(id)]??2
  function schedule(p,seen){
   if(seen){const pos=key(p);if(seen.has(pos))return;seen.add(pos)}
   const a=state(),v=read(p)
-  if(!fluid(v)&&!fall(v))return
+  if(v!==66050&&!fluid(v)&&!fall(v))return
   const k=key(p),t=a.tick+delay(v)
-  a.queue[k]=Math.min(a.queue[k]??t,t)
+  if(Object.hasOwn(a.queue,k)||Object.keys(a.queue).length<4096)a.queue[k]=Math.min(a.queue[k]??t,t)
  }
  function wake(p,seen){
   schedule(p,seen);for(const d of around)schedule(add(p,d),seen)
@@ -112,6 +114,7 @@ const MX=(()=>{
   }
   return 99
  }
+ const randCorrode=(tick,p)=>(tick+Math.abs(p[0]*31+p[1]*7+p[2]*17))%13===0
  function step(){
   const a=state();if(MaxxiaEngine.structureBusy())return
   a.tick++;Matter.close(a);if(a.tick%20===0)Runes.pulse()
@@ -119,14 +122,14 @@ const MX=(()=>{
   const get=p=>{const k=key(p);if(!cache.has(k))cache.set(k,read(p));return cache.get(k)}
   const put=(p,id)=>{const k=key(p),old=writes.get(k)?.[3]
    if(old!==undefined&&old&&(!fluid(old)||fluid(id)===fluid(old)&&level(old)<=level(id)))return
-   if(old&&fluid(old)&&fluid(id)&&fluid(old)!==fluid(id))id=6821
+   if(old&&fluid(old)&&fluid(id)&&fluid(old)!==fluid(id))return
    if(get(p)!==id)writes.set(k,[...p,id])
   }
   for(const k in a.queue){
    if(done.length>=100)break
    if(a.queue[k]>a.tick)continue
    const p=point(k)
-   if(Math.abs(p[0]-s.x)>96||Math.abs(p[2]-s.y)>96)continue
+   if(Math.abs(p[0]-s.x)>96||Math.abs(p[2]-s.y)>96||Math.abs(p[1]-MaxxiaEngine.position().feet[1])>48)continue
    done.push(k)
    const id=get(p),below=add(p,down),bottom=get(below),f=fluid(id)
    if(fall(id)){
@@ -139,9 +142,13 @@ const MX=(()=>{
     }
     continue
    }
+   if(id===66050){for(const q of dirs.map(d=>add(p,d)).filter(q=>fluid(get(q))===66010).slice(0,2))put(q,66050);put(p,0);continue}
    if(!f)continue
-   const l=level(id),above=get(add(p,up)),neighbors=dirs.map(d=>add(p,d)),ids=neighbors.map(get),cost=f===6800?1:2
+   const l=level(id),above=get(add(p,up)),neighbors=dirs.map(d=>add(p,d)),ids=neighbors.map(get),cost=f===6800||f===66010?1:f===66000?3:2
    if(f===6810&&[above,...ids].some(n=>fluid(n)===6800)){put(p,l?6821:6822);continue}
+   if(f===66010&&[above,bottom,...ids].some(n=>fluid(n)===6810||n===66050)){put(p,66050);continue}
+   if(f===66020&&[above,bottom,...ids].some(n=>fluid(n)===6800)){put(p,0);continue}
+   if(f===66020&&randCorrode(a.tick,p)){const q=neighbors.find((v,i)=>[2,5,12,13,14,17,18].includes(ids[i]));if(q){put(q,0);put(p,0);continue}}
    if(f===6810&&fluid(bottom)===6800){put(below,6820);continue}
    const sources=ids.filter(n=>fluid(n)===f&&!level(n)).length
    if(l){
@@ -197,7 +204,7 @@ const MX=(()=>{
   return true
  }
  const color=['#222','#72943c','#935c35','#edcb8b','#85888a','#c49474','#777783','#ded7be','#d5a66e','#ae8477','#bd5847','#989084','#dfd2bd','#865430','#be9252','#aaa390','#b25e44','#c69950','#9b6740','#58607a','#7cbec8','#3571d1','#8fdefb','#986daa','#87817a']
- const paint=id=>MaxxiaAetherstone.markerInfo(Number(id))?MaxxiaAetherstone.DEVICES[MaxxiaAetherstone.markerInfo(Number(id)).kind].on:color[id]||({64764:'#72b94e',64773:'#d6a32e',6820:'#99989a',6821:'#777572',6822:'#503465',6823:'#241e22',6824:'#64412d'})[id]||'#9a7648'
+ const paint=id=>MaxxiaDepths.UG_BY_ID.get(Number(id))?.color||(MaxxiaAetherstone.markerInfo(Number(id))?MaxxiaAetherstone.DEVICES[MaxxiaAetherstone.markerInfo(Number(id)).kind].on:color[id]||({64764:'#72b94e',64773:'#d6a32e',6820:'#99989a',6821:'#777572',6822:'#503465',6823:'#241e22',6824:'#64412d'})[id]||'#9a7648')
  const symbols={hoe:'M4 2H17V5H10V8H7V5H4Z',pickaxe:'M2 7V5H5V3H12V4H15V6H17V9H19V15H17V12H15V10H13V8H10V6H6V7Z',axe:'M6 3H13V5H17V7H19V14H15V12H11V9H8V7H6Z',shovel:'M9 2H17V4H19V11H12V9H10V7H9Z',hammer:'M6 4L9 1L20 12L16 16L5 5Z'}
  function icon(k){
   if(!k)return '';if(+k===MaxxiaAgriculture.TRELLIS)return '<svg viewBox="0 0 20 20"><path stroke="#8c6038" stroke-width="2" d="M3 1v18M8 1v18M13 1v18M18 1v18M1 5h18M1 10h18M1 15h18"/></svg>';if(shapes[k])return shapes[k].svg;if(MaxxiaCrafting.UT07B_ICONS[k])return MaxxiaCrafting.UT07B_ICONS[k];if(MaxxiaCrafting.UT07A_ICONS[k])return MaxxiaCrafting.UT07A_ICONS[k];if(MaxxiaCrafting.UT06_ICONS[k])return MaxxiaCrafting.UT06_ICONS[k];if(MaxxiaCrafting.UT04_ICONS[k])return MaxxiaCrafting.UT04_ICONS[k];if(MaxxiaCrafting.CR02_DEVICE_ICONS[k])return MaxxiaCrafting.CR02_DEVICE_ICONS[k]
@@ -219,10 +226,11 @@ const MX=(()=>{
   const a=state(),x=item(k),slots=CAT.templates[x?.templateId]?.slots||[]
   if(!Number.isInteger(i)||i<0||i>9)return false
   if(k!==null&&!x&&!EN.get(k)&&!Object.hasOwn(a.stock,k)&&!(k.startsWith('s:')&&Craft.names().includes(k.slice(2))))return false
+  if(i===9&&x&&twoHandTemplate(CAT.templates[x.templateId])){note('A two-handed weapon belongs in a main belt slot.');return false}
   if(i===9&&k&&(x?!slots.includes('weapon')&&!slots.includes('offhand'):+k>0&&k!==torchKey)){note('Off hand · weapon, shield, tool, torch, bucket or spell');return false}
   if(i===9||i===a.index)MS.stop(i===9?'off':'main')
   a.slots[i]=k
-  if(i===a.index){a.manual=false;if(k&&(!k.includes(':')||k.startsWith('e:'))){s.ready=false;s.flags.magicReady=false}}
+  if(i===a.index){a.manual=false;if(k&&(!k.includes(':')||k.startsWith('e:')||k.startsWith('s:'))){s.ready=false;s.flags.magicReady=false}}
   drawBar();return true
  }
  function supply(){
@@ -258,12 +266,13 @@ const MX=(()=>{
   }
   bar.hidden=false
   for(let i=0;i<10;i++)if(a.slots[i]?.startsWith('i:')&&!item(a.slots[i]))a.slots[i]=null
-  const stamp=[page,a.index,a.manual,s.inventoryState.revision,a.slots.join('|'),...a.slots.map(k=>Math.ceil(EN.get(k)?.charge??a.stock[k]))].join('/')
+  const blockedOff=offhandReserved()||twoHandTemplate(CAT.templates[item(a.slots[9])?.templateId]);
+  const stamp=[page,a.index,a.manual,blockedOff,s.inventoryState.revision,a.slots.join('|'),...a.slots.map(k=>Math.ceil(EN.get(k)?.charge??a.stock[k]))].join('/')
   if(last===stamp)return
   last=stamp;bar.className=page!=='play'?'editing':''
   bar.innerHTML=a.slots.map((k,i)=>{
    const count=k?.startsWith('e:')?Math.ceil(EN.get(k)?.charge||0):item(k)?.quantity??a.stock[k]
-   return '<button draggable="true" data-slot="'+i+'" title="'+esc(label(k))+'" class="'+(a.index===i?'chosen':'')+'"><b>'+(i===9?'RMB':i+1)+'</b>'+icon(k)+'<small>'+(count>1||count===0||k?.startsWith('e:')||+k?count??'':'')+'</small>'+(symbols[k]?'<i style="width:'+Math.round(90*a.stock[k]/tools[k])+'%"></i>':'')+'</button>'
+   return '<button draggable="true" data-slot="'+i+'" title="'+esc(i===9&&blockedOff?'Both hands occupied · '+label(k):label(k))+'" class="'+(a.index===i?'chosen':'')+(i===9&&blockedOff?' reserved':'')+'"><b>'+(i===9?(blockedOff?'2H':'RMB'):i+1)+'</b>'+icon(k)+'<small>'+(count>1||count===0||k?.startsWith('e:')||+k?count??'':'')+'</small>'+(symbols[k]?'<i style="width:'+Math.round(90*a.stock[k]/tools[k])+'%"></i>':'')+'</button>'
   }).join('')
  }
  function select(i){
@@ -273,7 +282,7 @@ const MX=(()=>{
   if(page==='play'){
    if(k?.startsWith('s:')){s.spell=k.slice(2);s.flags.magicReady=true;s.ready=false}
    else{if(x&&CAT.templates[x.templateId].slots.includes('weapon'))Field.equip(x.uid,true)
-    s.flags.magicReady=false;s.ready=!!x&&slotUID('weapon')===x.uid}
+    s.flags.magicReady=false;s.ready=!!x&&slotUID('weapon')===x.uid;if(offhandReserved())MS.stop('off')}
    updateHUD()
   }
   drawBar();note(label(k))
@@ -304,15 +313,16 @@ const MX=(()=>{
   let p=h.cell,id=read(p),out='bucket',v=0
   if(k==='bucket'){
    if(!fluid(id)||level(id))return note('Only sources can be collected.')
-   out=fluid(id)===6800?'water':'lava'
+   out=fluidNames[fluid(id)]
   }else{
-   p=facing(h);v=k==='water'?6800:6810
+   p=facing(h);v=liquidIds[k]
    if(!p||read(p)&&(!fluid(read(p))||!level(read(p))))return note('Choose an empty space.')
   }
   if(write([[...p,v]])){const uid=EN.changeBucket(k,out);stock[k]--;stock[out]=(stock[out]||0)+1;a.slots[i]=out;EN.emit(k==='bucket'?'fill':'pour',{uid,material:v||id});note(title(out));cue('confirm')}
  }
  function timeFor(id,k){
   if(shapes[id])id=shapes[id].base;
+  const ug=MaxxiaDepths.UG_BY_ID.get(id);if(ug?.key)return k==='pickaxe'?2.3+Math.max(0,(id-66030)*.19):Infinity;
   if(MaxxiaAetherstone.markerInfo(Number(id))||!Object.hasOwn(names,id)||[0,21,23,6823].includes(id)||fluid(id))return Infinity
   if([1,2,3,4,5,6824].includes(id))return k==='shovel'?(id===3?.25:.4):k==='pickaxe'?1:1.5
   if([13,14,17,18].includes(id))return k==='axe'?.8:k==='pickaxe'?4:k==='shovel'?6:8
@@ -344,6 +354,7 @@ const MX=(()=>{
   if(Math.floor(j.t/.35)!==j.beat){j.beat++;cue('swing')}
   if(j.t<j.time)return
   job=null
+  if(MaxxiaDepths.UG_BY_ID.get(j.raw)?.form){if(UGServices.harvest(j.p,j.raw,j.k)){if(j.k&&!Runes.hard(j.k))state().stock[j.k]--;LV.used(j.k==='pickaxe'?'Mining':'Survival');checkpoint()}return}
   if(!write([[...j.p,0]]))return;GQ.event('break',{id:j.p.join('.'),material:j.id,position:j.p});GQ.propertyDamage(j.p,j.id);if(j.k==='pickaxe')LV.used('Mining');else if(j.k==='axe'||j.k==='shovel')LV.used('Survival');
   const a=state();if(j.k&&!Runes.hard(j.k))a.stock[j.k]--
   const loot=j.shapeStock??Runes.harvest(j.k,j.id);a.stock[loot]=(a.stock[loot]||0)+1;spendPhysical(.4);cue('hit')
@@ -359,13 +370,14 @@ const MX=(()=>{
   s.ready=c.ready;s.flags.magicReady=c.magic;s.inventoryState.revision++;updateHUD()
  }
  function cancel(){job=null;MC02.interrupt();restore()}
- function press(right=false,src=right?'right':'mouse'){
+ function press(right=false,src=right?'right':'mouse',at){
   if(AH.mounted()){note('Dismount before using tools or weapons.');return}
+  if(right&&offhandReserved())return offhandDenied();
   if(right&&arsenalDraw){MC02.interrupt();restore();return}
   if(!MC02.active()||grip||change||job||arsenalDraw||arsenalPending||Field.holding)return
   const a=state(),i=right?9:a.index,k=a.slots[i]
   if(free())return // A focus click must never activate a nearby object or NPC.
-  if(!right&&a.manual)return Field.press(src)
+  if(!right&&a.manual)return Field.press(src,at)
   if(AH.tool(k,i)||AG.tool(k,i))return
   if(k?.startsWith('e:'))return EN.use(k,right?'off':'main')
   if(!k)return right?note('Drag a weapon, shield, tool or spell to RMB.'):mine(null,false)
@@ -379,6 +391,7 @@ const MX=(()=>{
   if(k.startsWith('i:')){
    const x=item(k);if(!x)return note('That item is no longer carried.')
    const slots=CAT.templates[x.templateId].slots
+   if(right&&twoHandTemplate(CAT.templates[x.templateId]))return offhandDenied();
    if(Implements.paper(x.uid))return note(EN.describe(x.uid)||'Blank parchment · Open Enchanting')
    if(slots.includes('offhand')&&!slots.includes('weapon')){
     Field.equip(x.uid,true);s.ready=true;s.flags.magicReady=false
@@ -390,9 +403,9 @@ const MX=(()=>{
    if(right)change={weapon:slotUID('weapon'),offhand:slotUID('offhand'),ready:s.ready,magic:!!s.flags.magicReady}
    if(slotUID('weapon')!==x.uid)Field.equip(x.uid,true)
    if(slotUID('weapon')!==x.uid)return restore()
-   s.ready=true;s.flags.magicReady=false;Field.press(src);updateHUD();return
+   s.ready=true;s.flags.magicReady=false;Field.press(src,at);updateHUD();return
   }
-  if(['bucket','water','lava'].includes(k))return bucket(k,i)
+  if(pailKeys.includes(k))return bucket(k,i)
   if(symbols[k]){
    const contact=MC03.pick(1.85,'chop')
    if(contact?.id&&!contact.blocked&&['beast','rat','reagent'].includes(contact.group)){
@@ -418,9 +431,10 @@ const MX=(()=>{
   }
  }
  function stateGuardMain(){if(!s?.mx)return false;const x=item(s.mx.slots[s.mx.index]);return !!x&&CAT.templates[x.templateId].slots.includes('offhand')}
- function release(right=false,src=right?'right':'mouse'){
+ function release(right=false,src=right?'right':'mouse',at){
+  if(right&&offhandReserved()&&!change){MS.stop('off');return}
   MS.release(right?'off':'main');if(job?.right===right)job=null
-  Field.release(src)
+  Field.release(src,at)
   if(right||!change&&stateGuardMain())MC02.defend(true,false)
   if(right&&!arsenalPending&&!arsenalDraw)restore()
  }
@@ -429,7 +443,7 @@ const MX=(()=>{
   return Object.keys(s.mx.hot).map(point).filter(p=>Math.hypot(p[0]-s.x,p[2]-s.y)<15).slice(0,4).map(p=>[...p.map(v=>v+.5),3.6])
  }
  function environment(dt){
-  const p=[Math.floor(s.x),Math.floor(s.feet+.05),Math.floor(s.y)],id=read(p)
+  const feet=MaxxiaEngine.position().feet,p=[Math.floor(feet[0]),Math.floor(feet[1]+.05),Math.floor(feet[2])],id=read(p)
   if(fluid(id)===6800&&level(id)&&level(id)!==8){
    const v=[0,0,0]
    for(const d of dirs){
@@ -441,7 +455,13 @@ const MX=(()=>{
    const len=Math.hypot(...v)
    if(len)MaxxiaEngine.mxCurrent?.(v.map(n=>n/len*dt*1.35))
   }
+  if(fluid(id)===66000&&typeof MaxxiaEngine.mxCurrent==='function'){/* wet slime is viscous; speed applied by motion environment */}
   clock+=dt;if(clock<.5)return;clock=0
+  if(fluid(id)===66020){s.hp=Math.max(0,s.hp-2);damageUntil=performance.now()+200;note('Acid burns you.');updateHUD();}
+  if(fluid(id)===66000){s.fatigue=Math.max(0,s.fatigue-1);}
+  if(id===66050||fluid(id)===66010&&around.some(d=>fluid(read(add(p,d)))===6810)){s.hp=Math.max(0,s.hp-3);damageUntil=performance.now()+200;note('Burning oil!');updateHUD();}
+  // Natural fluid wakes only exposed nearby source boundaries; no full lake scan.
+  if(feet[1]< -5&&Object.keys(state().queue).length<512){for(let a=-2;a<=2;a++)for(let b=-1;b<=1;b++)for(let c=-2;c<=2;c++){const q=add(p,[a,b,c]),v=read(q);if(fluid(v)&&!level(v)&&around.some(d=>!read(add(q,d))))schedule(q);}}
   if(fluid(id)===6810&&!Runes.ward()){s.hp=Math.max(0,s.hp-4);damageUntil=performance.now()+260;note('Lava burns you.');updateHUD()}
   for(const light of lights()){
    const cell=light.slice(0,3).map(Math.floor)
@@ -474,7 +494,7 @@ const MX=(()=>{
    setRpgText($('hint'),title(k)+' · '+(ok?'Place':'Blocked'))
   }else{
    const b=MaxxiaEngine.structureRead(h.cell),id=b.mx?b.id:b.baseId??b.id
-   setRpgText($('hint'),label(k)+' · '+(fluid(id)?(level(id)?'Flowing ':'Source ')+(fluid(id)===6800?'water':'lava'):(b.plant?b.name:title(id))))
+   setRpgText($('hint'),label(k)+' · '+(fluid(id)?(level(id)?'Flowing ':'Source ')+fluidNames[fluid(id)]:(b.plant?b.name:title(id))))
   }
  }
  function paintView(c,w,h){
@@ -512,7 +532,7 @@ const MX=(()=>{
    if(typeof Path2D!=='undefined')c.fill(new Path2D(symbols[k]))
   }else{
    c.fillStyle=+k?paint(k):'#859398';c.fillRect(-24,-56,44,44);c.fillStyle='#0004';c.fillRect(6,-56,14,44)
-   c.fillStyle=+k?'#fff4':k==='water'?'#358ad4':k==='lava'?'#fc672a':'#262732';c.fillRect(-24,-56,44,12)
+   c.fillStyle=+k?'#fff4':k==='water'?'#358ad4':k==='lava'?'#fc672a':k==='oil'?'#40404a':k==='acid'?'#a5ec4b':k==='slime'?'#6fae51':'#262732';c.fillRect(-24,-56,44,12)
   }
   c.restore()
  }
@@ -527,5 +547,5 @@ const MX=(()=>{
  view.addEventListener('wheel',e=>{if(!grip&&MC02.active()&&e.deltaY){e.preventDefault();select(state().index+Math.sign(e.deltaY))}},{passive:false})
  window.addEventListener('blur',cancel)
  document.addEventListener('maxxia-modechange',()=>{if(page!=='play')cancel();drawBar()})
- return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat(Object.keys(tools).map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>fluid(id)===6800?"Water":fluid(id)?"Lava":names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job}
+ return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat([...Object.keys(tools),...liquidKeys].map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>id===66050?'Burning oil':fluid(id)?fluidNames[fluid(id)]:names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job}
 })();

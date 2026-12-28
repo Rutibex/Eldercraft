@@ -1,7 +1,7 @@
 // PX08 presentation-only terrain summaries. Native lattice heights at every
 // tile boundary; coarse interior 4m (or 8m). Exceptional geology and shores
 // with ambiguous water intersections stay on the exact voxel renderer.
-import {ImperialWildsTerrain} from './imperial-wilds.mjs';
+import {ImperialWildsTerrain} from './imperial-wilds.mjs?v=UG09';
 import {SEA,intersects} from './imperial-terrain.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cross=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return l>1e-9?n.map(x=>x/l):null};

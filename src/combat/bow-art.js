@@ -6,7 +6,7 @@ const BowArt=(()=>{
   const draw=v.state==='draw'?v.p:v.state==='hold'?1:0,rel=v.state==='release'?v.p:null;
   const tension=rel===null?draw:Math.exp(-rel*7);
   const lift=rel===null?draw:Math.max(0,1-rel*1.6);
-  const x=Math.round(109+25*lift+v.x),y=Math.round(127-26*lift+v.y);
+  const x=Math.round(109+25*lift+(v.x??0)),y=Math.round(127-26*lift+(v.y??0));
   const nockX=Math.round(x+33+64*tension),nockY=Math.round(y+11+14*tension);
   const band=dawn?'#f2b442':material==='MX-M00'?'#a29174':'#909ba8';
   const wood=long?['#4f2824','#98512d','#d39352']:['#522d22','#ad6839','#e8b870'];

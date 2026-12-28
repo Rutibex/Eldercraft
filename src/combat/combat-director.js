@@ -24,7 +24,8 @@ function createCombatDirector(location = () => null, capacity = 256) {
       ...(data.reaction?{reaction:data.reaction,displacement:data.displacement}:{}),
       region: data.region ?? null, blocked: data.blocked ?? null,
       ...(current?.point&&(!current.aimId||!data.target||current.aimId===data.target)?{point:current.point}:{}),
-      weapon: data.weapon ?? current?.weapon ?? null
+      weapon: data.weapon ?? current?.weapon ?? null,
+      ...(type==='strike-profile'?{direction:data.direction,charge:data.charge,rawDamage:data.rawDamage,range:data.range,reach:data.reach}:{})
     });
     history.push(e);
     if (history.length > capacity) history.shift();

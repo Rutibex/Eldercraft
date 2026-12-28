@@ -1,3 +1,5 @@
+import {BuriedSites} from './buried-sites.mjs'
+import {LivingDepths} from './living-depths.mjs'
 import {Underworld} from './underworld.mjs'
 import {POIStamp} from './poi-system.mjs'
 import {Vaults} from './underworks.mjs'
@@ -38,7 +40,7 @@ export class WildsPlanner extends GeologyPlanner{
    {x:-62+jitter(3,3101),z:jitter(3,3102)+3,rx:38,rz:42,height:30,kind:'Broken limestone ridge'}].map(h=>({...h,x:h.x+this.startX,z:h.z+this.startZ}));
   this.entryRavine={id:'start',a:[42,-62+this.startZ],m:[35,-13+this.startZ],b:[47,53+this.startZ],width:7.2,depth:19,site:[35,-13+this.startZ]}
  }
- clear(){super.clear();this.underworld?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear()}
+ clear(){super.clear();this.underworld?.clear();this.buriedSites?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear()}
  // Ecology and terrain mesh use identical elevations; bounded integer sample memo.
  vertex(x,z,macro){
   const value=()=>{const h=super.vertex(x,z,macro);return this.civicGrade?.rows(x,z).length&&!this.isHeritage(x,z)?this.civicGrade.grade(x,z,h):h};
@@ -252,7 +254,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   if(options?.routes?.districts?.urbanVersion===1){this.planner.civicGrade=new UrbanGrade(options.routes);this.planner.civicGrade.attachRoads(options.routes)}
   if(this.planner.streets)this.vaults=new Vaults(options.routes.districts)
   if(options?.routes?.pois){this.pois=new POIStamp(options.routes.pois,this.planner);this.planner.pois=this.pois}
-  if(options?.routes?.seed===seed&&options.routes.terrainVersion===6)this.planner.underworld=new Underworld(seed,this.planner,options.routes)
+  if(options?.routes?.seed===seed&&options.routes.terrainVersion===6){this.planner.underworld=new Underworld(seed,this.planner,options.routes);this.depths=new LivingDepths(seed);this.planner.buriedSites=new BuriedSites(seed,this.planner,this.depths)}
   if(options?.routes?.pois?.wildernessVersion===1){
    this.plantGround=new Map()
    const groundI={air:0,grass:1,dirt:2,sand:3,gravel:4,clay:5,granite:6,limestone:7,sandstone:8,ore_rock:9,slate:19,water:21},groundReg={compose:()=>({id:25})}
@@ -287,7 +289,10 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   }
  }
  chunk(cx,cy,cz,I,reg){
-  const uw=this.planner.underworld,base=this.wildChunk(cx,cy,cz,I,reg),roads=this.planner.roadbed
+  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;return this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried
+ }
+ stampedChunk(cx,cy,cz,I,reg,natural=this.wildChunk(cx,cy,cz,I,reg)){
+  const uw=this.planner.underworld,base=natural,roads=this.planner.roadbed
   const streets=this.planner.streets,key=cx+','+cz,heritage=this.planner.isHeritage(cx*16,cz*16)
   if(cy*16< -72&&uw){const deep=uw.build(heritage?I.granite:base,cx,cy,cz,I,reg);const v=this.vaults?.build(deep,cx,cy,cz,I,reg)??deep;return this.pois?.build(v,cx,cy,cz,I)??v}
   if(!roads||heritage)return base

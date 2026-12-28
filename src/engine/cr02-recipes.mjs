@@ -22,6 +22,7 @@ export const CR02_GROUP_NAMES={
 export function appendCR02({shaped:S,loose:L,device:u}){
  const P=m(14),R='g:rod',I=c('iron'),B=c('brass'),G=c('gear'),F=c('fiber'),T=c('thread'),W=c('cloth'),K=c('plate'),H=c('spring'),A=c('aether-core'),D=c('relay-core'),N=c('lens'),C=c('chain'),Z=c('rope'),E=c('leather'),Q=c('pigment'),X=c('resin'),J=c('charcoal'),U=m(20),S0='g:stone',M=c('mortar');
  // Gathering and material conversion.
+ for(const [id,key,out] of [[66030,'coal','MX-CR02-charcoal'],[66031,'iron','MX-I071'],[66032,'copper','MX-I072'],[66033,'tin','MX-I066'],[66034,'silver','MX-I073'],[66035,'gold','MX-I074'],[66036,'sulfur','MX-UG-66036'],[66037,'quartz','MX-UG-66037'],[66038,'amethyst','MX-UG-66038'],[66039,'aetherium','MX-UG-66039'],[66040,'lead','MX-I070'],[66041,'cobalt','MX-UG-66041'],[66042,'uraninite','MX-UG-66042'],[66043,'adamantine','MX-CR02-adamantium']])L('ug-sort-'+key,i(out),1,[m(id)],'Sort '+key+' ore into a useful mineral specimen.');
  L('sort-ironstone',i('MX-I071'),2,[m(9)],'Sort an iron-bearing ore block into two mineral specimens.');
  for(const [key,id] of [['iron','MX-I071'],['copper','MX-I072'],['tin','MX-I066'],['silver','MX-I073'],['gold','MX-I074'],['platinum','MX-I075'],['lead','MX-I070']])
   L('billet-'+key,c(key),1,[i(id),i(id)],'Consolidate two mined metal specimens into one usable '+key+' billet at the workshop.');

@@ -14,3 +14,6 @@ Bundled open-source components retain their own notices:
 - [fflate](assets/music/licenses/fflate.LICENSE.txt), MIT.
 
 [Music vendor version and source records](assets/music/licenses/vendors.json) accompany the pinned local libraries. Maxxia is an independent fantasy game, not affiliated with Bethesda or The Elder Scrolls.
+
+### ST08 illustrated province selector
+The Malicite Empire atlas illustration was supplied by Michael Robinson in this project; the original image was re-encoded as WebP for the interactive province-selection screen.

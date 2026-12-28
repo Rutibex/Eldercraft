@@ -1,5 +1,5 @@
 // PX08: separate bounded GPU ownership and asynchronous native-seed summaries.
-import {IMPERIAL_03B_GENERATOR} from './imperial-wilds.mjs';
+import {IMPERIAL_03B_GENERATOR} from './imperial-wilds.mjs?v=UG09';
 const column=(x,z)=>x+','+z,dist=(cx,cz,e)=>Math.hypot(Math.max(cx*16-e[0],0,e[0]-(cx+1)*16),Math.max(cz*16-e[2],0,e[2]-(cz+1)*16));
 const bytes=m=>m.opaque.vertices.byteLength+m.opaque.indices.byteLength+m.transparent.vertices.byteLength+m.transparent.indices.byteLength;
 const valid=m=>m&&Array.isArray(m.bounds)&&m.bounds.length===6&&m.bounds.every(Number.isFinite)&&[m.opaque,m.transparent].every(p=>p.vertices instanceof Float32Array&&p.indices instanceof Uint32Array&&p.vertices.length%9===0&&p.indices.length%3===0&&p.indices.every(i=>i<p.vertices.length/9)&&p.vertices.every(Number.isFinite))&&bytes(m)<512*1024;
