@@ -27,7 +27,7 @@ const AL06=(()=>{
   if(cachedWorldGraph!==globalThis.iw07Network){cachedWorldGraph=globalThis.iw07Network;cache.clear();sourceEpoch++;wantedKey='';last=''}
   return wildTile(cx,cz)?'W:'+MaxxiaEngine.imperialSeed()+':'+cx+':'+cz:cx+':'+cz
  }
- let wildPools=null;
+ let wildPools=null,aquaticPools=new Map();
  function provincePool(province){if(!wildPools){wildPools=new Map();for(let i=0;i<species.length;i++){
    const n=species[i],r=n&&AL01.ingredients[n.id];if(!r?.province||!n.seasons?.length||!n.respawnHours||!n.weightGrams||!globalThis.MaxxiaGrowth?.growthDefinitions[n.id])continue;
    // Terrestrial vegetation only: deep aquatic life and mineral deposits have their own habitat pass.
@@ -43,14 +43,22 @@ const AL06=(()=>{
   if(!masters||!defs)return source;
   const rows=source.filter(i=>masters.includes(defs[species[i].id]?.master));const pool=rows.length>=3?rows:source;habitatPools.set(key,pool);return pool
  }
+ function aquaticPool(q){
+  const k=q.province+'|'+q.habitat;if(aquaticPools.has(k))return aquaticPools.get(k);let out=[];
+  if(q.marine){out=Array.from({length:AL10.rows.length},(_,i)=>96+i);}
+  else{const pattern=q.habitat==='littoral'?/lotus|lily|reed|rush|watercress|cattail|marsh|sedge|pond/i:/eelgrass|waterweed|pond|river|lake|freshwater|lotus|lily|reed/i;
+   for(let i=0;i<species.length;i++){const n=species[i],r=n&&AL01.ingredients[n.id];if(n&&r?.province===q.province&&pattern.test(n.displayName+' '+n.kind)&&globalThis.MaxxiaGrowth?.growthDefinitions[n.id])out.push(i)}
+   if(!out.length)out=[...Array.from({length:5},(_,i)=>96+i*6+3)]; // Eelgrass / submerged reed forms.
+  }aquaticPools.set(k,out);return out;
+ }
  function wildRows(cx,cz,prepared=null){const out=[],dominant=new Map();const rows=prepared??MaxxiaEngine.imperialPlants(cx,cz);
   for(const q of rows){
-   const pool=q.habitat?habitatPool(q.province,q.habitat):provincePool(q.province);
+   const pool=q.aquatic?aquaticPool(q):q.habitat?habitatPool(q.province,q.habitat):provincePool(q.province);
    let tile=pool[Math.min(pool.length-1,Math.floor(q.kind*pool.length))];
    if(q.colony){if(q.companion){const main=dominant.get(q.colony);if(tile===main&&pool.length>1)tile=pool[(pool.indexOf(tile)+1)%pool.length]}else dominant.set(q.colony,tile)}
    const n=species[tile];if(!n)continue;
-   const [w,h]=MaxxiaPlants.plantSize(n),id='W:'+cx+':'+cz+':'+(typeof q.slot==='number'?'p'+q.slot:q.slot);
-   out.push({x:q.x,y:q.y,z:q.z,w,h,tile,id,angle:q.angle,tint:q.tint,flora:tile>=160&&tile<288,frontier:tile>=288&&tile<480,hive:tile>=480&&tile<672,sky:tile>=672,wild:true,habitat:q.habitat,colony:q.colony,companion:!!q.companion})
+   let [w,h]=MaxxiaPlants.plantSize(n);if(q.aquatic)h=Math.min(h,Math.max(.18,q.depth-.08));const id='W:'+cx+':'+cz+':'+(typeof q.slot==='number'?'p'+q.slot:q.slot);
+   out.push({x:q.x,y:q.y,z:q.z,w,h,tile,id,angle:q.angle,tint:q.tint,flora:tile>=160&&tile<288,frontier:tile>=288&&tile<480,hive:tile>=480&&tile<672,sky:tile>=672,wild:true,sea:q.aquatic?true:undefined,depth:q.depth,habitat:q.habitat,colony:q.colony,companion:!!q.companion})
   }return out
  }
  function patch(cx,cz,prepared=null){
@@ -232,7 +240,7 @@ const AL06=(()=>{
  function target(vinesOnly=false){
   if(!s||s.loc!=='island'||!window.MaxxiaEngine?.isVeyr()||!wildMode()&&s.x<1685||failed)return null
   const {eye,yaw,pitch}=MaxxiaEngine.position(),[x,y,z]=eye
-  if(y<-10||!wildMode()&&(x<=1630||hypot(x-2200,z-1200)>=570))return null
+  if(y<-10&&!wildMode()||!wildMode()&&(x<=1630||hypot(x-2200,z-1200)>=570))return null
   const c=Math.cos(pitch),dir=[Math.cos(yaw)*c,Math.sin(pitch),Math.sin(yaw)*c]
   let best=null,near=Infinity
   // Interaction queries the local authoritative source, never the rendering queue.
@@ -302,7 +310,7 @@ const AL06=(()=>{
   return issue(cat,st,'bag',n.id,{owner:'player',metadata:{quality:Math.min(3,1+floor(score/65)+(cmd.mine?1:0))}})
  }
  function valid(cuts){
-  return cuts===undefined||!!(cuts&&typeof cuts==='object'&&!Array.isArray(cuts)&&Object.entries(cuts).every(([id,h])=>(/^\d{3}:\d{2,3}:(?:[0-9]|[12][0-9]|3[0-9]|4[0-5])$/.test(id)||/^W:-?\d{1,11}:-?\d{1,11}:(?:p(?:[0-9]|1[0-9]|2[0-4])|c[01]m(?:[0-9]|1[0-9]|2[0-3]))$/.test(id)&&id.split(':').slice(1,3).every(x=>Math.abs(Number(x))<2**36))&&Number.isSafeInteger(h)&&h>=0))
+  return cuts===undefined||!!(cuts&&typeof cuts==='object'&&!Array.isArray(cuts)&&Object.entries(cuts).every(([id,h])=>(/^\d{3}:\d{2,3}:(?:[0-9]|[12][0-9]|3[0-9]|4[0-5])$/.test(id)||/^W:-?\d{1,11}:-?\d{1,11}:(?:p(?:[0-9]|1[0-9]|2[0-4])|c[01]m(?:[0-9]|1[0-9]|2[0-3])|a(?:[0-9]|1[01]))$/.test(id)&&id.split(':').slice(1,3).every(x=>Math.abs(Number(x))<2**36))&&Number.isSafeInteger(h)&&h>=0))
  }
  function menu(){
   windowUI('botanical','Kestrel · Botanical survey',()=>'<p>Shift + U visits the 25-species garden. Aim at a plant to see its details and press E to harvest. Garden roots can be moved. Aim at a hazel trunk and press E to pick fruit or tap sap. Walk east out of Brackenford toward Mirror Lake to find the new wild plants. Mineral trail · Start at X 2132.5, Z 1176. Press E near a formation to gather or mine.</p><p>Mirror Lake · Start at X 2175, Z 1201. Gather Bellmouth Clam and Lantern Kelp to brew Breathe Water. Dive with C and rise with Space. Aim at the centre and press E. Deep beds require submersion.</p><p>Find the giant parasol northeast of Brackenford near X 2136, Z 1193. Aim low for gills. Spores are collected from puffballs. Aim at the tallest stem in each patch. Look for briars on the east side of hazels and cupmoss at your feet. Approach from the west to tap the trunk. In the wild, gather one portion and leave the roots to regrow.</p><p>Ground cover · '+(density===1?'Full':density?'Sparse':'Harvestable plants only')+' · '+stats.instances+' nearby instances · '+stats.wild+' wild gathering sites</p>'+

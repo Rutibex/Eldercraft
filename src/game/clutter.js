@@ -122,7 +122,7 @@ const Clutter=(()=>{
  function context(r){
   const p=r.p,[x,y,z]=p,reg=BookDistribution.regionAt(x,z),modern=ITExpansion.modernAt(x,z);
   const q=y>=-65?MaxxiaEngine.iw08Parcel(x,z):null;
-  if(q?.inside&&q.b&&q.n&&Math.abs(y-q.n.y)<8){const {lot,type}=q.b,census=globalThis.iw07Network?.census,site=census?.sites[lot.x+','+lot.z],keeper=census?.people[site?.keeper],label=[type.name,type.guildOffice,keeper?.role,lot.special,type.district].join(' ').toLowerCase(),mode=classify(label,modern);
+  if(q?.inside&&q.b&&q.n&&(q.architecture?y>=q.n.y+q.architecture.minY&&y<=q.n.y+q.architecture.maxY:Math.abs(y-q.n.y)<8)){const {lot,type}=q.b,census=globalThis.iw07Network?.census,site=census?.sites[lot.x+','+lot.z],keeper=census?.people[site?.keeper],label=[type.name,type.guildOffice,keeper?.role,lot.special,type.district,q.architecture?.levels?.find(a=>a.floor===Math.floor((y-q.n.y)/4))?.purpose].join(' ').toLowerCase(),mode=classify(label,modern);
    return {mode,reg,modern,kind:'town',label,house:q,keeper,site,private:lot.special!=='ruin',key:lot.x+','+lot.z};
   }
   for(const site of siteRows(p)){
@@ -132,7 +132,7 @@ const Clutter=(()=>{
     if(!module&&!room)continue;
     const label=[module?.category,module?.name,room?.kind,site.name,'underworld'].join(' ').toLowerCase();return {mode:classify(label,modern),reg,modern,kind:'underworld',label,site,key:site.id,private:!!room?.safe};
    }
-   const d=site.design?.devices?.find(v=>v.kind===r.kind&&v.at.every((v,i)=>v+site.origin[i]===p[i]));if(!d)continue;
+   const d=[...(site.design?.devices??[]),...(site.adFixtures??[])].find(v=>v.kind===r.kind&&v.at.every((v,i)=>v+site.origin[i]===p[i]));if(!d)continue;
    const label=[site.category,site.name,site.design.story?.family].join(' ').toLowerCase(),privateSite=site.category?.startsWith('guild-')||!!site.npcs?.length&&/inn|market|shop|settlement|house|academy|guild|farm|temple/.test(label);
    return {mode:classify(label,modern),reg,modern,kind:'poi',label,site,key:site.id,private:privateSite};
   }
@@ -216,21 +216,18 @@ const Clutter=(()=>{
    for(const row of plan.rows){if(count>=96)return;if(taken(plan,row.i))continue;if(!row.mesh&&newMeshes>=4)continue;if(!row.mesh)newMeshes++;const m=model(plan,row);if(m&&(MaxxiaEquipment.offerClutter??MaxxiaEquipment.offerWorld)(m.item,m.p,m.basis,m.id))count++}
   }
  }
- function authorized(cmd){if(!s||!iwActive()||s.loc!=='island'||!Array.isArray(cmd.p)||cmd.p.length!==3||!cmd.p.every(Number.isInteger))return null;const r=UT.network().get(cmd.p),plan=r&&get(r),row=plan?.rows.find(q=>q.i===cmd.i&&q.id===cmd.item);return row&&visible(plan,row)&&cmd.stolen===!owned(plan)?{plan,row}:null}
- function take(plan,row){if(!visible(plan,row))return false;const stolen=!owned(plan),cmd={type:'clutterTake',p:plan.r.p.slice(),i:row.i,item:row.id,stolen};const res=commitItem(cmd,st=>{st.flags[plan.key+'.'+row.i]=true});if(!res)return false;note((stolen?'Taken (theft): ':'Taken: ')+CAT.templates[row.id].displayName);cue('confirm');return true}
- function show(plan,selected=null){if(!plan||!live(plan))return false;const list=entries(plan);if(!list.length)return false;
-  const source=plan.context.house?iw08Deed(plan.context.house.n,plan.context.house.b.lot,plan.context.house.b.type).holder:plan.context.site?.name??'Abandoned belongings';
-  windowUI('clutterDisplay',esc(plan.theme),()=>'<p>'+esc(source)+' · '+(owned(plan)?'Available to collect':'Private property · taking goods is theft')+'</p><div class="cdDisplay">'+list.map(row=>{const t=CAT.templates[row.id],isBook=!!t.reading;return '<div class="cdRow'+(row===selected?' cdSelected':'')+'"><img alt="" src="'+MaxxiaEquipment.icon(iwThing(t.id))+'"><div><strong>'+esc(t.displayName)+'</strong><br><small>'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg</small></div><div>'+ (isBook?button('Read',()=>BookServices.open(t.id,{source,stolen:!owned(plan),access:()=>visible(plan,row),take:()=>{take(plan,row);show(plan)},back:()=>show(plan)})):'')+' '+button(owned(plan)?'Take':'Steal',()=>{if(take(plan,row)){if(!show(plan))play()}})+'</div></div>'}).join('')+'</div>'+(plan.r.kind==='bookcase'&&MI.ids(s.inventoryState,UT04.id(plan.r.p)).length?button('Stored books',()=>UT04.open(plan.r)):'')+button('Close',play));return true
- }
+ function authorized(cmd){if(!s||!iwActive()||s.loc!=='island'||!Array.isArray(cmd.p)||cmd.p.length!==3||!cmd.p.every(Number.isInteger))return null;const r=UT.network().get(cmd.p),plan=r&&get(r),row=plan?.rows.find(q=>q.i===cmd.i&&q.id===cmd.item);return row&&visible(plan,row)&&cmd.stolen===!owned(plan)&&(!cmd.stolen||Interaction.sneaking())?{plan,row}:null}
+ function take(plan,row){if(!visible(plan,row))return false;const stolen=!owned(plan);if(stolen&&!Interaction.sneaking()){Interaction.refuse(Interaction.owner(plan.context));return false}const cmd={type:'clutterTake',p:plan.r.p.slice(),i:row.i,item:row.id,stolen};const res=commitItem(cmd,st=>{st.flags[plan.key+'.'+row.i]=true});if(!res)return false;if(stolen){LV.used('Sneak');checkpoint()}note((stolen?'Taken (theft): ':'Taken: ')+CAT.templates[row.id].displayName);cue('confirm');return true}
+ function show(plan,selected=null){if(!plan||!selected)return false;return take(plan,selected)}
  function raybox(o,d,m){let lo=0,hi=3.2;for(let i=0;i<3;i++){const a=m.centre[i]-m.radius[i]-.018,b=m.centre[i]+m.radius[i]+.018;if(Math.abs(d[i])<1e-7){if(o[i]<a||o[i]>b)return null;continue}let x=(a-o[i])/d[i],y=(b-o[i])/d[i];if(x>y)[x,y]=[y,x];lo=Math.max(lo,x);hi=Math.min(hi,y);if(lo>hi)return null}return lo}
  function focus(existingHit=undefined){if(!s||!iwActive()||s.loc!=='island'||grip)return null;reset();const {eye,yaw,pitch}=MaxxiaEngine.position(),d=[Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch)],hit=existingHit===undefined?MaxxiaEngine.aimSurface('selectable',3.2):existingHit,limit=hit?.position?Math.hypot(...hit.position.map((v,i)=>v-eye[i])):3.2;let best=null;
-  for(const r of UT.network().nearby(eye,4)){const plan=plans.get(r);if(!plan||!live(plan)||r.kind==='armorStand')continue;for(const row of entries(plan)){if(!row.mesh)continue;const m=model(plan,row);if(!m)continue;const t=raybox(eye,d,m);if(t!==null&&t<=limit+.06&&(!best||t<best.t))best={plan,row,t}}}
+  for(const r of UT.network().nearby(eye,4)){const plan=plans.get(r);if(!plan||!live(plan)||r.kind==='armorStand')continue;for(const row of entries(plan)){if(!row.mesh)continue;const m=model(plan,row);if(!m)continue;const t=raybox(eye,d,m);if(t!==null&&(t<=limit+.06||hit?.cell?.every((v,i)=>v===r.p[i]||i===1&&r.kind==='bookcase'&&v===r.p[i]+1)&&visible(plan,row))&&(!best||t<best.t))best={plan,row,t}}}
   return best
  }
- function aimed(){const best=focus();if(!best)return false;const {plan,row}=best;if(CAT.templates[row.id].reading)return BookServices.open(row.id,{source:plan.theme,stolen:!owned(plan),access:()=>visible(plan,row),take:()=>take(plan,row),back:play});return show(plan,row)
+ function aimed(){const best=focus();if(!best)return false;const {plan,row}=best;if(CAT.templates[row.id].reading)return BookServices.open(row.id,{source:plan.theme,stolen:!owned(plan),access:()=>visible(plan,row),take:()=>take(plan,row),back:play});take(plan,row);return true
  }
- function hint(hit){const f=focus(hit);if(!f)return '';const t=CAT.templates[f.row.id];return t.displayName+'\n'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg\nE '+(t.reading?'Read':owned(f.plan)?'Inspect / Take':'Inspect / Steal')}
- function interact(r){const plan=get(r);if(!plan||!['table','bookcase','armorStand','foodPlatter'].includes(r.kind))return false;return show(plan)}
+ function hint(hit){const f=focus(hit);if(!f)return '';const t=CAT.templates[f.row.id];return t.displayName+'\n'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg\nE '+(t.reading?'Read':owned(f.plan)?'Take':'Owned · Ctrl + E to steal')}
+ function interact(r){const plan=get(r);if(!plan||!['table','bookcase','armorStand','foodPlatter'].includes(r.kind))return false;if(r.kind==='armorStand'){const row=entries(plan)[0];if(row){take(plan,row);return true}}return false}
  function remove(r){const p=get(r);if(p)mark(r)}
  // Dungeon vignettes beside actual cache/furniture positions. Candidate
  // coordinates are deterministic; the POI admission verifies live air, floor

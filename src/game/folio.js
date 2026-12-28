@@ -129,7 +129,7 @@ const FieldBook=(()=>{
    const has=k=>Depths.has(d,k),done=has('vault'),count=[0,1,2].filter(j=>has('read'+j)).length
    list.push({name:d.name,done,detail:done?'Treasure recovered.':!has('open')?'Inscriptions read · '+count+' / 3. '+(count===3?'Open the north seal.':'Find the remaining clues.'):Depths.boss(d)?.hp?'Defeat '+d.title+'.':'Claim the victory shrine.'})
   }
-  return list
+  return list.concat(globalThis.MaxxiaMining?.questJobs()??[])
  }
  function listFor(section){
   const v=slot(),rows=v.rows.slice().reverse(),entries=[]
@@ -231,8 +231,9 @@ const FieldBook=(()=>{
  }
  function search(){go(tab,'',$('fbQuery').value)}
  function open(){arrive();trail=[];go('Chronicle','','',false)}
+ function miningCommission(id,title,text){return add('mn:commission:'+id,'Quests',title,text,'Mineralogical Society',['Mineralogical Society commission','Mining'],null,s.hours,'Mineralogical Society')}
  function story(doc){return add('story:'+doc.site+':'+doc.id,'Books',doc.title,doc.text,'Recovered document',[doc.location,'Local history'],null,s.hours,doc.location)}
  function origin(o,row,escaped=false){const p=o.entry,desc=escaped?'I left the starting site and the circumstances of my former life behind. I can return if I choose.':row.description+' '+(row.goal??'Find your own way.')+' Entrance: X '+Math.round(p[0])+', elevation '+Math.round(p[1])+', Z '+Math.round(p[2])+'.';return add('origin:'+row.id+':'+(escaped?'escaped':'arrival'),'Places',escaped?'A new life':o.name,desc,'My beginnings',['Starting scenario',o.province],{x:p[0],z:p[2],layer:p[1]<-8?'underground':'surface'},s.hours,o.name)}
  function originRegistered(o){return add('origin:'+o.id+':registered','Places','Freedom registered','The registry official entered my release in the provincial register. I am free to go.','Imperial registry',['Pardon',o.province],{x:o.entry[0],z:o.entry[2],layer:'surface'},s.hours,o.name)}
- return {originRegistered,origin,story,open,validate,items,arrive,tick,heard,beast,dungeon,treasure,marks,bind,newNote,saveNote,erase,listFor,go}
+ return {originRegistered,origin,story,miningCommission,open,validate,items,arrive,tick,heard,beast,dungeon,treasure,marks,bind,newNote,saveNote,erase,listFor,go}
 })()

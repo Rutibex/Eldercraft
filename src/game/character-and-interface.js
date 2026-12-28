@@ -295,6 +295,7 @@ function iw11Talk(){
   if(dot>.88&&score<best&&MaxxiaEngine.ray(eye,[x,y+1.35,z])){best=score;who=id;person=p}
  })
  if(!who)return false
+ if(Interaction.sneaking()){Interaction.pickpocket(who,person);return true}
  if(GQ.overlay(who)?.muted){note('They will not speak right now.');return true}
  s.flags['met_'+who]=true
  if(person?.wildernessSite){
@@ -367,7 +368,7 @@ function iw10Survey(){
   return out
  })
 }
-function iw08Register(){
+function iw08Register(offset=0){
  const g=globalThis.iw07Network,d=g.districts
  const dist=t=>Math.hypot(s.x-g.nodes[t.index].x,s.y-g.nodes[t.index].z)
  const t=d.towns.slice().sort((a,b)=>dist(a)-dist(b))[0]
@@ -375,13 +376,15 @@ function iw08Register(){
  const n=g.nodes[t.index]
  windowUI('iw08register','Property register · '+esc(n.name),()=>{
   let html=back()+'<p>Visit a building and use E on its doorway to see the deed.</p>'
+  const all=d.lots.slice(t.first,t.first+t.count).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.y)-Math.hypot(b.x-s.x,b.z-s.y));
+  if(t.metropolis)html+='<p>Imperial metropolis · '+t.count+' buildings · '+(offset+1)+'–'+Math.min(offset+72,all.length)+'</p>'+button('Previous',()=>iw08Register(Math.max(0,offset-72)))+button('Next',()=>iw08Register(Math.min(Math.floor((all.length-1)/72)*72,offset+72)));
   for(const ward of ['market','civic','homes','craft']){
-   const rows=d.lots.slice(t.first,t.first+t.count).filter(l=>d.types[l.type].district===ward)
+   const rows=all.slice(offset,t.metropolis?offset+72:undefined).filter(l=>d.types[l.type].district===ward)
    if(!rows.length)continue
    html+='<h3>'+ward.toUpperCase()+'</h3>'
    for(const l of rows){
     const b=d.types[l.type],a=iw08Deed(n,l,b),door=globalThis.iw08Lot(l,b).door
-    html+='<p><strong>'+(l.special?esc(l.special.toUpperCase())+' · ':'')+l.number+' · '+esc(b.name)+'</strong>'+(dpDev()?'　 X '+door[0]+'　 Z '+door[1]:'')+'<br>'+esc(a.holder)+(b.price&&!a.owned?' · '+b.price+' gold':'')+'</p>'
+    html+='<p><strong>'+(l.special?esc(l.special.toUpperCase())+' · ':'')+l.number+' · '+esc(b.name)+(l.ba?' · '+esc(l.ba.family)+' · '+l.ba.levels+' storeys':'')+'</strong>'+(dpDev()?'　 X '+door[0]+'　 Z '+door[1]:'')+'<br>'+esc(a.holder)+(b.price&&!a.owned?' · '+b.price+' gold':'')+'</p>'
    }
   }
   return html
@@ -420,6 +423,7 @@ function iw08Interact(){
  const rawDisplay=!s.flags[taken]&&item==='t'&&site?.decor?.find(([i,j])=>i===x&&j===z),display=rawDisplay?[x,z,ITExpansion.displayItem(rawDisplay[2],x,z)]:null
  const takeDisplay=()=>{
    if(s.flags[taken])return
+   if(!deed.owned&&!Interaction.sneaking()){Interaction.refuse({name:keeper?.name||deed.holder,id:site?.keeper,person:keeper});return}
    const ok=commitItem({type:'iwDisplay',item:display[2],site:lot.x+','+lot.z,x,z,stolen:!deed.owned},st=>{
     st.flags[taken]=true
     if(!deed.owned)st.flags[deed.key+'_theft']=true
@@ -430,11 +434,14 @@ function iw08Interact(){
   const owner=s,p0=[s.x,s.y],valid=()=>s===owner&&!s.flags[taken]&&Math.hypot(s.x-p0[0],s.y-p0[1])<.25;
   if(BookServices.open(display[2],{access:valid,take:takeDisplay,stolen:!deed.owned,source:'Table · '+deed.holder,back:play}))return true
  }
+ if(display){takeDisplay();return true}
+ if(!frame&&item==='c'){const chest=UT.network().get(hit.cell);if(chest?.kind==='storage'){if(!POI.lock(chest)){POI.stock(chest);UT04.open(chest)}return true}}
+ if(!frame&&item==='t')return false;
  const label=frame?'Property deed':({c:'Strongbox',b:'Bed',k:'Shelves',s:'Seat',h:'Hearth',r:'Stores',t:'Table'})[item]
  windowUI('iw08deed',esc(type.name),()=>{
   let out=back()+'<h3>'+esc(label)+'</h3><p>'+esc(deed.address)+'<br>Owner · '+esc(deed.holder)+'</p><div class="row">'
   if(keeper)out+='<p>Room holder · '+esc(deed.owned?s.name:keeper.name)+(display?' · '+esc(CAT.templates[display[2]].displayName):'')+'</p>'
-  const clutterPlan=Clutter.get(UT.network().get(hit.cell));if(clutterPlan&&Clutter.entries(clutterPlan).length)out+=button('Browse displayed goods',()=>Clutter.show(clutterPlan));
+  
   if(display)out+=button((deed.owned?'Take':'Steal')+' · '+esc(CAT.templates[display[2]].displayName),takeDisplay)
   if(lot.special==='estate'){
    out+='<p>Irrigated '+esc(type.crop)+' fields · first crop included with deed.</p>'
@@ -459,6 +466,7 @@ function iw08Interact(){
   },Traits.danger()||!deed.owned&&s.gold<2)
   if(item==='c'){
    const chest=UT.network().get(hit.cell);if(chest?.kind==='storage')out+=button('Open chest',()=>UT04.open(chest));
+   if(chest?.kind==='storage')return out+'</div>';
    if(s.flags[cache])out+='<p>Empty</p>'
    else out+=button((deed.owned||lot.special==='ruin'?'Collect':'Steal')+' · 6 gold',()=>{
     if(!s.flags[cache]&&commitItem({type:'iw08Purse',expectedRevision:s.inventoryState.revision})){
@@ -538,16 +546,19 @@ let islandChart;
 function iwReturn(){if(!iwActive())return;MaxxiaEngine.relocate([.5,10,.5],0,0);syncVoxelPlayer();meResolveSpawn();resetMovementSample();play();checkpoint();}
 function iwMapLegacy(canvas=null,span=1024){if(!canvas?.getContext){windowUI('travel','Heartlands · Seed '+MaxxiaEngine.imperialSeed(),()=>back()+'<canvas id="iwMap" width="512" height="512" style="display:block;width:min(100%,54vh);margin:auto"></canvas><p>Generated terrain survey (not a discovered-world map). North is up. Centre: '+Math.round(s.x)+', '+Math.round(s.y)+' · '+span+' m across.</p>'+button('Local 192 m',()=>iwMap(null,192))+button('Region 1024 m',()=>iwMap(null,1024))+button('Country 8192 m',()=>iwMap(null,8192))+(dpDev()?button('Return to origin',iwReturn):''));canvas=$('iwMap')}const g=canvas.getContext('2d');if(!g)return;canvas.width=canvas.height=512;const n=96,d=512/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=s.x+((i+.5)/n-.5)*span,z=s.y+((j+.5)/n-.5)*span,h=MaxxiaEngine.imperialHeight(x,z);g.fillStyle=h<1?'#28546c':h<3?'#bba777':h<20?'#659054':h<40?'#526f41':'#8b8d7b';g.fillRect(i*d,j*d,d+.4,d+.4)}g.strokeStyle='#e9ddb1';g.lineWidth=1;g.strokeRect(1,1,510,510);g.fillStyle='#f5de8c';g.font='bold 15px Georgia';g.fillText('N ↑',238,19);g.fillText(span+' m',10,500);MarkRecall.map(g,x=>256+(x-s.x)*512/span,z=>256+(z-s.y)*512/span);g.save();g.translate(256,256);g.rotate(s.a);g.beginPath();g.moveTo(12,0);g.lineTo(-7,6);g.lineTo(-7,-6);g.closePath();g.fill();g.restore()}
 let iwMapLayer='provinces';
+function iwLakeDirectory(){const rows=MaxxiaEngine.imperialLakes?.(s.x,s.y,1200)??[];const bearing=(x,z)=>['E','SE','S','SW','W','NW','N','NE'][((Math.round(Math.atan2(z-s.y,x-s.x)/(Math.PI/4))%8)+8)%8];windowUI('travel','Nearby waters',()=>back()+'<p>Surveyed shore distances are approximate. Walk, climb or sail to reach these natural features.</p>'+rows.slice(0,20).map(r=>'<div class="trade-line"><strong>'+esc(r.type)+'</strong><br>Shore ≈ '+r.distance+' m '+bearing(r.x,r.z)+' · '+r.width+' m across · surface elevation '+r.y+' m<br>Centre: X '+r.x+' Z '+r.z+'</div>').join('')+(rows.length?'':'<p>No large lakes within 1.2 km. Streams and small pools may still be nearby.</p>')+button('Return to map',()=>iwMap(null,1024,'biomes')))}
+
 function iwMap(canvas=null,span=8192,layer=iwMapLayer){
  if(UWMap.active()&&span===192){if(canvas?.getContext)return UWMap.draw(canvas);return UWMap.menu()}
  if(iwVersion()<2||!MaxxiaEngine.imperialInfo)return iwMapLegacy(canvas,span===8192?1024:span);
  const pos=MaxxiaEngine.imperialInfo(s.x,s.y),heritage=MaxxiaEngine.imperialHeritage(s.x,s.y);iwMapLayer=layer;
- if(!canvas?.getContext){windowUI('travel','Imperial atlas · '+(heritage?'Heritage district':pos.name),()=>back()+'<canvas id="iwMap" width="512" height="512" style="display:block;width:min(100%,60vh);margin:auto"></canvas><p>'+esc(heritage?'Kestrel legacy district':pos.biome)+' · elevation '+pos.height.toFixed(1)+' m'+(dpDev()?' · temperature '+Math.round(pos.temperature*100)+' · moisture '+Math.round(pos.humidity*100)+' · magic '+Math.round(pos.magic*100)+' · seed '+MaxxiaEngine.imperialSeed():'')+'</p><p>North up · '+span+' m across · hollow gold/purple icons are nearby unvisited structures and dungeon gates; filled icons are discovered. Purple triangles: Underworld entrances. Blue squares: city guild offices. Cyan diamonds: Mark/Recall. White marker: your position.</p><div class="row">'+[['provinces','Provinces'],['terrain','Terrain'],...(dpDev()?[['temperature','Temperature'],['humidity','Humidity'],['magic','Magic']]:[])].map(([k,t])=>button(t,()=>iwMap(null,span,k),layer===k)).join('')+'</div><div class="row">'+[192,1024,8192,16384].map(n=>button(n+' m',()=>iwMap(null,n,layer),span===n)).join('')+button('Underworld gates',UWMap.directory)+(dpDev()?button('Return to origin',iwReturn):'')+'</div>');canvas=$('iwMap')}
+ if(!canvas?.getContext){windowUI('travel','Imperial atlas · '+(heritage?'Heritage district':pos.name),()=>back()+'<canvas id="iwMap" width="512" height="512" style="display:block;width:min(100%,60vh);margin:auto"></canvas><p>'+esc(heritage?'Kestrel legacy district':pos.biome)+(pos.waterBody?' · '+esc(pos.waterBody):'')+' · elevation '+pos.height.toFixed(1)+' m'+(dpDev()?' · temperature '+Math.round(pos.temperature*100)+' · moisture '+Math.round(pos.humidity*100)+' · magic '+Math.round(pos.magic*100)+' · seed '+MaxxiaEngine.imperialSeed():'')+'</p><p>North up · '+span+' m across · hollow gold/purple icons are nearby unvisited structures and dungeon gates; filled icons are discovered. Purple triangles: Underworld entrances. Blue squares: city guild offices. Cyan diamonds: Mark/Recall. White marker: your position.</p><div class="row">'+[['provinces','Provinces'],['terrain','Terrain'],...(globalThis.iw07Network?.landscapeVersion===1?[['biomes','Biomes']]:[]),...(dpDev()?[['temperature','Temperature'],['humidity','Humidity'],['magic','Magic']]:[])].map(([k,t])=>button(t,()=>iwMap(null,span,k),layer===k)).join('')+'</div><div class="row">'+[192,1024,8192,16384].map(n=>button(n+' m',()=>iwMap(null,n,layer),span===n)).join('')+button('Underworld gates',UWMap.directory)+(globalThis.iw07Network?.landscapeVersion===1?button('Nearby waters',iwLakeDirectory):'')+(dpDev()?button('Return to origin',iwReturn):'')+'</div>');canvas=$('iwMap')}
  const g=canvas.getContext('2d');if(!g)return;canvas.width=canvas.height=512;const n=100,d=512/n;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
   const x=Math.round(s.x+((i+.5)/n-.5)*span),z=Math.round(s.y+((j+.5)/n-.5)*span),p=MaxxiaEngine.imperialInfo(x,z),old=MaxxiaEngine.imperialHeritage(x,z),h=old?MaxxiaEngine.imperialHeight(x,z):p.height;let color;
   if(old)color=h<1?'#254862':'#777c64';
-  else if(h<1||iwVersion()>=3&&p.water>h)color='#244c67';
+  else if(h<1||iwVersion()>=3&&p.water>h)color=p.fluid===6810?'#dd652f':p.fluid===66010?'#39332c':p.fluid===66020?'#86a934':'#244c67';
+  else if(layer==='biomes'&&p.biomeTint){const base=p.biomeTint;const v=p.biomeId?.split('-').at(-1)??0;color='rgb('+base.map((c,i)=>Math.max(0,Math.min(255,Math.round(c*[120,142,110][i]+Number(v)*3)))).join(',')+')';}
   else if(layer==='terrain')color=h<3?'#b9ad79':h<20?'#659454':h<42?'#557343':h<75?'#909083':'#c8c8ba';
   else if(layer==='temperature')color='hsl('+Math.round(230-230*p.temperature)+',65%,55%)';
   else if(layer==='humidity')color='hsl('+Math.round(40+175*p.humidity)+',60%,48%)';
@@ -556,7 +567,7 @@ function iwMap(canvas=null,span=8192,layer=iwMapLayer){
   g.fillStyle=color;g.fillRect(i*d,j*d,d+.4,d+.4)
  }
  const routes=globalThis.iw07Network
- if(routes&&['terrain','provinces'].includes(layer)){
+ if(routes&&['terrain','provinces','biomes'].includes(layer)){
   const X=x=>256+(x-s.x)*512/span,Z=z=>256+(z-s.y)*512/span
   g.save()
   if(routes.districts&&span<=1024){
@@ -583,12 +594,15 @@ function iwMap(canvas=null,span=8192,layer=iwMapLayer){
     g.fillStyle=({estate:'#83de78',ruin:'#622d30',gallery:'#86c9ff'})[l.special]||({homes:'#f4daa7',craft:'#bc714a',market:'#f0be51',civic:'#9f99d2'})[t.district]
     if(d.urbanVersion===1){
      const rect=(u0,v0,u1,v1)=>{const xs=[l.x+b.ux*u0+b.vx*v0,l.x+b.ux*u1+b.vx*v1],zs=[l.z+b.uz*u0+b.vz*v0,l.z+b.uz*u1+b.vz*v1];g.fillRect(X(Math.min(...xs)),Z(Math.min(...zs)),(Math.abs(xs[0]-xs[1])+1)*scale,(Math.abs(zs[0]-zs[1])+1)*scale)};
-     rect(-b.width,-b.front,b.width,b.back);
-     for(const wing of b.wings||[])rect(wing.side*(b.width+1),wing.from,wing.side*(b.width+wing.depth),wing.to);
+     if(l.ba&&globalThis.MaxxiaArchitect){for(const [x,z] of MaxxiaArchitect.architectureFootprint(l,t))g.fillRect(X(x),Z(z),Math.max(1,scale),Math.max(1,scale))}
+     else{rect(-b.width,-b.front,b.width,b.back);
+     for(const wing of b.wings||[])rect(wing.side*(b.width+1),wing.from,wing.side*(b.width+wing.depth),wing.to);}
     }else g.fillRect(X(l.x-w/2),Z(l.z-h/2),w*scale,h*scale)
     g.fillStyle='#382719';g.fillRect(X(b.door[0])-1,Z(b.door[1])-1,3,3)
    }
   }
+  const imperial=routes.districts.towns.find(t=>t.metropolis);
+  if(imperial&&span>=384&&span<=2048){const n=routes.nodes[imperial.index];g.font='11px Georgia';g.fillStyle='#ffedbc';g.textAlign='center';for(const q of imperial.baQuarters??[]){const r=q.id==='heartlands'?0:imperial.radius*.66,x=n.x+Math.cos(q.angle)*r,z=n.z+Math.sin(q.angle)*r;g.fillText(q.id==='heartlands'?'Imperial Core':q.name+' Quarter',X(x),Z(z))}g.textAlign='start'}
   for(const e of routes.edges){
    if(e.service==='Guild portal'||!e.path.length&&span<1024)continue
    const path=e.path.length?e.path:[routes.nodes[e.i],routes.nodes[e.j]].map(n=>[n.x,0,n.z])
@@ -626,6 +640,7 @@ function iwMap(canvas=null,span=8192,layer=iwMapLayer){
  g.strokeStyle='#dfcca0';g.strokeRect(1,1,510,510);g.font='bold 12px Georgia';g.fillStyle='#f2dba5';g.fillText('N ↑',238,18);g.fillText(span+' m',10,501);
  if(span>=1024){for(const p of MaxxiaEngine.imperialProvinces()){const x=256+(p.x-s.x)*512/span,z=256+(p.z-s.y)*512/span;if(x<8||x>504||z<8||z>504)continue;g.fillStyle='#1b1711';g.fillRect(x-3,z-3,7,7);g.fillStyle='#f3d382';g.fillRect(x-2,z-2,5,5);g.strokeStyle='#171913';g.lineWidth=3;g.strokeText(p.capital,x+6,z-4);g.fillText(p.capital,x+6,z-4)}}
  if(iwVersion()===4&&span<=1024){for(const f of MaxxiaEngine.imperialGeology(s.x,s.y,Math.min(90,span*.48))){if(f.type==='Buried cavern system'||Math.hypot(f.x-s.x,f.z-s.y)>90)continue;const x=256+(f.x-s.x)*512/span,z=256+(f.z-s.y)*512/span;if(x<5||x>507||z<5||z>507)continue;g.fillStyle=f.path?'#eed29a':'#b8cf8d';g.beginPath();g.arc(x,z,3,0,Math.PI*2);g.fill();if(span<=192){g.font='10px Georgia';g.lineWidth=2;g.strokeStyle='#1b2423';const label=f.path?'Natural '+f.type:f.type;g.strokeText(label,x+5,z-4);g.fillText(label,x+5,z-4)}}}
+ if(globalThis.iw07Network?.landscapeVersion===1&&span<=2048){for(const l of MaxxiaEngine.imperialLakes?.(s.x,s.y,span*.72)??[]){const x=256+(l.x-s.x)*512/span,z=256+(l.z-s.y)*512/span;if(x<12||x>500||z<12||z>500)continue;g.font='10px Georgia';g.textAlign='center';g.lineWidth=2;g.strokeStyle='#16313c';g.fillStyle=l.fluid===21?'#c6f1ff':'#ffce8b';g.strokeText(l.type,x,z);g.fillText(l.type,x,z);g.textAlign='start';}}
  UWMap.surface(g,span);GF.mapOffices(g,span);GQ.map(g,span);StartScenario.map(g,span);MarkRecall.map(g,x=>256+(x-s.x)*512/span,z=>256+(z-s.y)*512/span);g.fillStyle='#fff9e5';g.save();g.translate(256,256);g.rotate(s.a);g.beginPath();g.moveTo(12,0);g.lineTo(-7,6);g.lineTo(-7,-6);g.closePath();g.fill();g.restore();
 }
 function veyrMap(canvas=null){if(iwActive())return iwMap(canvas); if(!canvas?.getContext)
@@ -767,6 +782,7 @@ function dpJournal(){
  const tiles=[['Quest book','Track contracts, objectives and deadlines.',()=>Meridian.open('quests')],['Chronicle','Your adventures, rumours, notes and read books.',FieldBook.open],['Discovered places','Locations you have found.',()=>{if(iwActive())POI.survey();else FieldBook.go('Places')}],['Bestiary','Creatures you have encountered.',MB04Journal.open],['Alchemy journal','Known ingredients, recipes and tools.',()=>AL03.open([],0,'potion',{tab:'Journal'})],['Factions','Membership and chapter directions.',()=>Meridian.open('factions')],['Mark & Recall','Remember and return to places.',()=>Meridian.open('mark-recall')],['Personal notes','Write a note or mark a location.',()=>FieldBook.newNote()]];
  if(iwActive()&&globalThis.iw07Network?.census)tiles.push(['Local directory','People and merchants in the nearest town.',()=>iw11Register()]);
  if(iwActive()&&globalThis.iw07Network?.districts)tiles.push(['Property register','Buildings and ownership in the nearest town.',iw08Register]);
+ if(dpDev())tiles.push(['Imperial Architect workshop','Preview and export procedural building blueprints.',()=>window.open(new URL('BA_Architect_Workshop.html',document.baseURI),'_blank','noopener')]);
  windowUI('journalHome','Journal',()=>'<p class="dp-subtitle">'+esc(s.name)+' · '+esc(uiDate(s.hours))+'</p><div class="dp-journal-grid">'+tiles.map(([title,desc,fn])=>'<section><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+button('Open '+esc(title),fn)+'</section>').join('')+'</div><div class="dp-actions">'+button('Combat log',()=>MC16.log())+button('Close',closeWindow)+'</div>');
 }
 function journal(){dpJournal()}
@@ -872,8 +888,8 @@ function interact(details=false){
  case 'chest':inventory(true);break;
  case 'rat':note('The bilge crawler snaps at you. Ready your weapon or slip past.');break;
  case 'cargo':
-  if(s.flags.release||keys.has('ShiftLeft')||keys.has('ShiftRight')){if(take('cargo',!s.flags.release,!s.flags.release))note('Grain sack added to your pack.')}
-  else note('A quarantine seal binds the sack. Talk to Tamsin or use Shift + E to steal it.');
+  if(s.flags.release||Interaction.sneaking()){if(take('cargo',!s.flags.release,!s.flags.release))note('Grain sack added to your pack.')}
+  else note('A quarantine seal binds the sack. Talk to Tamsin or hold Ctrl + E to steal it.');
   break;
  case 'ledger':if(!s.flags.ledger){s.flags.ledger=true;mark('Perception')};note('The tariff order is decades out of date. A later entry names the Broken Pumpworks. Evidence recorded.');break;
  case 'clerk':clerk();break;

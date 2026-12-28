@@ -1,7 +1,7 @@
 // Original 36m neighbourhood grammars inspired by city-block composition,
 // not copied game maps. Real, integer, independently positioned buildings.
 import {coordinateHash} from './imperial-terrain.mjs'
-import {localLot} from './streets.mjs'
+import {localLot} from './streets.mjs?v=BL09'
 const names=['crooked lane','shared court','market crescent','garden close','staggered row','quadrangular court']
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const hash=(g,x,z,k)=>coordinateHash(g.seed,x,k,z,11603)
@@ -14,6 +14,12 @@ function rect(l,t,pad=0){
  if(l.special==='estate'){u0=Math.min(u0,-7);u1=Math.max(u1,7)}
  const a=worldAt(l,b,u0,v0),c=worldAt(l,b,u1,v1)
  return [Math.min(a[0],c[0])-pad,Math.min(a[1],c[1])-pad,Math.max(a[0],c[0])+pad,Math.max(a[1],c[1])+pad]
+}
+function occupancy(initial){const tiles=new Map(),rows=new Map(),keys=a=>{const out=[];for(let z=Math.floor(a[1]/32);z<=Math.floor(a[3]/32);z++)for(let x=Math.floor(a[0]/32);x<=Math.floor(a[2]/32);x++)out.push(key(x,z));return out};
+ const set=(l,a)=>{rows.set(l,a);for(const k of keys(a)){if(!tiles.has(k))tiles.set(k,new Map());tiles.get(k).set(l,a)}};
+ const del=l=>{const a=rows.get(l);if(a){for(const k of keys(a))tiles.get(k)?.delete(l);rows.delete(l)}};
+ for(const [l,a] of initial)set(l,a);
+ return {set,delete:del,hit:a=>keys(a).some(k=>[...(tiles.get(k)?.values()??[])].some(b=>hit(a,b)))}
 }
 const hit=(a,b,m=0)=>a[0]<=b[2]+m&&a[2]>=b[0]-m&&a[1]<=b[3]+m&&a[3]>=b[1]-m
 function makeWings(t,b,code){
@@ -42,7 +48,7 @@ function roadMask(g,n,r){
   const a=e.path[k-1],b=e.path[k],d=Math.hypot(b[0]-a[0],b[2]-a[2]);if(Math.min(Math.abs(a[0]-n.x)+Math.abs(a[2]-n.z),Math.abs(b[0]-n.x)+Math.abs(b[2]-n.z))>2*r+80)continue
   for(let j=0;j<=Math.max(1,Math.ceil(d));j++){const f=j/Math.max(1,Math.ceil(d));add(Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[2]+(b[2]-a[2])*f),e.rank===3?2:1)}
  }
- add(n.x,n.z,4)
+ add(n.x,n.z,4);if(n.name==='Malidor'&&r>150)for(let x=-84;x<=84;x++)for(let z=-84;z<=84;z++)if(x*x+z*z<=84*84)m.add(key(x,z-190))
  // Existing city guard patrols stay in their central lanes.
  if(n.kind==='capital'||n.kind==='town')for(let d=-18;d<=18;d++)for(const a of [-18,0,18]){add(n.x+a,n.z+d,0);add(n.x+d,n.z+a,0)}
  return m
@@ -52,7 +58,7 @@ function paving(g,n,t,lots,types,modules,reservations){
  const R=t.radius,S=2*R+1,N=S*S,solid=new Uint8Array(N),tiles=new Uint8Array(N),prev=new Int32Array(N).fill(-2),q=new Int32Array(N)
  const at=(x,z)=>x<n.x-R||x>n.x+R||z<n.z-R||z>n.z+R?-1:x-n.x+R+S*(z-n.z+R)
  const pos=i=>[n.x-R+i%S,n.z-R+Math.floor(i/S)]
- const put=(x,z)=>{const i=at(x,z);if(i>=0)solid[i]=1}
+ const put=(x,z)=>{const i=at(x,z);if(i>=0)solid[i]=1};if(n.name==='Malidor'&&R>150)for(let x=-84;x<=84;x++)for(let z=-84;z<=84;z++)if(x*x+z*z<=84*84)put(x,z-190)
  // Actual building floor footprints, plus usable projecting wing rooms.
  for(const l of lots){
   const b=localLot(l,types[l.type]);for(let u=-b.width;u<=b.width;u++)for(let v=-b.front;v<=b.back;v++)put(...worldAt(l,b,u,v))
@@ -99,7 +105,7 @@ export function urbanize(g){
   const n=g.nodes[t.index],lots=oldLots.slice(t.first,t.first+t.count);t.first=newLots.length
   if(!['capital','town','village'].includes(n.kind)){newLots.push(...lots);continue}
   const res=d.guildReservations.filter(r=>r.node===n.id),reserved=res.map(r=>[r.area[0],r.area[1],r.area[2]-1,r.area[3]-1])
-  const road=roadMask(g,n,t.radius),modules=new Map(),occupied=new Map(lots.map(l=>[l,rect(l,types[l.type],1)]))
+  const road=roadMask(g,n,t.radius),modules=new Map(),occupied=occupancy(lots.map(l=>[l,rect(l,types[l.type],1)]))
   // Original plot centres are only a placement scaffold. Pack each original
   // neighbourhood into its own courtyards, angled lanes and asymmetric gaps.
   for(const l of lots){const m=moduleFor(g,n,l);modules.set(key(m.x,m.z),m);l.block=[m.x,m.z];l.grid=[l.x,l.z]}
@@ -119,7 +125,7 @@ export function urbanize(g){
       const test={...old,x,z,turn,height:(type.district==='civic'?5:4)+((r>>>18)%4===0?1:0),roofStyle:['gable','hip','steep','cap','swept'][r%5]}
       if(annex)test.wings=makeWings(type,localLot(test,type),r);else test.wings=[];if(annex&&!test.wings.length)continue
       const a=rect(test,type,1)
-      if(a[0]<n.x-t.radius+1||a[1]<n.z-t.radius+1||a[2]>n.x+t.radius-1||a[3]>n.z+t.radius-1||reserved.some(b=>hit(a,b))||[...occupied.values()].some(b=>hit(a,b))||blocksRoad(rect(test,type),road))continue
+      if(a[0]<n.x-t.radius+1||a[1]<n.z-t.radius+1||a[2]>n.x+t.radius-1||a[3]>n.z+t.radius-1||reserved.some(b=>hit(a,b))||occupied.hit(a)||blocksRoad(rect(test,type),road))continue
       const score=Math.hypot(dx-desired[0],dz-desired[1])+(turn===preferred?0:1.5)+(test.wings.length?0:3)+(!dx&&!dz?2:0)
       if(score<bestScore){best=test;bestScore=score}
      }
@@ -149,7 +155,7 @@ export function urbanize(g){
     const preferred=face(c.x-m.x,c.z-m.z)
     for(const turn of [preferred,(preferred+1)%4,(preferred+3)%4]){
      const l={x:c.x,z:c.z,turn,type:type.id,number:lots.length+1,grid:[m.x,m.z],block:[m.x,m.z],infill:true,height:type.urbanHeight??4,roofStyle:type.urbanStyle??'hip',wings:[]},b=localLot(l,type),a=rect(l,type,1);
-     if(a[0]<n.x-t.radius+1||a[1]<n.z-t.radius+1||a[2]>n.x+t.radius-1||a[3]>n.z+t.radius-1||reserved.some(q=>hit(a,q))||[...occupied.values()].some(q=>hit(a,q))||blocksRoad(rect(l,type),road))continue;
+     if(a[0]<n.x-t.radius+1||a[1]<n.z-t.radius+1||a[2]>n.x+t.radius-1||a[3]>n.z+t.radius-1||reserved.some(q=>hit(a,q))||occupied.hit(a)||blocksRoad(rect(l,type),road))continue;
      found=l;break
     }
     if(found)break;

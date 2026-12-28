@@ -1,4 +1,4 @@
-import {anchors,planner,point} from './survey.mjs'
+import {anchors,planner,point} from './survey.mjs?v=BL09'
 import {coordinateHash} from './imperial-terrain.mjs'
 
 export const scenarios={
@@ -29,7 +29,7 @@ export function planWorld({seed,records,scenario='writ',density=3,spacing=600},p
  function reserve(id,name,kind,province,layer,at){
   const a=provinces.get(province)
   if(!a||!layers.includes(layer))return issues.push(name+' — unknown province or layer. Check the content file.')
-  const [r,height,relief]=profiles[kind],settlement=spacingClass(kind)
+  const [r,height,relief]=profiles[kind],settlement=spacingClass(kind),reserveRadius=kind==='capital'&&province==='heartlands'?424:r
   if(at!==undefined&&(!Array.isArray(at)||at.length!==2||!at.every(Number.isInteger)))return issues.push(name+' — use at: [integer X, integer Z].')
   const reasons={},reject=k=>{reasons[k]=(reasons[k]||0)+1}
   const key=salt(id),rand=(i,k)=>coordinateHash(seed,i,key,k)/4294967296
@@ -61,7 +61,7 @@ export function planWorld({seed,records,scenario='writ',density=3,spacing=600},p
    if(kind!=='capital'&&wet>total*.25)return reject('too little dry land')
    const lo=Math.floor(low),hi=Math.ceil(high)
    const [bottom,top]=surface?[lo-5,hi+height]:underwater?[-8,0]:layer==='sky'?[hi+60,hi+60+height]:[lo-height-10,lo-10]
-   const box=[x-r,bottom,z-r,x+r,top,z+r]
+   const box=[x-reserveRadius,bottom,z-reserveRadius,x+reserveRadius,top,z+reserveRadius]
    if(!checkBox(box))return reject('vertical limit')
    const hit=sites.find(s=>overlaps(s.box,box))
    if(hit)return reject('overlaps '+hit.name)

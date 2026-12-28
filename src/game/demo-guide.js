@@ -15,7 +15,7 @@
   if(owner!==s){owner=s;start=[s.x,s.y];stage=0;shown=''}
   if(stage===0&&Math.hypot(s.x-start[0],s.y-start[1])>=3)stage=1;
   if(stage<=1&&page==='desk')stage=2;
-  if(stage===2&&(page==='audience'||page==='exchange'||page==='barter'||page==='hearthBook'||page==='poiStory'||page==='utSign'))stage=3;
+  if(stage===2&&(page==='audience'||page==='exchange'||page==='barter'||page==='hearthBook'||page==='imperialBook'||page==='utSign'))stage=3;
   if(stage===3&&(page==='journalHome'||page==='folio'))stage=4;
   if(page!=='play'||!$('vxDev').hidden){element.hidden=true;return}
   if(time-last<140&&shown)return;last=time;if(Traits.danger()){element.hidden=true;return}

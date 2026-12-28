@@ -21,7 +21,7 @@ export function surveyUrbanGrades(g,planner){
 }
 export class UrbanGrade{
  constructor(graph){
-  this.tiles=new Map();this.roads=new Map();this.startZ=graph.terrainVersion===6?-190:0
+  this.tiles=new Map();this.roads=new Map();this.startZ=graph.terrainVersion===6?-190:0;this.metropolis=!!graph.districts?.towns?.some(t=>t.metropolis)
   for(const t of graph.districts?.towns||[]){
    if(!t.apron)continue
    const n=graph.nodes[t.index],r=t.radius+1,extent=r+t.apron,rec={x:n.x,z:n.z,y:n.y,r,w:t.apron}
@@ -51,7 +51,7 @@ export class UrbanGrade{
 
  distance(r,x,z){return Math.max(Math.abs(x-r.x),Math.abs(z-r.z))-r.r}
  // Never alter the established starting glade or its immediate cave circuit.
- startFade(x,z){return smooth((Math.hypot(x,z-this.startZ)-34)/35)}
+ startFade(x,z){return smooth((Math.hypot(x,z-this.startZ)-(this.metropolis?70:34))/(this.metropolis?28:35))}
  influence(x,z){let max=0;for(const r of this.rows(x,z)){const d=this.distance(r,x,z);max=Math.max(max,1-smooth(d/r.w))}return max*this.startFade(x,z)}
  core(x,z){return this.rows(x,z).some(r=>this.distance(r,x,z)<=0)}
  protected(x,z){return this.rows(x,z).some(r=>this.distance(r,x,z)<=Math.min(42,r.w*.45))&&this.startFade(x,z)>.99}
@@ -62,7 +62,7 @@ export class UrbanGrade{
   for(const r of rows){
    const d=this.distance(r,x,z),w=1-smooth(d/r.w)
    if(w<=0)continue
-   if(d<=0)return r.y
+   if(d<=0)return Math.round((natural+(r.y-natural)*this.startFade(x,z))*4)/4
    nearest=Math.min(nearest,d)
    // Weight the overlapping apron targets smoothly; no nearest-town seam.
    weight+=w;sum+=w*r.y;remaining*=1-w

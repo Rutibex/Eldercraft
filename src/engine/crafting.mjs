@@ -3,8 +3,8 @@
 // are supplied independently from the inventory/automation adapter.
 import {FEED as HERD_FEED,SHEARS,LEAD,KNIFE,EGG,MILK,PREFIX as HERD_PREFIX} from "./husbandry.mjs";
 import {PROFILES as FARM_PROFILES,NEW_PROFILES,TRELLIS,BOTANICAL_PROFILES,ROOTSTOCK,AQUA_PROFILES,SEA_PROFILES,CORAL_PROFILE,HIVE_PROFILE,QUEEN,FEED,NET,HONEY,COMB,CORAL,EXOTIC_PROFILES,APPARATUS,MEDIA,EXOTIC_PREFIX} from './agriculture.mjs?v=IT17';
-import {markerId} from './aetherstone.mjs';
-import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs?v=UG09';
+import {markerId} from './aetherstone.mjs?v=BL09';
+import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs?v=BL09';
 import {appendCR03} from './cr03-recipes.mjs';export {CR03_MATERIAL_INPUTS} from './cr03-recipes.mjs';
 import {FOOD_RECIPES} from './food-data.mjs?v=IT17';
 import {appendUT05,stationFor,stationAllows} from './ut05-recipes.mjs?v=IT17';export * from './ut05-recipes.mjs?v=IT17';
@@ -21,24 +21,25 @@ const m=k=>'m:'+k,i=k=>'i:'+k,u=k=>m(markerId(k));
 export const GROUPS=Object.freeze({
  'g:rod':Object.freeze([i('MX-ME45-wood'),i('MX-I008')]),
  'g:stone':Object.freeze([m(6),m(7),m(8),m(6820),m(6821)]),
+ 'g:tool-stone':Object.freeze([i('MX-ME45-stone'),m(6),m(7),m(8),m(6820),m(6821)]),
  'g:grit':Object.freeze([m(4),i('MX-ME45-stone')]),
  'g:thatch':Object.freeze([i('MX-ME45-straw'),i('MX-I009')]),...Object.fromEntries(Object.entries(CR02_GROUPS).map(([k,v])=>[k,Object.freeze(v)]))
 });
-export const GROUP_NAMES=Object.freeze({'g:rod':'Wooden offcut / twig','g:stone':'Building stone','g:grit':'Gravel / stone fragment','g:thatch':'Straw / leaves',...CR02_GROUP_NAMES});
+export const GROUP_NAMES=Object.freeze({'g:rod':'Wooden offcut / twig','g:stone':'Building stone','g:tool-stone':'Portable stone fragment or building stone','g:grit':'Gravel / stone fragment','g:thatch':'Straw / leaves',...CR02_GROUP_NAMES});
 const rows=[];
 const outputOf=(output,n)=>typeof output==='string'?{key:output,n}:{...output,n};
 const shaped=(id,output,n,pattern,symbols,description,mirror=true)=>rows.push({id,output:outputOf(output,n),kind:'shaped',shape:pattern.map(s=>[...s].map(c=>c===' '?null:symbols[c])),description,mirror});
 const loose=(id,output,n,ingredients,description)=>rows.push({id,output:outputOf(output,n),kind:'shapeless',ingredients,description});
-loose('planks',m(14),4,[m(13)],'Saw a timber block into four planks.');
+loose('planks',m(14),1,[m(13)],'Saw one cubic metre of timber into one construction block of boards.');
 shaped('offcuts',i('MX-ME45-wood'),4,['P','P'],{P:m(14)},'Split two planks into four wooden rods.');
 shaped('workbench',u('workbench'),1,['PP','PP'],{P:m(14)},'A sturdy table, usable for nine-slot recipes.');
 shaped('masonry',m(11),4,['SS','SS'],{S:'g:stone'},'Dress four stone blocks into masonry.');
 shaped('flagstone',m(15),3,['SSS'],{S:'g:stone'},'Cut flat stone paving.');
 shaped('shingles',m(18),3,['PPP'],{P:m(14)},'Split planks into wooden roof shingles.');
 shaped('slate',m(19),3,['S','S','S'],{S:m(8)},'Split sandstone roofing slabs.');
-loose('cobble-salvage',m(6821),1,[i('MX-ME45-stone'),i('MX-ME45-stone')],'Bind two masonry fragments into cobblestone.');
-loose('brick-salvage',m(10),1,[i('MX-ME45-brick'),i('MX-ME45-brick')],'Reassemble recovered brick fragments.');
-loose('glass-salvage',m(20),1,[i('MX-ME45-glass'),i('MX-ME45-glass')],'Rejoin glass shards into a reusable glass block.');
+loose('cobble-salvage',m(6821),1,[m(24),m(4)],'Dress a bulk load of rubble and gravel into cobblestone.');
+loose('brick-salvage',m(10),1,[m(5),m(5)],'Form a masonry block from two bulk clay lots.');
+loose('glass-salvage',m(20),1,[m(3),m(4)],'Fuse bulk silica-rich aggregate into a full glass block.');
 shaped('thatch',m(17),1,['TT','TT'],{T:'g:thatch'},'Weave thatch from four handfuls of leaves or straw.');
 loose('mud',m(6824),2,[m(2),m(5)],'Mix soil and clay into two muddy building blocks.');
 loose('rubble',m(24),2,[m(6821),m(4)],'Break up cobblestone with gravel.');

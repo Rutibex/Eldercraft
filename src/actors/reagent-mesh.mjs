@@ -1,7 +1,7 @@
 // EQ05: all remaining fantasy reagent portions. Flat-colored, original geometry.
 // Master shape, visible name/province/habitat and seeded variation only.
 import {Mesh} from './equipment-mesh.mjs?v=IT17';
-import {reagentDefinitions} from './reagent-index.mjs';
+import {reagentDefinitions} from './reagent-index.mjs?v=BL09';
 export {reagentDefinitions};
 const {PI,sin,cos}=Math, C=s=>[0,2,4].map(i=>parseInt(s.replace('#','').slice(i,i+2),16)/255);
 const clamp=x=>Math.max(0,Math.min(1,x)),shade=(c,k)=>c.map(v=>clamp(v*k)),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),sub=(a,b)=>a.map((v,i)=>v-b[i]),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],rad=(a,r,y=0)=>[r*cos(a),y,r*sin(a)],lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
@@ -11,7 +11,7 @@ function rng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;retur
 function visual(d){const r=rng(d.seed),n=d.name.toLowerCase(),f=d.form.toLowerCase(),pal=colors[d.province]??colors.Veyr;let c=C(pal[Math.floor(r()*pal.length)]);const rules=[[/blood|ichor|heart|gore|crimson|redfin/,'9e4141'],[/venus|venom|viper|scorpion|acid|poison/,'8da34b'],[/water|rain|ice|frost|rime|winter|snow|thaw/,'8bbbd1'],[/fire|ember|cinder|slag|molten|flame|ash(en)? crown/,'ce703e'],[/shadow|starless|obsidian|night|eclipse|black/,'49405b'],[/musk|marrow|tusk|horn|tooth|ivory/,'d0b98c'],[/wraith|ghost|ectoplasm|spirit|apparition|breath/,'a5bfb1'],[/glamour|faerie|prism|echo|violet|rift|portal/,'ac83cb'],[/tide|pearl|coral|sea|brine|reef|glassback/,'72aaaa'],[/gold|amber|honey|nectar|resin|sun/,'d8a44e'],[/rot|ghoul|grave|lich|mummy|bone|dust/,'8c8583']];
 for(const [pat,h] of rules)if(pat.test(n)){c=mix(C(h),c,.22);break}
 if(/salt/.test(f))c=mix(c,C('e8ddc8'),.62);if(/powder|ash|dust|grit/.test(f))c=mix(c,stone,.27);
-if(/sulphur/.test(n))c=C('d5ba47');if(/mercury/.test(n))c=silver;if(/elixir vitae/.test(n))c=C('b64b66');if(/holy relic/.test(n))c=gold;
+if(d.color)c=C(d.color);if(/sulphur/.test(n))c=C('d5ba47');if(/mercury/.test(n))c=silver;if(/elixir vitae/.test(n))c=C('b64b66');if(/holy relic/.test(n))c=gold;
 c=shade(c,.87+r()*.24);return{r,n,f,c,hi:shade(c,1.35),lo:shade(c,.57),s:.88+r()*.25,phase:r()*2*PI,seed:d.seed}}
 function profile(m,q,rows,c,n=10,cap=true,phase=0,ratio=1){let rings=rows.map(([y,r])=>Array.from({length:n},(_,j)=>add(q,[r*cos(phase+j*2*PI/n),y,r*ratio*sin(phase+j*2*PI/n)])));for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){let k=(j+1)%n;m.quad(rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j],c)}if(cap){for(let j=1;j<n-1;j++){m.tri(rings[0][0],rings[0][j+1],rings[0][j],c);m.tri(rings.at(-1)[0],rings.at(-1)[j],rings.at(-1)[j+1],c)}}}
 function gem(m,q,r,h,c,n=6,phase=0){const ring=Array.from({length:n},(_,j)=>add(q,rad(phase+j*2*PI/n,r))),upper=ring.map(v=>add(q,mul(sub(v,q),.77)).map((x,k)=>k===1?x+h*.46:x)),top=add(q,[r*.16,h,0]),bottom=add(q,[-r*.13,-h*.39,0]);for(let j=0;j<n;j++){let k=(j+1)%n;m.quad(ring[j],ring[k],upper[k],upper[j],c);m.tri(upper[j],upper[k],top,shade(c,1.18));m.tri(ring[k],ring[j],bottom,shade(c,.73))}}

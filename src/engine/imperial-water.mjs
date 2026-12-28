@@ -43,9 +43,9 @@ export function waterSurfaceTile(t,planner,cx,cz,edges){
   const n=x+17*z;surface[n]=planner.waterSurface(cx*16+x,cz*16+z,bed[n]/8,edges)
  }
  for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-  if(planner.streets?.at(cx*16+x,cz*16+z))continue
+  if(planner.streets?.at(cx*16+x,cz*16+z)||t.fluids&&t.fluids[x+16*z]!==21||t.ice?.[x+16*z])continue
   const ids=cornerIds(x,z),lo=Math.min(...ids.map(i=>bed[i]/8)),hi=Math.max(...ids.map(i=>surface[i]));
-  if(ids.some(i=>surface[i]>bed[i]/8+E)||source[x+16*z]>lo+E){active[x+16*z]=1;wet++;min=Math.min(min,lo);max=Math.max(max,hi,source[x+16*z]);minSurface=Math.min(minSurface,...ids.map(i=>surface[i]));maxSurface=Math.max(maxSurface,hi)}
+  if(ids.some(i=>surface[i]>bed[i]/8+E)){active[x+16*z]=1;wet++;min=Math.min(min,lo);max=Math.max(max,hi,source[x+16*z]);minSurface=Math.min(minSurface,...ids.map(i=>surface[i]));maxSurface=Math.max(maxSurface,hi)}
  }
  return {bed,surface,source,active,min,max,minSurface,maxSurface,wet};
 }

@@ -125,7 +125,7 @@ const AL10=(()=>{
   return pos.submerged??(pos.eye[1]<.95&&PP.height(pos.eye[0],pos.eye[2])<0)
  }
  function air(){
-  if(!s||s.loc!=='island'||s.x<1690||!submerged())return ''
+  if(!s||s.loc!=='island'||(!globalThis.iw07Network?.landscapeVersion&&s.x<1690)||!submerged())return ''
   return mi12Active(3)||mi12Active(10)?'Water breathing':'Air '+Math.ceil(s.potionState?.air??8)+' s · Space rise'
  }
  return {rows,atlas,install,scatter,submerged,air}

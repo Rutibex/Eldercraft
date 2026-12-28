@@ -89,10 +89,10 @@ export function appendCR02({shaped:S,loose:L,device:u}){
   S('shape-'+q.material+'-'+q.shape,m(q.id),q.shape==='slab'?4:Math.max(1,n),pattern,{S:m(q.base)},'Cut and shape '+q.label.toLowerCase()+'. Rotate the native geometry with F3 before placing.');
  }
  // Tools, not separate inventory copies: one durable field tool per kind.
- S('tool-pickaxe',m('pickaxe'),1,['SSS',' R ',' R '],{S:S0,R},'Make or restore the field pickaxe to full durability.');
- S('tool-axe',m('axe'),1,['SS','SR',' R'],{S:S0,R},'Make or restore the field axe.');
- S('tool-shovel',m('shovel'),1,['S','R','R'],{S:S0,R},'Make or restore the field shovel.');
- S('tool-hammer',m('hammer'),1,['SSS',' R '],{S:S0,R},'Make or restore the field hammer.');
+ S('tool-pickaxe',m('pickaxe'),1,['SSS',' R ',' R '],{S:'g:tool-stone',R},'Make or restore the field pickaxe to full durability.');
+ S('tool-axe',m('axe'),1,['SS','SR',' R'],{S:'g:tool-stone',R},'Make or restore the field axe.');
+ S('tool-shovel',m('shovel'),1,['S','R','R'],{S:'g:tool-stone',R},'Make or restore the field shovel.');
+ S('tool-hammer',m('hammer'),1,['SSS',' R '],{S:'g:tool-stone',R},'Make or restore the field hammer.');
  S('tool-bucket',m('bucket'),1,['K K',' K '],{K},'Make an empty bucket with a new individual bucket identity.');
  // Circuits and all already deployed UT01–UT03 machinery.
  L('aether-crystal',u('source'),1,[A,m(6)],'Set an aether core on a granite pedestal.');

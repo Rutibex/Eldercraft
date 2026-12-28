@@ -1,23 +1,35 @@
-import {fittings} from './streets.mjs'
-import {urbanize} from './urban-layout.mjs'
+import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
+import {planArchitecture} from './architect.mjs?v=BL09';
+import {fittings} from './streets.mjs?v=BL09'
+import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs'
+import {planner,site,point,anchors} from './survey.mjs?v=BL09'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=BL09'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}
 const sq=(x,z)=>Math.max(Math.abs(x),Math.abs(z))
 const roll=(g,n,i)=>coordinateHash(g.seed,n.x,i,n.z,8008)
-export function districts(g,records){
+export function districts(g,records,progress=()=>{}){
+ augmentMiningRecords(records);
  const types=Object.values(records).filter(r=>r.kind==='building').sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
+ // Large compound programs are sized before urban packing. They participate
+ // in the ordinary district, property and census systems.
+ const compound=(id,name,width,depth,role)=>{
+  const p=Array.from({length:depth},()=>Array(width).fill('.')),m=Math.floor(width/2);
+  for(let j=3;j<depth-2;j+=6){p[j][2]='k';p[j][width-3]='k';p[j][m-4]='t';p[j][m+4]='t';p[j+1][2]='c';p[j+1][width-3]='r'}
+  for(const i of [2,width-4]){p[depth-3][i]='b';p[depth-2][i]='b'}
+  return {id,kind:'building',name,district:'civic',role,wall:'limestone',roof:'slate',owner:'Imperial Chancery',plan:p.map(x=>x.join('')),stations:[[m-2,3],[m+2,3]],display:[[m-4,3],[m+4,3]],machines:[[2,2,'workbench'],[width-3,2,'storage']],post:'Guard',price:0};
+ };
+ const palace=compound('ba.imperial.palace','Imperial Palace of Malidor',41,37,'palace'),citadel=compound('ba.provincial.citadel','Provincial Citadel',25,23,'citadel');types.push(palace,citadel);
  const towns=[],lots=[],counts={},guildReservations=[]
  for(const [index,n] of g.nodes.entries()){
   const bound=types.filter(t=>'content:'+t.site===n.id)
   if(!sizes[n.kind]||n.kind==='poi'&&(!bound.length||n.layer!=='surface'))continue
-  const rings=sizes[n.kind],radius=rings*18+2
-  const town={index,radius,first:lots.length,count:0}
+  const metropolis=n.kind==='capital'&&n.province==='heartlands',rings=metropolis?22:sizes[n.kind],radius=rings*18+2
+  const town={index,radius,first:lots.length,count:0,...(metropolis?{metropolis:true}: {})}
   towns.push(town)
   const sections=[]
   for(const e of g.edges)for(let k=1;k<e.path.length;k++){
@@ -29,6 +41,7 @@ export function districts(g,records){
   let plots=[]
   for(let i=-rings;i<rings;i++)for(let j=-rings;j<rings;j++){
    const x=n.x+i*18+9,z=n.z+j*18+9
+   if(metropolis&&Math.hypot(x,z+190)<92)continue;
    // Leave the edge clear of through traffic and the central station.
    if(rings>1&&sections.some(([a,b])=>{
     const vx=b[0]-a[0],vz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[0])*vx+(z-a[2])*vz)/(vx*vx+vz*vz||1)))
@@ -39,6 +52,14 @@ export function districts(g,records){
   }
   plots.sort((a,b)=>a.d-b.d||a.rank-b.rank)
   if(n.kind==='capital'){
+   const size=metropolis?3:2,available=new Map(plots.map(q=>[q.x+','+q.z,q])),options=plots.filter(q=>{
+    for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(!available.has((q.x+18*i)+','+(q.z+18*j)))return false;return true
+   });
+   options.sort((a,b)=>Math.abs(Math.hypot(a.x+9*(size-1)-n.x,a.z+9*(size-1)-n.z)-(metropolis?76:44))-Math.abs(Math.hypot(b.x+9*(size-1)-n.x,b.z+9*(size-1)-n.z)-(metropolis?76:44))||a.rank-b.rank);
+   const slot=options[0];if(slot){const type=metropolis?palace:citadel,x=slot.x+9*(size-1),z=slot.z+9*(size-1),turn=z<n.z?0:2;
+    lots.push({x,z,turn,type:type.id,number:++town.count,special:metropolis?'palace':'citadel',height:12});
+    plots=plots.filter(q=>q.x<slot.x||q.x>=slot.x+18*size||q.z<slot.z||q.z>=slot.z+18*size);
+   }
    const halls=Object.values(records).filter(r=>r.kind==='poi'&&r.urbanHall&&r.province===n.province).sort((a,b)=>a.id.localeCompare(b.id));
    for(const r of halls){
     const [w,h,d]=r.design.size,available=new Set(plots.map(q=>q.x+','+q.z));
@@ -56,7 +77,7 @@ export function districts(g,records){
   const used={}
   for(const [k,q] of plots.entries()){
    if(n.kind==='poi'&&k>=bound.length)break
-   if(k>=3&&!officePlots.has(k)&&q.rank%100<(rings===5?18:26))continue
+   if(k>=3&&!officePlots.has(k)&&q.rank%100<(metropolis?5:rings===5?18:26))continue
    const ward=rings===1?['homes','market','craft','civic'][k%4]:q.ward
    const available=eligible.filter(t=>!t.maxCopies||(counts[t.id]||0)<t.maxCopies)
    const pool=available.filter(t=>t.district===ward)
@@ -72,7 +93,7 @@ export function districts(g,records){
   }
  }
  g.districts={types:Object.fromEntries(types.map(t=>[t.id,{...t,owner:t.ownerId?records[t.ownerId].name:t.owner}])),towns,lots,guildReservations,interiorVersion:2,urbanVersion:1}
- const terrain=planner(g.seed);surveyUrbanGrades(g,terrain);const grade=new UrbanGrade(g);terrain.civicGrade=grade;terrain.vertexMemo.clear();
+ const terrain=planner(g.seed,true,g.landscapeVersion===1);surveyUrbanGrades(g,terrain);const grade=new UrbanGrade(g);terrain.civicGrade=grade;terrain.vertexMemo.clear();
  // Grade approach roads to the district platform. Keep the route graph and stop positions.
  for(const edge of g.edges){
   for(const v of edge.path){
@@ -92,10 +113,10 @@ export function districts(g,records){
  }
  grade.attachRoads(g);terrain.vertexMemo.clear();
  remnants(g,types)
- underworks(g,records,planner(g.seed))
- provincial(g,types);urbanize(g);fittings(g)
+ underworks(g,records,planner(g.seed,true,g.landscapeVersion===1))
+ progress('Planning irregular streets and imperial quarters');provincial(g,types);urbanize(g);planArchitecture(g,progress);fittings(g,progress)
  if(g.__plan&&Object.values(records).some(r=>r.kind==='poi'&&r.design)){
-  g.pois=planPOIs(g.__plan,g,records,terrain,anchors)
+  g.pois=planPOIs(g.__plan,g,records,terrain,anchors,progress)
   g.districts.fixtures.push(...poiFixtures(g.pois))
   for(const r of g.pois.unplaced)g.__plan.issues.push(r.name+' — '+r.reason)
  }
@@ -107,14 +128,14 @@ export function districts(g,records){
 function remnants(g,types){
  const options=types.filter(t=>t.role==='ruin'&&!t.site)
  if(!options.length)return
- const p=planner(g.seed),out=g.districts.remnants=[]
+ const p=planner(g.seed,true,g.landscapeVersion===1),out=g.districts.remnants=[]
  for(const n of g.nodes.filter(a=>a.kind==='capital')){
   const pool=options.filter(t=>!t.provinces||t.provinces.includes(n.province))
   if(!pool.length)continue
   for(let j=0;j<2;j++)for(let k=0;k<36;k++){
    const key=roll(g,n,10300+j*40+k),a=key/4294967296*Math.PI*2,r=350+(key%1250)
    const x=n.x+Math.round(Math.cos(a)*r),z=n.z+Math.round(Math.sin(a)*r)
-   if(g.nodes.some(q=>sq(x-q.x,z-q.z)<155)||out.some(q=>sq(x-q.x,z-q.z)<200))continue
+   if(g.nodes.some(q=>sq(x-q.x,z-q.z)<(q.name==='Malidor'?440:155))||out.some(q=>sq(x-q.x,z-q.z)<200))continue
    if(g.edges.some(e=>e.path.some(v=>sq(x-v[0],z-v[2])<30)))continue
    const t=site(p,x,z,8)
    if(t.province!==n.province||t.type==='edge'||t.type==='water'||t.type==='reserved'||t.relief>8)continue

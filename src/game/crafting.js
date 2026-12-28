@@ -74,7 +74,7 @@ const CR01=(()=>{
   if(selectedRef&&!validRef(selectedRef))selectedRef=null;
   cue('confirm');note('Crafted '+recipe.output.n*qty+' × '+displayKey(recipe.output.key));Meridian.open('crafting');return true;
  }
- function openWorkbench(p){ensure();if(!validBench(p)){note('Move closer to the workbench.');return false}bench=[...p];resetGrid();selectedRef=null;Meridian.open('crafting',['inventory']);return true}
+ function openWorkbench(p){ensure();if(!validBench(p)){note('Move closer to the workbench.');return false}bench=[...p];resetGrid();selectedRef=null;Meridian.openPair('crafting');return true}
  function openBook(key=null,mode='recipes'){ensure();if(key){bookKey=key;bookMode=mode;query='';family='All';pageNo=0;onlyBookmarks=false;craftable=false}Meridian.open('recipes');return true}
  function fill(id){const r=C.BY_ID[id],n=size();if(!r)return false;if(C.stationFor(r)){note('Use the '+C.UT05_STATIONS[C.stationFor(r)].name+' for this process.');return false}const out=C.autofill(r,n,supplies());if(!out){note('This recipe needs a placed workbench.');return false}grid=out.grid;ghost=out.specs;chosenRecipe=r.id;selectedRef=null;Meridian.open('crafting');return out.complete}
  function cellSet(j,ref){const n=size();if(!Number.isInteger(j)||j<0||j>=n*n||ref!==null&&!validRef(ref))return false;const avail=supplies().find(x=>x.ref===ref)?.count??0,used=grid.filter((k,i)=>i!==j&&k===ref).length;if(ref!==null&&used>=avail){note('Not enough of that ingredient.');return false}grid[j]=ref;if(ghost)ghost[j]=null;refresh();return true}

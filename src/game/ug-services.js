@@ -12,7 +12,7 @@ const UGServices=(()=>{
   if(invWeight('bag')+template.weightGrams>s.inventoryState.inventories.bag.capacity){note('Make room in your pack.');return false}
   pending={p:p.slice(),id};try{
    if(!MX.write([[...p,0]]))return false
-   const renewable=['fungus','fern','moss','vine'].includes(r.form),natural=MaxxiaEngine.ugBase(p)===id
+   const renewable=['fungus','fern','moss','vine','lilypad','lotus'].includes(r.form),natural=MaxxiaEngine.ugBase(p)===id
    const result=commitItem({type:r.form==='cache'?'ugCache':'ugGather',id,p:p.slice()},staged=>{if(renewable&&natural)staged.flags[key(p,id,Math.ceil(s.hours+72))]=true});
    if(!result){MX.write([[...p,id]]);return false}
    if(!tool)LV.used('Survival');note('Gathered '+r.name);cue('confirm');checkpoint();return true
@@ -36,7 +36,7 @@ const UGServices=(()=>{
    if(!r||!Number.isSafeInteger(due)||p.some(v=>!Number.isSafeInteger(v))){delete s.flags[k];continue}
    if(Math.hypot(p[0]-feet[0],p[1]-feet[1],p[2]-feet[2])>32)continue
    const support=[p[0],p[1]+(['vine'].includes(r.form)?1:-1),p[2]]
-   if(MaxxiaEngine.mxRead(p)!==0||MaxxiaEngine.ugBase(p)!==id||!MaxxiaEngine.structureRead(support).solid){delete s.flags[k];continue}
+   if(MaxxiaEngine.mxRead(p)!==0||MaxxiaEngine.ugBase(p)!==id||(!['lilypad','lotus'].includes(r.form)?!MaxxiaEngine.structureRead(support).solid:!MaxxiaAgriculture.waterId(MaxxiaEngine.mxRead(support)))){delete s.flags[k];continue}
    if(MX.write([[...p,id]])){delete s.flags[k];if(++count>=3)break}
   }
  }

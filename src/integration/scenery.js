@@ -64,7 +64,7 @@ function packScenery(o){
  if(!b||motionWorld.loads().get(b.id).aboveKg>0){note('Clear the top first.');return}
  const st=MI.clone(s.inventoryState);
  const uid=MaxxiaItemCore.issue(CAT,st,'bag',template,{owner:'player'});
- if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity){note('Your pack is full.');return}
+ if(!MN.fits(st,s.mx?.stock??{})){note('Your pack is full.');return}
  st.revision++;st.inventories.bag.revision++;
  MI.validate(CAT,st);
  if(!meScene.remove(o.seq))return;
@@ -89,18 +89,16 @@ function treasure34(id,action){
  if(action==='turn'&&t.states){
   dressing.weaves.set(o.seq,T.check(t,{...v,open:!v.open}));meRefresh();checkpoint();return treasure34(id)
  }
- if(action!=='take')return windowUI('objects',t.title,()=>back()+'<p>'+esc(label)+'</p>'+button('Collect treasure',()=>treasure34(id,'take'))+(t.states?button(t.states[+!v.open],()=>treasure34(id,'turn')):''));
- if(motionWorld.loads().get(id)?.children.length)return note('Clear the top first.');
- const st=MI.clone(s.inventoryState);
- for(const k of items)MaxxiaItemCore.issue(CAT,st,'bag',k,{owner:'player'});
- if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity)return note('Make room in your pack first.');
- st.gold+=gold;st.revision++;if(items.length)st.inventories.bag.revision++;
- MI.validate(CAT,st);
- if(!meScene.remove(o.seq))return;
- dressing.weaves.delete(o.seq);dressing.loose.delete(o.seq);dressing.hung.delete(o.seq);
- damage.rows.delete(id);decorWeather.delete(id);decorTextures.delete(id);decorHues.delete(id);
- if(grip?.id===id)grip=null;
- s.inventoryState=st;spatialInvalidateInventory();meRefresh();checkpoint();closeWindow();cue('confirm');note('Collected '+label)
+ const receipt='ia.treasure.'+meScene.seed+'.'+o.seq+'.',rows=()=>[...items.map((item,i)=>({key:'item'+i,item,n:1})),...(gold?[{key:'gold',gold}]:[])].filter(r=>!s.flags[receipt+r.key]);
+ const reach=()=>!!meRefresh().get(id)&&sceneryReach(meObjects.get(id));
+ function claim(r){if(!reach()||s.flags[receipt+r.key]||motionWorld.loads().get(id)?.children.length)return false;
+  if(!Interaction.issue(r))return false;s.flags[receipt+r.key]=true;
+  if(!rows().length){meScene.remove(o.seq);dressing.weaves.delete(o.seq);dressing.loose.delete(o.seq);dressing.hung.delete(o.seq);damage.rows.delete(id);decorWeather.delete(id);decorTextures.delete(id);decorHues.delete(id);if(grip?.id===id)grip=null;meRefresh()}
+  checkpoint();return true
+ }
+ if(action==='take'){for(const r of rows())if(!claim(r))return false;return true}
+ return Interaction.openLoot({title:t.title,reach:()=>reach()||!rows().length,rows,take:claim});
+
 }
 function useScenery(o){
  if(MaxxiaFurniture.furniture(o)){boardWindow(o);return}
@@ -113,7 +111,7 @@ function useScenery(o){
    if(v.open)return note('Already picked.');
    const st=MI.clone(s.inventoryState);
    MaxxiaItemCore.issue(CAT,st,'bag',t.crop,{owner:'player'});
-   if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity)return note('Make room in your pack first.');
+   if(!MN.fits(st,s.mx?.stock??{}))return note('Make room in your pack first.');
    st.revision++;st.inventories.bag.revision++;MI.validate(CAT,st);
    dressing.weaves.set(o.seq,T.check(t,{...v,open:true}));
    s.inventoryState=st;spatialInvalidateInventory();meRefresh();checkpoint();cue('confirm');

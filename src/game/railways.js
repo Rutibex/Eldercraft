@@ -24,7 +24,7 @@ const UT06=(()=>{
   return {p:position(c),yaw:angle,pitch}
  }
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1],tangent=c=>[Math.cos(direction(c)),Math.sin(direction(c))],hull=c=>{const q=pose(c);return A.cartHull(q.p,q.yaw,q.pitch)};
- const mass=c=>A.CART_MASS+(rider===c.id?70+invWeight('bag')/1000:0);
+ const mass=c=>A.CART_MASS+(globalThis.MaxxiaMining?.cargoMass(c.id)??0)+(rider===c.id?70+invWeight('bag')/1000:0);
  // A negative scalar impulse reverses the current segment without teleporting
  // the cart; at a node pick the correct outbound rail instead of the turn preference.
  function setSpeed(c,v){
@@ -173,17 +173,17 @@ const UT06=(()=>{
  }
  function mount(c){if(!c||dist(position(c),MaxxiaEngine.position().feet)>3.4||!MaxxiaEngine.utRailPosition(feet(c),true))return false;rider=c.id;climber=null;throttle=0;reversing=false;syncVoxelPlayer();note('Minecart · W accelerate · S brake / reverse · E dismount');return true}
  function startClimb(r){const p=MaxxiaEngine.position().feet,base=[r.p[0]+.5,Math.max(r.p[1]+.02,Math.min(p[1],r.p[1]+.8)),r.p[2]+.5];if(dist(p,base)>2.7||!MaxxiaEngine.utRailPosition(base,true))return false;climber={x:r.p[0],z:r.p[2],y:base[1]};rider=null;throttle=0;syncVoxelPlayer();note('Scaffold · W climb · S descend · E release');return true}
- function interact(r=null){if(rider!==null||climber)return dismount();const c=aimedCart()||(track(r)&&cartAt(r.p));if(c){if(!mount(c))note('Move closer or clear the track before boarding.');return true}
+ function interact(r=null){if(rider!==null||climber)return dismount();const c=aimedCart()||(track(r)&&cartAt(r.p));if(c){if((keys.has('ShiftLeft')||keys.has('ShiftRight'))&&MN.openCart(c))return true;if(!mount(c))note('Move closer or clear the track before boarding.');return true}
   if(r?.kind==='scaffold'){if(!startClimb(r))note('Approach the open centre of the scaffold.');return true}
   if(track(r)){note(A.DEVICES[r.kind].name+' · '+A.railLinks(network(),r).length+' connections · F3 set junction direction');return true}return false
  }
- function mine(){const c=aimedCart();if(!c)return false;if(rider===c.id){note('Dismount before recovering a cart.');return true}carts.delete(c.id);MX.state().stock[stockKey]=(MX.state().stock[stockKey]??0)+1;revision++;checkpoint();cue('hit');note('Minecart recovered.');return true}
+ function mine(){const c=aimedCart();if(!c)return false;if(rider===c.id){note('Dismount before recovering a cart.');return true}if(!MN.spillCart(c)){note('Unload the freight first.');return true}carts.delete(c.id);MN.refund(stockKey,1,position(c));revision++;checkpoint();cue('hit');note('Minecart recovered.');return true}
  function removeRail(p){
   if(climber&&climber.x===p[0]&&climber.z===p[2]&&Math.abs(climber.y-p[1])<1.1)climber=null;
   for(const c of carts.values())if(keyeq(c.p,p)||keyeq(c.next,p)){
    const other=keyeq(c.p,p)?c.next:c.p;if(rider===c.id){rider=null;throttle=0}
    if(other&&track(network().get(other))&&!keyeq(other,p)&&!cartAt(other,c)){c.p=other.slice();c.next=null;c.prev=null;c.t=0;c.speed=0}
-   else{carts.delete(c.id);if(s)MX.state().stock[stockKey]=(MX.state().stock[stockKey]??0)+1}revision++;
+   else{MN.spillCart(c);carts.delete(c.id);if(s)MN.refund(stockKey,1,position(c))}revision++;
   }
  }
  function choose(c,reverse=false){
@@ -202,7 +202,7 @@ const UT06=(()=>{
    const active=c.next&&c.t>=.5?network().get(c.next):r;
    if(active?.kind==='poweredRail')c.speed=Math.max(0,Math.min(7,c.speed+(active.value?3.4:-9)*dt));
    else c.speed=Math.max(0,c.speed-(.12+.035*c.speed)*dt);
-   if(command>0||command<0&&reversing)c.speed=Math.min(5.5,c.speed+2.7*dt);
+   if(command>0||command<0&&reversing)c.speed=Math.min(5.5,c.speed+2.7*dt/Math.max(1,1+(globalThis.MaxxiaMining?.cargoMass(c.id)??0)/850));
    if(c.next)c.speed=Math.max(0,Math.min(7,c.speed+(c.p[1]-c.next[1])*1.4*dt));
   }
   if(c.next&&!A.railLinks(network(),network().get(c.p)).some(l=>keyeq(l.p,c.next))){c.next=null;c.t=0;c.speed=0;revision++;return false}

@@ -1,7 +1,7 @@
 // ST02–ST07. One-shot, native world-edit starting districts. The result is a
 // regular voxel edit delta, not a protected prefab or a separately loaded cell.
 import {coordinateHash} from './imperial-terrain.mjs'
-import {markersOf} from './aetherstone.mjs'
+import {markersOf} from './aetherstone.mjs?v=BL09'
 import {ORIGIN_PROVINCES} from './origin-catalogue.mjs'
 const U=4294967296,clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const I={air:0,grass:1,dirt:2,gravel:4,granite:6,limestone:7,sandstone:8,brick:10,stone:11,plaster:12,timber:13,planks:14,flagstone:15,tile:16,slate:19,glass:20,wardstone:23,slab:25,water:6800}

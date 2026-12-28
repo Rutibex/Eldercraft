@@ -93,6 +93,7 @@ function toggleGate30(id,wasOpen){
  meScene.gate30(o.seq);const next=meRefresh().get(id);checkpoint();boardWindow(next)
 }
 function boardWindow(o){
+ const f=MaxxiaFurniture.furniture(o);if(o.capacityKg&&f?.casket&&!f.opened)return liftLid31(o.id,false);if(o.capacityKg&&(!f?.casket||f.opened))return storageWindow(o.id);
  if(MaxxiaFurniture.furniture(o)?.wash)return domestic14(o.id);
  if(MaxxiaFurniture.furniture(o)?.surfaces.length===0)return storageWindow(o.id);
  const d=MaxxiaFurniture.furniture(o),ledger=motionWorld.loads(),row=ledger.get(o.id);

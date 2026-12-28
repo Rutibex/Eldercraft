@@ -1,5 +1,5 @@
 // ST01–ST08. Independent scenario, class, and province choices.
-import {PROVINCES} from './imperial-provinces.mjs'
+import {PROVINCES} from './imperial-provinces.mjs?v=BL09'
 const F='MX-IT17-',M='MX-IT14-',B='MX-IT18-BK-',D='MX-D-',E='MX-IT08-';
 const item=(id,n=1,slot=null)=>({id,n,slot});
 const b=(id,n=1)=>item(F+id,n),m=(id,n=1)=>item(M+id,n),book=id=>item(B+id);

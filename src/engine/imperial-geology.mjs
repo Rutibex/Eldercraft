@@ -2,10 +2,10 @@
 // Valleys, V7, cavegen, and biome/ore/decorations architecture.
 // Deterministic fields and bounded, globally keyed local plans; no mutable PRNG.
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
-import {ProvincePlanner,ImperialProvinceTerrain,PROVINCES,heritageDistance} from './imperial-provinces.mjs';
+import {ProvincePlanner,ImperialProvinceTerrain,PROVINCES,heritageDistance} from './imperial-provinces.mjs?v=BL09';
 import {encode,layerId,elevation} from '../environment/elevation.mjs';
 import {code as cavernCode} from '../environment/cave.mjs';
-import {waterSurfaceTile} from './imperial-water.mjs';
+import {waterSurfaceTile} from './imperial-water.mjs?v=BL09';
 import {slopeTile} from './imperial-slopes.mjs';
 import {densityFields,densityDecision} from './wild-density.mjs';
 export const IMPERIAL_03_GENERATOR='maxxia-imperial-3';
@@ -34,8 +34,8 @@ function upper(p,x,z){
 const primitive=(p,x,y,z)=>overlap(p.box,x-.8,y-.8,z-.8,x+.8,y+.8,z+.8)?field(p,x,y,z):-Infinity;
 const neighbors=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
 export class GeologyPlanner extends ProvincePlanner{
- constructor(seed,options){super(seed,options);this.nodes=new Map();this.flows=new Map();this.hydroTiles=new Map();this.districts=new Map();this.featureTiles=new Map();this.links=new Map();this.linkTiles=new Map()}
- clear(){super.clear();for(const m of [this.nodes,this.flows,this.hydroTiles,this.districts,this.featureTiles,this.links,this.linkTiles])m.clear()}
+ constructor(seed,options){super(seed,options);this.nodes=new Map();this.flows=new Map();this.hydroTiles=new Map();this.districts=new Map();this.featureTiles=new Map();this.links=new Map();this.linkTiles=new Map();this.lakeNodes=new Map();this.lakeTiles=new Map()}
+ clear(){super.clear();for(const m of [this.nodes,this.flows,this.hydroTiles,this.districts,this.featureTiles,this.links,this.linkTiles,this.lakeNodes,this.lakeTiles])m.clear()}
  // Blend topology back to existing reserved capitals and untouched test terrain.
  protection(x,z){let t=smooth((heritageDistance(x,z)-20)/160);if(Math.hypot(x,z)<7000)for(const p of PROVINCES){const d=Math.hypot(x-p.x,z-p.z);if(d<105)t=Math.min(t,smooth((d-24)/81))}return t}
  // Carpathian-style independently varying rolling, ridged, and terraced terrain.
@@ -78,6 +78,33 @@ export class GeologyPlanner extends ProvincePlanner{
    if(Math.min(...pts.map(p=>p.x))-r<=x+H&&Math.max(...pts.map(p=>p.x))+r>=x&&Math.min(...pts.map(p=>p.z))-r<=z+H&&Math.max(...pts.map(p=>p.z))+r>=z)arr.push(f)
   }return arr
  })}
+ // BL02: large, individually owned water bodies aligned with existing
+ // drainage nodes. Deterministic irregular shores and a constant spill level.
+ lakeNode(i,j){if(!this.landscape||((i%3+3)%3)!==0||((j%3+3)%3)!==0)return null;return cacheGet(this.lakeNodes,i+','+j,1024,()=>{
+   const a=this.node(i,j),m=this.sample(a.x,a.z),b=this.biomeProfile(a.x,a.z,m),r=k=>unit(this.seed,i,j,k),wet=b?.shape==='lake'||b?.shape==='wetland',rarity=wet?.85:b?.shape==='caldera'?.65:m.humidity>.55?.48:m.humidity>.25?.25:.13;
+   if(!a.ok||a.h<5||a.level<2||r(7201)>rarity||this.startDistance?.(a.x,a.z)<160)return null;
+   const giant=wet&&i%6===0&&j%6===0&&r(7208)<.45,size=giant?138+26*r(7202):wet?48+65*r(7202):b?.shape==='caldera'?32+42*r(7202):28+64*r(7202),ry=size*(.66+.28*r(7203)),angle=r(7204)*Math.PI*2,max=size*1.22;
+   if(this.protection(a.x,a.z)<.99||[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>this.protection(a.x+dx*max,a.z+dz*max)<.99||this.sample(a.x+dx*max,a.z+dz*max).coast<-.06))return null;
+   const depth=wet?5+12*r(7205):b?.shape==='caldera'?12+14*r(7205):7+16*r(7205);
+   const fluid=b?.name==='Oil marshes'?66010:b?.name==='Acid calderas'?66020:b?.name==='Volcanic calderas'||b?.name==='Volcanic islands'?6810:21;
+   const type=fluid===6810?'Lava caldera':fluid===66020?'Acid lake':fluid===66010?'Oil lake':b?.name==='Frozen lake country'?'Glacial lake':wet&&depth<9?'Wetland mere':b?.shape==='caldera'?'Crater lake':'Lake';
+   return {a,level:a.level,rx:size,rz:ry,angle,cos:Math.cos(angle),sin:Math.sin(angle),phase:r(7206)*Math.PI*2,depth,fluid,type,r:max+12,island:fluid===21&&size>70&&r(7207)<.48?{x:(r(7208)-.5)*.6,z:(r(7209)-.5)*.6,r:.14+.10*r(7210)}:null}
+ })}
+ lakesNear(cx,cz){if(!this.landscape)return [];return cacheGet(this.lakeTiles,cx+','+cz,512,()=>{const X=cx*16+8,Z=cz*16+8,out=[];for(let j=Math.floor(Z/G)-2;j<=Math.floor(Z/G)+2;j++)for(let i=Math.floor(X/G)-2;i<=Math.floor(X/G)+2;i++){const f=this.lakeNode(i,j);if(f&&Math.hypot(X-f.a.x,Z-f.a.z)<f.r+12)out.push(f)}return out})}
+ lakesIn(x,z,radius=900){if(!this.landscape)return [];radius=clamp(radius,0,1800);const out=[];for(let j=Math.floor((z-radius-205)/G);j<=Math.ceil((z+radius+205)/G);j++)for(let i=Math.floor((x-radius-205)/G);i<=Math.ceil((x+radius+205)/G);i++){const f=this.lakeNode(i,j);if(!f)continue;const d=Math.max(0,Math.hypot(f.a.x-x,f.a.z-z)-(f.rx+f.rz)*.5);if(d<=radius)out.push({x:Math.round(f.a.x),z:Math.round(f.a.z),y:f.level,width:Math.round(f.rx*2),depth:Math.round(f.depth),type:f.type,fluid:f.fluid,distance:Math.round(d),radius:Math.round((f.rx+f.rz)*.5)})}return out.sort((a,b)=>a.distance-b.distance||a.x-b.x||a.z-b.z)}
+ lakeDistance(f,x,z){const dx=x-f.a.x,dz=z-f.a.z,u=(dx*f.cos+dz*f.sin)/f.rx,v=(-dx*f.sin+dz*f.cos)/f.rz,theta=Math.atan2(v,u),radius=1+.11*Math.sin(3*theta+f.phase)+.075*Math.sin(5*theta-f.phase)+.035*Math.sin(9*theta+f.phase),rad=Math.hypot(u,v)/radius;return {rad,u,v}}
+ lakeAt(x,z){let best=null,dist=Infinity;for(const f of this.lakesNear(Math.floor(x/H),Math.floor(z/H))){const q=this.lakeDistance(f,x,z);if(q.rad<1.12&&q.rad<dist){best={...q,f};dist=q.rad}}return best}
+ applyLake(x,z,raw,result){const l=this.lakeAt(x,z);if(!l)return result;const {f,rad,u,v}=l,level=f.level,margin=.10,fade=1-smooth((rad-1)/margin);
+   let h=level-f.depth*(1-smooth(rad))+.8*smooth((rad-.84)/.16);
+   if(f.island){const d=Math.hypot(u-f.island.x,v-f.island.z)/f.island.r;if(d<1)h=Math.max(h,level+3- f.depth*smooth(d))}
+   // The shoreline is truly carved/raised to the chosen water level.
+   // Keep the pre-existing outlet channel where it reaches the outer rim.
+   if(rad>=.93&&result.kind==='river'&&result.water<level-1)h=Math.min(h,result.height);
+   if(rad>1)h=mix(result.height,Math.max(h,level+1.1),fade);
+   else if(rad>.83)h=mix(h,Math.max(h,Math.min(raw,level+2)),smooth((rad-.83)/.17)*.45);
+   const inside=rad<1&&h<level-.001;
+   return {height:q4(h),water:inside?level:result.water,kind:inside?'lake':result.kind,near:Math.min(result.near,Math.abs(rad-1)*f.rx),fluid:inside?f.fluid:result.fluid,lake:inside?f.type:null}
+ }
  hydrology(x,z,raw=this.raw(x,z)){
   let height=raw,water=SEA,kind=raw<SEA?'sea':null,near=Infinity;
   const protect=this.protection(x,z);if(protect<.05||this.rich&&this.startDistance?.(x,z)<36)return {height,water,kind,near};
@@ -97,7 +124,7 @@ export class GeologyPlanner extends ProvincePlanner{
    if(d<=f.w&&f.wet&&protect>.97&&surface>=water){water=surface;kind=f.b?'river':'lake'}
    else if(d<valley&&kind===null)kind=f.b?'valley':'basin';
   }
-  return {height:q4(height),water,kind,near}
+  return this.landscape?this.applyLake(x,z,raw,{height:q4(height),water,kind,near}):{height:q4(height),water,kind,near}
  }
  // Continuous river grade for natural-water rendering and swimming only.
  // Source voxel IDs and the original quantized bed are not changed.
@@ -113,10 +140,12 @@ export class GeologyPlanner extends ProvincePlanner{
    // Fade through a shallow beach/riffle strip; do not invent high water in
    // a nearby lower disconnected valley. Beyond the channel depth is negative.
    h=Math.max(h,Math.min(level,bed+(f.w+.55-d)*1.35));
-  }return h
+  }
+  if(this.landscape){const l=this.lakeAt(x,z);if(l&&l.rad<=1.015){const q=l.f.level;return l.rad<=1?q:Math.min(q,bed-Math.max(0,l.rad-1)*l.f.rx)}}
+  return h
  }
  vertex(x,z,macro){return this.hydrology(x,z,this.raw(x,z,macro??this.sample(x,z))).height}
- geography(x,z){const m=this.sample(x,z),w=this.hydrology(x,z,this.raw(x,z,m)),h=Number.isInteger(x)&&Number.isInteger(z)?w.height:this.height(x,z),p=m.province,index=h<8?0:h>Math.max(55,p.base+26)?3:h>p.base+8?2:1;return {province:p.id,name:p.name,capital:p.capital,biome:h<SEA?'Open water':w.kind==='river'&&h<w.water?'River channel':w.kind==='lake'&&h<w.water?'Lake basin':p.biomes[index],height:h,temperature:clamp(m.heat-Math.max(0,h-15)*.003,0,1),humidity:clamp(m.humidity+(h<5?.08:0),0,1),magic:m.magic,weights:Array.from(m.weights),color:m.color,tint:m.tint,frontier:m.front>.5,water:w.water,landform:w.kind}}
+ geography(x,z){const m=this.sample(x,z),w=this.hydrology(x,z,this.raw(x,z,m)),h=Number.isInteger(x)&&Number.isInteger(z)?w.height:this.height(x,z),p=m.province,index=h<8?0:h>Math.max(55,p.base+26)?3:h>p.base+8?2:1;return {province:p.id,name:p.name,capital:p.capital,biome:h<SEA?'Open water':w.kind==='river'&&h<w.water?'River channel':w.kind==='lake'&&h<w.water?'Lake basin':p.biomes[index],height:h,temperature:clamp(m.heat-Math.max(0,h-15)*.003,0,1),humidity:clamp(m.humidity+(h<5?.08:0),0,1),magic:m.magic,weights:Array.from(m.weights),color:m.color,tint:m.tint,frontier:m.front>.5,water:w.water,landform:w.kind,fluid:w.fluid??21,waterBody:w.lake??null}}
 
  // Site formulas are spatially independent from chunk order. Every land cell
  // has a chance for a geology encounter; larger cave systems extend below.
@@ -127,7 +156,7 @@ export class GeologyPlanner extends ProvincePlanner{
   if(h<5||this.protection(x,z)<.99||this.protection(x+30,z)<.98||this.protection(x-30,z)<.98||this.protection(x,z+30)<.98||this.protection(x,z-30)<.98)return null;
   const add=[],cut=[],keep=[],features=[];let deepAnchor=null,lower=null;
   const loc=(u,v,y)=>[x+d[0]*u+t[0]*v,y,z+d[1]*u+t[1]*v];
-  const type=r(4),mount=m.weights[4]+m.weights[8]+m.weights[11],dry=m.weights[3]+m.weights[6]+m.weights[10];
+  const bp=this.biomeProfile?.(x,z,m),choice=r(4),type=bp?.shape==='pinnacles'?.45+choice*.40:bp?.shape==='terrace'?.23+choice*.54:bp?.shape==='caldera'?.62+choice*.37:bp?.shape==='fracture'?.13+choice*.8:choice,mount=m.weights[4]+m.weights[8]+m.weights[11],dry=m.weights[3]+m.weights[6]+m.weights[10];
   // V7-style density additions: a freestanding natural arch, a mesa cap
   // with undercut ledges, or a tapered grouping of protruding stone needles.
   if(type<.21){
@@ -171,11 +200,12 @@ export class GeologyPlanner extends ProvincePlanner{
   }
   // In the Aether Principalities, isolated cloud-rocks are genuinely
   // disconnected 3D volumes; no hidden columns to the terrain beneath.
-  if(m.weights[11]>.67&&r(86)<.30){
-   const y=Math.min(303,h+43+36*r(87)),p=loc(9,-8,y);
-   add.push(ball(p,9+7*r(88),5+r(89)*3,7+6*r(90)),ball([p[0]+2,p[1]-6,p[2]],6,9,5.8),ball([p[0]-9,p[1]+2,p[2]+4],5.3,3.8,4.9));
+  if((m.weights[11]>.67&&r(86)<(bp&&['Floating forests','Crystal archipelagos','Cascading heights'].includes(bp.name)?.59:.30))||(bp?.name==='Levitation fields'&&r(86)<.38)){
+   const y=Math.min(303,h+43+36*r(87)),p=loc(9,-8,y),rx=9+7*r(88),ry=5+r(89)*3,rz=7+6*r(90);
+   add.push(ball(p,rx,ry,rz),ball([p[0]+2,p[1]-6,p[2]],6,9,5.8),ball([p[0]-9,p[1]+2,p[2]+4],5.3,3.8,4.9));
    cut.push(cap([p[0]-11,p[1]-1,p[2]],[p[0]+11,p[1]-1,p[2]+1],2.4,.9));
-   features.push({type:'Sky islet',x:Math.round(p[0]),z:Math.round(p[2]),y:p[1],detail:'Floating rock with a real hollow, overhead silhouette and native collision.'})
+   if(bp?.name==='Crystal archipelagos'){add.push(ball([p[0]+19,p[1]+8,p[2]+8],7,5,9),ball([p[0]-21,p[1]-3,p[2]-8],8,6,6))}
+   features.push({type:'Sky islet',x:Math.round(p[0]),z:Math.round(p[2]),y:p[1],...(bp?{deck:{p,rx,ry,rz,form:bp.name}}:{}),detail:'Floating rock with a real hollow, overhead silhouette and native collision.'})
   }
   // Deeper cavern layer: not every one is accessible directly from the surface.
   if(r(8)>.45){const y=-27-r(6)*37,a=loc(-16,0,y),b=loc(21,10,y-6),c=loc(13,-20,y+4);
@@ -207,7 +237,8 @@ export class GeologyPlanner extends ProvincePlanner{
  linksAt(cx,cz){return cacheGet(this.linkTiles,cx+','+cz,256,()=>{const x=cx*16,z=cz*16,cut=[];for(let j=Math.floor(z/F)-2;j<=Math.floor((z+16)/F)+1;j++)for(let i=Math.floor(x/F)-2;i<=Math.floor((x+16)/F)+1;i++)for(const axis of [0,1])cut.push(...this.link(i,j,axis).filter(p=>overlap(p.box,x-2,-130,z-2,x+18,385,z+18)));return cut})}
  // For the developer survey / future POI planner. Stable generated records;
  // not spawned entities, and no change to the player's discovered map.
- survey(x,z,radius=400){const out=[];for(let j=Math.floor((z-radius)/F);j<=Math.floor((z+radius)/F);j++)for(let i=Math.floor((x-radius)/F);i<=Math.floor((x+radius)/F);i++){const d=this.district(i,j);for(const f of d?.features??[])if(Math.hypot(f.x-x,f.z-z)<=radius)out.push(f)}return out.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)||a.type.localeCompare(b.type))}
+ survey(x,z,radius=400){const out=[];for(let j=Math.floor((z-radius)/F);j<=Math.floor((z+radius)/F);j++)for(let i=Math.floor((x-radius)/F);i<=Math.floor((x+radius)/F);i++){const d=this.district(i,j);for(const f of d?.features??[])if(Math.hypot(f.x-x,f.z-z)<=radius)out.push(f)}
+ if(this.landscape)for(let j=Math.floor((z-radius)/G)-1;j<=Math.ceil((z+radius)/G)+1;j++)for(let i=Math.floor((x-radius)/G)-1;i<=Math.ceil((x+radius)/G)+1;i++){const l=this.lakeNode(i,j);if(l&&Math.hypot(l.a.x-x,l.a.z-z)<=radius)out.push({type:l.type,x:Math.round(l.a.x),z:Math.round(l.a.z),y:l.level,detail:Math.round(l.rx*2)+' m across; '+Math.round(l.depth)+' m estimated central depth.'})}return out.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)||a.type.localeCompare(b.type))}
  stats(){return {...super.stats(),drainageNodes:this.nodes.size,drainageEdges:this.flows.size,hydroTiles:this.hydroTiles.size,geologyDistricts:this.districts.size,geologyFeatureTiles:this.featureTiles.size,geologyLinks:this.links.size,geologyLinkTiles:this.linkTiles.size}}
 }
 // A native chunk compiler. Field signs sampled exactly once on a shared 17^3
@@ -215,12 +246,14 @@ export class GeologyPlanner extends ProvincePlanner{
 export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
  constructor(seed,options){super(seed,options);this.planner=new GeologyPlanner(seed)}
  tile(cx,cz){const k=cx+','+cz;let t=this.tiles.get(k);if(t){this.hits++;this.tiles.delete(k);this.tiles.set(k,t);return t}
-  this.misses++;const v=new Int16Array(289),materials=new Uint8Array(256),water=new Int16Array(256),rock=new Uint8Array(256);let lo=Infinity,hi=-Infinity;const x0=cx*16,z0=cz*16;
+  this.misses++;const v=new Int16Array(289),materials=new Uint8Array(256),water=new Int16Array(256),rock=new Uint8Array(256),fluids=this.planner.landscape?new Uint32Array(256).fill(21):null,ice=fluids?new Uint8Array(256):null;let lo=Infinity,hi=-Infinity;const x0=cx*16,z0=cz*16;
   for(let z=0;z<=16;z++)for(let x=0;x<=16;x++){const y=this.planner.vertex(x0+x,z0+z)*8;v[x+17*z]=y;lo=Math.min(y,lo);hi=Math.max(y,hi)}
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const n=x+17*z,h=[v[n],v[n+1],v[n+18],v[n+17]],X=x0+x,Z=z0+z,m=this.planner.sample(X+.5,Z+.5),w=this.planner.hydrology(X+.5,Z+.5,elevation(h,.5,.5));const k=x+16*z;
-   water[k]=w.water;rock[k]=m.province.rock;materials[k]=w.water>SEA&&Math.max(...h)<(w.water+1)*8?m.humidity>.45?5:3:this.planner.surface(X,Z,Math.max(...h),Math.min(...h),m)
+   water[k]=w.water;const bp=this.planner.biomeProfile?.(X+.5,Z+.5,m);if(fluids){fluids[k]=w.fluid??21;const l=this.planner.lakeAt(X+.5,Z+.5);if(l?.f.type==='Glacial lake'&&l.rad<.94&&w.water>Math.max(...h)/8+1.3&&noise(this.seed,X,Z,21,7261)>.03)ice[k]=1}rock[k]=bp?.rock??m.province.rock;
+   materials[k]=(this.planner.landscape?w.water>=SEA:w.water>SEA)&&Math.max(...h)<(w.water+1)*8?bp&&fluids[k]!==21?bp.rock:m.humidity>.45?5:3:
+    bp?(Math.max(...h)-Math.min(...h)>7?bp.rock:bp.soil):this.planner.surface(X,Z,Math.max(...h),Math.min(...h),m)
   }
-  t={v,materials,water,rock,lo:lo/8,hi:hi/8};this.tiles.set(k,t);if(this.tiles.size>this.cacheLimit)this.tiles.delete(this.tiles.keys().next().value);return t
+  t={v,materials,water,rock,fluids,ice,lo:lo/8,hi:hi/8};this.tiles.set(k,t);if(this.tiles.size>this.cacheLimit)this.tiles.delete(this.tiles.keys().next().value);return t
  }
  slopeTile(cx,cz){return this.planner.isHeritage(cx*16,cz*16)?null:slopeTile(this.tile(cx,cz))}
  waterTile(cx,cz){if(this.planner.isHeritage(cx*16,cz*16))return null;const t=this.tile(cx,cz);
@@ -232,7 +265,7 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
    const d=f.b?Math.min(clipDist(X,Z,f.a,f.mid)[0],clipDist(X,Z,f.mid,f.b)[0]):Math.hypot(X-f.a.x,Z-f.a.z);
    return d<=f.w+2+Math.SQRT2*8+1e-6
   });
-  t.sheet=t.lo>=SEA&&!edges.length?null:waterSurfaceTile(t,this.planner,cx,cz,edges);
+  t.sheet=t.lo>=SEA&&!edges.length&&!this.planner.lakesNear(cx,cz).length?null:waterSurfaceTile(t,this.planner,cx,cz,edges);
   if(t.sheet&&!t.sheet.wet)t.sheet=null;
   return t.sheet
  }
@@ -242,14 +275,14 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
   if(this.planner.isHeritage(cx*16,cz*16)&&this.legacyChunk)return this.legacyChunk(cx,cy,cz,I,reg);
   const y0=cy*16,y1=y0+16,x0=cx*16,z0=cz*16;
   if(y0>=336)return I.air;if(y1<=-100)return I.granite;
-  const tile=this.tile(cx,cz),{v,materials,water,rock,lo,hi}=tile;
-  if(y0>hi+40&&this.planner.sample(x0+8,z0+8).weights[11]<.60)return I.air;
+  const tile=this.tile(cx,cz),{v,materials,water,rock,fluids,ice,lo,hi}=tile;
+  if(!this.planner.landscape&&y0>hi+40&&this.planner.sample(x0+8,z0+8).weights[11]<.60)return I.air;
   const features=this.planner.features(cx,cz),filter=p=>overlap(p.box,x0-1,y0-1,z0-1,x0+17,y1+1,z0+17);
   const add=features.add.filter(filter),cut=[...features.cut,...(y0<-18?this.planner.linksAt(cx,cz):[])].filter(filter),keep=features.keep.filter(filter),rich=this.planner.rich&&y0<=hi+4&&y1>-100&&hi>SEA+1.5,vol=add.length+cut.length>0||rich;
   const highest=Math.max(hi,...water);
   if(!vol&&y0>highest+1)return I.air;
   if(!vol&&y1<lo-34&&coordinateHash(this.seed,cx+cy*73,cz,2163)%5!==0)return I.granite;
-  const out=new Uint16Array(4096),signs=vol?new Uint8Array(4913):null,changed=vol?new Uint8Array(4913):null,roofs=features.add.length?new Int16Array(289).fill(-32000):null;
+  let out=fluids?.some(v=>v>65535)?new Uint32Array(4096):new Uint16Array(4096);const signs=vol?new Uint8Array(4913):null,changed=vol?new Uint8Array(4913):null,roofs=features.add.length?new Int16Array(289).fill(-32000):null;
   // Suppress volumetric rocks and cave perforations near the town platform
   // and inner grade apron. The same shared vertex mask applies to every chunk.
   if(this.planner.civicGrade&&tile.urbanMask===undefined){const m=new Uint8Array(289);for(let z=0;z<=16;z++)for(let x=0;x<=16;x++)m[x+17*z]=Number(this.planner.civicGrade.protected(x0+x,z0+z));tile.urbanMask=m;}
@@ -295,7 +328,7 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
     if(roofs&&mask&&mask!==255&&(mask&0x33)===0x33){
      const a=[roofs[n],roofs[n+1],roofs[n+18],roofs[n+17]],mn=Math.min(...a),mx=Math.max(...a);
      if(mn>=high&&mx-mn<=6&&mx>off&&mn<off+8&&!cut.some(p=>overlap(p.box,X-.1,y-.4,Z-.1,X+1.1,y+1.4,Z+1.1))){
-      const offsets=a.map(v=>v-off),id=layerId(I.limestone,offsets);out[x+16*(z+16*(y-y0))]=id;continue;
+      const offsets=a.map(v=>v-off),id=offsets.every(v=>v>=0&&v<=8)||offsets.every(v=>v%2===0)?layerId(I.limestone,offsets):encode(I.limestone,offsets.map(v=>clamp(v,0,8)));out[x+16*(z+16*(y-y0))]=id;continue;
      }
     }
     // Coherent strata and compact ore pockets below the thin soil mantle.
@@ -307,16 +340,20 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
     if(mod){
      if(mask===255)id=strata();
      else if(mask)id=cavernCode(mask);
-     else if(y<water[k]&&off>=high)id=I.water;
-    }else if(off>=high)id=y<water[k]?I.water:I.air;
+     else if(y<water[k]&&off>=high)id=fluids?.[k]??I.water;
+    }else if(off>=high)id=y<water[k]?(fluids?.[k]??I.water):I.air;
     else if(beneath)id=off+8===high?surface:off<low-32?strata():surface===I.grass?I.dirt:surface;
-    else{const a=h.map(k=>k-off);id=high-low<=6?layerId(surface,a):encode(surface,a.map(k=>clamp(k,0,8)))}
+    else{const a=h.map(k=>k-off);id=high-low<=6&&(a.every(v=>v>=0&&v<=8)||a.every(v=>v%2===0))?layerId(surface,a):encode(surface,a.map(k=>clamp(k,0,8)))}
+    if(id===I.water&&ice?.[k]&&y===water[k]-1)id=I.ice??22;
+    if(!id&&fluids?.[k]===21&&!ice?.[k]&&y===water[k]&&y>y0&&out[x+16*z+256*(y-y0-1)]===I.water&&!this.planner.roadbed?.tiles.has(cx+','+cz)&&water[k]>SEA&&water[k]-high/8>1&&water[k]-high/8<4.3&&!urbanMask?.[n]&&this.planner.protection(X,Z)>.98&&!(this.planner.pois?.at(X,Z))){
+     const l=this.planner.lakeAt(X+.5,Z+.5);if(l?.f.fluid===21&&l.rad>.56&&l.rad<.97){const r=coordinateHash(this.seed,X,Z,7291),b=this.planner.biomeProfile(X,Z);if(r%37<(b?.habitat==='wet'?9:4)&&noise(this.seed,X,Z,13,7292)>-.18)id=r%5===0?66085:66084}
+    }
     // Salt, glacial rock, rubble, and geological details use pre-existing
     // native destructible geometry, not meshes that ignore physics/magic.
     if(!id&&!mod&&y===Math.ceil(high/8)&&low===high&&y>=water[k]&&!urbanMask?.[n]&&this.planner.protection(X,Z)>.99){
      const r=coordinateHash(this.seed,X,Z,2171);if(r%113===0){const name=surface===I.sand||surface===I.sandstone?'sandstone':surface===I.limestone?'limestone':'granite';id=reg.compose(name,['fieldstone','boulder','scree','rock_spire'][r%4],(r>>>8)%4).id}
     }
-    out[x+16*(z+16*(y-y0))]=id
+    if(id>65535&&out instanceof Uint16Array)out=Uint32Array.from(out);out[x+16*(z+16*(y-y0))]=id
    }
   }
   return out

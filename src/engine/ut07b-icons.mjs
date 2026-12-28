@@ -1,4 +1,4 @@
-import {CIVIC_FURNITURE,HOME_KINDS,HOME_BEDS,markerId,utilityGeometry} from './aetherstone.mjs';
+import {CIVIC_FURNITURE,HOME_KINDS,HOME_BEDS,markerId,utilityGeometry} from './aetherstone.mjs?v=BL09';
 export const UT07B_ICONS=Object.freeze(Object.fromEntries([...HOME_KINDS,...CIVIC_FURNITURE].map(kind=>{
  const parts=[utilityGeometry({kind,p:[0,0,0],dir:2,mount:5,value:0,tint:0,text:''},0)];
  if(HOME_BEDS.has(kind)||['bookcase','armorStand'].includes(kind)){const g=utilityGeometry({kind,p:[0,0,0],dir:2,mount:5,value:0,tint:0,text:''},1);parts.push({faces:g.faces.map(f=>({...f,points:f.points.map(q=>[q[0],q[1]+(HOME_BEDS.has(kind)?0:1),q[2]+(HOME_BEDS.has(kind)?1:0)])}))});}

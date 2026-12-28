@@ -1,19 +1,20 @@
 import {BuriedSites} from './buried-sites.mjs'
-import {LivingDepths} from './living-depths.mjs'
+import {LivingDepths} from './living-depths.mjs?v=BL09'
 import {Underworld} from './underworld.mjs'
-import {POIStamp} from './poi-system.mjs'
+import {POIStamp} from './poi-system.mjs?v=BL09'
 import {Vaults} from './underworks.mjs'
-import {Streets} from './streets.mjs'
+import {Streets} from './streets.mjs?v=BL09'
 import {Roadbed} from './roadbed.mjs'
 import {UrbanGrade} from './urban-grade.mjs'
 // IW03B. Terrain and vegetation are generated as independent seeded passes,
 // following the supplied Luanti V7 / Carpathian / Valleys / decoration and
 // random-walk cave architecture. Original JS formulas and native voxels.
-import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs';
+import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=BL09';
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
-import {heritageDistance,PROVINCES} from './imperial-provinces.mjs';
+import {heritageDistance,PROVINCES} from './imperial-provinces.mjs?v=BL09';
+import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=BL09';
 import {Plant,isVegetation} from './imperial-vegetation.mjs';
-import {WildEcology} from './imperial-ecology.mjs';
+import {WildEcology} from './imperial-ecology.mjs?v=BL09';
 import {terrainId,decode,elevation} from '../environment/elevation.mjs';
 import {mask as caveMask} from '../environment/cave.mjs';
 export const IMPERIAL_03B_GENERATOR='maxxia-imperial-5';
@@ -29,7 +30,7 @@ function nearPrimitive(p,x,y,z,margin=.5){const a=p.a,dx=x-a[0],dy=y-a[1],dz=z-a
 const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return [Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t),t]};
 const R=132,GRID=8;
 export class WildsPlanner extends GeologyPlanner{
- constructor(seed,options){super(seed,options);this.ravines=new Map();this.ravineTiles=new Map();this.ravineCaves=new Map();this.wildFeatures=new Map();this.treeSites=new Map();this.vegetationTiles=new Map();this.plantTiles=new Map();this.startFeatures=null;this.ecology=new WildEcology(this);this.vertexMemo=new Map();
+ constructor(seed,options){super(seed,options);this.ravines=new Map();this.ravineTiles=new Map();this.ravineCaves=new Map();this.wildFeatures=new Map();this.treeSites=new Map();this.vegetationTiles=new Map();this.plantTiles=new Map();this.startFeatures=null;this.ecology=new WildEcology(this);this.vertexMemo=new Map();this.landscape=options?.landscapes?new LandscapeField(seed):null;
   // Four different visible horizons around the central glade, seed-jittered.
   const jitter=(a,k)=> (unit(seed,a,0,k)-.5)*13;
   this.startX=0;this.startZ=this.rich?-190:0;
@@ -40,13 +41,16 @@ export class WildsPlanner extends GeologyPlanner{
    {x:-62+jitter(3,3101),z:jitter(3,3102)+3,rx:38,rz:42,height:30,kind:'Broken limestone ridge'}].map(h=>({...h,x:h.x+this.startX,z:h.z+this.startZ}));
   this.entryRavine={id:'start',a:[42,-62+this.startZ],m:[35,-13+this.startZ],b:[47,53+this.startZ],width:7.2,depth:19,site:[35,-13+this.startZ]}
  }
- clear(){super.clear();this.underworld?.clear();this.buriedSites?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear()}
+ clear(){super.clear();this.underworld?.clear();this.buriedSites?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear();this.landscape?.clear()}
  // Ecology and terrain mesh use identical elevations; bounded integer sample memo.
  vertex(x,z,macro){
   const value=()=>{const h=super.vertex(x,z,macro);return this.civicGrade?.rows(x,z).length&&!this.isHeritage(x,z)?this.civicGrade.grade(x,z,h):h};
   if(!Number.isInteger(x)||!Number.isInteger(z)||macro)return value();return cache(this.vertexMemo,x+','+z,16384,value)
  }
- geography(x,z){const a=super.geography(x,z);if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}return a}
+ biomeProfile(x,z,m=this.sample(x,z)){return this.landscape?.choose(x,z,m.province)??null}
+ biomeTint(x,z,m=this.sample(x,z)){return this.landscape?.tint(x,z,m)??m.tint}
+ skyPalette(x,z){if(!this.landscape||this.isHeritage(x,z))return null;return this.landscape.atmosphere(x,z,this.sample(x,z))}
+ geography(x,z){const a=super.geography(x,z);const b=this.biomeProfile(x,z);if(b){a.biomeId=b.id;a.subBiome=b.name;a.habitat=b.habitat;a.life=b.life;a.biomeTint=b.tint;a.biome=a.height<a.water-.04?(a.landform==='lake'?'Lake basin':a.landform==='river'?'River channel':'Open water'):b.name;}if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=b?.name??p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}return a}
  hydrology(x,z,raw){const a=super.hydrology(x,z,raw);if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return {...a,water:SEA,kind:null};return a}
  waterSurface(x,z,bed,edges){if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return SEA;return super.waterSurface(x,z,bed,edges)}
  startDistance(x,z){return Math.hypot(x-this.startX,z-this.startZ)}
@@ -74,7 +78,11 @@ export class WildsPlanner extends GeologyPlanner{
   // with independent Carpathian-style ridge and terrace amplitudes.
   const old=super.raw(x,z,m),d=this.startDistance(x,z),prot=this.protection(x,z);
   if(this.rich&&d<=10)return 10;
-  if(prot<=0||old< -3&&(!this.rich||d>=150))return old;
+  if(prot<=0)return old;
+  if(old< -3&&(!this.rich||d>=150)){if(this.landscape&&m.weights[9]>.15){
+   const w=this.landscape.weights(x,z),reef=w[1],trench=w[5],lagoon=w[2],r=1-Math.abs(noise(this.seed,x,z,108,7131)),target=old+reef*(Math.max(old,-2.75)-old)*.76+lagoon*(Math.max(old,-6)-old)*.44-trench*(5+17*r**3);
+   return q4(mix(old,target,m.weights[9]*prot))
+  }return old}
   const n=(scale,salt)=>noise(this.seed,x,z,scale,salt),land=smooth((old+2)/8),
    select=smooth((n(135,3001)+.40)/1.10),low=6*n(76,3002)+4*n(28,3003),
    high=18+21*n(190,3004)+18*n(81,3005)+9*n(35,3006),
@@ -103,6 +111,9 @@ export class WildsPlanner extends GeologyPlanner{
    const dx=x-this.startX,dz=z-this.startZ,along=dx*ux+dz*uz,side=Math.abs(-dx*uz+dz*ux)
    if(along>=0&&along<=40){const weight=(1-smooth((side-2.4)/4.6))*smooth((along-7)/9)*(1-smooth((along-32)/8));h=mix(h,10+Math.min(31,along)*.10,weight)}
   }
+  // Preserve existing caves, ravines and local starting hill silhouettes.
+  if(this.landscape){const amount=prot*smooth((d-125)/85)*(m.weights[9]>.67?.8:land);
+   h+=amount*this.landscape.relief(x,z,m,h);}
   const cut=this.ravineProfile(x,z).depth;
   h-=prot*land*cut;
   if(d<9)h=10;
@@ -177,7 +188,7 @@ export class WildsPlanner extends GeologyPlanner{
  }
  site(i,j){return cache(this.treeSites,i+','+j,1536,()=>{
   const r=k=>unit(this.seed,i,j,3300+k),originX=Math.floor((i+.23+.54*r(1))*GRID),originZ=Math.floor((j+.23+.54*r(2))*GRID),D=this.startDistance(originX,originZ),m=this.sample(originX+.5,originZ+.5),p=PROVINCES.indexOf(m.province);
-  const density=[.77,.93,.94,.34,.68,.94,.62,.55,.54,.75,.64,.82][p],forest=clamp(.69+.46*noise(this.seed,originX,originZ,48,3320)+.20*noise(this.seed,originX,originZ,140,3321),.18,1.21);
+  const biome=this.biomeProfile(originX,originZ,m),density=biome?.trees??[.77,.93,.94,.34,.68,.94,.62,.55,.54,.75,.64,.82][p],forest=clamp(.69+.46*noise(this.seed,originX,originZ,48,3320)+.20*noise(this.seed,originX,originZ,140,3321),.18,1.21);
   if(r(3)>density*forest*(D<80?1.75:1))return null;
   let chosen=null;
   // Search a small owned cell for a rootable site instead of abandoning
@@ -189,7 +200,7 @@ export class WildsPlanner extends GeologyPlanner{
    if(h<1.8||y>172||y-lo>1.12||this.nativeRoot&&!this.nativeRoot(x,y,z)||this.waterSurface(x+.5,z+.5,h)>h+.035||!this.clearForPlants(x,z,h))continue;
    chosen={x,z,y,lo,h};break
   }if(!chosen)return null;
-  const {x,z,y,lo,h}=chosen;
+  const {x,z,y,lo,h}=chosen;const bp=this.biomeProfile(x,z,m),fol=bp?.foliage??p;
   // Seeded schematic placement. Actual blocks, including the rounded trunk,
   // can be broken individually. Trees differ in silhouette by province.
   const cells=new Map(),bark=p===8||p===1||p===11?1:p===2||p===7?2:0;
@@ -198,12 +209,18 @@ export class WildsPlanner extends GeologyPlanner{
   const crown=(ax,ay,az,rx,ry,rz,kind='leaf')=>{
    for(let dz=-Math.ceil(rz);dz<=Math.ceil(rz);dz++)for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)for(let dx=-Math.ceil(rx);dx<=Math.ceil(rx);dx++){
     const q=sq(dx/rx)+sq(dy/ry)+sq(dz/rz);if(q>1.08||q>.84&&unit(this.seed,ax+dx+dy*19,az+dz,3340)<.10)continue;
-    put(ax+dx,ay+dy,az+dz,Plant[(dy>=ry*.62?'cap':kind)+p])
+    put(ax+dx,ay+dy,az+dz,Plant[(dy>=ry*.62?'cap':kind)+fol])
    }
   };
-  const form=p===1?'mushroom':p===4||p===8?'pine':p===5?r(4)<.52?'palm':'jungle':p===9?'palm':p===2?'weeping':p===6?'hivewood':p===7?'dead':p===3?r(4)<.67?'cactus':'acacia':p===10?'crystal':p===11?'sky':r(4)>.57?'broad':'oak';
+  const oldForm=p===1?'mushroom':p===4||p===8?'pine':p===5?r(4)<.52?'palm':'jungle':p===9?'palm':p===2?'weeping':p===6?'hivewood':p===7?'dead':p===3?r(4)<.67?'cactus':'acacia':p===10?'crystal':p===11?'sky':r(4)>.57?'broad':'oak';
+  const form=bp?.form&&bp.form!=='none'?bp.form:oldForm;
   let len=5+Math.floor(r(5)*4);
-  if(form==='pine'){len=9+Math.floor(r(5)*5);trunk(len,'slim');for(let j=3;j<len;j++){let rad=Math.max(.8,2.65*(1-(j-3)/(len-2)));if(j%3===0)rad+=.55;for(let dz=-Math.ceil(rad);dz<=Math.ceil(rad);dz++)for(let dx=-Math.ceil(rad);dx<=Math.ceil(rad);dx++)if(dx*dx+dz*dz<=rad*rad+.15)put(x+dx,y+j,z+dz,Plant[(j===len-1?'cone':'leaf')+p])}}
+  if(['redwood','jungle giant'].includes(form)){len=14+Math.floor(r(5)*6);trunk(len,'thick');for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]]){put(x+u,y,z+v,Plant['root'+bark]);for(let j=1;j<=3;j++)put(x+u*j,y+len-4+(j>>1),z+v*j,Plant[(u?'branchX':'branchZ')+bark]);crown(x+u*2,y+len-2,z+v*2,2.3,1.5,2.3,'crown')}crown(x,y+len,z,3.2,2.25,3.2)}
+  else if(['giantfungus','shelf fungus','puffball'].includes(form)){len=form==='giantfungus'?10+Math.floor(r(5)*6):form==='shelf fungus'?8+Math.floor(r(5)*4):2+Math.floor(r(5)*4);trunk(len,form==='puffball'?'slim':'thick');const rad=form==='giantfungus'?4.2:form==='shelf fungus'?3.0:2.4;crown(x,y+len,z,rad,form==='puffball'?2.1:1.65,rad,'crown');if(form==='shelf fungus')for(let n=3;n<len;n+=3)crown(x+(n%2?1:-1)*2,y+n,z,2, .9,1.7,'cap');if(form==='giantfungus')for(const [u,v] of [[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2]])for(let j=1;j<3+Math.floor(r(17+u+v)*4);j++)put(x+u,y+len-j,z+v,bp?.name==='Luminous blue fungal groves'&&j===2?66076:Plant[(j===1?'cap':'cone')+fol])}
+  else if(form==='bamboo'){len=8+Math.floor(r(5)*6);trunk(len,'slim');for(const [u,v] of [[1,0],[-1,0],[0,1]]){const height=len-2-Math.floor(r(15+u+v)*3);for(let j=0;j<height;j++)put(x+u,y+j,z+v,Plant['slim'+bark]);crown(x+u,y+height,z+v,1,1.25,1,'cap')}crown(x,y+len,z,1.3,1.4,1.3,'cap')}
+  else if(['petrified','spire','ice spire','giant crystal'].includes(form)){len=6+Math.floor(r(5)*8);if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);const id=form==='petrified'?Plant['thick'+bark]:Plant.crystal;for(let j=0;j<len;j++)put(x,y+j,z,id);for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const l=2+Math.floor(r(22+u+v)*len*.7);for(let j=0;j<l;j++)put(x+u,y+j,z+v,id);if(form!=='petrified')put(x+u,y+l,z+v,Plant['cone'+fol])}}
+  else if(['willow','mangrove','cypress','birch'].includes(form)){len=6+Math.floor(r(5)*6)+(form==='cypress'?3:0);trunk(len,form==='birch'?'slim':'thick');for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){if(form==='mangrove')for(let j=0;j<=2;j++)put(x+u*(3-j),y+j,z+v*(3-j),Plant[(u?'branchX':'branchZ')+bark]);for(let j=1;j<=3;j++)put(x+u*j,y+len-2+(j>>1),z+v*j,Plant[(u?'branchX':'branchZ')+bark]);if(form==='willow'||form==='mangrove'){crown(x+u*2,y+len,z+v*2,2.0,1.5,2.0);for(let j=1;j<=4;j++)put(x+u*3,y+len-j,z+v*3,Plant['cap'+fol])}}crown(x,y+len,z,form==='cypress'?1.7:2.7,form==='cypress'?3:2,form==='cypress'?1.7:2.7)}
+  else if(form==='pine'){len=9+Math.floor(r(5)*5);trunk(len,'slim');for(let j=3;j<len;j++){let rad=Math.max(.8,2.65*(1-(j-3)/(len-2)));if(j%3===0)rad+=.55;for(let dz=-Math.ceil(rad);dz<=Math.ceil(rad);dz++)for(let dx=-Math.ceil(rad);dx<=Math.ceil(rad);dx++)if(dx*dx+dz*dz<=rad*rad+.15)put(x+dx,y+j,z+dz,Plant[(j===len-1?'cone':'leaf')+p])}}
   else if(form==='palm'){len=7+Math.floor(r(5)*5);trunk(len,'palm');for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])for(let j=1;j<=3;j++)put(x+u*j,y+len-(j===3?2:j===2?1:0),z+v*j,Plant[(j===3?'cap':'crown')+p]);crown(x,y+len,z,1.3,1.1,1.3,'crown')}
   else if(form==='mushroom'){len=5+Math.floor(r(5)*5);trunk(len,r(6)>.6?'thick':'trunk');crown(x,y+len,z,3.1,1.35,3.1,'crown');for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dz*dz<=5)put(x+dx,y+len-1,z+dz,Plant['cap'+p])}
   else if(form==='cactus'){if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);len=2+Math.floor(r(5)*3);for(let j=0;j<len;j++)put(x,y+j,z,Plant.cactus);if(r(6)>.45){put(x+1,y+1,z,Plant.cactus);put(x+1,y+2,z,Plant.cactus)}}
@@ -213,7 +230,7 @@ export class WildsPlanner extends GeologyPlanner{
    crown(x,y+len,z,rad,form==='acacia'?1.15:2.1,rad,'leaf');
    for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){if(r(9+u+2*v)<.25)continue;put(x+u,y+len-2,z+v,Plant[(u?'branchX':'branchZ')+bark]);if(['broad','acacia','weeping','jungle','hivewood','sky'].includes(form)){put(x+u*2,y+len-1,z+v*2,Plant[(u?'branchX':'branchZ')+bark]);crown(x+u*2,y+len,z+v*2,1.45,1.25,1.45,'crown');if(form==='weeping')for(let j=1;j<=3;j++)put(x+u*3,y+len-j,z+v*3,Plant['cap'+p]);if(form==='hivewood')crown(x+u*3,y+len-1,z+v*3,1.2,1.45,1.2,'crown')}}
   }
-  return {x,z,y,h,p,form,len,cells:[...cells.values()]}
+  return {x,z,y,h,p,fol,form,len,cells:[...cells.values()]}
  })}
  vegetation(cx,cz){return cache(this.vegetationTiles,cx+','+cz,192,()=>{
   const X=cx*16,Z=cz*16,cells=new Map(),trees=[],put=row=>{const [x,y,z,id,root]=row;if(x>=X&&x<X+16&&z>=Z&&z<Z+16){const k=x+','+y+','+z;if(!cells.has(k)||root)cells.set(k,row)}};
@@ -221,9 +238,9 @@ export class WildsPlanner extends GeologyPlanner{
   // Simple block decorations follow Luanti's fill ratio / noise patch and
   // place-on rules. Low native tufts, bushes, fungi and crystals.
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){const r=k=>unit(this.seed,cx*4+i,cz*4+j,3400+k),x=X+i*4+Math.floor(r(1)*4),z=Z+j*4+Math.floor(r(2)*4),h=this.height(x+.5,z+.5),Y=Math.ceil(h),m=this.sample(x,z),p=PROVINCES.indexOf(m.province);
-   const chance=clamp(.45+m.humidity*.42+noise(this.seed,x,z,32,3420)*.30,.10,.90);if(r(3)>chance||Y-h>.28||h<1.4||this.waterSurface(x+.5,z+.5,h)>h+.05||!this.clearForPlants(x,z,h,true)||this.nativeRoot&&!this.nativeRoot(x,Y,z))continue;
+   const b=this.biomeProfile(x,z,m),chance=clamp((.45+m.humidity*.42+noise(this.seed,x,z,32,3420)*.30)*(b?.cover??1),.02,.95);if(r(3)>chance||Y-h>.28||h<1.4||this.waterSurface(x+.5,z+.5,h)>h+.05||!this.clearForPlants(x,z,h,true)||this.nativeRoot&&!this.nativeRoot(x,Y,z))continue;
    if(this.nativeRoot)put([x,Y-1,z,0,true]);
-   put([x,Y,z,p===1&&r(4)<.55?Plant['mush'+p]:p===10&&r(4)<.32?Plant.crystal:p===3&&r(4)<.25?Plant.cactus:r(4)<.35?Plant['bush'+p]:Plant['grass'+p],false])
+   put([x,Y,z,b?.name==='Luminous blue fungal groves'&&r(4)<.55?66060:p===1&&r(4)<.55?Plant['mush'+p]:p===10&&r(4)<.32?Plant.crystal:p===3&&r(4)<.25?Plant.cactus:r(4)<.35?Plant['bush'+p]:Plant['grass'+p],false])
   }
   const understory=this.ecology.addUnderstory(cx,cz,put);
   const rows=[...cells.values()];return {rows,trees,understory,lo:rows.length?Math.min(...rows.map(r=>r[1])):Infinity,hi:rows.length?Math.max(...rows.map(r=>r[1])):-Infinity}
@@ -248,8 +265,8 @@ export class WildsPlanner extends GeologyPlanner{
  stats(){return {...super.stats(),...this.ecology.stats(),wildHeightMemo:this.vertexMemo.size,wildRavines:this.ravines.size,wildRavineTiles:this.ravineTiles.size,wildFeatureTiles:this.wildFeatures.size,wildTreeSites:this.treeSites.size,wildVegetationTiles:this.vegetationTiles.size,wildPlantTiles:this.plantTiles.size}}
 }
 export class ImperialWildsTerrain extends ImperialGeologyTerrain{
- constructor(seed,options){super(seed,options);this.planner=new WildsPlanner(seed,{rich:options?.rich??options?.routes?.terrainVersion===6})
-  if(options?.routes?.seed===seed){this.planner.routeGraph=options.routes;this.planner.roadbed=new Roadbed(options.routes)}
+ constructor(seed,options){super(seed,options);this.planner=new WildsPlanner(seed,{rich:options?.rich??options?.routes?.terrainVersion===6,landscapes:options?.landscapes??options?.routes?.landscapeVersion===1});this.skyPlans=new Map()
+  if(options?.routes?.seed===seed){this.planner.routeGraph=options.routes;this.planner.roadbed=new Roadbed(options.routes,this.planner)}
   if(this.planner.roadbed&&options.routes.districts)this.planner.streets=new Streets(options.routes)
   if(options?.routes?.districts?.urbanVersion===1){this.planner.civicGrade=new UrbanGrade(options.routes);this.planner.civicGrade.attachRoads(options.routes)}
   if(this.planner.streets)this.vaults=new Vaults(options.routes.districts)
@@ -272,6 +289,18 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
     if(terrainId(b)){const q=decode(b);if(elevation(q.h,.5,.5)<.05)return false}
     return true
    }
+   this.planner.nativeAquaticSurface=(x,y,z,w)=>{
+    if(this.planner.isHeritage(x,z))return null;
+    const X=Math.floor(x),Z=Math.floor(z),u=x-X,v=z-Z;
+    for(let Y=Math.floor(y)+1;Y>=Math.floor(y)-2;Y--){
+     const b=read(X,Y,Z);if(!supportive(b)||caveMask(b))continue;
+     const top=terrainId(b)?clamp(elevation(decode(b).h,u,v),0,1):1;
+     if(top<.02)continue;const actual=Y+top,above=read(X,Y+1,Z);
+     if(Math.abs(actual-y)>.6||actual>=w-.22||(above!==0&&above!==21))return null;
+     if(w-actual>1.05&&above!==21)return null;
+     return actual
+    }return null
+   }
    this.planner.nativePlantSurface=(x,y,z)=>{
     if(this.planner.isHeritage(x,z))return null;
     const X=Math.floor(x),Z=Math.floor(z),level=Math.floor(y+.001)
@@ -288,6 +317,14 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
    }
   }
  }
+ slopeTile(cx,cz){
+  const original=super.slopeTile(cx,cz);if(!this.planner.roadbed?.tiles.has(cx+','+cz))return original;const tile=this.tile(cx,cz);if(tile.iaSlope!==undefined)return tile.iaSlope;
+  const h=new Map();for(const [i,r] of this.planner.roadbed?.columns(cx,cz)??[])if(Math.max(...r.h)-Math.min(...r.h)>6)h.set(i,r.h);
+  if(!h.size)return tile.iaSlope=original;
+  const cells=original?.cells.slice()??new Uint8Array(256);let lo=original?.lo??Infinity,hi=original?.hi??-Infinity;
+  for(const [i,v] of h){cells[i]=1;lo=Math.min(lo,Math.min(...v)/8);hi=Math.max(hi,Math.max(...v)/8)}
+  return tile.iaSlope={v:tile.v,materials:tile.materials,cells,count:cells.reduce((n,v)=>n+v,0),lo,hi,roadHeights:h}
+ }
  chunk(cx,cy,cz,I,reg){
   const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;return this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried
  }
@@ -301,15 +338,44 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   const v=this.vaults?.build(town,cx,cy,cz,I,reg)??town,final=this.pois?.build(v,cx,cy,cz,I)??v
   return uw?.build(final,cx,cy,cz,I,reg)??final
  }
+ // Sky island vegetation and springs use the real rock shell as support.
+ // A source is placed on top of an island, followed by a descending connected
+ // path and a falling column. No source cubes are suspended in empty air.
+ skyRows(deck,I,reg){const k=deck.p.join(',');return cache(this.skyPlans,k,128,()=>{
+  const {p,rx,ry,rz,form}=deck,rows=new Map(),base=new Map(),put=(x,y,z,id,root=false)=>{const k=[x,y,z].join(',');if(!rows.has(k)||root)rows.set(k,[x,y,z,id,root])},read=(x,y,z)=>{const X=Math.floor(x/16),Y=Math.floor(y/16),Z=Math.floor(z/16),key=X+','+Y+','+Z;let a=base.get(key);if(a===undefined){a=super.chunk(X,Y,Z,I,reg);base.set(key,a)}return typeof a==='number'?a:a[x-X*16+16*(z-Z*16)+256*(y-Y*16)]},solid=id=>id&&id!==21&&!(id>=6800&&id<=6818)&&!(id>=66000&&id<=66028),top=(x,z)=>{for(let y=Math.ceil(p[1]+ry+4);y>=Math.floor(p[1]-ry-4);y--)if(solid(read(x,y,z))&&!read(x,y+1,z))return y+1;return null};
+  if(['Floating forests','Hanging gardens','Crystal archipelagos','Levitation fields','Cascading heights'].includes(form)){for(const [dx,dz] of [[-.27,-.22],[-.28,.30],[.10,0]]){const x=Math.round(p[0]+rx*dx),z=Math.round(p[2]+rz*dz),y=top(x,z);if(y===null)continue;
+   if(terrainId(read(x,y-1,z))||caveMask(read(x,y-1,z)))put(x,y-1,z,I.dirt,true);
+   const cryst=form==='Crystal archipelagos'||form==='Levitation fields',len=cryst?5:7;
+   for(let j=0;j<len;j++)put(x,y+j,z,cryst?Plant.crystal:Plant['thick1']);
+   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dz*dz<=4.8)put(x+dx,y+len,z+dz,cryst?Plant['cone11']:Plant['crown11']);
+   if(!cryst)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){put(x+dx,y+len-1,z+dz,Plant[dx?'branchX1':'branchZ1']);if(form==='Hanging gardens')for(let j=0;j<3;j++)put(x+dx*2,y+len-j,z+dz*2,Plant.cap11)}
+  }}
+  if(form==='Cascading heights'){const z=Math.round(p[2]),start=Math.round(p[0]+rx*.48),sourceY=top(start,z);if(sourceY!==null){
+    const flow=[];let last=sourceY,ok=true,dropped=false;flow.push([start,last,z,6800]);
+    for(let i=1;i<=Math.ceil(rx*.75)+5;i++){const x=start+i,t=top(x,z);
+     if(t!==null&&t>last){ok=false;break}
+     if(t!==null){for(let y=last;y>=t;y--)if(!read(x,y,z))flow.push([x,y,z,y===last?6800+Math.min(7,i):6808]);last=t;continue}
+     const bottom=Math.max(-28,Math.floor(this.planner.height(x+.5,z+.5)));if(last-bottom<5){ok=false;break}
+     for(let y=last;y>=bottom;y--){const id=read(x,y,z);if(solid(id)||id===21)break;flow.push([x,y,z,y===last?6800+Math.min(7,i):6808])}dropped=true;break;
+    }if(ok&&dropped)for(const r of flow)put(...r)
+   }}
+  return [...rows.values()]
+ })}
+ skyStamp(base,cx,cy,cz,I,reg){if(!this.planner.landscape||cy*16>335||this.planner.isHeritage(cx*16,cz*16))return base;
+  const X=cx*16,Y=cy*16,Z=cz*16,m=this.planner.sample(X+8,Z+8);if(m.weights[10]+m.weights[11]<.22||Y+16<this.tile(cx,cz).lo-1)return base;const sites=this.planner.features(cx,cz).sites.filter(a=>a.deck);if(!sites.length)return base;let out=typeof base==='number'?null:base;
+  for(const s of sites){const d=s.deck;if(Math.abs(d.p[2]-Z-8)>d.rz+10||Math.abs(d.p[0]-X-8)>d.rx+18)continue;
+   for(const [x,y,z,id,root] of this.skyRows(d,I,reg)){if(x<X||x>=X+16||y<Y||y>=Y+16||z<Z||z>=Z+16)continue;const i=x-X+16*(z-Z)+256*(y-Y),b=out?out[i]:base;if(root?!b:!!b)continue;out??=new Uint16Array(4096).fill(base);out[i]=id}
+  }return out??base
+ }
  wildChunk(cx,cy,cz,I,reg){
-  const base=super.chunk(cx,cy,cz,I,reg);if(this.plantGround){const k=cx+','+cy+','+cz;this.plantGround.set(k,typeof base==='number'?base:base.slice());if(this.plantGround.size>128)this.plantGround.delete(this.plantGround.keys().next().value)}if(!intersects(cx,cy,cz)||this.planner.isHeritage(cx*16,cz*16))return base;
+  const natural=super.chunk(cx,cy,cz,I,reg),base=this.skyStamp(natural,cx,cy,cz,I,reg);if(this.plantGround){const k=cx+','+cy+','+cz;this.plantGround.set(k,typeof base==='number'?base:base.slice());if(this.plantGround.size>128)this.plantGround.delete(this.plantGround.keys().next().value)}if(!intersects(cx,cy,cz)||this.planner.isHeritage(cx*16,cz*16))return base;
   const y=cy*16;if(y>=240||y+16< -30)return base;
-  const t=this.tile(cx,cz);if(y>t.hi+22||y+16<t.lo-1)return base;
+  const t=this.tile(cx,cz);if(y>t.hi+(this.planner.landscape?30:22)||y+16<t.lo-1)return base;
   const v=this.planner.vegetation(cx,cz);if(y>v.hi||y+16<=v.lo)return base;
   let a=typeof base==='number'?null:base;
   for(const [x,Y,z,id,root] of v.rows){if(Y<y||Y>=y+16)continue;const k=(x-cx*16)+16*((z-cz*16)+16*(Y-y)),b=a?a[k]:base;
    if(root){if(!terrainId(b)&&!(this.plantGround&&caveMask(b)))continue;a??=new Uint16Array(4096).fill(base);a[k]=I.dirt;continue}
-   if(b!==I.air)continue;a??=new Uint16Array(4096).fill(base);a[k]=id
+   if(b!==I.air)continue;a??=new Uint16Array(4096).fill(base);if(id>65535&&a instanceof Uint16Array)a=Uint32Array.from(a);a[k]=id
   }
   return a??base
  }

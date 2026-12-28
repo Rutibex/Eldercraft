@@ -129,7 +129,7 @@ const Wilds=(()=>{
  function ecRow(a){const p=LVParley.contract(a)?[a.X,a.Y,a.Z]:[a.x,a.y,a.z];return [a.id,...p,a.hp,a.death,a.claimed,a.cycle,Math.max(0,a.cool-now),a.harvested]}
  function ecRemember(a){if(a.hp!==a.maxhp||a.cycle||a.claimed||a.harvested)ecArchive.set(a.id,{home:ecHome(a),row:ecRow(a)});else ecArchive.delete(a.id)}
  function ecActor(k,p){const slot=EC.parse(k),t=slot&&MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')];if(!slot||!t)throw Error('Invalid ecology slot');
-  const st=t.stats,[X,Y,Z]=p,role=slot.kind,human=t.family==='humanoid professions',maxhp=Math.max(1,Math.round((st.healthMin+st.healthMax)/2)),power=role==='predator'||role==='hostile'?Math.max(1,Math.round((st.damageMin+st.damageMax)/2)):0;
+  const st=t.stats,[X,Y,Z]=p,role=slot.kind,human=t.family==='humanoid professions',maxhp=Math.max(1,Math.round((st.healthMin+st.healthMax)/2)),power=(role==='predator'||role==='hostile'||role==='aquatic')?Math.max(1,Math.round((st.damageMin+st.damageMax)/2)):0;
   const a={id:k,k:t.id,n:slot.n,site:-1,X,Y,Z,h:human?Math.max(1.7,st.heightM):Math.max(.25,st.heightM),radius:Math.max(.12,st.radiusM),name:t.name,maxhp,power,speed:st.movementMps,notice:st.sightM,item:'MX-D-scrap',gold:0,poi:'ecology:'+slot.key,ec:slot,mode:t.locomotion,loot:[],bounds:[slot.cx*EC.SIZE,-128,slot.cz*EC.SIZE,(slot.cx+1)*EC.SIZE,384,(slot.cz+1)*EC.SIZE],leash:role==='hostile'?29:role==='predator'?27:23,boss:false,dungeon:null,wilderness:false};
   if(role==='hostile'){a.gold=human?2+EC.hash(k,'gold')%11:0;
    for(const [i,e] of (t.equipment||[]).entries())if(CAT.templates[e.itemId]&&EC.unit(k,'loot',i)<(e.dropChance??.18))a.loot.push([e.itemId,1]);
@@ -138,7 +138,7 @@ const Wilds=(()=>{
    }
   }
   if(role!=='hostile'){
-   const title=t.name.toLowerCase(),id=/deer|elk|stag/.test(title)?'MX-IT17-venison':/boar|wild pig/.test(title)?'MX-IT17-boar-meat':/rabbit|hare/.test(title)?'MX-UT07C5-rabbit-meat':/pheasant/.test(title)?'MX-IT17-pheasant-breast':/goat/.test(title)?'MX-IT17-goat-leg':/bird|duck|quail|hen/.test(title)?'MX-UT07C5-poultry':null;
+   const title=t.name.toLowerCase(),id=role==='aquatic'?({186:'MX-IT17-fangfish',187:'MX-IT17-reedfish',189:'MX-IT17-spindlefish',191:'MX-IT17-anglerfish'})[slot.n]:/deer|elk|stag/.test(title)?'MX-IT17-venison':/boar|wild pig/.test(title)?'MX-IT17-boar-meat':/rabbit|hare/.test(title)?'MX-UT07C5-rabbit-meat':/pheasant/.test(title)?'MX-IT17-pheasant-breast':/goat/.test(title)?'MX-IT17-goat-leg':/bird|duck|quail|hen/.test(title)?'MX-UT07C5-poultry':null;
    if(id&&CAT.templates[id])a.loot.push([id,1+EC.hash(k,'food')%2])
   }
   reset(a);return a;
@@ -158,7 +158,15 @@ const Wilds=(()=>{
   // Bandits sometimes roam along verges, but never materialize in the road.
   if(slot.kind==='hostile'&&slot.n>=206&&slot.n<=235&&attempt%4!==3){const roads=ecRoads.get(EC.key(slot.cx,slot.cz))||[];if(roads.length){const q=roads[EC.hash(slot.id,attempt,'verge')%roads.length],dx=q[2]-q[0],dz=q[3]-q[1],len=Math.hypot(dx,dz)||1,f=EC.unit(slot.id,attempt,'verge-f'),side=EC.hash(slot.id,attempt,'side')%2?1:-1,r=9+EC.unit(slot.id,attempt,'setback')*8;x=q[0]+dx*f-dz/len*r*side;z=q[1]+dz*f+dx/len*r*side;if(Math.floor(x/EC.SIZE)!==slot.cx||Math.floor(z/EC.SIZE)!==slot.cz)[x,z]=EC.candidate(slot,attempt)}}
   const d=Math.hypot(x-feet[0],z-feet[2]);if(d<17||d>106||ecProtected(x,z,slot.kind))return null;
-  const info=E.imperialInfo(x,z);if(!EC.dry(info))return null;
+  const info=E.imperialInfo(x,z);
+  if(slot.kind==='aquatic'){if(info?.fluid!==21||info.water-info.height<2.6)return null;
+   const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],body={radius:Math.max(.12,t.stats.radiusM),height:Math.max(.25,t.stats.heightM),mode:'water-only'},y=Math.max(info.height+.6,info.water-1.7-body.height-EC.unit(slot.id,'depth')*2.4),p=[x,y,z],m=body.radius+.4;
+   if(y+body.height>=info.water-.08)return null;
+   if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([x-m,y-1,z-m],[x+m,y+body.height+1,z+m]))return undefined;
+   if(!MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor)))||!MaxxiaAgriculture.waterId(E.mxRead([Math.floor(x),Math.floor(y+body.height*.65),Math.floor(z)]))||!E.navigationSegment(p,p,body)||!EC.outsideView(p,eye,yaw,(a,b)=>(E.backgroundRay??E.navigationRay).call(E,a,b)))return null;
+   return p
+  }
+  if(!EC.dry(info))return null;
   const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],margin=Math.max(.5,t.stats.radiusM+.2);if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([x-margin,info.height-4,z-margin],[x+margin,info.height+Math.max(4,t.stats.heightM+4),z+margin]))return undefined;
   const f=E.floorSurface([x,info.height+3,z],6);if(!f?.support||f.objectId||f.entityId||Math.abs(f.position[1]-info.height)>1.25)return null;
   const flying=t.locomotion==='flight'||t.locomotion==='spectral';
@@ -185,7 +193,7 @@ const Wilds=(()=>{
    for(const slot of slots){
     const a=ecActive.get(slot.id),saved=ecArchive.get(slot.id),row=a?ecRow(a):saved?.row;
     if(a?.hp||slot.nocturnal&&!dark&&(!row||row[4]>0)||(ecWait.get(slot.id)??0)>now)continue;
-    const cohort=slots.filter(q=>slot.kind==='hostile'?q.kind==='hostile'&&q.nocturnal===slot.nocturnal:q.kind!=='hostile'),alive=cohort.filter(q=>{const a=ecActive.get(q.id),r=ecArchive.get(q.id)?.row;return a?a.hp>0:r?r[4]>0:true}).length;
+    const cohort=slots.filter(q=>slot.kind==='hostile'?q.kind==='hostile'&&q.nocturnal===slot.nocturnal:slot.kind==='aquatic'?q.kind==='aquatic':q.kind!=='hostile'&&q.kind!=='aquatic'),alive=cohort.filter(q=>{const a=ecActive.get(q.id),r=ecArchive.get(q.id)?.row;return a?a.hp>0:r?r[4]>0:true}).length;
     const refill=row&&row[4]===0&&(!slot.nocturnal||dark)&&EC.mayRefill(slot.kind,alive,cohort.length,now,row[5]);
     if(a&&!refill)continue;
     const x=row&&!refill?row[1]:slot.x,z=row&&!refill?row[3]:slot.z,d=Math.hypot(x-feet[0],z-feet[2]);if(d>112||(!row&&(d<16||ecProtected(slot.x,slot.z,slot.kind))))continue;
@@ -330,7 +338,7 @@ const Wilds=(()=>{
  const dist=a=>hypot(a.x-s.x,a.z-s.y);
  const sees=a=>MC03.clear([a.x,a.y+a.h*.73,a.z],[s.x,cameraY()-.24,s.y]);
  function storyGear(a){
-  if(!a.storyActor||a.gear||MB01.catalogue.byId[a.k]?.family!=='humanoid professions')return a;
+  if(a.gear||MB01.catalogue.byId[a.k]?.family!=='humanoid professions')return a;
   const t=MB01.catalogue.byId[a.k],used=new Set();a.gear=[];
   for(const e of [{itemId:'MX-I165'},{itemId:'MX-I166'},...(t.equipment||[])]){
    const def=CAT.templates[e.itemId],slot=def?.slots?.find(k=>!used.has(k));if(!slot)continue;
@@ -372,7 +380,10 @@ const Wilds=(()=>{
     p=E.groundRoute(from,p,{...body,mode:'ground'});if(!p||a.ec&&MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor))))return false
    }else{
     if(a.ec&&['flight','spectral'].includes(a.mode)){if(now>=(a.flyAt??0)){a.flyAt=now+.6;a.flyGoal=E.imperialHeight(x,z)+(a.mode==='spectral'?1.0:3.2+EC.unit(a.id,'altitude')*1.8)}if(Number.isFinite(a.flyGoal))p[1]=a.y+Math.max(-d*.65,Math.min(d*.65,a.flyGoal-a.y))}
-    if(a.mode==='water-only'&&!MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor))))return false
+    if(a.mode==='water-only'){
+     if(a.ec?.kind==='aquatic'){const g=E.imperialInfo(x,z);if(g?.fluid!==21||g.water-g.height<a.h+.7)return false;const target=Math.max(g.height+.4,Math.min(g.water-a.h-.3,a.Y));p[1]+=Math.max(-d*.55,Math.min(d*.55,target-p[1]))}
+     if(!MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor)))||!MaxxiaAgriculture.waterId(E.mxRead([Math.floor(p[0]),Math.floor(p[1]+a.h*.6),Math.floor(p[2])])))return false;
+    }
     if(!E.navigationSegment(from,p,body))return false
    }
    if(p[0]<a.bounds[0]||p[0]>=a.bounds[3]||p[1]<a.bounds[1]||p[1]+a.h>=a.bounds[4]||p[2]<a.bounds[2]||p[2]>=a.bounds[5])return false
@@ -464,11 +475,11 @@ const Wilds=(()=>{
   const f=a.wind?max(0,min(1,1-(a.wind-now)/a.duration)):0;
   return {...(a.ec||a.dark?{walkSpeed:a.hp&&now-(a.walkAt??-100)<.18?a.walkSpeed??0:0}:{}),time:now*10,age:1000*(now-(a.hp?a.hurt:a.death)),dead:!a.hp,alt:false,beat:a.wind?{action:{key:'basic'},phase:'windup',type:a.boss?'heavy':'strike',progress:f,frame:f}:null};
  }
- function corpse(){
-  scan();return local.find(a=>!a.hp&&!a.claimed&&dist(a)<2.65&&Math.abs((a.poi?cameraY()-1.5:groundHeight())-a.y)<1.9&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.25&&sees(a));
+ function corpse(includeEmpty=false){
+  scan();return local.find(a=>!a.hp&&(includeEmpty||!a.claimed)&&dist(a)<2.65&&Math.abs((a.poi?cameraY()-1.5:groundHeight())-a.y)<1.9&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.25&&sees(a));
  }
  function harvest(a){
-  if(!a||a.harvested||corpse()!==a)return false
+  if(!a||a.harvested||corpse()!==a||Object.keys(s.flags).some(k=>k.startsWith('ia.corpse.'+a.id+'.'+a.cycle+'.')))return false
   const st=MI.clone(s.inventoryState)
   try{
    AL12.give(st,AL12.wild(a,st));st.revision++;st.inventories.bag.revision++
@@ -477,7 +488,7 @@ const Wilds=(()=>{
   s.inventoryState=st;a.harvested=true;GQ.event('harvest',{id:a.id,template:a.k});spatialInvalidateInventory();updateHUD();checkpoint();return true
  }
  function take(a){
-  if(!a||corpse()!==a)return false;
+  if(!a||corpse()!==a||Object.keys(s.flags).some(k=>k.startsWith('ia.corpse.'+a.id+'.'+a.cycle+'.')))return false;
   const st=MI.clone(s.inventoryState);
   try{
    if(a.poi){for(const [id,n] of a.loot){const t=CAT.templates[id];if(t.stackPolicy==='compatible')MaxxiaItemCore.issue(CAT,st,'bag',id,{owner:'player',quantity:n});else for(let i=0;i<n;i++)MaxxiaItemCore.issue(CAT,st,'bag',id,{owner:'player'})}}
@@ -489,12 +500,24 @@ const Wilds=(()=>{
  }
  function parley(){scan();const a=LVParley.target(local);return a?LVParley.open(a):false}
  function loot(){
-  const a=corpse();if(!a)return false;
-  windowUI('spoils',a.name+' · Remains',()=>'<p>'+esc(a.poi?a.loot.map(([id,n])=>CAT.templates[id].displayName+' ×'+n).join(', ')||'Specimens':CAT.templates[a.item].displayName)+' · '+a.gold+' gold'+(!a.poi&&AL02.spoils(a)?' · '+esc(AL02.spoils(a).name):'')+(!a.poi&&Legacies.drop(a)?' · Sealed equipment':'')+'</p>'+(a.harvested?'<p>Specimens collected.</p>':AL12.list(AL12.wild(a))+button('Collect specimens',()=>{if(harvest(a))play()}))+button('Take all',()=>{if(take(a))play()})+back());return true;
+  const a=corpse(true);if(!a)return false;
+  if(a.claimed)return Interaction.openLoot({title:a.name+' · Remains',reach:()=>corpse(true)===a,rows:()=>[],take:()=>false});
+  storyGear(a);const human=MB01.catalogue.byId[a.k]?.family==='humanoid professions',key='ia.corpse.'+a.id+'.'+a.cycle+'.',items=[];
+  const add=(item,n=1,props={})=>{if(CAT.templates[item])items.push({key:'item'+items.length,item,n,props})};
+  if(a.poi){for(const [id,n] of a.loot)add(id,n)}
+  else {add(a.item);const tool=AL02.spoils(a);if(tool)add(tool.id)}
+  if(human){for(const {item} of a.gear??[]){const props={materialId:item.materialId,variantId:item.variantId,currentCondition:item.currentCondition,maxCondition:item.maxCondition,metadata:item.metadata,affixes:item.affixes,charges:item.charges,identified:item.identified},existing=items.find(q=>q.item===item.templateId);if(existing)existing.props=props;else add(item.templateId,item.quantity,props)}}
+  if(!a.harvested)for(const d of AL12.wild(a))add(d.id,1,{metadata:['MX-CR02-hide','MX-CR03-wool'].includes(d.id)?{}:{quality:d.quality}});
+  const gold=a.gold||(human?3+Math.floor(hash(a.X,a.Z)*15):0);if(gold)items.push({key:'gold',gold});
+  const reach=()=>!a.hp&&corpse(true)===a,rows=()=>items.filter(q=>!s.flags[key+q.key]);
+  function claim(q){if(!reach()||s.flags[key+q.key]||!Interaction.issue(q))return false;s.flags[key+q.key]=true;
+   if(!rows().length){a.claimed=true;a.harvested=true;GQ.event('loot',{id:a.id,template:a.k});if(!a.poi)Legacies.loot(a);FieldBook.beast(a,false,true)}
+   checkpoint();return true}
+  return Interaction.openLoot({title:a.name+' · Remains',reach:()=>!a.hp&&Math.hypot(a.x-s.x,a.z-s.y)<3,rows,take:claim});
  }
  function hint(){
   if(s.loc!=='island'||safe(s.x,s.y)&&(!iwActive()||darkDepth(MaxxiaEngine,[s.x,cameraY()-1.5,s.y])<12))return '';
-  const c=corpse();if(c)return c.name+' · E to search';const spoken=LVParley.target(local);if(spoken)return spoken.name+' · E speak ('+LVParley.language(spoken).join(' / ')+')';
+  const c=corpse(true);if(c)return c.name+(c.claimed?' · Empty':' · E to search');const spoken=LVParley.target(local);if(spoken)return spoken.name+' · E speak ('+LVParley.language(spoken).join(' / ')+')';
   const a=local.filter(a=>a.hp&&(a.alert||dist(a)<8&&Math.abs(a.y-(a.poi?cameraY()-1.5:groundHeight()))<3&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.85&&sees(a))).sort((a,b)=>(!!b.wind-!!a.wind)||dist(a)-dist(b))[0];
   return a?a.name+' · '+a.hp+'/'+a.maxhp+' HP'+(a.wind?' · GUARD NOW':a.alert?' · '+Math.ceil(dist(a))+' m':''):'';
  }

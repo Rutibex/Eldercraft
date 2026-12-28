@@ -123,6 +123,6 @@ export class ImperialProvinceTerrain extends ImperialTerrain{
 export function provinceTintCorners(planner,x,z){
  return new Float32Array([[x,z],[x+16,z],[x+16,z+16],[x,z+16]].flatMap(([a,b])=>{
   const blend=smooth((heritageDistance(a,b)-12)/96);
-  return planner.sample(a,b).tint.map(c=>mix(1,c,blend))
+  const m=planner.sample(a,b);return (planner.biomeTint?.(a,b,m)??m.tint).map(c=>mix(1,c,blend))
  }))
 }

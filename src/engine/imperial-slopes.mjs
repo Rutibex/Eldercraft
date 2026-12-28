@@ -11,11 +11,12 @@ export const slopeKey=(x,y,z)=>(x+1)+18*((z+1)+18*(y+1));
 export function slopeTile(tile){
  if(!tile)return null;if(tile.steep!==undefined)return tile.steep;
  const cells=new Uint8Array(256);let count=0;
- for(let z=0;z<16;z++)for(let x=0;x<16;x++){const n=x+17*z,h=[tile.v[n],tile.v[n+1],tile.v[n+18],tile.v[n+17]];if(Math.max(...h)-Math.min(...h)>6){cells[x+16*z]=1;count++}}
+ for(let z=0;z<16;z++)for(let x=0;x<16;x++){const n=x+17*z,h=[tile.v[n],tile.v[n+1],tile.v[n+18],tile.v[n+17]];if(Math.max(...h)-Math.min(...h)>6||h.some(v=>v%2!==0)&&Math.floor(Math.min(...h)/8)!==Math.floor(Math.max(...h)/8)){cells[x+16*z]=1;count++}}
  tile.steep=count?{v:tile.v,materials:tile.materials,cells,count,lo:tile.lo,hi:tile.hi}:null;return tile.steep;
 }
 export function exactSlopeProfile(tile,x,y,z,id){
  if(!tile?.cells[x+16*z]||!maybeClampedSlope(id))return null;
+ const road=tile.roadHeights?.get(x+16*z);if(road){const h=road.map(v=>v-y*8),lo=Math.min(...h),hi=Math.max(...h);if(hi>0&&lo<8&&(lo<0||hi>8)&&id===encode(4,h.map(clamp)))return h}
  const n=x+17*z,off=y*8,h=[tile.v[n]-off,tile.v[n+1]-off,tile.v[n+18]-off,tile.v[n+17]-off],lo=Math.min(...h),hi=Math.max(...h);
  // Full and empty cubes are already correct. So are single-layer slopes.
  if(hi<=0||lo>=8||lo>=0&&hi<=8)return null;

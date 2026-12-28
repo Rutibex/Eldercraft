@@ -253,14 +253,14 @@ const Voices=(()=>{
    const topic=(label,fn,locked=false,key='extra:'+label)=>{topicRows.push({label,fn,locked,key});return ''};
    const select=k=>{section=k;choices=[];render()};
    service('Persuade',()=>select('Persuade'),false,true)
-   topic('Present item',()=>select('Present item'),p.d<25);if(LVServices.shop(resident)||LVServices.tavern(resident))topic('Adventurer provisions',()=>LVServices.shopWindow(resident,here),p.d<25);if(LVServices.tavern(resident)){topic('Dice game',()=>LVServices.dice(resident,here));topic('Perform music',()=>LVServices.perform(resident,here))}if(!/watch|guard|captain/i.test(a.role))topic('Pickpocket',()=>LVServices.pick(resident,stillHere,adjust))
+   topic('Present item',()=>select('Present item'),p.d<25);if(LVServices.shop(resident)||LVServices.tavern(resident))topic('Adventurer provisions',()=>LVServices.shopWindow(resident,here),p.d<25);if(LVServices.tavern(resident)){topic('Dice game',()=>LVServices.dice(resident,here));topic('Perform music',()=>LVServices.perform(resident,here))}
    if(!a.kit)topic('Find someone',()=>select('Find someone'),p.d<25)
    if(a.store)service('Barter',()=>Field.trade(a))
    if(LVServices.training(a).length)service('Train',()=>select('Train'))
    if(is('Smith')||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
    if(a===tallis)service('Barter',()=>{mi22Selected=null;materialShop='base';inventory('shop')})
    for(const k of v.known.filter(knows))topic(names[k],()=>ask(k),false,k)
-   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui)
+   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui);if(MN.onGuildContact(a)||MN.onGuildContact(resident))topic('Mineralogical Society',()=>MN.society(live))
    if(a.name==='Iris Venn'&&!s.flags.archiveCopies)topic('Study copies',()=>{
     if(!here()||s.flags.archiveCopies)return;
     if(commitItem({type:'archiveCopies',expectedRevision:s.inventoryState.revision},d=>{d.flags.archiveCopies=true})){
@@ -305,5 +305,6 @@ const Voices=(()=>{
   windowUI('witnessNotes','Witness notes',()=>back()+'<h3>'+esc(objective())+'</h3>'+data().events.slice().reverse().map(e=>'<p><b>'+esc(e.source)+' · '+esc(e.topic)+'</b><br>'+esc(e.text)+'</p>').join(''))
  }
  function marker(g){const b=Depths.plans[s.voices?.pin];if(!b)return;g.save();g.strokeStyle='#ffe284';g.lineWidth=3;g.beginPath();g.arc((b.X-1688)/2,(b.Z-688)/2,14,0,Math.PI*2);g.stroke();g.restore()}
- return {lesson,attitude:()=>person().d,adjust,start,objective,validate,marker,notes,allowed,smith,ask,names,faction}
+ function changePerson(id,p,n){const q=data().people[id]??={d:Math.max(0,Math.min(100,Math.round(p?.disposition??50))),visits:0,read:[],attempts:0};q.d=Math.max(0,Math.min(100,q.d+n));return q.d}
+ return {changePerson,lesson,attitude:()=>person().d,adjust,start,objective,validate,marker,notes,allowed,smith,ask,names,faction}
 })()

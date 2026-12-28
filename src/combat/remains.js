@@ -33,7 +33,7 @@ const MC17=(()=>{
  }
  function remaining(c,method='all',uid=null){
   const items=c.items.filter(q=>!q.claimed&&(uid===null||q.item.uid===uid)&&(method==='all'||q.method===method));
-  const gold=uid===null&&(method==='all'||method==='loot')&&!c.goldClaimed?c.gold:0;
+  const gold=uid===null&&(method==='all'||method==='loot'||method==='gold')&&!c.goldClaimed?c.gold:0;
   return {items,gold,count:items.reduce((n,q)=>n+q.item.quantity,0),empty:!items.length&&!gold};
  }
  function hint(c){
@@ -48,34 +48,9 @@ const MC17=(()=>{
   if(f.age>=800&&MC16.prefs.hud&&Math.hypot(cam.x-v.p.x,cam.z-v.p.z)<2.5&&!remaining(c).empty)
    v.tint=[1.18,1.08,.91];
  }
- function menu(c,t,take,discard,message=''){
-  const all=remaining(c);
-  const action=(k,uid=null)=>{
-   const r=remaining(c,k,uid);
-   if(r.empty)return;
-   if(!take(k,uid)){menu(c,t,take,discard,'Nothing transferred. Check your carrying capacity and distance.');return}
-   const summary=[r.count?r.count+' item'+(r.count===1?'':'s'):'',r.gold?r.gold+' gold':''].filter(Boolean).join(' and ');
-   cue('confirm');
-   MC01.publish('recovery',{source:'player',target:c.id,outcome:summary});
-   menu(c,t,take,discard,'Collected '+summary+'.');
-  };
-  const confirm=()=>windowUI('discardCorpse','Discard remains?',()=>'<p>This permanently removes the remains and any unclaimed rewards.</p><div class="row">'+button('Cancel',closeWindow)+button('Discard permanently',()=>{if(discard())play();else closeWindow()})+'</div>');
-  windowUI('bestiaryCorpse',esc(t.name)+' · Remains',()=>{
-   let html=message?'<p role="status">'+esc(message)+'</p>':'';
-   if(c.soulClaim)html+='<p>Soul captured · resonance '+c.soulClaim.strength+'</p>';
-   if(all.empty)html+='<p>Nothing left to collect.</p>';
-   else{
-    html+='<p>'+all.count+(all.count===1?' item · ':' items · ')+all.gold+' gold</p>';
-    for(const [k,title] of Object.entries(groups)){
-     const r=remaining(c,k);if(r.empty)continue;
-     html+='<section><strong>'+title+'</strong><ul>'+(r.gold?'<li>'+r.gold+' gold</li>':'')+
-      r.items.map(q=>'<li>'+esc(CAT.templates[q.item.templateId].displayName)+' × '+q.item.quantity+' '+styledButton('Take',()=>action(k,q.item.uid),{aria:'Take '+CAT.templates[q.item.templateId].displayName})+'</li>').join('')+'</ul></section>';
-    }
-   }
-   return html+'<div class="row">'+(all.empty?'':styledButton('Take all',()=>action('all'))+
-    Object.entries(groups).filter(([k])=>!remaining(c,k).empty).map(([k,v])=>styledButton(v,()=>action(k))).join(''))+
-    styledButton('Leave intact',()=>play())+styledButton('Discard remains…',confirm)+'</div>';
-  });
+ function menu(c,t,take,discard){
+  const rows=()=>{const r=remaining(c);return [...r.items.map(q=>({key:q.item.uid,instance:q.item,n:q.item.quantity,method:q.method})),...(r.gold?[{key:'gold',gold:r.gold}]:[])]};
+  return Interaction.openLoot({title:t.name+' · Remains',reach:()=>!c.abandoned,rows,take:a=>take(a.gold?'gold':a.method,a.gold?null:a.key),all:()=>take('all')})
  }
  return {reachable,profile,start,sample,settle,remaining,hint,menu};
 })();

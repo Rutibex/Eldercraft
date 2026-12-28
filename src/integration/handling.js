@@ -26,6 +26,7 @@ function letGo(v=[0,0,0]){
 function grabObject(drag){
  meIndex();
  const hit=MaxxiaEngine.aimSurface('selectable',2.75),o=hit&&meObjects.get(hit.objectId);
+ const claim=Interaction.looseOwner(o);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return}
  const heat=o&&thermalWorld.rows.get(o.id);
  if(heat&&(heat.temp>=65||heat.temp<=-25)){note('Unsafe to handle · '+Math.round(heat.temp)+' °C');return}
  if(o?.rooted&&o.kind==='prop'&&MaxxiaWorkshop.Textiles.designs[o.template]){

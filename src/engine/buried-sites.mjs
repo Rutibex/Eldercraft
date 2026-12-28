@@ -2,8 +2,8 @@
 // Layouts are authored against the old rock and are subsequently overprinted
 // by LivingDepths. No terrain reservation or quest preservation.
 import {coordinateHash} from './imperial-terrain.mjs'
-import {markersOf,DIRS} from './aetherstone.mjs'
-import {biomeAt} from './living-depths.mjs'
+import {markersOf,DIRS} from './aetherstone.mjs?v=BL09'
+import {biomeAt} from './living-depths.mjs?v=BL09'
 const U=4294967296,div=(v,n)=>Math.floor(v/n),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const hash=(s,i,j,k,n)=>coordinateHash(s,i,k,n^Math.imul(j,0x9e3779b1))
 const overlap=(a,b)=>a[0]<b[3]&&a[3]>b[0]&&a[1]<b[4]&&a[4]>b[1]&&a[2]<b[5]&&a[5]>b[2]

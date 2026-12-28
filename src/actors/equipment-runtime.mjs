@@ -6,7 +6,7 @@ import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMes
 import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs?v=BK05';
 import {plantDefinitions,plantMesh,plantSignature} from './plant-mesh.mjs';
 export {plantDefinitions,plantMesh};
-import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mjs';
+import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mjs?v=BL09';
 export {reagentDefinitions,reagentMesh};
 import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs?v=IT17';
 import {growthMesh,growthDefinitions} from './growth-mesh.mjs';

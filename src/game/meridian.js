@@ -60,14 +60,14 @@ const Meridian=(()=>{
  const glyph=(id)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(icons[id]||icons.window)+'</svg>'
  function defaultRect(d){const [x,y,w,h]=d.rect;return {x,y,w,h,pin:false,hide:!!d.hidden}}
  function defaults(){return registry.map(defaultRect)}
- let layout=defaults(),selected='',tab='All',bagQuery='',world=false,localSpan=192,worldSpan=8192,mapLayer='terrain',history=[],speaker,owner,order=registry.map((_,i)=>i),focused=null,prefs={}
+ let pairLayout=null;let layout=defaults(),selected='',tab='All',bagQuery='',world=false,localSpan=192,worldSpan=8192,mapLayer='terrain',history=[],speaker,owner,order=registry.map((_,i)=>i),focused=null,prefs={}
  function validPref(v,d){return v&&[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0?{x:v.x,y:v.y,w:v.w,h:v.h,pin:v.pin===true,hide:v.hide===true}:defaultRect(d)}
  try{const a=JSON.parse(localStorage.getItem(key));if(a&&typeof a==='object'&&!Array.isArray(a)){prefs=a;layout=registry.map(d=>validPref(a[d.id],d))}
  else {const old=JSON.parse(localStorage.getItem(oldKey));if(old?.length===4)layout=registry.map((d,i)=>validPref(old[i],d))}}catch{}
- function saveLayout(){try{prefs={...prefs,...Object.fromEntries(registry.map((d,i)=>[d.id,layout[i]]))};localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
+ function saveLayout(){if(pairLayout)return;try{prefs={...prefs,...Object.fromEntries(registry.map((d,i)=>[d.id,layout[i]]))};localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
  function register(d){if(!d||!/^[-a-z0-9]+$/.test(d.id)||registry.some(x=>x.id===d.id)||typeof d.label!=='string'||typeof d.render!=='function')throw Error('Invalid or duplicate field window');const entry={...d,rect:d.rect||[25,12,48,70],title:typeof d.title==='function'?d.title:()=>d.label,hidden:d.hidden!==false};if(entry.rect.length!==4||!entry.rect.every(Number.isFinite)||entry.rect[2]<=0||entry.rect[3]<=0)throw Error('Invalid field window rectangle');registry.push(entry);const revKey='layoutVersion:'+d.id,refresh=d.layoutVersion!==undefined&&prefs[revKey]!==d.layoutVersion;layout.push(refresh?defaultRect(entry):validPref(prefs[d.id],entry));order.push(registry.length-1);if(refresh){prefs[revKey]=d.layoutVersion;saveLayout()}if(page==='desk')open();return entry.id}
  const indexOf=id=>typeof id==='number'?id:registry.findIndex(d=>d.id===id)
- function compactDesk(){return globalThis.MaxxiaDemo?.settings().desk==='compact'||innerWidth<1150||innerHeight<590}
+ function compactDesk(){if(pairLayout)return false;return globalThis.MaxxiaDemo?.settings().desk==='compact'||innerWidth<1150||innerHeight<590}
  function workspace(){const W=innerWidth||1280,H=innerHeight||720,left=railWidth+railGap;return {left,top:6,W:Math.max(1,W-left-6),H:Math.max(1,H-78)}}
  function style(el,i,playing=false){
   const v=layout[i],r=workspace()
@@ -79,7 +79,7 @@ const Meridian=(()=>{
  function focus(i){if(!registry[i]||layout[i].hide)return;order=order.filter(j=>j!==i);order.push(i);focused=i;updateFocus()}
  function railClick(i){if(compactDesk())return open(i);if(layout[i].hide)return open(i);if(focused===i){layout[i].hide=true;saveLayout();return open()}focus(i)}
  function rail(){const item=(icon,label,attributes='')=>'<button type="button" class="urailBtn" '+attributes+' title="'+esc(label)+'" aria-label="'+esc(label)+'">'+glyph(icon)+'<small>'+esc((label==='Factions'?'Factions':label==='Quest book'?'Quests':({character:'Character',inventory:'Pack',magic:'Magic',map:'Map',recipes:'Recipes',crafting:'Craft',machines:'Machines',recall:'Recall',journal:'Journal',options:'Options',reset:'Reset',resume:'Resume'})[icon]||label))+'</small></button>'
-  return '<nav class="urail" aria-label="Window selection"><div class="urailBrand" title="Maxxia · Field windows"><span>✦</span></div><div class="urailWindows">'+registry.map((d,i)=>item(d.icon||d.id,d.label,'data-rail-window="'+i+'" aria-pressed="'+!layout[i].hide+'"')).join('')+'</div><div class="urailAux">'+item('constellation','Constellations','data-rail-action="constellation"')+item('journal','Journal / field archive','data-rail-action="journal"')+item('options','Options','data-rail-action="options"')+'</div><div class="urailBottom">'+item('reset','Reset layout','data-rail-action="reset"')+item('resume','Resume · Tab / Esc','data-rail-action="resume"')+'</div></nav>'
+  return '<nav class="urail" aria-label="Window selection"><div class="urailBrand" title="Maxxia · Field windows"><span>✦</span></div><div class="urailWindows">'+registry.map((d,i)=>d.transient&&layout[i].hide?'':item(d.icon||d.id,d.label,'data-rail-window="'+i+'" aria-pressed="'+!layout[i].hide+'"')).join('')+'</div><div class="urailAux">'+item('constellation','Constellations','data-rail-action="constellation"')+item('journal','Journal / field archive','data-rail-action="journal"')+item('options','Options','data-rail-action="options"')+'</div><div class="urailBottom">'+item('reset','Reset layout','data-rail-action="reset"')+item('resume','Resume · Tab / Esc','data-rail-action="resume"')+'</div></nav>'
  }
  const row=(a,b,tip='')=>'<div class="urow" title="'+esc(tip)+'"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>'
  const bar=(a,b,c,d)=>'<div class="ubar" style="--fill:'+Math.min(100,Math.max(0,b/c*100))+'%;--ink:'+d+'">'+esc(a)+'　'+hpDisplay(b)+' / '+c+'</div>'
@@ -106,7 +106,7 @@ const Meridian=(()=>{
  function chart(){
   const imperial=iwActive()&&!utFlat(),under=UWMap.active()&&!world,span=world?worldSpan:localSpan;
   const change=n=>{if(world)worldSpan=n;else localSpan=n;open(3)};
-  return '<div class="umap dp-map"><canvas width="512" height="512" id="uplan" aria-label="Map of surrounding lands"></canvas><div class="dp-map-actions">'+button('Local',()=>{world=false;open(3)},!world)+button('World',()=>{world=true;open(3)},world)+(imperial&&!under?button('−',()=>change(Math.min(world?16384:1024,span*2)),span>=(world?16384:1024))+button('+',()=>change(Math.max(world?1024:96,span/2)),span<=(world?1024:96))+button(mapLayer==='terrain'?'Provinces':'Terrain',()=>{mapLayer=mapLayer==='terrain'?'provinces':'terrain';open(3)}):'')+button('Details',()=>under?UWMap.menu():imperial?iwMap(null,span,mapLayer):world?veyrMap():mapWindow())+(imperial&&!under?button('Dungeon gates',UWMap.directory):'')+button('Note',()=>FieldBook.newNote(true))+button('Journal',dpJournal)+'</div>'+(imperial&&!under?'<div class="dp-legend"><span><i class="dp-dot gold"></i> Site</span><span><i class="dp-dot violet"></i> Dungeon</span><span><i class="dp-dot blue"></i> Guild</span><span><i class="dp-dot cyan"></i> Mark</span><span>◇ Nearby · ◆ Discovered</span></div>':'')+UWMap.controls()+'</div>'
+  return '<div class="umap dp-map"><canvas width="512" height="512" id="uplan" aria-label="Map of surrounding lands"></canvas><div class="dp-map-actions">'+button('Local',()=>{world=false;open(3)},!world)+button('World',()=>{world=true;open(3)},world)+(imperial&&!under?button('−',()=>change(Math.min(world?16384:1024,span*2)),span>=(world?16384:1024))+button('+',()=>change(Math.max(world?1024:96,span/2)),span<=(world?1024:96))+button(mapLayer==='terrain'?'Provinces':'Terrain',()=>{mapLayer=mapLayer==='terrain'?'provinces':'terrain';open(3)})+(globalThis.iw07Network?.landscapeVersion===1?button('Biomes',()=>{mapLayer='biomes';open(3)},mapLayer==='biomes')+button('Waters',iwLakeDirectory):''):'')+button('Details',()=>under?UWMap.menu():imperial?iwMap(null,span,mapLayer):world?veyrMap():mapWindow())+(imperial&&!under?button('Dungeon gates',UWMap.directory):'')+button('Note',()=>FieldBook.newNote(true))+button('Journal',dpJournal)+'</div>'+(imperial&&!under?'<div class="dp-legend"><span><i class="dp-dot gold"></i> Site</span><span><i class="dp-dot violet"></i> Dungeon</span><span><i class="dp-dot blue"></i> Guild</span><span><i class="dp-dot cyan"></i> Mark</span><span>◇ Nearby · ◆ Discovered</span></div>':'')+UWMap.controls()+'</div>'
  }
  function draw(c){
   if(!c)return
@@ -149,6 +149,15 @@ const Meridian=(()=>{
   }
   g.fillStyle='#ffdf8d';g.fillText('N',252,22);FieldBook.marks(g,X,Y,'surface');MarkRecall.map(g,X,Y);g.translate(X(s.x),Y(s.y));g.rotate(s.a);g.beginPath();g.moveTo(13,0);g.lineTo(-8,7);g.lineTo(-4,0);g.lineTo(-8,-7);g.closePath();g.fill()
  }
+ function restorePair(){if(!pairLayout)return;({layout,order,focused}=pairLayout);pairLayout=null}
+ function openPair(id){
+  const i=indexOf(id);if(i<0)return false;
+  restorePair();pairLayout={layout,order,focused};layout=layout.map(v=>({...v,hide:true,pin:false}));order=order.slice();
+  Object.assign(layout[1],{x:1,y:42,w:48,h:57,hide:false});Object.assign(layout[i],{x:51,y:42,w:48,h:57,hide:false});
+  if(innerWidth<700){Object.assign(layout[1],{x:0,y:0,w:100,h:49});Object.assign(layout[i],{x:0,y:51,w:100,h:49})}else if(innerWidth<1000)for(const j of [1,i])Object.assign(layout[j],{y:16,h:83});
+  open(i,['inventory']);return true
+ }
+ document.addEventListener('maxxia-modechange',()=>{if(page==='play'||page==='title'||page==='death')restorePair()});
  function open(front,also=[]){
   if(front!=null){front=indexOf(front);if(!registry[front])return false}
   if(owner!==s){owner=s;selected='';tab='All';bagQuery='';if(front!==3)world=false}
@@ -167,7 +176,7 @@ const Meridian=(()=>{
    if(compactDesk()){el.querySelector('[data-size]').hidden=true;el.querySelector('[data-pin]').hidden=true;h.title='Click close to return to the game'}
    el.onpointerdown=()=>focus(i)
    el.querySelector('[data-pin]').onclick=()=>{v.pin=!v.pin;saveLayout();open(i)}
-   const hide=()=>{if(compactDesk())return play();v.hide=true;saveLayout();open()}
+   const hide=()=>{if(compactDesk()||pairLayout&&registry[i].transient)return play();v.hide=true;saveLayout();open()}
    el.querySelector('[data-hide]').onclick=hide
    h.ondblclick=e=>{if(e.target.closest('button'))return;if(!e.shiftKey)return hide();if(v.old){const old=v.old;delete v.old;Object.assign(v,old)}else Object.assign(v,{old:{...v},x:0,y:0,w:100,h:100});saveLayout();open(i)}
    for(const handle of [h,el.querySelector('[data-size]')])handle.onpointerdown=e=>{
@@ -267,5 +276,5 @@ const Meridian=(()=>{
   }
   const map=pins.querySelector('canvas');if(map){map.width=map.height=512;draw(map)}
  }
- return {open,register,windows:()=>registry.map((d,i)=>({id:d.id,label:d.label,visible:!layout[i].hide,pinned:layout[i].pin,focused:focused===i&&!layout[i].hide})),tip,map(w){world=w;open(3)},talk,near,frame,travelTo,interactGate,area,draw}
+ return {open,openPair,restorePair,register,windows:()=>registry.map((d,i)=>({id:d.id,label:d.label,visible:!layout[i].hide,pinned:layout[i].pin,focused:focused===i&&!layout[i].hide})),tip,map(w){world=w;open(3)},talk,near,frame,travelTo,interactGate,area,draw}
 })()

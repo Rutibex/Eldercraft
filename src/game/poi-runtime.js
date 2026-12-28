@@ -10,7 +10,7 @@ const POI=(()=>{
   for(const r of g?.sites||[]){
    for(const d of r.design.devices||[])if(d.cart){const p=d.at.map((v,i)=>v+r.origin[i]);cartIndex.set(key(p),r.id+':cart:'+d.at.join('.'))}
    for(const d of r.design.devices||[])if(d.seed){const p=d.at.map((v,i)=>v+r.origin[i]);cacheIndex.set(key(p),{p,id:r.id+':crop:'+d.at.join('.'),items:[[d.seed,1]],kind:'cropBed'})}
-   for(const a of r.caches){const spec=r.design.caches.find(c=>r.id+':'+c.id===a.id);cacheIndex.set(key(a.p),{...a,magic:spec?.magic??null,site:spec?.artifact||r.name})}
+   for(const a of r.caches){const spec=(r.design.caches??[]).find(c=>r.id+':'+c.id===a.id);cacheIndex.set(key(a.p),{...a,magic:spec?.magic??null,site:spec?.artifact||r.name})}
    const a=r.entry,k=(a[0]>>7)+','+(a[2]>>7);if(!entries.has(k))entries.set(k,[]);entries.get(k).push(r)
   }
  }
@@ -30,7 +30,7 @@ const POI=(()=>{
   for(const r of [...(p[1]<0?(MaxxiaEngine.deepPOIs?.(...p,40,16)||[]):[]),...(p[1]<-65?(MaxxiaEngine.underworldSites?.(p[0],p[1],p[2],64)||[]):(MaxxiaEngine.imperialPOIs?.(p[0],p[2],64)||[]))]){
    for(const d of r.design.devices||[])if(d.seed&&key(d.at.map((v,i)=>v+r.origin[i]))===key(p))return {p,id:r.id+':crop:'+d.at.join('.'),items:[[d.seed,1]],kind:'cropBed'}
    for(const a of r.caches)if(key(a.p)===key(p)){
-    const spec=r.design.caches.find(c=>r.id+':'+c.id===a.id);return {...a,magic:spec?.magic??null,site:r.name}
+    const spec=(r.design.caches??[]).find(c=>r.id+':'+c.id===a.id);return {...a,magic:spec?.magic??null,site:r.name}
    }
   }
   return null
@@ -71,7 +71,7 @@ const POI=(()=>{
  }
  function readLectern(r){
   stockDocument(r);const uid=s.inventoryState.inventories[UT04.id(r.p)]?.instanceIds.find(k=>s.inventoryState.instances[k]?.metadata?.poiDocument);
-  return uid?readItem(uid,()=>UT04.open(r)):false
+  return uid?BookServices.instance(uid,UT04.id(r.p),play,{access:()=>UT.network().get(r.p)===r&&Math.hypot(...r.p.map((v,i)=>v+.5-MaxxiaEngine.position().feet[i]))<4.2,stolen:!!Interaction.fixtureOwner(r),source:'On lectern',take:()=>UT04.takeDisplayed(r,uid)}):false
  }
  function storySite(id){sync();return StartScenario.siteForId(id)??graph?.sites.find(r=>r.id===id)??(id.startsWith('deep.')?MaxxiaEngine.deepPOIId?.(id):null)??MaxxiaEngine.imperialPOIId?.(id)??null}
  function related(site){
@@ -91,18 +91,19 @@ const POI=(()=>{
   FieldBook.story({site:site.id,id:'lead',title:'Related lead - '+lead.name,text:'The provincial dossier '+site.design.story.thread.title+' also contains an account from '+lead.name+'. Its location has been added to the map.',location:site.name});
   checkpoint();note('Map updated: '+lead.name);return true
  }
- function readItem(uid,backTo=play){
+ function readItem(uid,backTo=play,take=null,options={}){
   const x=s.inventoryState.instances[uid],d=x?.metadata?.poiDocument;if(!d||!validStoryItem(x))return false;
-  const key='poi.read.'+d.site+':'+d.id;if(!s.flags[key]){s.flags[key]=true;FieldBook.story(d);GQ.event('read',{id:d.site+':'+d.id,site:d.site,document:d.id});checkpoint()}
-  const site=storySite(d.site),lead=related(site);
-  const render=()=>'<article style="padding:1em;line-height:1.55;white-space:pre-wrap">'+esc(d.text)+'</article><p>'+esc(d.location)+'</p>'+
-   (readyConclusion(site)?s.flags['poi.resolved.'+site.id]?'<p>'+esc(site.design.story.resolution.text)+'</p>':button('Record conclusion',()=>{conclude(site);windowUI('poiStory',esc(d.title),render)}):'')+
-   (lead&&!s.flags[flag('discovered',lead.id)]?button('Mark related lead: '+lead.name,()=>{markLead(site,lead);windowUI('poiStory',esc(d.title),render)}):'')+button('Back',backTo);
-  windowUI('poiStory',esc(d.title),render);return true
+  const access=()=>s.inventoryState.instances[uid]?.metadata?.poiDocument?.site===d.site&&(options.access?.()??true);
+  const key='poi.read.'+d.site+':'+d.id,site=storySite(d.site);
+  return BookServices.document({title:d.title,text:d.text,location:d.location,status:'Account recorded'},{access,back:backTo,take,stolen:!!options.stolen,source:options.source??d.location,
+   onRead:()=>{if(!s.flags[key]){s.flags[key]=true;FieldBook.story(d);GQ.event('read',{id:d.site+':'+d.id,site:d.site,document:d.id});checkpoint()}},
+   extra:refresh=>{const lead=related(site);return (readyConclusion(site)?s.flags['poi.resolved.'+site.id]?'<p>'+esc(site.design.story.resolution.text)+'</p>':button('Record conclusion',()=>{if(access()){conclude(site);refresh()}}):'')+
+   (lead&&!s.flags[flag('discovered',lead.id)]?button('Mark related lead: '+esc(lead.name),()=>{if(access()){markLead(site,lead);refresh()}}):'')}
+  })
  }
  function seedScenes(rows,feet){
   if(!MaxxiaEngine.mxRead||!MaxxiaEngine.floorSurface)return 0;
-  let st=null,seeded=[],jobs=0;
+  let st=null,seeded=[],privateUIDs=[],jobs=0;
   for(const r of rows){
    const story=r.design.story??{};if(!r.underworld&&!r.design.story&&!ITExpansion.modernSite(r))continue;
    for(const d of [...(r.deepLandmark?[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...Clutter.deepProps(r)]:r.underworld?Clutter.deepProps(r):[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...ITExpansion.extraProps(r),...BookDistribution.props(r),...Clutter.storyProps(r)])]){
@@ -116,10 +117,11 @@ const POI=(()=>{
     MaxxiaItemCore.addInventory(st,inv,'pile',null,'player');st.piles.push({inventoryId:inv,mapId:'island',x:p[0]+.5,z:p[2]+.5,height:f.position[1]+.025,pose:null,mode:'billboard'});
     const meta=d.doc?documentMeta(r,d):d.label?{poiLabel:d.label}:{};
     try{const n=d.quantity??1;if(t.stackPolicy==='compatible')MaxxiaItemCore.issue(CAT,st,inv,item,{owner:'player',quantity:n,metadata:meta});else for(let i=0;i<n;i++)MaxxiaItemCore.issue(CAT,st,inv,item,{owner:'player',metadata:meta})}catch(e){console.warn('Story object failed admission',r.id,d.id,e);return 0}
+    if(r.category?.startsWith('guild-')||r.npcs?.length&&/inn|market|shop|settlement|house|academy|guild|farm|temple/i.test([r.category,r.name,r.design.story?.family].join(' ')))privateUIDs.push(...st.inventories[inv].instanceIds);
     seeded.push(k);jobs++;
    }
   }
-  if(st){try{st.revision++;MI.validate(CAT,st)}catch(e){console.warn('Story inventory invalid',e);return 0}for(const k of seeded)s.flags[k]=true;s.inventoryState=st;spatialInvalidateInventory();checkpoint()}
+  if(st){try{st.revision++;MI.validate(CAT,st)}catch(e){console.warn('Story inventory invalid',e);return 0}for(const k of seeded)s.flags[k]=true;for(const uid of privateUIDs)s.flags['ia.owner.'+uid]=true;s.inventoryState=st;spatialInvalidateInventory();checkpoint()}
   return jobs;
  }
  function tick(dt){

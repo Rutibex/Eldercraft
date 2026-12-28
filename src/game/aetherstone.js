@@ -183,16 +183,16 @@ const UT=(()=>{
  function removeRecord(r,refund=false){
   if(!r||!markerInfo(read(r.p)))return false;if(r.kind==='tnt'&&fuses.has(cellKey(r.p))&&refund){note('The fuse is burning!');return false}if(A.ITEM_MACHINES.has(r.kind)&&refund&&!UT04.empty(r)){note('Empty this machine before recovering it.');return false;}
   if(!commit(A.cellsOf(r).map(p=>[...p,0])))return false;Clutter.remove(r);
-  if(A.ITEM_MACHINES.has(r.kind))UT04.remove(r,!refund);net.remove(r.p);if(homeBinding&&cellKey(homeBinding)===cellKey(r.p))homeBinding=null;fuses.delete(cellKey(r.p));if(A.RAILS.has(r.kind)||r.kind==='scaffold')UT06.removeRail(r.p);
+  globalThis.MaxxiaMining?.spillMachine(r);if(A.ITEM_MACHINES.has(r.kind))UT04.remove(r,!refund);net.remove(r.p);if(homeBinding&&cellKey(homeBinding)===cellKey(r.p))homeBinding=null;fuses.delete(cellKey(r.p));if(A.RAILS.has(r.kind)||r.kind==='scaffold')UT06.removeRail(r.p);
   for(const p of A.cellsOf(r))for(let d=0;d<6;d++){const q=net.get(add(p,d));if(q&&cellKey(add(q.p,q.mount))===cellKey(p))supportDirty.add(cellKey(q.p))}
-  for(const p of A.cellsOf(r))markerRetry.delete(cellKey(p));if(r.kind==='daylight')refreshDaylightIndex();if(refund){const a=MX.state(),k=String(markerId(r.kind));a.stock[k]=(a.stock[k]??0)+1}note('Removed '+DEVICES[r.kind].name);cue('hit');return true;
+  for(const p of A.cellsOf(r))markerRetry.delete(cellKey(p));if(r.kind==='daylight')refreshDaylightIndex();if(refund){MN.refund(String(markerId(r.kind)),1,r.p.map(v=>v+.5))}note('Removed '+DEVICES[r.kind].name);cue('hit');return true;
  }
  function tryMine(){
   if(!hasEngine())return false;if(UT06.mine())return true;const r=aimed();if(!r)return false;
   if(removeRecord(r,true))checkpoint();return true;
  }
  function interact(){
-  if(!hasEngine()||grip||!s)return false;const r=aimed();if(UT06.interact(r))return true;if(!r)return false;
+  if(!hasEngine()||grip||!s)return false;const r=aimed();if(UT06.interact(r))return true;if(!r)return false;if(MN.interactMachine(r))return true;
   if(A.PHYSICAL_KINDS.has(r.kind)){
    if(r.kind==='tnt'){prime(r);checkpoint()}
    else if(r.kind==='sponge'){if(!absorb(r))note('Sponge · no connected water nearby.');checkpoint()}
@@ -222,7 +222,7 @@ const UT=(()=>{
   }
  }
  function actualMass(p,player,bodies,loads,actors,ignoreAvatar=false){
-  let mass=0;const inside=(q,rad=.0)=>Math.abs(q[0]-p[0]-.5)<.5+rad&&Math.abs(q[2]-p[2]-.5)<.5+rad&&Math.abs(q[1]-p[1])<.17;
+  let mass=globalThis.MaxxiaMining?.massAt(p)??0;const inside=(q,rad=.0)=>Math.abs(q[0]-p[0]-.5)<.5+rad&&Math.abs(q[2]-p[2]-.5)<.5+rad&&Math.abs(q[1]-p[1])<.17;
   if(!ignoreAvatar&&player.grounded&&inside(player.feet,.18))mass+=70+invWeight('bag')/1000+(grip&&!grip.drag?(motionWorld.bodies.get(grip.key)?.massKg??0):0);
   for(const b of bodies){if(b.state==='held')continue;const feet=[b.p[0],b.p[1]+b.low,b.p[2]];if(inside(feet,.05))mass+=loads.get(b.id)?.groundKg??0}
   for(const a of actors){if(inside([a.x,a.y,a.z],.18))mass+=a.mass??(a.radius<.45?18:65)}
@@ -302,7 +302,7 @@ const UT=(()=>{
   if(net!==lastNetwork||lastTile!==tile){
    lastTile=tile;lastNetwork=net;
    for(const r of net.rows.values())if(Math.max(Math.abs(r.p[0]-x),Math.abs(r.p[2]-z),Math.abs(r.p[1]-y))>95&&untouched(r))net.remove(r.p)
-   const nearby=[...(y<0?(MaxxiaEngine.deepPOIFixtures?.(x,y,z,55)||[]):[]),...(y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])])],activeRows=[]
+   const nearby=[...(MaxxiaEngine.roadFixtures?.(x,y,z,55)||[]),...(y<0?(MaxxiaEngine.deepPOIFixtures?.(x,y,z,55)||[]):[]),...(y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])])],activeRows=[]
    if(y>=-65)for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++)activeRows.push(...(fixtureIndex.get(i+','+j)||[]))
    for(const row of nearby)if(Math.abs(Math.floor(row[0]/16)-cx)<=3&&Math.abs(Math.floor(row[2]/16)-cz)<=3)activeRows.push(row)
    fixturePending=activeRows.filter(r=>Math.abs(r[1]-y)<=24);
@@ -508,7 +508,7 @@ const UT=(()=>{
  function hover(time){
   if(!s||!hasEngine()||page!=='play'||grip||!$('vxDev').hidden||$('workDialog').open){hideTip();return}
   if(time-tipTime<100)return;tipTime=time;
-  const riding=UT06.carts().get(UT06.rider()),cart=riding||UT06.aimedCart(),climbing=UT06.climber(),hit=cart||climbing?null:aim(3.2),r=hit?.kind==='voxel'&&markerInfo(hit.id)?net.get(hit.cell):null,dressing=cart||climbing?'':Clutter.hint(hit);if(!r&&!cart&&!climbing&&!dressing){if(tip)tip.hidden=true;return}
+  const riding=UT06.carts().get(UT06.rider()),cart=riding||UT06.aimedCart(),climbing=UT06.climber(),hit=cart||climbing?null:aim(3.2),r=hit?.kind==='voxel'&&markerInfo(hit.id)?net.get(hit.cell):null,dressing=cart||climbing?'':Interaction.displayHint()||Clutter.hint(hit);if(!r&&!cart&&!climbing&&!dressing){if(tip)tip.hidden=true;return}
   if(!tip){tip=document.createElement('div');tip.id='utTip';tip.setAttribute('role','tooltip');document.body.append(tip)}tip.textContent=dressing|| (cart?'Iron minecart · '+cart.speed.toFixed(1)+' m/s\n'+(riding?'W accelerate · S brake/reverse · E dismount':'E board · Pickaxe recover'):climbing?'Scaffold · W climb · S descend · E release':info(r));tip.hidden=false;
  }
  function selected(){return markerInfo(Number(MX.state().slots[MX.state().index]))?.kind}
@@ -952,7 +952,7 @@ const UT=(()=>{
   },false,d.utWebTexture);
  }
  function renderHomeContents(d){
-  if(!s||s.loc!=='island'||!globalThis.MaxxiaEquipment)return;
+  Interaction.beginDisplays();if(!s||s.loc!=='island'||!globalThis.MaxxiaEquipment)return;
   const E=MaxxiaEquipment,feet=MaxxiaEngine.position().feet,home=net.nearby(feet,36).filter(r=>A.HOME_STORES.has(r.kind)).sort((a,b)=>Math.hypot(...a.p.map((v,i)=>v+.5-feet[i]))-Math.hypot(...b.p.map((v,i)=>v+.5-feet[i]))),st=s.inventoryState;
   const numeric=[];
   for(const r of home){
@@ -962,7 +962,7 @@ const UT=(()=>{
    const bounds=v=>{let b=homeModelBounds.get(v);if(b)return b;const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<v.length;i+=8)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],v[i+j]);hi[j]=Math.max(hi[j],v[i+j]);}b={lo,hi};homeModelBounds.set(v,b);return b};
    const show=(item,pos,size,key,basis=null,centered=false)=>{if(!E.hasModel(item?.templateId))return;const v=E.itemMesh(item);if(!v?.length)return;
     const {lo,hi}=bounds(v),scale=Math.min(size/Math.max(.001,...hi.map((v,i)=>v-lo[i])),2),b=(basis??[side,[0,1,0],forward]).map(q=>q.map(v=>v*scale)),offset=[-(lo[0]+hi[0])/2,centered?-(lo[1]+hi[1])/2:-lo[1],-(lo[2]+hi[2])/2];
-    const q=pos.map((v,j)=>v+b[0][j]*offset[0]+b[1][j]*offset[1]+b[2][j]*offset[2]);E.offerWorld(item,q,b,key);
+    const q=pos.map((v,j)=>v+b[0][j]*offset[0]+b[1][j]*offset[1]+b[2][j]*offset[2]);E.offerWorld(item,q,b,key);const centre=q.map((v,j)=>v+b[0][j]*(lo[0]+hi[0])/2+b[1][j]*(lo[1]+hi[1])/2+b[2][j]*(lo[2]+hi[2])/2),radius=[0,1,2].map(j=>[0,1,2].reduce((n,i)=>n+Math.abs(b[i][j])*(hi[i]-lo[i])/2,0));Interaction.observeDisplay(r,item,centre,radius);
    };
    if(r.kind==='cropBed'){
     const c=cropSync(r),profile=c&&H.CROP_PROFILES[c.template];if(c&&profile)E.offerGarden(c.template,c.progress>=profile.hours?0:2,local(0,.25,0),.64,c.progress>=profile.hours?.76:.55,0,'crop:'+cellKey(r.p),0);
@@ -1007,7 +1007,7 @@ const UT=(()=>{
  }
  let renderEpochCache=null,indicatorSlots=new Set(),indicatorNet=null;
  function clearIndicators(d){for(const k of indicatorSlots)d.geometry.remove(k);indicatorSlots.clear();indicatorNet=null;d.geometry.remove('utIndicators')}
- function render(d){UT06.render(d);renderPhysical(d);if(!s||s.loc!=='island'||!net.rows.size){clearIndicators(d);d.geometry.remove('utMotion');return}
+ function render(d){UT06.render(d);MN.render(d);renderPhysical(d);if(!s||s.loc!=='island'||!net.rows.size){clearIndicators(d);d.geometry.remove('utMotion');return}
  const p=MaxxiaEngine.position().feet,c=p.map(v=>Math.floor(v/16)),center=c.map(v=>v*16+8),tag=geometryEpoch+'|'+net.visualSerial+'|'+c.join(',');
  if(indicatorNet!==net){clearIndicators(d);indicatorNet=net;renderEpochCache=null}
  if(renderEpochCache?.tag!==tag||renderEpochCache.net!==net){

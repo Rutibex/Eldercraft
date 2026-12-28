@@ -14,7 +14,7 @@ const suffix={camp:'Camp',farm:'Holding',rest:'Hedge Cottage',fort:'Redoubt',ser
 const intersect=(a,b)=>a[0]<b[3]&&b[0]<a[3]&&a[2]<b[5]&&b[2]<a[5]
 export class WildernessPOIs{
  constructor(planner,pois,staticTiles,bake){
-  this.p=planner;this.seed=planner.seed;this.staticTiles=staticTiles;this.bake=bake;this.cache=new Map();this.pools=new Map()
+  this.p=planner;this.adVersion=pois.adVersion;this.seed=planner.seed;this.staticTiles=staticTiles;this.bake=bake;this.cache=new Map();this.pools=new Map()
   this.renaissance=pois.storyVersion===1&&Array.isArray(pois.repeats)&&pois.repeats.length>0;this.families=new Map();this.categoryOrder=storyCategories.slice().sort((a,b)=>coordinateHash(this.seed,a.charCodeAt(0),a.length,a.charCodeAt(a.length-1))-coordinateHash(this.seed,b.charCodeAt(0),b.length,b.charCodeAt(b.length-1))||a.localeCompare(b));this.cottage=!this.renaissance&&pois.sites.find(r=>r.id==='heartlands.atlas.rest-008')
   // All reusable designs are drawn from the existing, independently validated
   // authored catalogue, but never clone a named artifact or a unique resident.
@@ -116,7 +116,7 @@ export class WildernessPOIs{
      const localText=v=>{let text=v.replaceAll(source.name,name);if(story.witness&&alias)text=text.replaceAll(story.witness,alias);return text};
      design.story={...story,...(alias?{witness:alias}:{}),documents:(story.documents||[]).map(a=>({...a,text:localText(a.text)})),props:(story.props||[]).map(a=>({...a,...(a.label?{label:localText(a.label).slice(0,64)}:{})}))}}
     if(cottage)design.lootTables=template.design.lootTables,design.caches=design.caches.map(a=>({...a,table:Object.keys(design.lootTables)[0]}))
-    const site={id:'wild.'+i+'.'+j,name,province:c.q.province,biome:c.q.biome,layer,tier:template.tier,category,origin:[x,y,z],entry:[ex,ey,mouth],box:[x-1,y-5,mouth-1,x+w+1,drop?Math.max(y+H,Math.ceil(high)+5):Math.max(y+H,Math.ceil(high)+23),z+D+1],design,portal:!!drop,localApproach:true,wilderness:true,formula:source.id,residents:residents.map(({id,source,role})=>({id,...(source?{source}:{}),...(role?{role}:{})}))}
+    const site={adVersion:this.adVersion,id:'wild.'+i+'.'+j,name,province:c.q.province,biome:c.q.biome,layer,tier:template.tier,category,origin:[x,y,z],entry:[ex,ey,mouth],box:[x-1,y-5,mouth-1,x+w+1,drop?Math.max(y+H,Math.ceil(high)+5):Math.max(y+H,Math.ceil(high)+23),z+D+1],design,portal:!!drop,localApproach:true,wilderness:true,formula:source.id,residents:residents.map(({id,source,role})=>({id,...(source?{source}:{}),...(role?{role}:{})}))}
     return this.bake(this.seed,site)
    }
   }

@@ -14,7 +14,7 @@ const UT04=(()=>{
  const validParcel=x=>x?.templateId==='MX-UT04-parcel'&&x.quantity===1&&Object.keys(x.metadata).length===1&&typeof x.metadata.ut04Stock==='string'&&outputKey(x.metadata.ut04Stock);
  const toolCaps=C.CR02_TOOL_CAPS,outputKey=k=>stockKey(k)||Object.hasOwn(toolCaps,k)||k==='bucket';
  const count=o=>Object.values(o??{}).reduce((a,b)=>a+b,0);
- let selected=null,settingsMode=false,search='',recipeQuery='',cursor=0,stationCursor=0,dirtyAt=0,lastCheckpoint=0;
+ let privateAccess=null,selected=null,settingsMode=false,search='',recipeQuery='',cursor=0,stationCursor=0,dirtyAt=0,lastCheckpoint=0;
  const own=(st,inv)=>st.inventories[inv]?.instanceIds??[];
  function record(st,r,create=false){
   let d=rows(st)[key(r.p)];if(!d&&create){st.ut04??={};d=st.ut04[key(r.p)]={p:[...r.p],kind:r.kind,in:{},out:{},recipe:null,filter:null,...(processor(r)?{cells:Array.from({length:9},()=>[]),locked:false}:{}),...(station(r)?{work:{enabled:false,progress:0,heat:0}}:{}),...(r.kind==='incubator'?{incubation:{uid:null,progress:0}}:{})};
@@ -113,13 +113,14 @@ const UT04=(()=>{
   },{manual:true});if(ok)UT.network().touch(r.p);return ok;
  }
  function takeCell(r,j,all=false,exact=null){
+  if(Interaction.fixtureOwner(r)&&privateAccess!==key(r.p))return false;
   if(!near(r)||!processor(r)||!Number.isInteger(j)||j<0||j>8||!ensureCells(r))return false;
   const ok=change((st,pack)=>{const d=record(st,r),slot=d.cells[j];if(!slot.length)return false;
-   let left=exact??(all?cellCount(slot):1);if(!Number.isSafeInteger(left)||left<1||left>cellCount(slot))return false;
+   const before=new Set(own(st,'bag'));let left=exact??(all?cellCount(slot):1);if(!Number.isSafeInteger(left)||left<1||left>cellCount(slot))return false;
    if(!(heated(r)&&j===8))d.locked=false;
    for(const a of slot.map(x=>({...x}))){const n=Math.min(left,a.n);if(a.ref.startsWith('m:')){if(!shiftStock(d.in,pack,a.ref.slice(2),n))return false}
     else if(!move(st,id(r.p),'bag',a.ref.slice(2),n))return false;cutCell(slot,a.ref,n);left-=n;if(!left)break;
-   }return true
+   }if(privateAccess===key(r.p))for(const uid of own(st,'bag'))if(!before.has(uid))st.instances[uid].stolen=true;return true
   },{manual:true});if(ok)UT.network().touch(r.p);return ok
  }
  function moveCell(r,from,to){
@@ -189,7 +190,7 @@ const UT04=(()=>{
  function capacity(st,r,side){const d=record(st,r);return units[r.kind]-(count(d?.[side])+own(st,id(r.p,side)).reduce((n,k)=>n+st.instances[k].quantity,0))}
  function change(fn,{manual=false,world=null}={}){
   try{const old=active(),st=MI.clone(old),pack={...MX.state().stock};if(!fn(st,pack))return false;for(const d of Object.values(rows(st))){normalizeIncubation(st,d);if(d.cells!==undefined&&!normalizeCells(st,d))throw Error('The nine storage slots are full.')}for(const k of ['bucket','water','lava'])if((pack[k]??0)>1000)throw Error('Bucket stock limit.');for(const [k,v] of Object.entries(pack))if(!Number.isSafeInteger(v)||v<0||v>1000000)throw Error('Construction stock limit.');st.revision++;
-   MI.validate(CAT,st);if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity&&MI.weight(CAT,st,'bag')>MI.weight(CAT,old,'bag'))throw Error('Your pack is full.');
+   MI.validate(CAT,st);if(!MN.fits(st,pack,s.mn?.parts??{},old,MX.state().stock))throw Error('Your pack is full.');
    if(world&&!world())return false;
    EN.reconcile(old,st);s.inventoryState=st;s.mx.stock=pack;EN.sync();EN.invalidate();if(manual&&typeof POI!=='undefined')POI.claimMagic();dirtyAt=performance.now();if(manual){GQ.inventoryCommitted(old,{type:'machineTransfer'},{state:st});FieldBook.items();checkpoint();lastCheckpoint=dirtyAt;updateHUD()}return true;
   }catch(e){if(manual)note(e.message);return false}
@@ -415,6 +416,7 @@ const UT04=(()=>{
  function seedDemo(defs){return change(st=>{for(const [r,stock,recipe,items,magic] of defs){const d=record(st,r,true);Object.assign(d.in,stock);d.recipe=recipe||null;if(processor(r))d.locked=!!recipe;for(const [template,n] of items??[])if(CAT.templates[template].stackPolicy==='compatible')I.issue(CAT,st,id(r.p),template,{owner:'player',quantity:n});else for(let j=0;j<n;j++)I.issue(CAT,st,id(r.p),template,{owner:'player'});for(const x of magic??[])I.issue(CAT,st,id(r.p),x.base,{owner:'player',identified:true,metadata:x.metadata})}return true})}
  function config(r,recipe,filter){if(!near(r)||recipe!==null&&(!C.BY_ID[recipe]||!recipeAllowed(r,recipe))||filter!==null&&!validType(filter))return false;const ok=change(st=>{const d=record(st,r,true);if(d.recipe!==recipe){if(station(r))d.work.progress=0;if(d.cells)d.cells=Array.from({length:9},()=>[])}d.recipe=recipe;if(processor(r))d.locked=!!recipe;d.filter=filter;return true},{manual:true});if(ok&&station(r)){UT.network().revision++;UT.network().visualTouch(r.p)}return ok}
  function transfer(r,side,ref,n,take){
+  if(take&&Interaction.fixtureOwner(r)&&privateAccess!==key(r.p))return false;
   if(!near(r)||!['in','out'].includes(side)||side==='out'&&!hasOutput(r)||!take&&side==='out'||!Number.isInteger(n)||n<1)return false;
   if(!take&&A.HOME_STORES.has(r.kind)){
    const x=ref.startsWith('u:')?active().instances[ref.slice(2)]:null;
@@ -426,8 +428,19 @@ const UT04=(()=>{
     if(take&&Object.hasOwn(toolCaps,k)){if(n!==1||pack[k]>0||!d[side][k])return false;if(--d[side][k]===0)delete d[side][k];pack[k]=toolCaps[k];return true}
     if(!take&&!stockKey(k)&&k!=='bucket')return false;return take?shiftStock(d[side],pack,k,n):shiftStock(pack,d[side],k,n);
    }
-   return move(st,take?inv:'bag',take?'bag':inv,ref.slice(2),n)
-  },{manual:true});if(ok){UT.network().touch(r.p);if(r.kind==='cropBed')UT.cropReset(r)}return ok
+   const uid=ref.slice(2),before=new Set(own(st,'bag')),ok=move(st,take?inv:'bag',take?'bag':inv,uid,n);
+   if(ok&&take&&privateAccess===key(r.p)){for(const k of own(st,'bag'))if(!before.has(k))st.instances[k].stolen=true}return ok
+  },{manual:true});if(ok){UT.network().touch(r.p);if(r.kind==='cropBed')UT.cropReset(r);if(take&&privateAccess===key(r.p)){LV.used('Sneak');if(ref.startsWith('m:'))GQ.law('theft',5,key(r.p))}}return ok
+ }
+ // Mining bulk freight can feed native station recipes without first
+ // putting a cubic metre of stone in the player's backpack.
+ function miningTransfer(r,k,n,take=false,side='in'){
+  if(!near(r)||!K.has(r.kind)||!stockKey(k)||!Number.isSafeInteger(n)||n<1||Interaction.fixtureOwner(r)&&!MN.guildAt(r.p)&&!Interaction.sneaking())return false;
+  if(take&&side==='out'&&!hasOutput(r)||!take&&side!=='in')return false;
+  const ok=change(st=>{const d=record(st,r,true),to=d[side];if(!take&&capacity(st,r,side)<n||take&&(to[k]??0)<n)return false;
+   if(take){to[k]-=n;if(!to[k])delete to[k]}else to[k]=(to[k]??0)+n;
+   return true
+  },{manual:true});if(ok)UT.network().touch(r.p);return ok
  }
  function current(){const r=selected&&UT.network().get(selected);return near(r)&&K.has(r.kind)?r:null}
  const icon=(k)=>CR01.iconKey(k),label=k=>CR01.displayKey(k);
@@ -452,11 +465,12 @@ const UT04=(()=>{
    (['hopper','dropper','dispenser'].includes(r.kind)?'<label>Filter <select data-ut04-filter><option value="">Any item</option>'+[...new Set([d?.filter,...entries(st,r,'in'),...entries(st,r,'in',true)].map(x=>typeof x==='string'?x:x?.key).filter(Boolean))].map(k=>'<option value="'+esc(k)+'" '+(k===d?.filter?'selected':'')+'>'+esc(label(k))+'</option>').join('')+'</select></label>':'')+
    '<button data-ut05-back>Back to storage</button></div>';
  }
+ function takeDisplayed(r,uid){if(!near(r)||!own(active(),id(r.p)).includes(uid))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking())return Interaction.refuse(claim);const old=privateAccess;privateAccess=claim?key(r.p):null;try{const name=materialName(active().instances[uid]),qty=active().instances[uid]?.quantity||1;const ok=transfer(r,'in','u:'+uid,Math.min(qty,1),true);if(ok)note('Taken: '+(claim?'(theft) ': '')+name);return ok}finally{privateAccess=old}}
  function homeRead(r,uid,index=null){
   if(!near(r)||!['lectern','bookcase'].includes(r.kind)||!own(active(),id(r.p)).includes(uid))return false;
-  const x=active().instances[uid];if(x?.metadata?.poiDocument)return POI.readItem(uid,()=>open(r));if(!CAT.templates[x?.templateId]?.reading)return false;
+  const x=active().instances[uid];if(!x?.metadata?.poiDocument&&!CAT.templates[x?.templateId]?.reading)return false;
   const from=id(r.p),access=()=>near(r)&&own(active(),from).includes(uid);
-  return BookServices.instance(uid,from,()=>open(r),{access,source:r.kind==='lectern'?'On lectern':'On bookshelf',start:index,take:()=>{if(access())transfer(r,'in','u:'+uid,1,true);open(r)}})
+  return BookServices.instance(uid,from,play,{access,source:r.kind==='lectern'?'On lectern':'On bookshelf',start:index,stolen:!!Interaction.fixtureOwner(r),take:()=>{if(access())takeDisplayed(r,uid)}})
  }
  function harvestCrop(r,uid){if(!near(r)||r.kind!=='cropBed'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid];if(!H.CROP_PROFILES[x?.templateId])return false;return change(st=>{if(!own(st,id(r.p)).includes(uid))return false;I.issue(CAT,st,'bag',x.templateId,{owner:'player',quantity:1});touch(st,'bag');return true},{manual:true})}
  function homeEat(r,uid){if(!near(r)||r.kind!=='foodPlatter'||!own(active(),id(r.p)).includes(uid))return false;return FoodServices.eat(uid,id(r.p),refresh)}
@@ -472,7 +486,7 @@ const UT04=(()=>{
    const cards=entries(st,r,'in').map(x=>'<button draggable="true" class="ut04item" data-ut04-ref="'+esc(x.ref)+'" data-ut04-side="in" data-ut04-take="1" data-ut04-n="'+x.n+'" data-cr-key="'+esc(x.key)+'" title="'+esc((x.name??label(x.key))+' · '+x.n)+'">'+icon(x.key)+'<small>'+x.n+'</small></button>').join('')||'<small class="ut04empty">Empty</small>';
    const home=A.HOME_STORES.has(r.kind),items=entries(st,r,'in');
    const actions=home&&['bookcase','lectern','foodPlatter'].includes(r.kind)?items.filter(x=>x.ref.startsWith('u:')).map(x=>'<button data-ut07-'+(r.kind==='foodPlatter'?'eat':'read')+'="'+esc(x.ref.slice(2))+'">'+(r.kind==='foodPlatter'?'Eat ':'Read ')+esc(x.name??label(x.key))+'</button>').join(' '):'';
-   return '<div class="ut05compact">'+(r.kind==='cropBed'?'<p>'+esc(UT.cropInfo(r)).replaceAll('\n','<br>')+'</p>':'')+(home?'<small>'+esc(A.DEVICES[r.kind].desc)+' Drag from Inventory.</small>':'')+'<div class="ut04items ut04drop" data-ut04-drop="in" aria-label="'+(home?'Home furnishing':'Machine storage')+'">'+cards+'</div><small>'+capacity(st,r,'in')+' spaces free'+(home?'':' · F2 settings')+'</small>'+actions+'</div>';
+   return '<div class="ut05compact">'+(r.kind==='cropBed'?'<p>'+esc(UT.cropInfo(r)).replaceAll('\n','<br>')+'</p>':'')+(home?'<small>'+esc(A.DEVICES[r.kind].desc)+' Drag from Inventory.</small>':'')+'<div class="ut04items ut04drop" data-ut04-drop="in" aria-label="'+(home?'Home furnishing':'Machine storage')+'">'+cards+'</div><small>'+capacity(st,r,'in')+' spaces free' +(home||r.kind==='storage'?'':' · F2 settings')+'</small>'+actions+'<footer class="interaction-footer"><button data-ut04-all>Take all</button><button data-ut04-close>Close</button></footer></div>';
   }
   const plan=manualPlan(st,r),result=outputEntry(st,r),shown=result??(plan?{key:plan.output.key,n:plan.output.n}:null);
   const cells=(d?.cells??Array.from({length:9},()=>[])).map((slot,j)=>{
@@ -485,9 +499,10 @@ const UT04=(()=>{
   (station(r)?'<div class="ut05thinprogress" title="Powered production progress"><i style="width:'+Math.floor(100*(d?.work.progress??0)/C.UT05_STATIONS[r.kind].ticks)+'%"></i></div>':'')+
   '<small>'+esc(shown?label(shown.key):'Arrange ingredients')+(heated(r)?' · Heat '+(d?.work.heat??0):'')+'</small><small>R recipes · U uses · F2 settings</small></div>';
  }
-  function open(r){if(!near(r)||processor(r)&&!ensureCells(r))return false;selected=key(r.p);settingsMode=false;Meridian.open('machines',['inventory']);return true}
+  function open(r){if(!near(r))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return false}if(processor(r)&&!ensureCells(r))return false;privateAccess=claim?key(r.p):null;selected=key(r.p);settingsMode=false;Meridian.openPair('machines');return true}
  function refresh(){if(page==='desk')Meridian.open('machines')}
  function configureWindow(r){if(!open(r))return false;settingsMode=true;refresh();return true}
+ document.addEventListener('maxxia-modechange',()=>{if(page==='play'||page==='title'||page==='death')privateAccess=null});
  const dragPack='application/x-maxxia-pack-item',dragMachine='application/x-maxxia-machine-item';
  function dragType(e,k){return Array.from(e.dataTransfer?.types??[]).includes(k)}
  function clearDrag(){panel.querySelectorAll('.ut04dragover').forEach(el=>el.classList.remove('ut04dragover'))}
@@ -520,6 +535,7 @@ const UT04=(()=>{
   }catch(err){note('Invalid item transfer.')}
  },true);
   document.addEventListener('keydown',e=>{if(page==='desk'&&e.code==='Enter'&&(e.target.matches?.('[data-ut04-search]')||e.target.matches?.('[data-ut04-recipe-search]'))){e.preventDefault();e.stopImmediatePropagation();e.target.blur()}},true);
+ document.addEventListener('click',e=>{if(page!=='desk')return;const b=e.target.closest?.('[data-ut04-all],[data-ut04-close]');if(!b)return;const r=current();if(!r)return;e.preventDefault();e.stopImmediatePropagation();if(b.hasAttribute('data-ut04-close')){play();return}for(const a of entries(active(),r,'in'))if(!transfer(r,'in',a.ref,a.n,true))break;refresh()},true);
  document.addEventListener('click',e=>{if(page!=='desk')return;const b=e.target.closest?.('[data-ut07-read],[data-ut07-eat]');if(!b)return;const r=current();if(!r)return;if(b.dataset.ut07Read)homeRead(r,b.dataset.ut07Read);else if(b.dataset.ut07Eat)homeEat(r,b.dataset.ut07Eat);e.preventDefault();e.stopImmediatePropagation();},true);
  document.addEventListener('click',e=>{if(page!=='desk')return;const b=e.target.closest?.('[data-ut04-ref],[data-ut04-pulse],[data-ut05-repair],[data-ut05-cell],[data-ut05-output],[data-ut05-back]');if(!b)return;const r=current();if(!r)return;const d=b.dataset;if(Object.hasOwn(d,'ut05Back')){settingsMode=false}else if(Object.hasOwn(d,'ut05Cell')){if(!takeCell(r,+d.ut05Cell,e.shiftKey))return}else if(Object.hasOwn(d,'ut05Output')){claimOutput(r)}else if(Object.hasOwn(d,'ut05Repair')){if(!repair(r))note('Add damaged equipment and matching repair materials; make room in output.')}else if(Object.hasOwn(d,'ut04Pulse')){if(!pulse(r,true))note('Missing ingredients, blocked outlet or full output.');else checkpoint()}else{let n=e.shiftKey?+d.ut04N:1;if(!transfer(r,d.ut04Side,d.ut04Ref,n,d.ut04Take==='1'))note('Transfer unavailable; check capacity and ownership.')}refresh()},true);
  document.addEventListener('change',e=>{if(page!=='desk')return;const r=current();if(!r)return;const d=e.target.dataset,rec=record(active(),r);
@@ -531,5 +547,5 @@ const UT04=(()=>{
   else return;refresh()
  },true);
  Meridian.register({id:'machines',label:'Machines',icon:'machines',rect:[50,8,24,42],layoutVersion:3,minHeight:()=>settingsMode?50:0,title:()=>current()?A.DEVICES[current().kind].name:'Workshop machines',render});
- return {farmCycle,farmStats:()=>{const t=farmTimings.slice().sort((a,b)=>a-b);return {...farmStats,samples:t.length,p50Ms:t[Math.floor((t.length-1)*.5)]??0,p95Ms:t[Math.floor((t.length-1)*.95)]??0}},transportStats:()=>({...transportStats}),harvestCrop,homeRead,homeEat,cursorSource,cursorDeposit,cursorMove,cursorMachine,configureWindow,fillFromPack,manualPlan,depositCell,takeCell,moveCell,claimOutput,repair,repairPlan,visualValue,advanceStation,toggleStation,seedDemo,validParcel,valid,stage,open,tick,before,signal,empty,remove,transfer,config,pulse,send,hopper,craftingPlan,record,outputSide,id,reset:()=>{transportBatch=null;transportMode=false;selected=null;settingsMode=false;cursor=0;stationCursor=0;farmCursor=0;incubationClock.clear();farmTimings.length=0;Object.assign(farmStats,{examined:0,attempts:0,commits:0,localValidations:0,peakBatch:0,peakMs:0});dirtyAt=lastCheckpoint=0}};
+ return {miningTransfer,takeDisplayed,farmCycle,farmStats:()=>{const t=farmTimings.slice().sort((a,b)=>a-b);return {...farmStats,samples:t.length,p50Ms:t[Math.floor((t.length-1)*.5)]??0,p95Ms:t[Math.floor((t.length-1)*.95)]??0}},transportStats:()=>({...transportStats}),harvestCrop,homeRead,homeEat,cursorSource,cursorDeposit,cursorMove,cursorMachine,configureWindow,fillFromPack,manualPlan,depositCell,takeCell,moveCell,claimOutput,repair,repairPlan,visualValue,advanceStation,toggleStation,seedDemo,validParcel,valid,stage,open,tick,before,signal,empty,remove,transfer,config,pulse,send,hopper,craftingPlan,record,outputSide,id,reset:()=>{transportBatch=null;transportMode=false;selected=null;settingsMode=false;cursor=0;stationCursor=0;farmCursor=0;incubationClock.clear();farmTimings.length=0;Object.assign(farmStats,{examined:0,attempts:0,commits:0,localValidations:0,peakBatch:0,peakMs:0});dirtyAt=lastCheckpoint=0}};
 })();

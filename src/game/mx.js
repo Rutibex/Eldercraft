@@ -12,9 +12,9 @@ const MX=(()=>{
  for(const shape of MaxxiaCrafting.CR02_SHAPES)names[shape.id]=shape.label;
  for(const r of MaxxiaDepths.UG_BY_ID.values())names[r.id]=r.name;
  const shapes=MaxxiaCrafting.CR02_SHAPE_BY_ID,shapeKinds=MaxxiaCrafting.CR02_SHAPE_BY_KIND;let shapeRotation={};
- const tools={pickaxe:240,axe:180,shovel:160,hammer:200,hoe:180,bucket:1}
+ const basicTools={pickaxe:240,axe:180,shovel:160,hammer:200,hoe:180,bucket:1},tools={...Object.fromEntries(Object.entries(MaxxiaMiningKernel.TOOLS).map(([k,t])=>[k,t.durability])),bucket:1}
  const bays=['Material gallery','Tool workshop','Quarry','Gravity columns','Water channel','Cascade tower','Lava pool','Mixing chamber','Sluice','Flood basin','Building yard','Stress basin']
- const title=k=>names[k]||(newLiquids[k]?k[0].toUpperCase()+k.slice(1)+' bucket':null)||({pickaxe:'Pickaxe',axe:'Axe',shovel:'Shovel',hammer:'Hammer',hoe:'Iron hoe',bucket:'Bucket',water:'Water bucket',lava:'Lava bucket'})[k]||k
+ const title=k=>MaxxiaMiningKernel.TOOLS[k]?.name||names[k]||(newLiquids[k]?k[0].toUpperCase()+k.slice(1)+' bucket':null)||({pickaxe:'Pickaxe',axe:'Axe',shovel:'Shovel',hammer:'Hammer',hoe:'Iron hoe',bucket:'Bucket',water:'Water bucket',lava:'Lava bucket'})[k]||k
  const read=p=>MaxxiaEngine.mxRead(p)
  let owner,job,elapsed=0,pauseUntil=0,change=null,busy=false,bar,last='',hover=null,fx=[],clock=0
  const idOf=k=>'i:'+k
@@ -57,7 +57,7 @@ const MX=(()=>{
   if(owner!==s){owner=s;shapeRotation={};job=null;change=null;elapsed=0;last='';pauseUntil=0;fx=[];clock=0}
   if(!s.mx){
    const w=slotUID('weapon'),shield=slotUID('offhand')
-   s.mx={tick:0,queue:{},stock:{...tools,water:1,lava:1,2:16,14:16,6820:16,[torchKey]:32},slots:[w?idOf(w):null,'pickaxe','axe','shovel','hammer','bucket','water','lava',torchKey,shield?idOf(shield):'s:Spark'],index:0,manual:false,hot:{}}
+   s.mx={tick:0,queue:{},stock:{...basicTools,water:1,lava:1,2:16,14:16,6820:16,[torchKey]:32},slots:[w?idOf(w):null,'pickaxe','axe','shovel','hammer','bucket','water','lava',torchKey,shield?idOf(shield):'s:Spark'],index:0,manual:false,hot:{}}
   }
   if(!s.en01)EN.migrate(s)
   if(!s.en01.buckets.length)EN.sync()
@@ -75,7 +75,7 @@ const MX=(()=>{
  function schedule(p,seen){
   if(seen){const pos=key(p);if(seen.has(pos))return;seen.add(pos)}
   const a=state(),v=read(p)
-  if(v!==66050&&!fluid(v)&&!fall(v))return
+  if(v!==66050&&v!==66084&&v!==66085&&!fluid(v)&&!fall(v))return
   const k=key(p),t=a.tick+delay(v)
   if(Object.hasOwn(a.queue,k)||Object.keys(a.queue).length<4096)a.queue[k]=Math.min(a.queue[k]??t,t)
  }
@@ -143,6 +143,7 @@ const MX=(()=>{
     continue
    }
    if(id===66050){for(const q of dirs.map(d=>add(p,d)).filter(q=>fluid(get(q))===66010).slice(0,2))put(q,66050);put(p,0);continue}
+   if(id===66084||id===66085){if(fluid(bottom)!==6800)put(p,0);continue}
    if(!f)continue
    const l=level(id),above=get(add(p,up)),neighbors=dirs.map(d=>add(p,d)),ids=neighbors.map(get),cost=f===6800||f===66010?1:f===66000?3:2
    if(f===6810&&[above,...ids].some(n=>fluid(n)===6800)){put(p,l?6821:6822);continue}
@@ -150,12 +151,12 @@ const MX=(()=>{
    if(f===66020&&[above,bottom,...ids].some(n=>fluid(n)===6800)){put(p,0);continue}
    if(f===66020&&randCorrode(a.tick,p)){const q=neighbors.find((v,i)=>[2,5,12,13,14,17,18].includes(ids[i]));if(q){put(q,0);put(p,0);continue}}
    if(f===6810&&fluid(bottom)===6800){put(below,6820);continue}
-   const sources=ids.filter(n=>fluid(n)===f&&!level(n)).length
+   const sources=ids.filter(n=>fluid(n)===f&&!level(n)).length,renewable=ids.filter(n=>n===6800).length
    if(l){
     let best=9
-    if(f===6800&&sources>=2&&bottom&&(!fluid(bottom)||fluid(bottom)===f&&!level(bottom)))best=0
+    if(f===6800&&renewable>=2&&bottom&&(!fluid(bottom)||fluid(bottom)===f&&!level(bottom)))best=0
     else if(fluid(above)===f)best=8
-    else for(const v of ids)if(fluid(v)===f&&(level(v)===8||level(v)+cost<=7))best=Math.min(best,(level(v)===8?0:level(v))+cost)
+    else for(let i=0;i<ids.length;i++){const v=ids[i];if(fluid(v)!==f)continue;const l=level(v);if(l===8&&fluid(get(add(neighbors[i],up)))!==f)continue;if(l===8||l+cost<=7)best=Math.min(best,(l===8?0:l)+cost)}
     if(best!==l){put(p,best>8?0:f+best);continue}
    }
    if(!bottom||fluid(bottom)===f&&level(bottom)>0){
@@ -193,7 +194,7 @@ const MX=(()=>{
   if(seeds[i])write(seeds[i].map(([u,h,v,id])=>[x+u,h,z+v,id]))
   Runes.restock(a.stock,tools)
   EN.sync()
-  for(const k of Object.keys(names))if(![0,21,23,6823].includes(+k))a.stock[k]=64
+  for(const k of Object.keys(names))if(![0,21,23,6823].includes(+k))a.stock[k]=64;if(s.mn)s.mn.migrated=false
   play();note(bays[i]+' · Reset and restocked')
  }
  function station(){
@@ -205,9 +206,9 @@ const MX=(()=>{
  }
  const color=['#222','#72943c','#935c35','#edcb8b','#85888a','#c49474','#777783','#ded7be','#d5a66e','#ae8477','#bd5847','#989084','#dfd2bd','#865430','#be9252','#aaa390','#b25e44','#c69950','#9b6740','#58607a','#7cbec8','#3571d1','#8fdefb','#986daa','#87817a']
  const paint=id=>MaxxiaDepths.UG_BY_ID.get(Number(id))?.color||(MaxxiaAetherstone.markerInfo(Number(id))?MaxxiaAetherstone.DEVICES[MaxxiaAetherstone.markerInfo(Number(id)).kind].on:color[id]||({64764:'#72b94e',64773:'#d6a32e',6820:'#99989a',6821:'#777572',6822:'#503465',6823:'#241e22',6824:'#64412d'})[id]||'#9a7648')
- const symbols={hoe:'M4 2H17V5H10V8H7V5H4Z',pickaxe:'M2 7V5H5V3H12V4H15V6H17V9H19V15H17V12H15V10H13V8H10V6H6V7Z',axe:'M6 3H13V5H17V7H19V14H15V12H11V9H8V7H6Z',shovel:'M9 2H17V4H19V11H12V9H10V7H9Z',hammer:'M6 4L9 1L20 12L16 16L5 5Z'}
+ const symbols={steelPickaxe:'M2 7L18 2L19 8Z',chisel:'M9 2H12V19H9Z',drill:'M8 0H12V8H17V16H4V8H8Z',hoe:'M4 2H17V5H10V8H7V5H4Z',pickaxe:'M2 7V5H5V3H12V4H15V6H17V9H19V15H17V12H15V10H13V8H10V6H6V7Z',axe:'M6 3H13V5H17V7H19V14H15V12H11V9H8V7H6Z',shovel:'M9 2H17V4H19V11H12V9H10V7H9Z',hammer:'M6 4L9 1L20 12L16 16L5 5Z'}
  function icon(k){
-  if(!k)return '';if(+k===MaxxiaAgriculture.TRELLIS)return '<svg viewBox="0 0 20 20"><path stroke="#8c6038" stroke-width="2" d="M3 1v18M8 1v18M13 1v18M18 1v18M1 5h18M1 10h18M1 15h18"/></svg>';if(shapes[k])return shapes[k].svg;if(MaxxiaCrafting.UT07B_ICONS[k])return MaxxiaCrafting.UT07B_ICONS[k];if(MaxxiaCrafting.UT07A_ICONS[k])return MaxxiaCrafting.UT07A_ICONS[k];if(MaxxiaCrafting.UT06_ICONS[k])return MaxxiaCrafting.UT06_ICONS[k];if(MaxxiaCrafting.UT04_ICONS[k])return MaxxiaCrafting.UT04_ICONS[k];if(MaxxiaCrafting.CR02_DEVICE_ICONS[k])return MaxxiaCrafting.CR02_DEVICE_ICONS[k]
+  if(!k)return '';const native=globalThis.MaxxiaMining?.icon(k);if(native)return native;if(+k===MaxxiaAgriculture.TRELLIS)return '<svg viewBox="0 0 20 20"><path stroke="#8c6038" stroke-width="2" d="M3 1v18M8 1v18M13 1v18M18 1v18M1 5h18M1 10h18M1 15h18"/></svg>';if(shapes[k])return shapes[k].svg;if(MaxxiaCrafting.UT07B_ICONS[k])return MaxxiaCrafting.UT07B_ICONS[k];if(MaxxiaCrafting.UT07A_ICONS[k])return MaxxiaCrafting.UT07A_ICONS[k];if(MaxxiaCrafting.UT06_ICONS[k])return MaxxiaCrafting.UT06_ICONS[k];if(MaxxiaCrafting.UT04_ICONS[k])return MaxxiaCrafting.UT04_ICONS[k];if(MaxxiaCrafting.CR02_DEVICE_ICONS[k])return MaxxiaCrafting.CR02_DEVICE_ICONS[k]
   if(MaxxiaAetherstone.markerInfo(Number(k))?.kind==='workbench')return '<svg viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#704b2d" d="M4 10h3v13H4zm13 0h3v13h-3zM5 17h14v2H5z"/><path fill="#cb9c61" d="M1 6l11-5 11 5v5l-11 5-11-5z"/><path fill="#795334" d="M1 6l11 5v5L1 11zM12 11l11-5v5l-11 5z"/><path stroke="#9b6b3f" d="M5 4l11 5M9 2l11 5M6 8l11-5M9 10l11-5"/></svg>'
   if(k.startsWith('e:')){const p=EN.get(k);return p?(p.x?uiImage(materialIcon(p.x)):icon(p.kind))+'<em>✦</em>':'–'}
   const x=item(k)
@@ -225,7 +226,7 @@ const MX=(()=>{
  function assign(i,k){
   const a=state(),x=item(k),slots=CAT.templates[x?.templateId]?.slots||[]
   if(!Number.isInteger(i)||i<0||i>9)return false
-  if(k!==null&&!x&&!EN.get(k)&&!Object.hasOwn(a.stock,k)&&!(k.startsWith('s:')&&Craft.names().includes(k.slice(2))))return false
+  if(k!==null&&!x&&!EN.get(k)&&!Object.hasOwn(a.stock,k)&&!globalThis.MaxxiaMining?.hasBlock(k,MaxxiaEngine.position().feet)&&!(k.startsWith('s:')&&Craft.names().includes(k.slice(2))))return false
   if(i===9&&x&&twoHandTemplate(CAT.templates[x.templateId])){note('A two-handed weapon belongs in a main belt slot.');return false}
   if(i===9&&k&&(x?!slots.includes('weapon')&&!slots.includes('offhand'):+k>0&&k!==torchKey)){note('Off hand · weapon, shield, tool, torch, bucket or spell');return false}
   if(i===9||i===a.index)MS.stop(i===9?'off':'main')
@@ -235,7 +236,7 @@ const MX=(()=>{
  }
  function supply(){
   const a=state()
-  return Object.keys(a.stock).filter(k=>a.stock[k]>0||tools[k]).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+' · '+a.stock[k]+(symbols[k]?' durability':' carried'))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')
+  return Object.keys(a.stock).filter(k=>a.stock[k]>0||tools[k]).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+' · '+a.stock[k]+(symbols[k]?' durability':' carried')+(+k>0?' · '+MN.kg(MN.weightFor(k,1,MN.factor()))+' effective / '+MN.kg(MN.rawMass(k))+' physical':''))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')+(globalThis.MaxxiaMining?.packPanel()??'')
  }
  function bind(){
   panel.querySelectorAll('[data-mx],.uspell').forEach((el,i)=>{
@@ -318,17 +319,19 @@ const MX=(()=>{
    p=facing(h);v=liquidIds[k]
    if(!p||read(p)&&(!fluid(read(p))||!level(read(p))))return note('Choose an empty space.')
   }
+  const proposed={...stock,[k]:stock[k]-1,[out]:(stock[out]??0)+1};if(!MN.fits(s.inventoryState,proposed))return note('That filled bucket would overload your pack.');
   if(write([[...p,v]])){const uid=EN.changeBucket(k,out);stock[k]--;stock[out]=(stock[out]||0)+1;a.slots[i]=out;EN.emit(k==='bucket'?'fill':'pour',{uid,material:v||id});note(title(out));cue('confirm')}
  }
  function timeFor(id,k){
+  const selected=k;k=MaxxiaMiningKernel.TOOLS[k]?.family??k;
   if(shapes[id])id=shapes[id].base;
-  const ug=MaxxiaDepths.UG_BY_ID.get(id);if(ug?.key)return k==='pickaxe'?2.3+Math.max(0,(id-66030)*.19):Infinity;
+  const ug=MaxxiaDepths.UG_BY_ID.get(id);if(ug?.key)return k==='pickaxe'||selected==='chisel'?4+Math.max(0,(id-66030)*.20):Infinity;
   if(MaxxiaAetherstone.markerInfo(Number(id))||!Object.hasOwn(names,id)||[0,21,23,6823].includes(id)||fluid(id))return Infinity
-  if([1,2,3,4,5,6824].includes(id))return k==='shovel'?(id===3?.25:.4):k==='pickaxe'?1:1.5
-  if([13,14,17,18].includes(id))return k==='axe'?.8:k==='pickaxe'?4:k==='shovel'?6:8
-  if(id===20||id===22)return .5
-  if(k==='hammer'&&[10,11,12,15,16,24,6821].includes(id))return .7
-  if(k==='pickaxe')return id===6822?15:id===6?3:1.5
+  if([1,2,3,4,5,6824].includes(id))return k==='shovel'?(id===3?.65:1.1):k==='pickaxe'?2.0:2.5
+  if([13,14,17,18].includes(id))return k==='axe'?1.7:k==='pickaxe'?6:k==='shovel'?9:12
+  if(id===20||id===22)return .9
+  if(k==='hammer'&&[10,11,12,15,16,24,6821].includes(id))return 1.5; if(selected==='chisel'&&[6,7,8,9,6820].includes(id))return 8
+  if(k==='pickaxe')return id===6822?18:id===6?6:4.2
   return k==='shovel'&&id!==6822?(id===6?25:12):Infinity
  }
  function mineTarget(){
@@ -339,27 +342,29 @@ const MX=(()=>{
   if(AG.mine(k)||UT.tryMine())return;
   if(k&&(AL07.destroy?.(k)||AL06.destroy?.(k)))return;
   const h=mineTarget();if(!h)return note('Aim at a block within reach.')
-  const b=MaxxiaEngine.structureRead(h.cell),id=b.mx?b.id:b.baseId??b.id
-  if(k&&!state().stock[k])return note('Tool worn out · replenish in the Foundry.')
+  const b=MaxxiaEngine.structureRead(h.cell),id=b.ba?b.baseId:b.mx?b.id:b.baseId??b.id
+  if(k&&!actionAllowed(.15))return;if(k&&!state().stock[k])return note('Tool worn out · repair at the Mineralogical Society or craft a replacement.')
   if(Runes.shutter(h.cell))return note('Temporary shutter · Approach to open.')
-  const time=b.plant?Math.max(.08,b.work/(b.baseId===13?(k==='axe'?18:4):(k==='axe'||k==='shovel'?4:2))):timeFor(id,k)
+  const family=MaxxiaMiningKernel.TOOLS[k]?.family??k;const time=b.plant?Math.max(.08,b.work/(b.baseId===13?(family==='axe'?18:4):(family==='axe'||family==='shovel'?4:2))):timeFor(id,k)
   if(!Number.isFinite(time))return note([23,6823].includes(id)?'Protected block':'Use a pickaxe.')
-  job={k,right,p:h.cell,raw:b.id,id,shapeStock:!b.profile&&shapeKinds[b.material+':'+b.shape]?.id,t:0,time:time/(1+LVTree.effective(s,'Mining')*.006+LVPerks.cap('mine',1.5))/Math.max(.1,1+EN.bonus('mining',{material:id,tool:k})/100)/(.55+Traits.get('Strength')*.009)* (1.3-.45*Math.min(1,s.fatigue/Traits.max())),beat:-1}
+  job={k,right,p:h.cell,raw:b.id,id,shapeStock:!b.profile&&shapeKinds[b.material+':'+b.shape]?.id,t:0,time:MaxxiaMiningKernel.toolTime(time,k,LVTree.effective(s,'Mining'),LVPerks.cap('mine',1.5),Traits.get('Strength'),Math.min(1,s.fatigue/Traits.max()),EN.bonus('mining',{material:id,tool:k})),beat:-1}
  }
  function work(dt){
   if(!job)return
   const j=job,h=mineTarget()
   if(!h||key(h.cell)!==key(j.p)||read(j.p)!==j.raw){job=null;return}
   j.t+=dt
-  if(Math.floor(j.t/.35)!==j.beat){j.beat++;cue('swing')}
+  if(Math.floor(j.t/.35)!==j.beat){j.beat=Math.floor(j.t/.35);cue(j.k==='drill'?'hit':'swing')}
   if(j.t<j.time)return
   job=null
-  if(MaxxiaDepths.UG_BY_ID.get(j.raw)?.form){if(UGServices.harvest(j.p,j.raw,j.k)){if(j.k&&!Runes.hard(j.k))state().stock[j.k]--;LV.used(j.k==='pickaxe'?'Mining':'Survival');checkpoint()}return}
-  if(!write([[...j.p,0]]))return;GQ.event('break',{id:j.p.join('.'),material:j.id,position:j.p});GQ.propertyDamage(j.p,j.id);if(j.k==='pickaxe')LV.used('Mining');else if(j.k==='axe'||j.k==='shovel')LV.used('Survival');
-  const a=state();if(j.k&&!Runes.hard(j.k))a.stock[j.k]--
-  const loot=j.shapeStock??Runes.harvest(j.k,j.id);a.stock[loot]=(a.stock[loot]||0)+1;spendPhysical(.4);cue('hit')
+  const family=MaxxiaMiningKernel.TOOLS[j.k]?.family??j.k,legacy=Object.hasOwn(basicTools,j.k),wear=()=>{if(j.k&&(!legacy||!Runes.hard(j.k)))state().stock[j.k]=Math.max(0,(state().stock[j.k]||0)-1)};
+  if(MaxxiaDepths.UG_BY_ID.get(j.raw)?.form){if(UGServices.harvest(j.p,j.raw,j.k==='chisel'?'pickaxe':family)){wear();LV.used(family==='pickaxe'?'Mining':'Survival');checkpoint()}return}
+  const b=MaxxiaEngine.structureRead(j.p);if(!b.plant&&!MN.harvestAllowed(b,j)){note('No space to store excavation debris.');return}
+  if(!write([[...j.p,0]]))return;GQ.event('break',{id:j.p.join('.'),material:j.id,position:j.p});GQ.propertyDamage(j.p,j.id);
+  wear();const natural=MN.extraction(j,b);if(natural&&['pickaxe','hammer'].includes(family))LV.used('Mining',MaxxiaDepths.UG_BY_ID.get(j.raw)?.key?2:1);else if(natural&&['axe','shovel'].includes(family)){LV.used('Survival');LV.used('Mining')}
+  spendPhysical(Math.max(.10,(j.k==='drill'?.35:.75)/(1+LVTree.effective(s,'Mining')/70)));cue('hit')
   for(let i=0;i<15;i++)fx.push([Math.random()-.5,Math.random()-.8,performance.now(),paint(j.id)])
-  if(j.k)EN.emit('mine',{uid:j.k,material:j.id});note('+1 '+title(loot))
+  if(j.k&&legacy)EN.emit('mine',{uid:j.k,material:j.id});checkpoint()
  }
  function restore(){
   if(!change)return
@@ -416,7 +421,7 @@ const MX=(()=>{
     if(contact.group==='beast')MB03.damage(contact.id,damage,'physical',null,null,true,0)
     else if(contact.group==='rat')strikeCrawler(damage,'Long Blade','normal')
     else mi11Strike(MI11BySource[contact.id],damage,'Long Blade','normal')
-    EN.hit(k,contact.id,damage)
+    if(Object.hasOwn(basicTools,k))EN.hit(k,contact.id,damage)
     return
    }
    return mine(k,right)
@@ -425,9 +430,9 @@ const MX=(()=>{
   if(MaxxiaAetherstone.markerInfo(Number(k)))return UT.placeAimed(MaxxiaAetherstone.markerInfo(Number(k)).kind);
   if(+k){
    const id=placementId(k),p=placementPoint(id);
-   if(!a.stock[k])return note('No material left.')
+   if(!MN.hasBlock(k,p))return note('No material left in your pack or nearby stockpile.')
    if(!validPlace(p,id))return note('Placement obstructed.')
-   if(write([[...p,id]])){GQ.event('place',{id:p.join('.'),material:id,position:p});LV.used('Construction');a.stock[k]--;EN.emit('place',{material:id});cue('confirm')}
+   if(write([[...p,id]])){GQ.event('place',{id:p.join('.'),material:id,position:p});LV.used('Construction');MN.placed(k,p);EN.emit('place',{material:id});cue('confirm')}
   }
  }
  function stateGuardMain(){if(!s?.mx)return false;const x=item(s.mx.slots[s.mx.index]);return !!x&&CAT.templates[x.templateId].slots.includes('offhand')}
@@ -490,11 +495,11 @@ const MX=(()=>{
   const h=k==='bucket'||+k?target('selectable'):mineTarget()
   if(!h)return
   if(+k){
-   const device=MaxxiaAetherstone.markerInfo(+k),p=device?null:placementPoint(placementId(k)),ok=(device?!!UT.aimPlacement(device.kind):validPlace(p,placementId(k)))&&a.stock[k]>0
+   const device=MaxxiaAetherstone.markerInfo(+k),p=device?null:placementPoint(placementId(k)),ok=(device?!!UT.aimPlacement(device.kind):validPlace(p,placementId(k)))&&MN.hasBlock(k,p)
    setRpgText($('hint'),title(k)+' · '+(ok?'Place':'Blocked'))
   }else{
-   const b=MaxxiaEngine.structureRead(h.cell),id=b.mx?b.id:b.baseId??b.id
-   setRpgText($('hint'),label(k)+' · '+(fluid(id)?(level(id)?'Flowing ':'Source ')+fluidNames[fluid(id)]:(b.plant?b.name:title(id))))
+   const b=MaxxiaEngine.structureRead(h.cell),id=b.ba?b.baseId:b.mx?b.id:b.baseId??b.id
+   setRpgText($('hint'),label(k)+' · '+(fluid(id)?(level(id)?'Flowing ':'Source ')+fluidNames[fluid(id)]:(b.plant||b.ba?b.name:title(id))))
   }
  }
  function paintView(c,w,h){
@@ -506,7 +511,7 @@ const MX=(()=>{
   if(+k){
    const p=placementPoint(placementId(k))
    if(p){
-    const {eye,yaw,pitch}=MaxxiaEngine.position(),ok=validPlace(p,placementId(k))&&a.stock[k]>0
+    const {eye,yaw,pitch}=MaxxiaEngine.position(),ok=validPlace(p,placementId(k))&&MN.hasBlock(k,p)
     const pts=Array.from({length:8},(_,i)=>{
      const [x,y,z]=p.map((v,j)=>v+((i>>j)&1)-eye[j]),f=x*Math.cos(yaw)+z*Math.sin(yaw),d=f*Math.cos(pitch)+y*Math.sin(pitch)
      return d<=.05?null:[w/2+(-x*Math.sin(yaw)+z*Math.cos(yaw))*h*.866/d,h/2-(y*Math.cos(pitch)-f*Math.sin(pitch))*h*.866/d]
@@ -526,6 +531,7 @@ const MX=(()=>{
   fx=fx.filter(([x,y,t,color])=>{const d=(performance.now()-t)/450;c.fillStyle=color;c.fillRect(160+x*110*d,90+y*75*d+70*d*d,3,3);return d<1})
   c.translate(job?.right?49:271,186);if(job?.right)c.scale(-1,1)
   c.rotate(job?-.18-.95*Math.sin(job.t*9)**2:-.25)
+  if(globalThis.MaxxiaMining?.paintHeld(c,k,+k?placementId(k):NaN,job?job.t/job.time:0)){c.restore();return}
   if(symbols[k]){
    c.fillStyle='#4b2f1b';c.fillRect(-7,-69,12,80);c.fillStyle='#aa743d';c.fillRect(-5,-69,5,80)
    c.translate(-32,-100);c.scale(3,3);c.rotate(.38);c.fillStyle='#b9c6c7'

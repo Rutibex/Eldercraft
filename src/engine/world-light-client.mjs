@@ -6,7 +6,7 @@ const key=p=>p.join(',');
 export class WorldLightClient{
  constructor(world,catalog=[]){
   this.records=new Map();this.desired=new Set();this.changed=new Set();this.workerStats={chunks:0,queued:0,solves:0,created:0};this.failed=null;this.lastSources='';this.lastDynamic='';this.lastOccluders='';this.catalog=catalog;
-  this.worker=new Worker(new URL('./world-light-worker.mjs',import.meta.url),{type:'module',name:'Maxxia LT01'});
+  this.worker=new Worker(new URL('./world-light-worker.mjs?v=BL09',import.meta.url),{type:'module',name:'Maxxia LT01'});
   this.worker.onmessage=({data:m})=>{if(m.type==='error'){this.failed=m.error;return}if(m.type!=='light')return;this.workerStats=m.stats;
    for(const [k,light,version,opacity] of m.rows){if(!this.desired.has(k))continue;if(light===null){this.records.delete(k);this.changed.add(k);continue}this.records.set(k,{light,version,opacity});this.changed.add(k)}
   };

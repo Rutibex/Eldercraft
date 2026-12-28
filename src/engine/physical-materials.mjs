@@ -1,5 +1,5 @@
 // UT07A: game-world material probes; no renderer or global game state.
-import {markerInfo,STICKY_IDS} from './aetherstone.mjs';
+import {markerInfo,STICKY_IDS} from './aetherstone.mjs?v=BL09';
 export const kindOf=id=>id===STICKY_IDS.slime?'slime':id===STICKY_IDS.honey?'honey':id===22?'ice':markerInfo(id)?.kind??null;
 export const waterId=id=>id===21||id>=6800&&id<=6808;
 export function contacts(read,feet,height=1.8){

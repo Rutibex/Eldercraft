@@ -1,7 +1,7 @@
 // IW03D: deterministic microhabitats, native understory patches and harvestable
 // colonies. No global mutable RNG or per-frame scan. All sites have one owner.
 import {coordinateHash,noise,SEA} from './imperial-terrain.mjs';
-import {PROVINCES} from './imperial-provinces.mjs';
+import {PROVINCES} from './imperial-provinces.mjs?v=BL09';
 import {Plant} from './imperial-vegetation.mjs';
 const U=4294967296,unit=(s,x,z,k)=>coordinateHash(s,x,z,k)/U,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cache=(m,k,n,fn)=>{if(m.has(k)){const v=m.get(k);m.delete(k);m.set(k,v);return v}const v=fn();m.set(k,v);if(m.size>n)m.delete(m.keys().next().value);return v};
@@ -14,9 +14,9 @@ export class WildEcology{
   const X=i*HS+6,Z=j*HS+6,p=this.p,h=p.height(X,Z),m=p.sample(X,Z),pi=PROVINCES.indexOf(m.province),near=this.nearestTree(X,Z);
   const fields=[[0,0],[5,0],[-5,0],[0,5],[0,-5]].map(([a,b])=>{const x=X+a,z=Z+b,y=p.height(x,z);return [y,p.waterSurface(x,z,y)]});
   const bank=fields.some(([y,w])=>w>y+.08)||h<SEA+3,rough=Math.max(...fields.map(x=>x[0]))-Math.min(...fields.map(x=>x[0])),patch=noise(this.seed,X,Z,35,3610), moisture=clamp(m.humidity+(bank?.32:0)+noise(this.seed,X,Z,40,3611)*.18,0,1);
-  let kind=bank?'wet':rough>7?'rock':pi===8||h>Math.max(66,m.province.base+37)?'alpine':pi===3||pi===6&&moisture<.42?'arid':pi===1?'fungal':near.count>0&&patch>-.48?'woodland':patch>.28&&moisture>.38?'scrub':'meadow';
+  const bio=p.biomeProfile?.(X,Z,m);let kind=bank?'wet':bio?.habitat??(rough>7?'rock':pi===8||h>Math.max(66,m.province.base+37)?'alpine':pi===3||pi===6&&moisture<.42?'arid':pi===1?'fungal':near.count>0&&patch>-.48?'woodland':patch>.28&&moisture>.38?'scrub':'meadow');
   // A woodland gap remains genuinely open; foliage isn't spread evenly.
-  return {kind,shade:near.count,moisture,rough,bank,patch,province:m.province.name,p:pi,h}
+  return {kind,shade:near.count,moisture,rough,bank,patch,province:m.province.name,p:pi,h,cover:bio?.cover??1,biomeId:bio?.id??null}
  })}
  validSite(x,z,treeClear=.95,small=true){
   const p=this.p,h=p.height(x,z),m=p.sample(x,z);
@@ -31,7 +31,7 @@ export class WildEcology{
   const r=(i,k)=>unit(this.seed,cx,cz,3700+i*89+k),hab=this.habitat(X+8,Z+8);
   const richness=hab.kind==='wet'||hab.kind==='fungal'?1:hab.kind==='woodland'||hab.kind==='scrub'?.85:hab.kind==='rock'||hab.kind==='alpine'?.60:.68;
   // Larger contiguous gaps between colonies, even in a fertile province.
-  const count=(r(0,0)<richness?1:0)+(r(1,0)<richness*.45?1:0);
+  const count=(r(0,0)<richness*hab.cover?1:0)+(r(1,0)<richness*.45*hab.cover?1:0);
   for(let c=0;c<count;c++){
    let center=null;
    for(let t=0;t<7;t++){const x=X+3.1+r(c,1+t*2)*9.8,z=Z+3.1+r(c,2+t*2)*9.8,a=this.validSite(x,z,1.25);if(!a||occupied.some(q=>Math.hypot(q.x-x,q.z-z)<5.1))continue;center=a;break}
@@ -56,6 +56,13 @@ export class WildEcology{
  })}
  plants(cx,cz){return cache(this.harvestTiles,cx+','+cz,256,()=>{
   const groups=this.colonyTile(cx,cz),out=groups.flatMap(g=>g.rows);
+  if(this.p.landscape&&(this.p.lakesNear(cx,cz).length||this.p.edges(cx,cz).some(f=>f.wet)||this.p.height(cx*16+8,cz*16+8)<SEA+7))for(let k=0;k<12;k++){const r=n=>unit(this.seed,cx,cz,3950+k*19+n),x=cx*16+1+(k%4)*3.8+r(0)*2,z=cz*16+1+Math.floor(k/4)*5+r(1)*2.5,h=this.p.height(x,z),w=this.p.waterSurface(x,z,h),d=w-h;
+    if(d<.45||d>11||r(2)>.73||this.p.civicGrade?.core(x,z)||this.p.pois?.at(x,z)||this.p.isHeritage(x,z))continue;
+    const q=this.p.lakeAt?.(x,z);if(q?.f.fluid&&q.f.fluid!==21)continue;
+    const m=this.p.sample(x,z),b=this.p.biomeProfile(x,z,m),sea=w<=SEA+.01&&m.province.id==='isles';
+    const actual=this.p.nativeAquaticSurface?this.p.nativeAquaticSurface(x,h,z,w):h;if(actual===null)continue;
+    out.push({x,y:actual,z,province:m.province.name,p:PROVINCES.indexOf(m.province),habitat:sea?'reef':d<1.6?'littoral':'freshwater',aquatic:true,marine:sea,depth:w-actual,kind:r(3),angle:r(4)*Math.PI*2,tint:.85+r(5)*.24,slot:'a'+k,biomeId:b?.id});
+  }
   // Keep a few old unchanged solitary specimens, preserving their original IDs
   // and selection semantics. The rest retire; their old ledger keys are not reused.
   const old=this.p.legacyPlants(cx,cz);let n=0;
@@ -75,7 +82,7 @@ export class WildEcology{
  })}
  underSite(i,j){return cache(this.underSites,i+','+j,2048,()=>{
   const X=i*GRID,Z=j*GRID,r=k=>unit(this.seed,i,j,3650+k),hab=this.habitat(X+4,Z+4),density={wet:.88,woodland:.94,fungal:.96,scrub:.88,meadow:.38,rock:.33,arid:.48,alpine:.48}[hab.kind]??.5;
-  if(r(0)>clamp(density+hab.patch*.20,.16,.98))return null;
+  if(r(0)>clamp(density*hab.cover+hab.patch*.20,hab.biomeId?.03:.16,.98))return null;
   const ox=X+1+Math.floor(r(1)*(GRID-2)),oz=Z+1+Math.floor(r(2)*(GRID-2)),candidates=[];
   for(let dy=0;dy<GRID;dy++)for(let dx=0;dx<GRID;dx++)candidates.push([X+dx,Z+dy,Math.hypot(X+dx-ox,Z+dy-oz)+unit(this.seed,X+dx,Z+dy,3658)*.45]);
   candidates.sort((a,b)=>a[2]-b[2]);let a=null;for(const [x,z] of candidates){a=this.ground(x,z);if(a)break}if(!a)return null;
@@ -96,7 +103,7 @@ export class WildEcology{
    if(length)sites.push({x,z,y,height:.47,form:'log',length})
    if(length<2)add(x,z,'shrub',true)
   }else add(x,z,form,true);
-  const n=hab.kind==='woodland'||hab.kind==='fungal'||hab.kind==='scrub'?4+Math.floor(r(12)*3):hab.kind==='wet'?3+Math.floor(r(12)*2):1+Math.floor(r(12)*3);
+  const n=Math.round((hab.kind==='woodland'||hab.kind==='fungal'||hab.kind==='scrub'?4+Math.floor(r(12)*3):hab.kind==='wet'?3+Math.floor(r(12)*2):1+Math.floor(r(12)*3))*hab.cover);
   const neighbours=candidates.filter(q=>Math.hypot(q[0]-x,q[1]-z)>0&&Math.hypot(q[0]-x,q[1]-z)<3.5).sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z)||a[2]-b[2]);let placed=0;
   for(let k=0;k<neighbours.length&&placed<n;k++){const [X,Z]=neighbours[k];if(sites.some(t=>t.x===X&&t.z===Z))continue;
    const variant=form==='bramble'&&placed<3?'bramble':form==='flowering'&&placed<2?'flowering':r(20+k)>.44?'fern':'shrub';if(add(X,Z,variant))placed++}

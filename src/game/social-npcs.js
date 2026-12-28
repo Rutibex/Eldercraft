@@ -157,7 +157,7 @@ const NPCSocial=(()=>{
   // the player; short, local speech is occluded by the same native ray.
   if(!greeting&&clock>=nextGreeting){
    const eye=e.position().eye,candidate=actors.filter(r=>dist(player,r.p)<3.45&&dist(player,r.p)>.72&&!busy(r.id)&&(greetCooldown.get(r.id)||0)<=clock)
-    .sort((a,b)=>dist(player,a.p)-dist(player,b.p)).find(r=>e.navigationRay(head(r),eye));
+    .sort((a,b)=>dist(player,a.p)-dist(player,b.p)).find(r=>e.navigationRay(head(r),eye)&&(!Traits.sneak()||Interaction.seesPlayer({position:r.p,yaw:r.yaw})));
    if(candidate){
     const line=greetingLine(candidate,hour());greeting={id:candidate.id,ids:[candidate.id],lines:[line],start:clock,end:clock+2.15};beginGreeting(candidate);
     candidate.yaw=Math.atan2(player[0]-candidate.p[0],player[2]-candidate.p[2]);candidate.walking=false;candidate.goal=null;
@@ -193,6 +193,7 @@ const NPCSocial=(()=>{
   }
   c.restore()
  }
- return {tick,resolve,visual,patrolClock,walking,bubbles,routine,dialogue,resetLocal:reset,streetPose:id=>{const r=records.get(id);return r?.street?{p:r.p.slice(),yaw:r.yaw}:null},current:id=>records.get(id)?.p.slice()??StreetLife.position(id,iwPatrolTime,hour()),bodies:(p,range=5)=>[...records.values()].filter(r=>flat(r.p,p)<range&&Math.abs(r.p[1]-p[1])<3).map(r=>({feet:r.p.slice(),height:1.72})),inspect:()=>({clock,residents:[...records.values()].map(r=>({id:r.id,p:r.p.slice(),home:r.home.slice(),walking:r.walking,goal:r.goal?.slice(),activity:r.street?'street walk':routine(r.id,s?.hours??0).name,street:!!r.street,routeLength:r.street?.route.points.length||0,yaw:r.yaw})),conversations:[...pairs.values()].map(q=>({...q})),greeting:greeting?{...greeting}:null})}
+ function rebuke(id,line){const r=records.get(id);if(!r)return;stopGreeting();greeting={id,ids:[id],lines:[line],start:clock,end:clock+3.8};r.yaw=Math.atan2(s.x-r.p[0],s.y-r.p[2]);greetCooldown.set(id,clock+4)}
+ return {rebuke,tick,resolve,visual,patrolClock,walking,bubbles,routine,dialogue,resetLocal:reset,streetPose:id=>{const r=records.get(id);return r?.street?{p:r.p.slice(),yaw:r.yaw}:null},current:id=>records.get(id)?.p.slice()??StreetLife.position(id,iwPatrolTime,hour()),bodies:(p,range=5)=>[...records.values()].filter(r=>flat(r.p,p)<range&&Math.abs(r.p[1]-p[1])<3).map(r=>({feet:r.p.slice(),height:1.72})),inspect:()=>({clock,residents:[...records.values()].map(r=>({id:r.id,p:r.p.slice(),home:r.home.slice(),walking:r.walking,goal:r.goal?.slice(),activity:r.street?'street walk':routine(r.id,s?.hours??0).name,street:!!r.street,routeLength:r.street?.route.points.length||0,yaw:r.yaw})),conversations:[...pairs.values()].map(q=>({...q})),greeting:greeting?{...greeting}:null})}
 })();
 globalThis.MaxxiaNPCSocial=NPCSocial;

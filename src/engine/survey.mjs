@@ -1,9 +1,9 @@
-import {WildsPlanner} from './imperial-wilds.mjs?v=UG09'
-import {PROVINCES} from './imperial-provinces.mjs'
+import {WildsPlanner} from './imperial-wilds.mjs?v=BL09'
+import {PROVINCES} from './imperial-provinces.mjs?v=BL09'
 export const anchors=PROVINCES
-export function planner(seed,rich=true){
+export function planner(seed,rich=true,landscapes=rich){
  if(!Number.isInteger(seed)||seed<0||seed>4294967295) throw Error('Seed must be an unsigned 32-bit integer')
- return new WildsPlanner(seed,{rich})
+ return new WildsPlanner(seed,{rich,landscapes})
 }
 export function point(p,x,z){
  if(p.isHeritage(x,z))return {x,z,type:'reserved'}

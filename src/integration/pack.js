@@ -6,6 +6,7 @@ function packReach(o){
 }
 function packObject(o){
  if(!packReach(o)||!pileReach(getPile(o.holder))){note('Aim at a loose item within reach.');return}
+ const claim=Interaction.looseOwner(o);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return}
  const b=motionOf(o);
  if(!grip&&b&&motionWorld.loads().get(b.id).aboveKg>0){note('Remove the load on top first.');return}
  const res=commitItem({type:'move',from:o.holder,to:'bag',uid:o.source,quantity:o.quantity,expectedRevision:s.inventoryState.revision});

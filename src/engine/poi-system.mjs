@@ -1,8 +1,9 @@
+import {compilePOIArchitecture} from './poi-architecture.mjs?v=BL09';
 // IW14. Compact, seed-baked, individually authored points of interest.
 // Coordinates are selected at world creation. Streaming only stamps the baked design.
 import {coordinateHash} from './imperial-terrain.mjs'
-import {WildernessPOIs} from './wilderness-pois.mjs'
-import {markersOf} from './aetherstone.mjs'
+import {WildernessPOIs} from './wilderness-pois.mjs?v=BL09'
+import {markersOf} from './aetherstone.mjs?v=BL09'
 export const POI_DENSITY=Object.freeze({major:9,minor:6})
 const CELL=200, LIMIT=8000, key=(x,z)=>x+','+z, sq=(x,z)=>Math.max(Math.abs(x),Math.abs(z));
 const hashId=id=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
@@ -100,7 +101,7 @@ export function planPOIs(plan,g,records,p,anchors,progress=()=>{}){
  const used=new Set(),neighborhoods=[]
  function commit(r,placed){
   if(g.terrainVersion===6&&placed.layer==='underground')placed.portal=true
-  sites.push(bakePOISite(plan.seed,placed));occupied.add(placed.box)
+  placed.adVersion=1;sites.push(bakePOISite(plan.seed,placed));occupied.add(placed.box)
   regions[r.province][r.tier+'Placed']++;used.add(r.id)
  }
  for(const q of g.districts.guildReservations||[]){
@@ -170,7 +171,7 @@ export function planPOIs(plan,g,records,p,anchors,progress=()=>{}){
   // Prioritize the most useful sites around each surface settlement, spanning
   // all provinces, then retain the original low-density wilderness survey.
   for(const n of g.nodes.filter(n=>n.layer==='surface'&&['capital','town','village'].includes(n.kind))){
-   const rad=n.kind==='capital'?190:n.kind==='town'?125:85
+   const rad=n.name==='Malidor'&&g.districts.architectureVersion?500:n.kind==='capital'?190:n.kind==='town'?125:85
    const phase=coordinateHash(plan.seed,n.x,2628,n.z)/4294967296*Math.PI*2
    progress('Placing local adventures around '+n.name)
    neighborhood(n,[['farm',rad,phase,'surface'],['fort',rad+30,phase+1.3,'surface'],
@@ -212,7 +213,7 @@ export function planPOIs(plan,g,records,p,anchors,progress=()=>{}){
   }
  }
  const repeats=Object.values(records).filter(r=>r.kind==='poi'&&r.design&&r.repeatOnly).map(r=>Object.fromEntries(['id','name','province','layer','tier','category','design'].map(k=>[k,r[k]]))).sort((a,b)=>a.id.localeCompare(b.id));
- return {version:1,density:POI_DENSITY,regions,sites,slots,unplaced,neighborhoods,wildernessVersion:1,...(repeats.length?{storyVersion:1,repeats}:{})}
+ return {version:1,density:POI_DENSITY,regions,sites,slots,unplaced,neighborhoods,wildernessVersion:1,adVersion:1,...(repeats.length?{storyVersion:1,repeats}:{})}
 }
 // This deliberately small integer PRF has a matching Python implementation.
 function pick(seed,id,table,entries,n){
@@ -231,6 +232,10 @@ export function bakePOISite(seed,r){
  r.caches=(d.caches||[]).map(c=>({id:r.id+':'+c.id,p:localPoint(r,c.at),items:loot(c.id,c.table)}))
  r.monsters=(d.monsters||[]).map(c=>({id:r.id+':'+c.id,template:c.template,p:localPoint(r,c.at).map((v,i)=>i===1?v:v+.5),hostile:c.hostile!==false,loot:c.table?loot(c.id,c.table):[['MX-D-scrap',1]],gold:c.gold??0,leash:c.leash??12,...(c.name?{name:c.name}:{}),...(c.dead?{dead:true}:{}),...(c.heading!==undefined?{heading:c.heading}:{}),...(c.table?{}:c.dead?{loot:[]}:{} )}))
  r.npcs=(d.npcs||[]).map(c=>({id:c.id,p:localPoint(r,c.at)}))
+ if(r.adVersion&&r.layer!=='underground'){
+  r.adFixtures=compilePOIArchitecture(r,guildPanelName).fixtures;
+  for(const [i,f] of r.adFixtures.entries())if(f.kind==='storage')r.caches.push({id:r.id+':ad-room-'+i,p:localPoint(r,f.at),items:[['MX-D-scrap',1+hashId(seed+':'+r.id+':ad:'+i)%3]]})
+ }
  return r
 }
 export function entranceFixtures(r){
@@ -239,7 +244,7 @@ export function entranceFixtures(r){
  return [[x,y,z,'wooddoor',2,{}],[x+2,y,z-1,'sign',2,{text:r.name.slice(0,45)}]]
 }
 export function poiFixtures(pois){
- return (pois?.sites||[]).flatMap(r=>[...(r.design.devices||[]).map(d=>[...d.at.map((v,i)=>v+r.origin[i]),d.kind,d.dir??0,d.config??{},...(d.startsLit?[true]:[])]),...entranceFixtures(r)])
+ return (pois?.sites||[]).flatMap(r=>[...[...(r.design.devices||[]),...(r.adFixtures||[])].map(d=>[...d.at.map((v,i)=>v+r.origin[i]),d.kind,d.dir??0,d.config??{},...(d.startsLit?[true]:[])]),...entranceFixtures(r)])
 }
 export function localPoint(r,p){return p.map((v,i)=>v+r.origin[i])}
 // GF02C's monumental halls store their native layout in the immutable
@@ -255,7 +260,7 @@ export function guildPanelName(r,row){
 }
 export class POIStamp{
  constructor(pois,planner=null){
-  this.tiles=new Map();this.adventureCircuits=!!pois?.neighborhoods?.length
+  this.tiles=new Map();this.adCache=new Map();this.adventureCircuits=!!pois?.neighborhoods?.length
   for(const r of pois?.sites||[]){
    const b=r.box
    for(let x=b[0]>>4;x<=((b[3]-1)>>4);x++)for(let z=b[2]>>4;z<=((b[5]-1)>>4);z++){
@@ -288,6 +293,7 @@ export class POIStamp{
    }
   }return null;
  }
+ architecture(r){let a=this.adCache.get(r.id);if(a){this.adCache.delete(r.id);this.adCache.set(r.id,a);return a}a=compilePOIArchitecture(r,guildPanelName);this.adCache.set(r.id,a);while(this.adCache.size>48)this.adCache.delete(this.adCache.keys().next().value);return a}
  build(base,cx,cy,cz,I){
   const sites=this.chunk(cx,cz);if(!sites.length)return base
   const X=cx*16,Y=cy*16,Z=cz*16;let out=base,writable=false
@@ -313,7 +319,8 @@ export class POIStamp{
    }else{
     fill(x,y-4,z,w,5,d,foundation);fill(x,y+1,z,w,underground?h-1:r.box[4]-y-1,d,I.air)
    }
-   for(const row of r.design.blocks){const [u,v,t,W,H,D]=row;fill(x+u,y+v,z+t,W,H,D,I[guildPanelName(r,row)])}
+   for(const row of r.design.blocks){const [u,v,t,W,H,D]=row,m=guildPanelName(r,row);fill(x+u,y+v,z+t,W,H,D,typeof m==='number'?m:I[m])}
+   if(!underground){const a=this.architecture(r);for(const [k,col] of a.columns){const [u,v]=k.split(",").map(Number);if(x+u<X||x+u>=X+16||z+v<Z||z+v>=Z+16)continue;for(const [Y,m] of col)set(x+u,y+Y,z+v,typeof m==="number"?m:I[m])}}
    // Continuous descending two-block-wide, half-step approach. No cell teleport.
    for(let zz=r.entry[2];zz<z;zz++){
     const delta=z-1-zz,elev=y+1+Math.min(underground?r.design.depth:0,delta*.5),floor=Math.floor(elev)
@@ -349,7 +356,7 @@ export class POIStamp{
     }
     for(const [a,b,c,kind,dir,config] of entranceFixtures(r))for(const [X,Y,Z,id] of markersOf({p:[a,b,c],kind,dir,value:0,...config}))set(X,Y,Z,id)
    }
-   for(const d of r.design.devices||[]){
+   for(const d of [...(r.design.devices||[]),...(r.adFixtures||[])]){
     const p=localPoint(r,d.at)
     for(const [a,b,c,id] of markersOf({p,kind:d.kind,value:d.startsLit?15:0,dir:d.dir??0,...d.config}))set(a,b,c,id)
    }

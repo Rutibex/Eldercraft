@@ -21,13 +21,13 @@ const ITExpansion=(()=>{
  function ensureScroll(uid){const x=s?.inventoryState?.instances[uid],t=CAT.templates[x?.templateId];if(!t?.itSpell||!s.inventoryState.inventories.bag.instanceIds.includes(uid)||EN.lookup(uid))return;EN.bind(uid,1,[t.itSpell])}
  let lastInventory=null,lastRevision=-1;
  function ensureScrolls(){if(!s?.en01)return;const st=s.inventoryState;if(st===lastInventory&&st.revision===lastRevision)return;lastInventory=st;lastRevision=st.revision;for(const uid of MI.ids(st,'bag'))ensureScroll(uid)}
- function modernAt(x,z){return ['rustlands','ironspine','aether'].includes(globalThis.MaxxiaEngine?.imperialInfo?.(x,z)?.province)}
+ function modernAt(x,z){return ['rustlands','ironspine','aether'].includes((globalThis.MaxxiaArchitect?.architectureRegionAt(x,z,globalThis.iw07Network)??globalThis.MaxxiaEngine?.imperialInfo?.(x,z)?.province))}
  function extraLoot(c,r){const h=hash(c.id+'|IT11'),deep=r.p[1]<-65,modern=modernAt(r.p[0],r.p[2]);const phase=h%7===0?'IT17':modern?['IT12','IT13','IT14','IT14','IT15','IT16'][h%6]:deep?['IT01','IT02','IT05','IT06','IT07','IT10'][h%6]:['IT01','IT03','IT06','IT07','IT08','IT10'][h%6];if(h%(modern?2:4)!==0)return [];
   const pool=phase==='IT17'?byPhase.get(phase).filter(id=>globalThis.MaxxiaHearthHome.FOOD_DATA[id]?.edible&&!globalThis.MaxxiaHearthHome.FOOD_DATA[id].curse):byPhase.get(phase),list=phase==='IT15'?pool.filter(id=>CAT.templates[id].weightGrams<=6500):pool,choices=list.length?list:byPhase.get('IT14'),id=choices[(h>>>8)%choices.length],t=CAT.templates[id];if(!t)return [];const rows=[[id,t.family==='ammunition'?8:1]];if(t.weapon?.ammoId&&t.weapon.ammoId!==t.id&&CAT.templates[t.weapon.ammoId])rows.push([t.weapon.ammoId,8]);return rows
  }
  // Populate around existing authored environmental-story sites using the same
  // checked floor/air admission as story objects. Stable IDs; no repeated loot.
- function modernSite(site){return ['rustlands','ironspine','aether'].includes(site?.province)||!!site?.origin&&modernAt(site.origin[0],site.origin[2])}
+ function modernSite(site){return ['rustlands','ironspine','aether'].includes(site?.architecture??site?.province)||!!site?.origin&&modernAt(site.origin[0],site.origin[2])}
  const dressingCache=new Map();
  function extraProps(site){const props=site.design.story?.props??[],modern=modernSite(site),h=hash(site.id+'|IT11');
   if(!modern){if(!props.length)return [];const foodSite=/farm|inn|tavern|kitchen|banquet|market|cottage|house|camp/i.test([site.name,site.category].join(' ')),food=byPhase.get('IT17').filter(id=>{const d=globalThis.MaxxiaHearthHome.FOOD_DATA[id];return d?.edible&&!d.curse&&['produce','bakery','meal','drink'].includes(d.category)}),group=foodSite&&food.length?food:byPhase.get('IT08'),other=(foodSite&&food.length?food:byPhase.get('IT10').filter(id=>CAT.templates[id].furniture.w<=.31));return props.slice(0,3).map((p,j)=>({id:'it11-'+j,at:p.at.map((v,i)=>v+(i===0?((h>>>j)&1?1:-1):0)),item:(j===2?other:group)[(h+j*131)%(j===2?other:group).length],quantity:1}))}

@@ -5,7 +5,7 @@ const BookDistribution=(()=>{
  const hash=str=>{let h=2166136261;for(const c of String(str))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
  let cache=null;const shopCache=new Map();
  function index(){if(cache?.cat===CAT)return cache;const all=Object.values(CAT.templates).filter(t=>t.tags.includes('BK')),local=new Map(),skills=new Map(),ordinary=[],rare=[];for(const t of all){const r=t.reading;if(r.skill){if(!skills.has(r.skill))skills.set(r.skill,[]);skills.get(r.skill).push(t)}else if(t.id.includes('-special-'))rare.push(t);else{if(!local.has(r.region))local.set(r.region,[]);local.get(r.region).push(t);ordinary.push(t)}}shopCache.clear();return cache={cat:CAT,all,local,skills,ordinary,rare,skill:all.filter(t=>t.reading.skill)}}
- const regionAt=(x,z)=>names[globalThis.MaxxiaEngine?.imperialInfo?.(x,z)?.province]??'Malidor Heartlands';
+ const regionAt=(x,z)=>names[globalThis.MaxxiaArchitect?.architectureRegionAt(x,z,globalThis.iw07Network)??globalThis.MaxxiaEngine?.imperialInfo?.(x,z)?.province]??'Malidor Heartlands';
  function regionFor(npc){const p=npc?.station??npc?.p??npc?.position;if(npc?.b?.x!==undefined&&npc?.b?.z!==undefined)return regionAt(npc.b.x,npc.b.z);if(Array.isArray(p)){if(p.length>=3)return regionAt(p[0],p[2]);if(p.length===2)return regionAt(...p)}return regionAt(s?.x??0,s?.y??0)}
  const pattern=label=>{
   if(/witch|academy|magister|mage|arcane|enchant/.test(label))return LV.groups.Magic.concat(['Alchemy','Aetheric','Science']);

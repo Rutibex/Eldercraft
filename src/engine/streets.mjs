@@ -1,5 +1,6 @@
+import {baType,compileArchitecture,architectureColumn,stampArchitectColumn} from './architect.mjs?v=BL09';
 import {joinery} from './joinery.mjs'
-import {markerId,markersOf,DIRS} from './aetherstone.mjs'
+import {markerId,markersOf,DIRS} from './aetherstone.mjs?v=BL09'
 import {gallery,ruin,roofRise} from './provincial.mjs'
 // The floor plan looks inward from the street. Local +V always points indoors.
 const dirs=[[1,0],[0,-1],[-1,0],[0,1]]
@@ -25,13 +26,15 @@ function previousPartitionMaterial(plan,i,j,turn){
 }
 
 export function localLot(lot,type){
+ type=baType(lot,type);
  const [ux,uz]=dirs[lot.turn],vx=-uz,vz=ux
  const width=(type.plan[0].length+1)/2,front=Math.floor((type.plan.length+1)/2),back=type.plan.length+1-front
  return {lot,type,width,front,back,ux,uz,vx,vz,wings:lot.wings||[],door:[lot.x-vx*front,lot.z-vz*front]}
 }
-export function fittings(graph){
+export function fittings(graph,progress=()=>{}){
  const d=graph.districts,rows=d.fixtures=[]
  function install(n,l){
+  if(l.ba){const bp=compileArchitecture(l,d.types[l.type],n);rows.push(...bp.fixtures);return}
   const b=localLot(l,d.types[l.type]),dir=[2,0,3,1][l.turn]
   rows.push([b.door[0],n.y,b.door[1],'wooddoor',dir])
   if(b.type.guildOffice){const labels={academy:"Witches' Academy\nAdmissions Office",arms:'Imperial Arms Company\nRecruiting Hall',unseen:'Quiet Exchange',veiled:'Candle Registry'};const label=labels[b.type.guildOffice];
@@ -67,17 +70,18 @@ export function fittings(graph){
    rows.push([l.x+u*b.ux+v*b.vx,n.y,l.z+u*b.uz+v*b.vz,kind,dir])
   }
  }
- for(const t of d.towns)for(const l of d.lots.slice(t.first,t.first+t.count))install(graph.nodes[t.index],l)
+ for(const t of d.towns){const n=graph.nodes[t.index];if(n.kind==='capital')progress('Furnishing '+n.name);for(const l of d.lots.slice(t.first,t.first+t.count))install(n,l)}
  for(const n of d.remnants||[])install(n,n.lot)
  return graph
 }
 export class Streets{
  constructor(graph){
-  this.tiles=new Map()
+  this.tiles=new Map();this.architectCache=new Map();this.bridgeTiles=new Map();for(const r of graph.districts.baBridges??[]){const [x,z]=r.a,[X,Z]=r.b;for(let cx=Math.floor((Math.min(x,X)-1)/16);cx<=Math.floor((Math.max(x,X)+1)/16);cx++)for(let cz=Math.floor((Math.min(z,Z)-1)/16);cz<=Math.floor((Math.max(z,Z)+1)/16);cz++){const k=cx+','+cz;if(!this.bridgeTiles.has(k))this.bridgeTiles.set(k,[]);this.bridgeTiles.get(k).push(r)}}
   this.sculpt=!!graph.districts.fixtures
   this.rich=graph.terrainVersion===6
   this.devices=new Map();this.parts=new Map();this.interior=graph.districts.interiorVersion>=1;this.previousPanels=graph.districts.interiorVersion===1
   for(const row of graph.districts.fixtures||[]){
+   if(row[7]==='BA')continue; // new architecture stamps these from its bounded blueprint cache
    const [x,y,z]=row
    this.devices.set(x+','+z,row)
    if(this.interior){const [,,,kind,dir,cfg,lit]=row;for(const [X,Y,Z,id] of markersOf({p:[x,y,z],kind,dir,mount:5,value:lit?15:0,...cfg})){const k=X+','+Z;if(!this.parts.has(k))this.parts.set(k,[]);this.parts.get(k).push([Y,id,kind])}}
@@ -114,6 +118,7 @@ export class Streets{
     }
   }
  }
+ architecture(l,t,n){if(!l.ba)return null;let bp=this.architectCache.get(l);if(bp){this.architectCache.delete(l);this.architectCache.set(l,bp);return bp}bp=compileArchitecture(l,t,n);this.architectCache.set(l,bp);while(this.architectCache.size>48)this.architectCache.delete(this.architectCache.keys().next().value);return bp}
  at(x,z){
   const towns=this.tiles.get(Math.floor(x/16)+','+Math.floor(z/16))
   if(!towns)return
@@ -142,12 +147,12 @@ export class Streets{
    }
    if(!b)return {n,dx,dz,reserved,urban,surface}
    const {front,back,width,type,lot}=b
-   const inside=main||!!(wing&&Math.abs(u)<=width+wing.depth&&v>=wing.from&&v<=wing.to)
+   const architecture=lot.ba?this.architecture(lot,type,n):null;const inside=architecture?!!architectureColumn(architecture,u,v):main||!!(wing&&Math.abs(u)<=width+wing.depth&&v>=wing.from&&v<=wing.to)
    const door=u===0&&v===-front
    const entry=u===0&&v<=1-front
    const item=main&&!entry?type.plan[v+front-1]?.[u+width-1]:null
    opening=main&&b.wings.some(w=>u===w.side*width&&v===w.door);
-   return {n,dx,dz,b,u,v,inside,door,entry,item,style:lot.roofStyle??style,urban,surface,wing,opening}
+   return {n,dx,dz,b,u,v,inside,door,entry,item,style:lot.roofStyle??style,urban,surface,wing,opening,architecture}
   }
  }
  // A narrowly scoped compatibility record for a GF02C archive. Player
@@ -179,7 +184,7 @@ export class Streets{
    if(!q||!this.graded(q,roads?.get(i)))continue
    const {n,dx,dz,b,u,v,item,door,inside,entry}=q
    const bed=Math.floor(tile.v[i%16+17*(i>>4)]/8)
-   const floor=n.y,lower=Math.min(floor-3,bed-2),upper=Math.max(floor+22,bed+26)
+   const floor=n.y,lower=Math.min(floor+(q.architecture?.minY??-3)-1,bed-2),upper=Math.max(floor+(q.architecture?.maxY??22)+1,bed+26)
    if(y0>upper||y0+15<lower)continue
    if(typeof out==='number')out=(base>65535?new Uint32Array(4096):new Uint16Array(4096)).fill(base)
    const set=(h,id)=>{const j=floor+h-y0;if(j>=0&&j<16){if(id>65535&&out instanceof Uint16Array)out=new Uint32Array(out);out[i+256*j]=id}}
@@ -192,6 +197,7 @@ export class Streets{
     continue
    }
    if(q.reserved){set(-1,I.flagstone);continue}
+   if(q.architecture){stampArchitectColumn(q.architecture,u,v,I,set,y0-floor,y0+15-floor);continue}
    if(!b){
     if(q.urban)continue;
     // The centre of an unused block becomes a small paved court with seating.
@@ -299,6 +305,16 @@ export class Streets{
     }
     if(!this.interior)joinery(q,I,set)
    }
+   }
+  }
+  for(const r of this.bridgeTiles.get(cx+','+cz)??[]){
+   if(y0>r.y+4||y0+15<r.y-3)continue;
+   const [x,z]=r.a,[X,Z]=r.b,len=Math.abs(X-x)+Math.abs(Z-z);
+   if(typeof out==='number')out=(out>65535?new Uint32Array(4096):new Uint16Array(4096)).fill(out);
+   const set=(X,Y,Z,id)=>{if(Math.floor(X/16)!==cx||Math.floor(Z/16)!==cz||Y<y0||Y>=y0+16)return;out[(X-cx*16)+16*((Z-cz*16)+16*(Y-y0))]=id};
+   for(let i=1;i<len;i++)for(let s=-1;s<=1;s++){const X=x+r.dx*i-r.dz*s,Z=z+r.dz*i+r.dx*s;
+    set(X,r.y-1,Z,I.planks);for(let h=0;h<3;h++)set(X,r.y+h,Z,Math.abs(s)===1&&h===0?I['planks_panel_'+(r.dx?5:4)]:I.air);
+    if(Math.abs(s)===1&&(i%5===0||i===1||i===len-1)){set(X,r.y-2,Z,I.timber_corbel_0);set(X,r.y+1,Z,I.timber_post_0);set(X,r.y+2,Z,I.timber_beam_5)}
    }
   }
   return out

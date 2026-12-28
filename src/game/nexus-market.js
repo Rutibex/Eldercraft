@@ -135,7 +135,7 @@ const NexusMarket=(()=>{
    s.inventoryState=st
    if(r.ench)Armory.issue(Array(n).fill(r.ench))
    st=s.inventoryState
-   check(MI.weight(CAT,st,'bag')<=st.inventories.bag.capacity,'Make room in your pack.')
+   check(MN.fits(st,s.mx?.stock??{}),'Make room in your pack.')
    EN.validate(s)
    spatialInvalidateInventory()
   }catch(e){s.inventoryState=old;s.en01.bindings.length=start;EN.invalidate();throw e}
@@ -278,7 +278,7 @@ const NexusMarket=(()=>{
     next.sold[id]=(next.sold[id]||0)+n
    }
    next.till+=due;st.gold=old.gold-due;st.revision++
-   check(MI.weight(CAT,st,'bag')<=st.inventories.bag.capacity,'Make room in your pack.')
+   check(MN.fits(st,s.mx?.stock??{}),'Make room in your pack.')
    MI.validate(CAT,st)
    try{s.inventoryState=st;EN.validate(s)}catch(e){s.inventoryState=old;throw e}
    for(const move of moves)itemPoses.transfer(...move)

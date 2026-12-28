@@ -23,3 +23,6 @@
 .bkFooter{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px 0;font-size:15px;color:#dec794}
 .bkFooter button{font-size:15px!important}
 @media(max-width:720px){.bkSpread{min-height:0}.bkLeaf{padding:13px 12px 16px;font-size:14px}.bkFooter{flex-wrap:wrap}.bkLeaf h3{font-size:17px}}
+
+#panel[data-screen="imperialBook"] .bkFooter>div{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#panel[data-screen="imperialBook"] .bkFooter p{max-width:45ch;font-size:.9em;margin:0;color:#d6c3a0}

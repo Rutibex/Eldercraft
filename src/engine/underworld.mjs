@@ -1,6 +1,6 @@
 // UW01–UW03. Independent 128m sectors, canonical border sockets, native
 // shape stamps and physical stairs. No global dungeon allocation.
-import {markersOf,DIRS} from './aetherstone.mjs';
+import {markersOf,DIRS} from './aetherstone.mjs?v=BL09';
 import {buildPrecinct,chooseCores,UW_ATLAS_COUNTS} from './uw-precinct.mjs';
 export const UW_SIZE=128,UW_LEVELS=Object.freeze([-88,-136,-184]),UW_MIN=-256;
 const div=(x,n=UW_SIZE)=>Math.floor(x/n),key=(x,z)=>x+','+z;
@@ -222,18 +222,18 @@ export class Underworld{
   const cube=m=>m===null||typeof m==='string'&&m!=='air'&&m!=='water'&&!m.includes('_')||m&&typeof m==='object'&&m.shape==='cube'&&m.material!=='air';
   const mounted=fixtures.filter(f=>f[3]==='walltorch').map(f=>f.slice(0,3));
   const appendStamp=(p,m)=>{const row={b:[...p,...p.map(v=>v+1)],m,onlyRock:false},k=p.map(v=>div(v,16)).join(',');o.rows.push(row);if(!chunks.has(k))chunks.set(k,[]);chunks.get(k).push(row)};
-  function sconce(site,p,mount){
-   if(mount<0||mount>3||p[0]<X+3||p[0]>X+124||p[2]<Z+3||p[2]>Z+124||p[1]>-10||stamped(p)!=='air'||mounted.some(t=>Math.hypot(...t.map((v,i)=>v-p[i]))<7))return;
+  function sconce(site,p,mount,stair=false){
+   if(mount<0||mount>3||p[0]<X+3||p[0]>X+124||p[2]<Z+3||p[2]>Z+124||!stair&&p[1]>-10||stamped(p)!=='air'||mounted.some(t=>Math.hypot(...t.map((v,i)=>v-p[i]))<7))return;
    const b=p.map((v,i)=>v+DIRS[mount][i]);if(!cube(stamped(b)))return;
    if(stamped(b)===null)appendStamp(b,'masonry');
    const config={mount},dir=mount^1;fixtures.push([...p,'walltorch',dir,config,true]);site.design.devices.push({at:p.map((v,i)=>v-site.origin[i]),kind:'walltorch',dir,config,startsLit:true});
    for(const [x,y,z,m] of markersOf({p,kind:'walltorch',dir,mount,value:15}))appendStamp([x,y,z],m);mounted.push(p)
   }
   // Keep stretches of stairwell in shadow between warm pools of light.
-  for(const st of stairs)for(let i=9;i<st.points.length-5;i+=18){
+  for(const st of stairs)for(let i=9;i<st.points.length-5;i+=10){
    const [x,H,z]=st.points[i],dx=Math.floor(x)-st.cx,dz=Math.floor(z)-st.cz;
    const mount=Math.abs(dx)>=Math.abs(dz)?(dx>0?0:1):(dz>0?2:3),d=DIRS[mount],p=[Math.floor(x)+d[0],Math.floor(H)+2,Math.floor(z)+d[2]];
-   const band=sites.reduce((a,b)=>Math.abs(a.origin[1]-H)<Math.abs(b.origin[1]-H)?a:b);sconce(band,p,mount);
+   const band=sites.reduce((a,b)=>Math.abs(a.origin[1]-H)<Math.abs(b.origin[1]-H)?a:b);sconce(band,p,mount,true);
   }
   for(const site of sites){for(const c of site.torchCandidates||[])sconce(site,c.p,c.mount);delete site.torchCandidates;
    // Also improve previously explored legacy layouts without moving geometry.

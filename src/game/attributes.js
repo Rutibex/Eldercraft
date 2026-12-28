@@ -62,5 +62,5 @@ const Traits=(()=>{
   }
   return MB05.combat()?.nearEnemy(s.loc,15)??false
  }
- return {init,validate,get,max,display,cost,pace,luck,bonus,roll,cast,bind,hit,damage,stealth,grow,spend,rows,danger}
+ return {init,validate,get,max,display,cost,pace,luck,bonus,roll,cast,bind,hit,damage,sneak,stealth,grow,spend,rows,danger}
 })();

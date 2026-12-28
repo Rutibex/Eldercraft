@@ -1,13 +1,14 @@
+import {augmentMiningRecords} from './engine/mining-guild.mjs?v=BL09';
 // GitHub Pages / static HTTP deployment: no server or account required.
 // Full portable save envelopes are persisted transactionally on this browser.
 import {gunzipSync} from './music/vendor/fflate.mjs';
-import {chooseVariants} from './engine/browser-census.mjs';
+import {chooseVariants} from './engine/browser-census.mjs?v=BL09';
 const keys=['maxxia-market-demo-v2','maxxia-market-recovery-v2','maxxia-iw01-demo-v2','maxxia-iw01-recovery-v2','maxxia-iw02-demo-v2','maxxia-iw02-recovery-v2','maxxia-iw03-demo-v2','maxxia-iw03-recovery-v2','maxxia-iw05-demo-v2','maxxia-iw05-recovery-v2','maxxia-ut01-flat-demo-v2','maxxia-ut01-flat-recovery-v2'];
 const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async bytes=>hex(await crypto.subtle.digest('SHA-256',bytes));
 const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 const done=t=>new Promise((resolve,reject)=>{t.oncomplete=()=>resolve();t.onabort=t.onerror=()=>reject(t.error||Error('Browser storage transaction failed'))});
-export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL('../',import.meta.url),getNetwork=()=>globalThis.iw07Network,workerFactory=()=>new Worker(new URL('./engine/browser-census-worker.mjs',import.meta.url),{type:'module'}),fetcher=globalThis.fetch}={}){
+export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL('../',import.meta.url),getNetwork=()=>globalThis.iw07Network,workerFactory=()=>new Worker(new URL('./engine/browser-census-worker.mjs?v=BL09',import.meta.url),{type:'module'}),fetcher=globalThis.fetch}={}){
  // GP02: fixed generated layouts are serialized once per graph identity. Recovery
  // saves store the mutable envelope separately. The original IndexedDB DB/version,
  // portable JSON exports and full manual save strings stay compatible with GP01.
@@ -60,7 +61,7 @@ export function createBrowserArchive({factory=globalThis.indexedDB,base=new URL(
   return k.includes('recovery')?recovery(k,{body,graph}):write(k,portable({body,graph}));
  }
  async function content(){
-  return contentPromise??=(async()=>{const response=await fetcher(new URL('data/world-records.bin',base));if(!response.ok)throw Error('World content unavailable: '+response.status);const bytes=await response.arrayBuffer();const records=JSON.parse(new TextDecoder().decode(gunzipSync(new Uint8Array(bytes))));if(!records['empire.census'])throw Error('Incomplete world content');return {records,fingerprint:await digest(bytes)}})().catch(e=>{contentPromise=null;throw e});
+  return contentPromise??=(async()=>{const response=await fetcher(new URL('data/world-records.bin',base));if(!response.ok)throw Error('World content unavailable: '+response.status);const bytes=await response.arrayBuffer();const records=JSON.parse(new TextDecoder().decode(gunzipSync(new Uint8Array(bytes))));if(!records['empire.census'])throw Error('Incomplete world content');return {records:augmentMiningRecords(records),fingerprint:await digest(bytes)}})().catch(e=>{contentPromise=null;throw e});
  }
  function census(records,seed,graph){return new Promise((resolve,reject)=>{const w=workerFactory(),finish=(fn,v)=>{w.terminate();fn(v)};w.onerror=()=>finish(reject,Error('Population worker failed. Reload and try again.'));w.onmessage=({data})=>data.error?finish(reject,Error(data.error)):finish(resolve,data.census);w.postMessage({records,seed,graph})})}
  async function call(action,args={}){

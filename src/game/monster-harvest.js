@@ -35,7 +35,7 @@ const AL12=(()=>{
  }
  function give(st,items){
   for(const d of items)MaxxiaItemCore.issue(CAT,st,'bag',d.id,{owner:'player',metadata:['MX-CR02-hide','MX-CR03-wool'].includes(d.id)?{}:{quality:d.quality}})
-  if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity)throw Error('Make room for the specimens.')
+  if(!MN.fits(st,s.mx?.stock??{}))throw Error('Make room for the specimens.')
  }
  function wild(a,st=s.inventoryState){return roll(st,a.k,a.id+':'+a.cycle,s.skills.Survival)}
  function legacy(alias,st=s.inventoryState){

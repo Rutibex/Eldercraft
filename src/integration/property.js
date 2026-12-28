@@ -35,8 +35,7 @@ function reportTake(uid){
  note(msg+(r.seen.length?'  ·  '+titles.due+' gold due':'')+'  ·  Shift + L');
 }
 function propertyWindow(o){
- const r=titleOf(o);
- windowUI('objects',esc(o.name),()=>'<p>Mara’s property · '+massLabel(o.massKg)+'</p><p>'+(r.taken?'Already taken. Picking it up again adds no charge.':'Taking or moving this item without permission is theft. Witnesses can report you for '+MaxxiaLaw.stock[r.slot][3]+' gold.')+'</p>'+button(r.taken?'Recover':'Steal',()=>{play();packObject(o)})+' '+back());
+ const r=titleOf(o);if(r&&!r.taken&&!Interaction.sneaking()){Interaction.refuse({name:'Mara'});return}packObject(o);
 }
 function returnProperty(uid){
  const o=meRefresh().get('wo:item:'+uid),r=titles.rows.get(uid);
