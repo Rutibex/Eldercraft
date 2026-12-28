@@ -8,7 +8,7 @@ const MC12=(()=>{
  function advance(p,dt,trace){
   if(!Number.isFinite(dt)||!Number.isFinite(p.speed)||p.speed<=0||!Number.isFinite(p.remaining)||p.remaining<0)return {ok:false};
   let left=Math.min(Math.max(0,dt),.5,p.remaining/p.speed);
-  const g=p.magic?0:gravity;
+  const g=p.magic||p.modernShot?0:gravity;
   while(left>1e-9){
    const h=Math.min(left,1/60),dy=p.dy-g*h/(2*p.speed);
    const scale=Math.hypot(p.dx,dy,p.dz);

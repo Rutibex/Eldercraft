@@ -1,11 +1,16 @@
+import {BOOK_BINDINGS,buildBook} from './book-mesh.mjs?v=BK05';
 // EQ02: 303 non-equipment, non-reagent template representations.
 // Original procedural vertex-coloured geometry. All records are render-only.
+import {buildFood} from './food-mesh.mjs?v=IT17';
+import {FOOD_DATA} from '../engine/food-data.mjs?v=IT17';
+import {buildIT} from './it-props.mjs';
+import {buildModern} from './modern-props.mjs';
 import {livestockItem} from './livestock-mesh.mjs';
-import {farmProduce} from './farm-mesh.mjs';
-import {Mesh,rigidMesh} from './equipment-mesh.mjs';
-import {propDefinitions as oldDefinitions} from './props-index.mjs';
-import {WORKSHOP_MATERIALS} from '../engine/cr02-materials.mjs';
-const propDefinitions=Object.freeze({...oldDefinitions,'MX-GF02-academy-focus':{master:'CR02',name:'Lost academy focusing crystal',family:'misc',opts:{kind:'gem',color:'8269d8'}},'MX-GF02-arms-payroll':{master:'CR02',name:'Company payroll ingot',family:'misc',opts:{kind:'ingot',color:'c6bd9b'}},'MX-GF02-unseen-cache':{master:'CR02',name:'Smuggler cache ingot',family:'misc',opts:{kind:'ingot',color:'788496'}},'MX-GF02-veiled-relic':{master:'CR02',name:'Veiled oath crystal',family:'misc',opts:{kind:'gem',color:'6a4b73'}},'MX-GQ-dispatch':Object.freeze({master:'CR02',name:'Sealed courier dispatch',family:'misc',opts:{kind:'dispatch',color:'e3cda0'}}),'MX-UT04-parcel':Object.freeze({master:'CR02',name:'Workshop stock packet',family:'misc',opts:{kind:'cloth',color:'ae9167'}}),...Object.fromEntries(WORKSHOP_MATERIALS.map(r=>[r.id,Object.freeze({master:'CR02',name:r.name,family:'misc',opts:{kind:r.model,color:r.color}})]))});
+import {farmProduce} from './farm-mesh.mjs?v=IT17';
+import {Mesh,rigidMesh} from './equipment-mesh.mjs?v=IT17';
+import {propDefinitions as oldDefinitions} from './props-index.mjs?v=IT17';
+import {WORKSHOP_MATERIALS} from '../engine/cr02-materials.mjs?v=IT17';
+const propDefinitions=Object.freeze({...oldDefinitions,...Object.fromEntries(Object.entries(BOOK_BINDINGS).map(([id,b])=>[id,{master:"BOOK",name:b.name,family:"book",opts:{}}])),'AL-F01-01':{master:'FOOD',name:'Crown Wheat',family:'reagent',opts:{kind:'grain'},alias:null,wood:null,cloth:null},'MX-GF02-academy-focus':{master:'CR02',name:'Lost academy focusing crystal',family:'misc',opts:{kind:'gem',color:'8269d8'}},'MX-GF02-arms-payroll':{master:'CR02',name:'Company payroll ingot',family:'misc',opts:{kind:'ingot',color:'c6bd9b'}},'MX-GF02-unseen-cache':{master:'CR02',name:'Smuggler cache ingot',family:'misc',opts:{kind:'ingot',color:'788496'}},'MX-GF02-veiled-relic':{master:'CR02',name:'Veiled oath crystal',family:'misc',opts:{kind:'gem',color:'6a4b73'}},'MX-GQ-dispatch':Object.freeze({master:'CR02',name:'Sealed courier dispatch',family:'misc',opts:{kind:'dispatch',color:'e3cda0'}}),'MX-UT04-parcel':Object.freeze({master:'CR02',name:'Workshop stock packet',family:'misc',opts:{kind:'cloth',color:'ae9167'}}),...Object.fromEntries(WORKSHOP_MATERIALS.map(r=>[r.id,Object.freeze({master:'CR02',name:r.name,family:'misc',opts:{kind:r.model,color:r.color}})]))});
 import {createGeometry} from './fauna.mjs';
 export {propDefinitions};
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s);
@@ -135,7 +140,9 @@ function craftMaterial(m,d){
  case 'chain':for(let j=0;j<3;j++)m.torus([(j-1)*.087,.025+(j%2)*.012,0],.048,.009,c,j%2?'z':'y',.68,12);break;
  }
 }
-function build(m,id,d,x,placed){const p=palette(id,d),k=d.master;
+function build(m,id,d,x,placed){if(BOOK_BINDINGS[id])return buildBook(m,BOOK_BINDINGS[id]);if(FOOD_DATA[id])return buildFood(m,FOOD_DATA[id]);const p=palette(id,d),k=d.master;
+ if(k.startsWith('MOD'))return buildModern(m,d.opts,k,d.name);
+ if(k.startsWith('IT'))return buildIT(m,d.opts,k);
  if(k==='CR02')return craftMaterial(m,d);
  if(k==='P01')return book(m,d,p);if(k==='P02')return parchment(m,d,p);if(k==='P03')return bottle(m,id,d,p,x);if(k==='P04')return bag(m,d,p);
  if(k==='P05'){profile(m,[0,0,0],[[0,.055],[.08,.061],[.36,.075]],leather,10,false);m.torus([0,.36,0],.073,.009,brass,'y');rod(m,[.08,.07,0],[.08,.33,0],.015,paperDark);return}

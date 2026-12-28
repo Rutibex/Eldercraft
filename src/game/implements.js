@@ -2,12 +2,13 @@
 const Implements=(()=>{
  uiArt.en04_scroll='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" shape-rendering="crispEdges"><g transform="rotate(24 16 16)"><path fill="#6c432a" d="M6 2h20v6h-2v16h2v6H6v-6h2V8H6Z"/><path fill="#efd399" d="M9 6h13v20H9Z"/><path stroke="#ffa742" stroke-width="3" d="M7 5h18M7 27h18"/><path stroke="#8d542b" d="M11 10h9m-9 3h8m-8 3h7m-7 3h9"/><path fill="#9a252d" d="M17 17h6v6h-6Z"/><path fill="#ffd861" d="M19 18h2v3h-2Z"/></g></svg>')
  const scroll='MX-EN04-scroll',arrow='MX-I131'
- const paper=uid=>s.inventoryState.instances[uid]?.templateId===scroll
+ const isScroll=x=>x?.templateId===scroll||CAT.templates[x?.templateId]?.family==='scroll'
+ const paper=uid=>isScroll(s.inventoryState.instances[uid])
  const eligible=x=>x.virtual||!!mi18Def(CAT,x)?.capacity||x.templateId===arrow||x.quantity===1&&CAT.templates[x.templateId].stackPolicy==='individual'&&['weapon','armor','clothing','accessory','wand','scroll'].includes(CAT.templates[x.templateId].family)
  const strikes=x=>x.virtual?!x.uid.startsWith('pail.'):x.templateId===arrow||CAT.templates[x.templateId].family==='weapon'
- const space=x=>x.virtual?100:mi18Def(CAT,x)?.capacity?55:x.templateId===scroll?90:x.templateId===arrow?35:mi06Wand(x)?70:/staff/i.test(CAT.templates[x.templateId].displayName)?75:mi05Stats(CAT,x).enchantCapacity
+ const space=x=>x.virtual?100:mi18Def(CAT,x)?.capacity?55:isScroll(x)?90:x.templateId===arrow?35:mi06Wand(x)?70:/staff/i.test(CAT.templates[x.templateId].displayName)?75:mi05Stats(CAT,x).enchantCapacity
  function rule(x,p,count){
-  if(x.templateId===scroll&&(count!==1||p.trigger!=='use'||EN.spell(p).mode!=='single'))return 'Scrolls hold one single-cast activation.'
+  if(isScroll(x)&&(count!==1||p.trigger!=='use'||EN.spell(p).mode!=='single'))return 'Scrolls hold one single-cast activation.'
   if(x.templateId===arrow&&p.trigger!=='strike')return 'Choose strike for ammunition.'
   if(mi06Wand(x)&&p.trigger!=='use'&&p.trigger!=='wear')return 'Wands accept activation and constant effects.'
   return ''

@@ -182,7 +182,7 @@ const UT=(()=>{
  }
  function removeRecord(r,refund=false){
   if(!r||!markerInfo(read(r.p)))return false;if(r.kind==='tnt'&&fuses.has(cellKey(r.p))&&refund){note('The fuse is burning!');return false}if(A.ITEM_MACHINES.has(r.kind)&&refund&&!UT04.empty(r)){note('Empty this machine before recovering it.');return false;}
-  if(!commit(A.cellsOf(r).map(p=>[...p,0])))return false;
+  if(!commit(A.cellsOf(r).map(p=>[...p,0])))return false;Clutter.remove(r);
   if(A.ITEM_MACHINES.has(r.kind))UT04.remove(r,!refund);net.remove(r.p);if(homeBinding&&cellKey(homeBinding)===cellKey(r.p))homeBinding=null;fuses.delete(cellKey(r.p));if(A.RAILS.has(r.kind)||r.kind==='scaffold')UT06.removeRail(r.p);
   for(const p of A.cellsOf(r))for(let d=0;d<6;d++){const q=net.get(add(p,d));if(q&&cellKey(add(q.p,q.mount))===cellKey(p))supportDirty.add(cellKey(q.p))}
   for(const p of A.cellsOf(r))markerRetry.delete(cellKey(p));if(r.kind==='daylight')refreshDaylightIndex();if(refund){const a=MX.state(),k=String(markerId(r.kind));a.stock[k]=(a.stock[k]??0)+1}note('Removed '+DEVICES[r.kind].name);cue('hit');return true;
@@ -202,7 +202,8 @@ const UT=(()=>{
   if(A.HOME_BEDS.has(r.kind)){openBed(r);return true;}
   if(A.HOME_LIGHTS.has(r.kind)){net.use(r.p);checkpoint();note(DEVICES[r.kind].name+(r.toggle?' lit':' extinguished'));cue('confirm');return true}
   if(r.kind==='cropBed'){if(cropHarvest(r))return true;if(!cropSeed(r))UT04.open(r);else note(cropInfo(r));return true;}
-  if(A.ITEM_MACHINES.has(r.kind)){if(r.kind==='lectern'&&typeof POI!=='undefined'&&POI.readLectern(r))return true;if(r.kind==='storage'&&typeof POI!=='undefined'){if(POI.lock(r))return true;POI.stock(r);}UT04.open(r);return true;}
+  if(Clutter.interact(r))return true;
+  if(A.ITEM_MACHINES.has(r.kind)){if(r.kind==='lectern'&&typeof POI!=='undefined'){if(POI.readLectern(r))return true;const uid=MI.ids(s.inventoryState,UT04.id(r.p)).find(k=>CAT.templates[s.inventoryState.instances[k]?.templateId]?.reading);if(uid&&UT04.homeRead(r,uid))return true}if(r.kind==='storage'&&typeof POI!=='undefined'){if(POI.lock(r))return true;POI.stock(r);}UT04.open(r);return true;}
   if(r.kind==='workbench'){CR01.openWorkbench(r.p);return true;}
   if(r.kind==='sign'||r.kind==='hangingSign'){windowUI('utSign','Wayfinding sign',()=>'<blockquote style="white-space:pre-wrap">'+esc(r.text||'(Blank sign)')+'</blockquote>'+button('Edit sign',()=>configure(r.p))+button('Close',play));return true;}
   if(net.use(r.p)){LVServices.once('Science',r.p.join(','),4);GQ.event('device',{id:r.p.join('.'),kind:r.kind,value:r.value,toggle:!!r.toggle});if(r.kind!=='bell')cue('confirm');note(r.kind==='lever'?(r.toggle?'Lever on':'Lever off'):A.PLATFORMS.has(r.kind)?'Travel destination requested':A.MOVING.has(r.kind)?(r.toggle?'Opening mechanism':'Closing mechanism'):r.kind==='lantern'?(r.toggle?'Light requested':'Light off requested'):r.kind==='bell'?'Bell rung':'Pulse started');checkpoint();}
@@ -214,7 +215,7 @@ const UT=(()=>{
  function edited(rows){AG.edited(rows);
   if(!net.rows.size)return;
   for(const q of rows){const p=q.slice(0,3),id=q[3],r=net.get(p);
-   if(r&&!writing&&(!markerInfo(id)||markerInfo(id).kind!==r.kind||id!==markerId(r.kind,r.value,A.partOf(r,p)))){for(const m of A.markersOf(r)){const k=cellKey(m.slice(0,3));markerRetry.delete(k);if(k!==cellKey(p))orphanCleanup.set(k,m[3])}movingPlatforms.delete(cellKey(r.p));if(r.kind==='cropBed')cropStates.delete(cellKey(r.p));if(A.ITEM_MACHINES.has(r.kind))UT04.remove(r,true);net.remove(p);if(homeBinding&&cellKey(homeBinding)===cellKey(r.p))homeBinding=null;fuses.delete(cellKey(r.p));if(A.RAILS.has(r.kind)||r.kind==='scaffold')UT06.removeRail(r.p);if(r.kind==='daylight')refreshDaylightIndex()}
+   if(r&&!writing&&(!markerInfo(id)||markerInfo(id).kind!==r.kind||id!==markerId(r.kind,r.value,A.partOf(r,p)))){for(const m of A.markersOf(r)){const k=cellKey(m.slice(0,3));markerRetry.delete(k);if(k!==cellKey(p))orphanCleanup.set(k,m[3])}movingPlatforms.delete(cellKey(r.p));if(r.kind==='cropBed')cropStates.delete(cellKey(r.p));Clutter.remove(r);if(A.ITEM_MACHINES.has(r.kind))UT04.remove(r,true);net.remove(p);if(homeBinding&&cellKey(homeBinding)===cellKey(r.p))homeBinding=null;fuses.delete(cellKey(r.p));if(A.RAILS.has(r.kind)||r.kind==='scaffold')UT06.removeRail(r.p);if(r.kind==='daylight')refreshDaylightIndex()}
    if(net.touch(p)&&!writing){net.revision++;net.visualTouch(p)}
    for(const k of daylightColumns.get(p[0]+','+p[2])??[])if(p[1]>net.get(k)?.p[1])daylightDirty.add(k);
    if(!writing)for(let d=0;d<6;d++){const n=net.get(add(p,d));if(n&&(cellKey(add(n.p,n.mount))===cellKey(p)||A.HOME_BEDS.has(n.kind)&&A.cellsOf(n).some(c=>cellKey(add(c,5))===cellKey(p))))supportDirty.add(cellKey(n.p))}
@@ -309,21 +310,22 @@ const UT=(()=>{
   }
   if(!fixturePending.length)return;
   const frame=globalThis.MaxxiaUploadBudget?.frame??-1;if(paced&&frame>=0&&fixtureFrame===frame)return;fixtureFrame=frame;
-  const started=performance.now(),count=fixturePending.length;let processed=0;
+  const started=performance.now(),count=fixturePending.length,shelves=[];let processed=0;
   // Only materialize nearby, authoritative marker cells. Pending work is
   // revisited across display frames, rather than generating dozens of
   // out-of-view chunks synchronously whenever the player crosses a tile.
   for(let i=0;i<count;i++){
     if(paced&&(i>=24||processed>=8||i>0&&performance.now()-started>=3))break;
     const entry=fixturePending.shift(),[X,Y,Z,kind,dir,config,lit]=entry,p=[X,Y,Z],existing=net.get(p)
-    if(existing){if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);processed++;continue}
+    if(existing){Clutter.admit(existing);if(['bookcase','lectern'].includes(kind)&&Clutter.shelfNative(existing))shelves.push(existing);if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);processed++;continue}
     if(paced&&Math.hypot(X-x,Y-y,Z-z)>7&&!MaxxiaEngine.backgroundTerrainReady([X-1,Y-1,Z-1],[X+1,Y+(kind==='wooddoor'?2:1),Z+1])){fixturePending.push(entry);continue}
     processed++;if(read(p)!==markerId(kind,lit?15:0)||net.rows.size>=4096)continue
     if(kind==='wooddoor'&&read([X,Y+1,Z])!==markerId(kind,0,1))continue
     const row=net.place(p,kind,{dir,mount:5,...config},read)
     if(lit){row.toggle=true;row.value=15;}
-    furnished.set(row,JSON.stringify(row));if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(row);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(row)
+    furnished.set(row,JSON.stringify(row));Clutter.admit(row);if(['bookcase','lectern'].includes(kind)&&Clutter.shelfNative(row))shelves.push(row);if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(row);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(row)
    }
+   if(shelves.length)BookDistribution.seedShelves(shelves);
  }
  function untouched(r){
   return furnished.has(r)&&!(A.RAILS.has(r.kind)&&UT06.nearby(r.p,8).length)&&!s?.inventoryState?.ut04?.[cellKey(r.p)]&&
@@ -506,8 +508,8 @@ const UT=(()=>{
  function hover(time){
   if(!s||!hasEngine()||page!=='play'||grip||!$('vxDev').hidden||$('workDialog').open){hideTip();return}
   if(time-tipTime<100)return;tipTime=time;
-  const riding=UT06.carts().get(UT06.rider()),cart=riding||UT06.aimedCart(),climbing=UT06.climber(),r=cart||climbing?null:aimed();if(!r&&!cart&&!climbing){if(tip)tip.hidden=true;return}
-  if(!tip){tip=document.createElement('div');tip.id='utTip';tip.setAttribute('role','tooltip');document.body.append(tip)}tip.textContent=cart?'Iron minecart · '+cart.speed.toFixed(1)+' m/s\n'+(riding?'W accelerate · S brake/reverse · E dismount':'E board · Pickaxe recover'):climbing?'Scaffold · W climb · S descend · E release':info(r);tip.hidden=false;
+  const riding=UT06.carts().get(UT06.rider()),cart=riding||UT06.aimedCart(),climbing=UT06.climber(),hit=cart||climbing?null:aim(3.2),r=hit?.kind==='voxel'&&markerInfo(hit.id)?net.get(hit.cell):null,dressing=cart||climbing?'':Clutter.hint(hit);if(!r&&!cart&&!climbing&&!dressing){if(tip)tip.hidden=true;return}
+  if(!tip){tip=document.createElement('div');tip.id='utTip';tip.setAttribute('role','tooltip');document.body.append(tip)}tip.textContent=dressing|| (cart?'Iron minecart · '+cart.speed.toFixed(1)+' m/s\n'+(riding?'W accelerate · S brake/reverse · E dismount':'E board · Pickaxe recover'):climbing?'Scaffold · W climb · S descend · E release':info(r));tip.hidden=false;
  }
  function selected(){return markerInfo(Number(MX.state().slots[MX.state().index]))?.kind}
  function select(kind){MX.assign(MX.state().index,String(markerId(kind)));play();note(DEVICES[kind].name+' selected · LMB place')}
@@ -969,7 +971,7 @@ const UT=(()=>{
      if(H.growthDefinitions[x.templateId])E.offerGarden(x.templateId,0,local(r.kind==='flowerpot'?0:(i-1)*.27,.405,0),r.kind==='flowerpot'?.50:.29,r.kind==='flowerpot'?.63:.47,i*.49,'pot:'+cellKey(r.p)+':'+i,0);
     }
    }else if(r.kind==='bookcase'){
-    let i=0;for(const x of items)for(let j=0;j<x.quantity&&i<24;j++,i++){show(x,local(-.32+(i%6)*.125,.10+Math.floor(i/6)*.47,.22),.145,'book:'+cellKey(r.p)+':'+i)}
+    let i=0;for(const x of items)for(let j=0;j<x.quantity&&i<24;j++,i++){const b=CAT.templates[x.templateId]?.reading?.binding;const height=b?Math.max(.14,Math.min(.34,b.length*1.30)):.23;show(x,local(-.32+(i%6)*.125,.09+(Math.floor(i/6)>>1)+(Math.floor(i/6)%2?.46:0)+height*.5,.20),height,'book:'+cellKey(r.p)+':'+i,[forward.map(v=>-v),side.map(v=>-v),[0,1,0]],true)}
    }else if(r.kind==='lectern'){if(items[0])show(items[0],local(0,.89,.04),.48,'lectern:'+cellKey(r.p));}
    else if(r.kind==='foodPlatter'){let i=0;for(const x of items)for(let j=0;j<x.quantity&&i<4;j++,i++)show(x,local((i%2-.5)*.23,.085,(Math.floor(i/2)-.5)*.22),.22,'food:'+cellKey(r.p)+':'+i);}
    else if(r.kind==='armorStand')E.offerStand(items,local(0,.10,0),yaw,'stand:'+cellKey(r.p));
@@ -987,7 +989,7 @@ const UT=(()=>{
   });
  }
  function renderPhysical(d){
-  renderFlights(d);renderWebs(d);renderHomeContents(d);
+  renderFlights(d);renderWebs(d);Clutter.render();renderHomeContents(d);
   if(!s||s.loc!=='island'){d.geometry.remove('ut07Particles');return}
   const p=MaxxiaEngine.position().feet,near=net.nearby(p,28).filter(r=>r.kind==='magma'||r.kind==='soulSand'||r.kind==='tnt'&&fuses.has(cellKey(r.p))).slice(0,48);
   const activeBursts=physicalBursts.filter(e=>net.now-e.tick<8&&Math.hypot(...e.p.map((v,i)=>v-p[i]))<40);

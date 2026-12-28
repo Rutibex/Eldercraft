@@ -1,6 +1,6 @@
 // EQ05: all remaining fantasy reagent portions. Flat-colored, original geometry.
 // Master shape, visible name/province/habitat and seeded variation only.
-import {Mesh} from './equipment-mesh.mjs';
+import {Mesh} from './equipment-mesh.mjs?v=IT17';
 import {reagentDefinitions} from './reagent-index.mjs';
 export {reagentDefinitions};
 const {PI,sin,cos}=Math, C=s=>[0,2,4].map(i=>parseInt(s.replace('#','').slice(i,i+2),16)/255);

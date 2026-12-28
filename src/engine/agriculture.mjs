@@ -42,13 +42,20 @@ const newer=[
  ['bamboo','Bamboo','cane',3.5,9,3,'a8b254','bamboo','shoot','AL-F01-40',0],
  ['sugarcane','Sugarcane','reed',3,9,3,'a8c67a','sugarcane','cutting','AL-F01-52',0],
  ['cactus','Prickly cactus','cactus',5,11,2,'52944e','cactus','pad','AL-F01-50',0],
+ ['green-apple','Green apple','tree',8,10,4,'91ba45','apple','sapling',null,2],
+ ['leek','Leek','annual',3,8,3,'839b4e','leek','seeds',null,1],
+ ['tomato','Tomato','annual',4,9,4,'ce4036','tomato','seeds',null,2],
+ ['garlic','Garlic bulb','annual',3.5,8,3,'ded3b3','garlic','cloves',null,1],
+ ['ash-yam','Cinder yam','annual',4,8,3,'b88955','yam','tubers',null,2],
+ ['gourd','Gourd','annual',5,9,2,'c4a74a','gourd','seeds',null,2],
+ ['wild-gourd','Wild gourd','annual',4,8,2,'538d51','gourd','seeds',null,1],
 ].map(([key,name,kind,hours,min,yieldCount,color,model,starter,source,food])=>Object.freeze({key,name,produce:'MX-UT07C2-'+key,hours,min,yield:yieldCount,color,model,kind,seed:'MX-UT07C2-'+key+'-starter',seedName:name+' '+starter,seedYield:kind==='annual'?2:1,source,food,renewable:kind!=='annual',cycle:kind==='tree'?4:kind==='vine'?2.5:kind==='cactus'?3:2}));
 export const NEW_PROFILES=Object.freeze(newer);
 export const PROFILES=Object.freeze([...first,...newer,...BOTANICAL_PROFILES,ROOTSTOCK,...AQUA_PROFILES,...EXOTIC_PROFILES]);
 export const PROFILE_BY_KEY=Object.freeze(Object.fromEntries(PROFILES.map(p=>[p.key,p])));
 export const PROFILE_BY_SEED=Object.freeze(Object.fromEntries(PROFILES.map(p=>[p.seed,p])));
 export const PROFILE_BY_PRODUCE=Object.freeze(Object.fromEntries(PROFILES.map(p=>[p.produce,p])));
-export const PROFILE_BY_SOURCE=Object.freeze(Object.fromEntries(newer.map(p=>[p.source,p])));
+export const PROFILE_BY_SOURCE=Object.freeze(Object.fromEntries(newer.filter(p=>p.source).map(p=>[p.source,p])));
 export const SEED_ITEMS=Object.freeze(PROFILES.map(p=>Object.freeze({id:p.seed,key:p.key+'-seed',name:p.seedName,weight:p.exotic?1500:p.kind==='hive'?1600:p.fish?150:12,value:p.exotic?45:p.kind==='hive'?35:p.fish?12:2,model:p.exotic?'farm-'+p.model:p.aquaculture?stockModel(p):p.method==='graft'||p.method==='cutting'||p.method==='frond'||p.method==='rootstock'?'farm-cutting':p.method==='bulb'?'farm-onion':p.method==='division'?'farm-herb':'sack',color:p.color})));
 export const PRODUCE_ITEMS=Object.freeze([...AQUA_MATERIALS,...EXOTIC_MATERIALS,...newer.map(p=>Object.freeze({id:p.produce,key:p.key,name:p.name,weight:p.kind==='tree'||p.kind==='annual'?180:100,value:3,model:'farm-'+p.model,color:p.color})),Object.freeze({id:'MX-UT07C2-sugar',key:'sugar',name:'Cane sugar',weight:80,value:4,model:'sack',color:'eee5cc'})]);
 export const key=p=>p.join(',');

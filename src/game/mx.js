@@ -385,7 +385,7 @@ const MX=(()=>{
     MC02.defend(true,true);updateHUD();return
    }
    if(slots.length&&!slots.includes('weapon'))return Field.equip(x.uid)
-   if(!slots.includes('weapon')&&MaxxiaHearthHome.HOME_FOODS.has(x.templateId)){if(s.fatigue>=12)return note('Already well rested.');const gain=MaxxiaHearthHome.HOME_FOOD_GAIN[x.templateId]*(1+LVPerks.cap("food.fatigue",1));if(commitItem({type:'ut05Eat',uid:x.uid},d=>{d.fatigue=Math.min(12,d.fatigue+gain)})){note('Ate '+CAT.templates[x.templateId].displayName);cue('confirm');updateHUD()}return}
+   if(!slots.includes('weapon')&&FoodServices.isFood(x)){FoodServices.eat(x.uid);return}
    if(!slots.includes('weapon'))return inventory(false,{op:'use',key:x.uid,n:1,belt:true})
    if(right)change={weapon:slotUID('weapon'),offhand:slotUID('offhand'),ready:s.ready,magic:!!s.flags.magicReady}
    if(slotUID('weapon')!==x.uid)Field.equip(x.uid,true)

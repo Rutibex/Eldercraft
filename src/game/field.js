@@ -33,6 +33,7 @@ const Field=(()=>{
   const p=getPile(id);if(!p||!pileReach(p))return note('Out of reach.')
   meIndex();const key=invIds(id).at(-1),body=meObjects.list().find(o=>o.source===key&&o.kind==='item')
   if(!body||!packReach(body))return note('Move closer and aim at the object.')
+  if(BookServices.loose(body))return;
   if(titleOf(body))return propertyWindow(body)
   packObject(body)
  }
@@ -234,7 +235,7 @@ const Field=(()=>{
   if(person)return 'E · Talk to '+person.name
   const hit=window.MaxxiaEngine?.aimSurface?.('selectable',2.75),o=hit?.objectId&&meObjects.get(hit.objectId)
   if(o&&o.kind!=='item')return 'E · '+(o.name||'Use')+'　Alt · Details'
-  if(o?.kind==='item')return 'E · '+(titleOf(o)?'Inspect ':'Take ')+o.name+'　G · Grab'
+  if(o?.kind==='item')return 'E · '+(BookServices.definition(s.inventoryState.instances[o.source]?.templateId)?'Read ':titleOf(o)?'Inspect ':'Take ')+o.name+'　G · Grab'
   if(currentTarget)return currentTarget[0].startsWith?.('pile:')?'E · Take item':'E · '+currentTarget[3]
   return ''
  }

@@ -2,13 +2,13 @@
 // Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
 // No inventory mutation, no new gameplay items, no separate faction/profession body.
 import {buildRig,sample,meshVertices,dispose,semanticSocket} from './humanoids.mjs';
-import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs?v=LV09';
-import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs';
+import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs?v=IT17';
+import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs?v=BK05';
 import {plantDefinitions,plantMesh,plantSignature} from './plant-mesh.mjs';
 export {plantDefinitions,plantMesh};
 import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mjs';
 export {reagentDefinitions,reagentMesh};
-import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs';
+import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs?v=IT17';
 import {growthMesh,growthDefinitions} from './growth-mesh.mjs';
 import {WorldItemStream} from './world-item-stream.mjs';
 export {definitions,slots,looseMesh,wornMesh,rigidMesh,signature,propDefinitions,propMesh,placedMesh};
@@ -71,14 +71,16 @@ export function playerPreview(st,name,bodyRig){const rows=playerGear(st),key=[na
 // Ground items: keep engine position/rotation, collision, pickup and ownership.
 // Render one real opaque mesh per nearby visible physical item, with budgets.
 const worldStream=new WorldItemStream();
+const clutterStream=new WorldItemStream({maxItems:96,maxTriangles:24000,recordLimit:8*1024*1024,cellLimit:6*1024*1024});
 // Cultivated fields have their own admission budget; otherwise an old field
 // can consume the loose-item cap before the orchard enters the view.
 const farmStream=new WorldItemStream({maxItems:512,maxTriangles:80000,recordLimit:24*1024*1024,cellLimit:12*1024*1024});
-export function beginWorld(context){worldStream.begin(context);farmStream.begin(context)}
+export function beginWorld(context){worldStream.begin(context);farmStream.begin(context);clutterStream.begin(context)}
 export function offerWorld(x,position,basis=null,id=null,forceDynamic=false){
  if(!hasModel(x?.templateId))return false;
  return worldStream.offer({id:id??x.uid,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis,forceDynamic})
 }
+export function offerClutter(x,position,basis,id){if(!hasModel(x?.templateId))return false;return clutterStream.offer({id,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis})}
 export function offerGarden(id,phase,position,w,h,yaw,key=null,lod=1){return worldStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
 export function offerFarmLegacy(id,phase,position,w,h,yaw,key,lod=0){return farmStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
 export function offerFarmCreature(kind,color,phase,size,position,yaw,id){const c=Math.cos(yaw),s=Math.sin(yaw);return farmStream.offer({id,visual:['fishery',kind,color,phase,size].join(':'),make:()=>farmCreatureMesh(kind,color,phase,size),p:position,b:[[c,0,s],[0,1,0],[-s,0,c]],forceDynamic:true})}
@@ -98,8 +100,13 @@ export function offerStand(items,p,yaw,id){
  const rows=standRows(items);if(!rows.length)return false;const c=Math.cos(yaw),s=Math.sin(yaw);
  return worldStream.offer({id,visual:'stand:'+rows.map(q=>q.slot+':'+signature(q.item)).join('|'),make:()=>standMesh(items),p,b:[[c,0,s],[0,1,0],[-s,0,c]]});
 }
+export function offerClutterStand(items,p,yaw,id){
+ const rows=standRows(items);if(!rows.length)return false;const c=Math.cos(yaw),s=Math.sin(yaw);
+ return clutterStream.offer({id,visual:'stand:'+rows.map(q=>q.slot+':'+signature(q.item)).join('|'),make:()=>standMesh(items),p,b:[[c,0,s],[0,1,0],[-s,0,c]]});
+}
 export function endWorld(){return worldStream.flat()}
-export function endWorldBatches(){const a=worldStream.finish(),b=farmStream.finish();if(!b.stats.items)return a;const stats={};for(const k of Object.keys(a.stats))stats[k]=(a.stats[k]??0)+(b.stats[k]??0);let dynamic=a.dynamic.length?a.dynamic:b.dynamic;if(a.dynamic.length&&b.dynamic.length){dynamic=new Float32Array(a.dynamic.length+b.dynamic.length);dynamic.set(a.dynamic);dynamic.set(b.dynamic,a.dynamic.length)}return {statics:a.statics.concat(b.statics),dynamic,stats}}
+export function endWorldBatches(){const extra=clutterStream.finish();const all=[worldStream.finish(),farmStream.finish(),extra],stats={},statics=[],parts=[];let size=0;
+ for(const a of all){for(const [k,v] of Object.entries(a.stats))stats[k]=(stats[k]??0)+v;statics.push(...a.statics);if(a.dynamic.length){parts.push(a.dynamic);size+=a.dynamic.length}}let dynamic=parts[0]??new Float32Array();if(parts.length>1){dynamic=new Float32Array(size);let offset=0;for(const a of parts){dynamic.set(a,offset);offset+=a.length}}return {statics,dynamic,stats}}
 export function worldDiagnostics(){return {...worldStream.stats,farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
 const actors=new Map();let ctx=null,batch=[],counts={};let poseMs=0;
 export function beginProfessions(input){if(ctx?.owner!==input.owner||ctx?.loc!==input.loc){for(const a of actors.values())dispose(a.actor);actors.clear()}ctx=input;batch=[];poseMs=0;counts={rigs:0,triangles:0,created:0,updated:0,fallback:0,deferred:0,urgent:0,poseMs:0}}
@@ -122,4 +129,5 @@ export function offerProfession({template,id,position,yaw=0,gear,options={},dist
 export function endProfessions(){let out=[];for(const {v,p,yaw} of batch){const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=0;i<v.length;i+=8)out.push(p[0]+v[i]*c+v[i+2]*s,p[1]+v[i+1],p[2]-v[i]*s+v[i+2]*c,v[i+3],v[i+4],v[i+5],0,0)}batch=[];return new Float32Array(out)}
 export function endProfessionModels(){const out=batch.map(({v,p,yaw})=>({vertices:v,p,yaw:-yaw,tint:null}));batch=[];return out}
 export const diagnostics=()=>({...counts});
-export const api={definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};
+export const heldPreview=x=>previewImage(rigidMesh(x)??itemMesh(x),{width:256,height:256,pitch:.08,yaw:.25,pad:10});
+export const api={heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};

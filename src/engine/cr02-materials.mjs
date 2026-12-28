@@ -1,6 +1,6 @@
 import {MATERIALS as HERD_MATERIALS} from './husbandry.mjs';
-import {SEED_ITEMS,PRODUCE_ITEMS} from './agriculture.mjs';
-import {UT05_MATERIALS} from './ut05-recipes.mjs';
+import {SEED_ITEMS,PRODUCE_ITEMS} from './agriculture.mjs?v=IT17';
+import {UT05_MATERIALS} from './ut05-recipes.mjs?v=IT17';
 import {CR03_MATERIALS,CR03_BY_ID} from './cr03-materials.mjs';
 // CR02 shared original craft-material identities. Masses are per portable unit.
 const rows=[

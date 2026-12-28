@@ -40,7 +40,8 @@ const firstPersonView=(()=>{
    ctx.save();
    try{
      ctx.imageSmoothingEnabled=false;
-     if(pose.visible&&/^mi03_90[1-4]$/.test(alias)){LVServices.drawWeapon(ctx,w,h,pose,alias,weapon);if(weapon?.ammoId&&(pose.state==='draw'||pose.state==='hold'||!MC12.count(weapon)))MC12.meter(ctx,w,h,pose,MC12.count(weapon));
+     if(pose.visible&&ITExpansion.drawHeld(ctx,w,h,pose,item)){if(weapon?.ammoId&&(pose.state==='draw'||pose.state==='hold'||!MC12.count(weapon)))MC12.meter(ctx,w,h,pose,MC12.count(weapon));}
+     else if(pose.visible&&/^mi03_90[1-4]$/.test(alias)){LVServices.drawWeapon(ctx,w,h,pose,alias,weapon);if(weapon?.ammoId&&(pose.state==='draw'||pose.state==='hold'||!MC12.count(weapon)))MC12.meter(ctx,w,h,pose,MC12.count(weapon));
      }else if(pose.visible&&weapon?.ammoId&&typeof BowArt!=='undefined'){
        const ammo=MC12.count(weapon);
        BowArt.draw(ctx,w,h,pose,alias,ammo,item?.materialId);

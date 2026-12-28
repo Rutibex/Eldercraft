@@ -1,9 +1,11 @@
+import {FOOD_DATA} from './food-data.mjs?v=IT17';
+export {FOOD_DATA};
 import {FOOD_GAIN as HERD_FOOD_GAIN} from "./husbandry.mjs";
-import {NEW_PROFILES,FISH_PROFILES,HONEY} from './agriculture.mjs';
+import {NEW_PROFILES,FISH_PROFILES,HONEY} from './agriculture.mjs?v=IT17';
 import {growthDefinitions} from '../actors/growth-index.mjs';
 export {growthDefinitions};
-export const HOME_FOODS=new Set(['MX-UT05-bread','MX-UT07B-tart','MX-UT07B-stew',...Object.keys(HERD_FOOD_GAIN),HONEY,...FISH_PROFILES.map(p=>p.produce),...NEW_PROFILES.filter(p=>p.food>0).map(p=>p.produce)]);
-export const HOME_FOOD_GAIN=Object.freeze({'MX-UT05-bread':2,'MX-UT07B-tart':3,'MX-UT07B-stew':4,...HERD_FOOD_GAIN,[HONEY]:2,...Object.fromEntries(FISH_PROFILES.map(p=>[p.produce,p.food])),...Object.fromEntries(NEW_PROFILES.filter(p=>p.food>0).map(p=>[p.produce,p.food]))});
+export const HOME_FOODS=new Set(['MX-UT05-bread','MX-UT07B-tart','MX-UT07B-stew',...Object.keys(HERD_FOOD_GAIN),HONEY,...FISH_PROFILES.map(p=>p.produce),...NEW_PROFILES.filter(p=>p.food>0).map(p=>p.produce),...Object.values(FOOD_DATA).filter(x=>x.edible).map(x=>x.id)]);
+export const HOME_FOOD_GAIN=Object.freeze({'MX-UT05-bread':2,'MX-UT07B-tart':3,'MX-UT07B-stew':4,...HERD_FOOD_GAIN,[HONEY]:2,...Object.fromEntries(FISH_PROFILES.map(p=>[p.produce,p.food])),...Object.fromEntries(NEW_PROFILES.filter(p=>p.food>0).map(p=>[p.produce,p.food])),...Object.fromEntries(Object.values(FOOD_DATA).filter(x=>x.edible).map(x=>[x.id,x.fatigue]))});
 export const GROWABLE_IDS=Object.freeze(Object.keys(growthDefinitions));
 export const HOME_CAPACITY=Object.freeze({flowerpot:1,planter:3,barrel:512,bookcase:24,lectern:1,itemFrame:1,armorStand:18,foodPlatter:4,cropBed:1});
 export const HOME_WEIGHT=Object.freeze({flowerpot:15000,planter:50000,barrel:250000,bookcase:120000,lectern:15000,itemFrame:12000,armorStand:100000,foodPlatter:15000,cropBed:15000});

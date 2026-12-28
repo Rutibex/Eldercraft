@@ -236,12 +236,12 @@ function iw11Draw(add){
   if(!eq)return
   for(const [x,z,id] of a.decor){
    if(s.flags['taken_'+x+'_'+z]||MaxxiaEngine.mxRead([x,a.y,z])===0||MaxxiaEngine.mxRead([x,a.y+1,z])!==0)continue
-   eq.offerWorld(iwThing(id),[x+.5,a.y+(globalThis.iw07Network?.districts?.interiorVersion?.845:1.12),z+.5],null,'display:'+x+','+z)
+   eq.offerWorld(iwThing(ITExpansion.displayItem(id,x,z)),[x+.5,a.y+(globalThis.iw07Network?.districts?.interiorVersion?.845:1.12),z+.5],null,'display:'+x+','+z)
   }
  })
  for(const [id,p,x,y,z,yaw,distance] of actors.sort((a,b)=>a[6]-b[6])){
   const v=NPCSocial.visual(id),position=v?.p??[x,y,z],face=v?.yaw??yaw,speed=v?.speed??(p.patrol?1.35:0);
-  if(iwPoseFrame&&p.wear&&eq.offerProfession({template:{id:'NPC-206',stats:{heightM:1.72}},id:'imperial:'+id,position,yaw:face,distance,options:{walkSpeed:speed},gear:eq.standRows(p.wear.map(iwThing))}))continue
+  if(iwPoseFrame&&p.wear&&eq.offerProfession({template:{id:'NPC-206',stats:{heightM:1.72}},id:'imperial:'+id,position,yaw:face,distance,options:{walkSpeed:speed},gear:eq.standRows(ITExpansion.wear(p,id).map(iwThing))}))continue
   add('villager'+p.look+'_0',x,z,0,{position,size:[1.62,1.72],mode:'billboard',human:{id:'imperial:'+id,alive:true,height:1.72,walking:speed>.05,yaw:face,outfit:{top:p.role==='Guard'?'jacket':p.role==='Smith'?'apron':'tunic',belt:true}}})
  }
 }
@@ -309,7 +309,7 @@ function iw11Card(id,talking=false){
  windowUI('iw11person',esc(p.name),()=>{
   let out=back()+'<p>'+esc(p.species+' · '+p.role+' · '+p.service)+'<br>Disposition '+(s.voices?.people['iw:'+id]?.d??p.disposition)+(s.flags['met_'+id]?' · Met':'')+'</p>'
   if(talking)out+='<p>“'+esc(p.greeting||('I live at '+home.name+' in '+home.town+'. '+(p.role==='Resident'?'My neighbours know me here.':'You can find me at '+work.name+'.')))+'”</p>'
-  if(p.wear)out+='<p>Worn · '+p.wear.map(k=>esc(CAT.templates[k].displayName)).join(', ')+'</p>'
+  if(p.wear)out+='<p>Worn · '+ITExpansion.wear(p,id).map(k=>esc(CAT.templates[k].displayName)).join(', ')+'</p>'
   out+='<p>Home · '+address(home)+'<br>Post · '+address(work)+'</p>'
   out+=(dpDev()?button(esc(p.faction)+' · '+c.factions[p.faction].length,()=>iw11Register(p.faction)):'<p>'+esc(p.faction)+'</p>')
   out+='<h3>Household</h3>'
@@ -417,19 +417,25 @@ function iw08Interact(){
  const cache=deed.key+'_box_'+x+'_'+z
  const census=globalThis.iw07Network.census,site=census?.sites[lot.x+','+lot.z],keeper=census?.people[site?.keeper]
  const taken='taken_'+x+'_'+z
- const display=!s.flags[taken]&&item==='t'&&site?.decor?.find(([i,j])=>i===x&&j===z)
- const label=frame?'Property deed':({c:'Strongbox',b:'Bed',k:'Shelves',s:'Seat',h:'Hearth',r:'Stores',t:'Table'})[item]
- windowUI('iw08deed',esc(type.name),()=>{
-  let out=back()+'<h3>'+esc(label)+'</h3><p>'+esc(deed.address)+'<br>Owner · '+esc(deed.holder)+'</p><div class="row">'
-  if(keeper)out+='<p>Room holder · '+esc(deed.owned?s.name:keeper.name)+(display?' · '+esc(CAT.templates[display[2]].displayName):'')+'</p>'
-  if(display)out+=button((deed.owned?'Take':'Steal')+' · '+esc(CAT.templates[display[2]].displayName),()=>{
+ const rawDisplay=!s.flags[taken]&&item==='t'&&site?.decor?.find(([i,j])=>i===x&&j===z),display=rawDisplay?[x,z,ITExpansion.displayItem(rawDisplay[2],x,z)]:null
+ const takeDisplay=()=>{
    if(s.flags[taken])return
    const ok=commitItem({type:'iwDisplay',item:display[2],site:lot.x+','+lot.z,x,z,stolen:!deed.owned},st=>{
     st.flags[taken]=true
     if(!deed.owned)st.flags[deed.key+'_theft']=true
    })
-   if(ok){play();checkpoint();note(deed.owned?'Collected.':'Taken from '+keeper.name+'.')}
-  })
+   if(ok){play();checkpoint();note(deed.owned?'Collected.':'Taken from '+(keeper?.name||deed.holder)+'.')}
+  }
+ if(display&&CAT.templates[display[2]]?.reading){
+  const owner=s,p0=[s.x,s.y],valid=()=>s===owner&&!s.flags[taken]&&Math.hypot(s.x-p0[0],s.y-p0[1])<.25;
+  if(BookServices.open(display[2],{access:valid,take:takeDisplay,stolen:!deed.owned,source:'Table · '+deed.holder,back:play}))return true
+ }
+ const label=frame?'Property deed':({c:'Strongbox',b:'Bed',k:'Shelves',s:'Seat',h:'Hearth',r:'Stores',t:'Table'})[item]
+ windowUI('iw08deed',esc(type.name),()=>{
+  let out=back()+'<h3>'+esc(label)+'</h3><p>'+esc(deed.address)+'<br>Owner · '+esc(deed.holder)+'</p><div class="row">'
+  if(keeper)out+='<p>Room holder · '+esc(deed.owned?s.name:keeper.name)+(display?' · '+esc(CAT.templates[display[2]].displayName):'')+'</p>'
+  const clutterPlan=Clutter.get(UT.network().get(hit.cell));if(clutterPlan&&Clutter.entries(clutterPlan).length)out+=button('Browse displayed goods',()=>Clutter.show(clutterPlan));
+  if(display)out+=button((deed.owned?'Take':'Steal')+' · '+esc(CAT.templates[display[2]].displayName),takeDisplay)
   if(lot.special==='estate'){
    out+='<p>Irrigated '+esc(type.crop)+' fields · first crop included with deed.</p>'
    const planted=deed.key+'_firstcrop'
@@ -721,7 +727,7 @@ function graphicsOptions(){
 function mark(skill){return LV.used(skill)}
 const weaponIds=['sword','knife','staff',...ArsenalDefs.filter(x=>x.family==='weapon').map(x=>'mi03_'+x.referenceId)];
 const ArmorDefs=globalThis.MaxxiaData.ArmorDefs;
-const ArmorByAlias=Object.freeze({...Object.fromEntries(ArmorDefs.map(x=>["mi04_"+x.referenceId,x])),...{"mi17_000":{"id":"MX-A000","referenceId":1000,"displayName":"Mask of the Bargain King","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A000-icon","worldSpriteId":"MX-MI17-MX-A000-world","wornLayerIds":["MX-MI17-MX-A000-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"head","region":"head","armorRating":10,"regionProtection":48,"weightGrams":2400,"baseValue":30},"mi17_015":{"id":"MX-A015","referenceId":1015,"displayName":"Mail of the Last Warden","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A015-icon","worldSpriteId":"MX-MI17-MX-A015-world","wornLayerIds":["MX-MI17-MX-A015-worn","MX-MI17-MX-A015-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_018":{"id":"MX-A018","referenceId":1018,"displayName":"Nightglass Mail","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A018-icon","worldSpriteId":"MX-MI17-MX-A018-world","wornLayerIds":["MX-MI17-MX-A018-worn","MX-MI17-MX-A018-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_019":{"id":"MX-A019","referenceId":1019,"displayName":"Shield of the First Dawn","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A019-icon","worldSpriteId":"MX-MI17-MX-A019-world","wornLayerIds":["MX-MI17-MX-A019-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":17,"weightGrams":3700,"baseValue":48,"blockPercent":58,"blockFatigue":1,"condition":105,"coverage":["shoulderLeft","hands","torso","legs"],"blockArc":1.05},"mi17_020":{"id":"MX-A020","referenceId":1020,"displayName":"Hexward","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A020-icon","worldSpriteId":"MX-MI17-MX-A020-world","wornLayerIds":["MX-MI17-MX-A020-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":13,"weightGrams":2800,"baseValue":34,"blockPercent":48,"blockFatigue":0.75,"condition":80,"coverage":["shoulderLeft","hands","torso"],"blockArc":0.9}}});
+const ArmorByAlias=Object.freeze({...Object.fromEntries(ArmorDefs.map(x=>["mi04_"+x.referenceId,x])),...Object.fromEntries(MaxxiaData.MI01CatalogueInput.templates.filter(x=>x.id.startsWith("MX-IT")&&x.armorDefinition).map(x=>[x.id,x.armorDefinition])),...{"mi17_000":{"id":"MX-A000","referenceId":1000,"displayName":"Mask of the Bargain King","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A000-icon","worldSpriteId":"MX-MI17-MX-A000-world","wornLayerIds":["MX-MI17-MX-A000-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"head","region":"head","armorRating":10,"regionProtection":48,"weightGrams":2400,"baseValue":30},"mi17_015":{"id":"MX-A015","referenceId":1015,"displayName":"Mail of the Last Warden","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A015-icon","worldSpriteId":"MX-MI17-MX-A015-world","wornLayerIds":["MX-MI17-MX-A015-worn","MX-MI17-MX-A015-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_018":{"id":"MX-A018","referenceId":1018,"displayName":"Nightglass Mail","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A018-icon","worldSpriteId":"MX-MI17-MX-A018-world","wornLayerIds":["MX-MI17-MX-A018-worn","MX-MI17-MX-A018-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_019":{"id":"MX-A019","referenceId":1019,"displayName":"Shield of the First Dawn","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A019-icon","worldSpriteId":"MX-MI17-MX-A019-world","wornLayerIds":["MX-MI17-MX-A019-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":17,"weightGrams":3700,"baseValue":48,"blockPercent":58,"blockFatigue":1,"condition":105,"coverage":["shoulderLeft","hands","torso","legs"],"blockArc":1.05},"mi17_020":{"id":"MX-A020","referenceId":1020,"displayName":"Hexward","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A020-icon","worldSpriteId":"MX-MI17-MX-A020-world","wornLayerIds":["MX-MI17-MX-A020-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":13,"weightGrams":2800,"baseValue":34,"blockPercent":48,"blockFatigue":0.75,"condition":80,"coverage":["shoulderLeft","hands","torso"],"blockArc":0.9}}});
 const ClothingSlots={"witchrobe":"clothingChest","merchanttunic":"clothingChest","witchleggings":"clothingLegs","merchanttrousers":"clothingLegs"};
 const armorIds=[...ArmorDefs.map(x=>"mi04_"+x.referenceId),'ironhelm','ironcuirass','irongauntlets','irongreaves','ironboots','witchhood','witchrobe','witchgloves','witchleggings','witchshoes','leatherhood','leatherjerkin','leathergloves','leatherleggings','leatherboots','merchantcap','merchanttunic','merchantgloves','merchanttrousers','merchantboots'];
 const equipmentSlots={sword:'weapon',knife:'weapon',staff:'weapon',ironhelm:'head',ironcuirass:'chest',irongauntlets:'hands',irongreaves:'legs',ironboots:'feet',witchhood:'head',witchrobe:'chest',witchgloves:'hands',witchleggings:'legs',witchshoes:'feet',leatherhood:'head',leatherjerkin:'chest',leathergloves:'hands',leatherleggings:'legs',leatherboots:'feet',merchantcap:'head',merchanttunic:'chest',merchantgloves:'hands',merchanttrousers:'legs',merchantboots:'feet'};
@@ -751,7 +757,7 @@ function protection(){return Math.min(60,armorRating())}
 function physicalDamage(raw){return Math.round(raw*(1-protection()/100)*100)/100}
 function hpDisplay(v){return Number(v.toFixed(2))}
 const portrait='<svg viewBox="0 0 60 105" width="76" aria-label="Paper doll"><path fill="#86754f" stroke="#dfbd7e" d="M24 20V7h12v13l12 6 7 31-7 2-8-22-1 25 4 33H32l-2-25-2 25H17l4-33-1-25-8 22-7-2 7-31z"/><path d="M23 23l14 0 8 23-8 14H23l-8-14z" fill="#43504d"/></svg>';
-function itemCategory(id){if(id?.startsWith('mi17_'))return ({weapon:'Weapons',armor:'Armor',shield:'Armor',clothing:'Clothing',accessory:'Accessories'})[CAT.templates[CAT.aliases[id]]?.family]||'Other';return id==='mi12_278'?'Books':id?.startsWith('mi12_p')?'Potions':id?.startsWith('mi11_')?'Reagents':id?.startsWith('mi10_')?'Reagents':id?.startsWith('mi09_')?'Books':MI07ByAlias[id]?'Clothing':weaponIds.includes(id)||ArsenalByAlias[id]?.family==='ammunition'?'Weapons':armorIds.includes(id)?'Armor':(accessoryData[id]||MI06ByAlias[id]?.family==='accessory')?'Accessories':MI06ByAlias[id]?.family==='wand'?'Weapons':id==='tonic'?'Potions':'Other'}
+function itemCategory(id){if(id?.startsWith('MX-IT'))return ({weapon:'Weapons',ammunition:'Weapons',armor:'Armor',shield:'Armor',clothing:'Clothing',accessory:'Accessories',scroll:'Magic',book:'Books',spellbook:'Books',drug:'Potions',potion:'Potions',furniture:'Furniture'})[CAT.templates[CAT.aliases[id]]?.family]||'Other';if(id?.startsWith('mi17_'))return ({weapon:'Weapons',armor:'Armor',shield:'Armor',clothing:'Clothing',accessory:'Accessories'})[CAT.templates[CAT.aliases[id]]?.family]||'Other';return id==='mi12_278'?'Books':id?.startsWith('mi12_p')?'Potions':id?.startsWith('mi11_')?'Reagents':id?.startsWith('mi10_')?'Reagents':id?.startsWith('mi09_')?'Books':MI07ByAlias[id]?'Clothing':weaponIds.includes(id)||ArsenalByAlias[id]?.family==='ammunition'?'Weapons':armorIds.includes(id)?'Armor':(accessoryData[id]||MI06ByAlias[id]?.family==='accessory')?'Accessories':MI06ByAlias[id]?.family==='wand'?'Weapons':id==='tonic'?'Potions':'Other'}
 function starterGear(career){return ({Warrior:{head:'ironhelm',chest:'ironcuirass',hands:'irongauntlets',legs:'irongreaves',feet:'ironboots'},Witch:{head:'witchhood',chest:'witchrobe',hands:'witchgloves',legs:'witchleggings',feet:'witchshoes'},Thief:{head:'leatherhood',chest:'leatherjerkin',hands:'leathergloves',legs:'leatherleggings',feet:'leatherboots'},Merchant:{head:'merchantcap',chest:'merchanttunic',hands:'merchantgloves',legs:'merchanttrousers',feet:'merchantboots'},Custom:{head:'merchantcap',chest:'merchanttunic',hands:'merchantgloves',legs:'merchanttrousers',feet:'merchantboots'}}[career]||{head:'merchantcap',chest:'merchanttunic',hands:'merchantgloves',legs:'merchanttrousers',feet:'merchantboots'})}
 function buildLoadout(career,weapon){const worn=starterGear(career),bag={[weapon]:1};Object.values(worn).forEach(id=>bag[id]=(bag[id]||0)+1);return {bag,worn}}
 function itemSlot(id){return equipmentSlots[id]||null}

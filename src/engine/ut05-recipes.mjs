@@ -8,6 +8,7 @@ export const UT05_STATIONS=Object.freeze({
  composter:{name:'Composter',ticks:40,heat:0},
  cookingFire:{name:'Cooking hearth',ticks:16,heat:16}
 });
+import {FOOD_RECIPES} from './food-data.mjs?v=IT17';
 const required={};
 const route=(kind,names)=>names.forEach(id=>required[id]=kind);
 route('furnace',['ut07a-dry-sponge','billet-iron','billet-copper','billet-tin','billet-silver','billet-gold','billet-platinum','billet-lead','billet-brass','steel','bronze','sylvan-billet','moonsteel-billet','adamantium-billet','ebony-billet','blackforge-billet','abyssal-billet','brick-fired','tile-fired','glass-fired','ut05-bread','ut05-charcoal','render-tallow']);
@@ -16,6 +17,7 @@ route('loom',['spin-thread','weave-cloth','braid-rope','cr03-wool-cloth','cr03-s
 route('mill',['ut07c2-mill-barley','ut07c2-mill-rye','ut07c2-mill-oats','ut07c2-mill-maize','ut07c2-sugar','ut07c2-cactus-dye','gravel-crush','sand-crush','silica-grit','polished-lens','pigment','pulp-paper','ut05-flour','ut05-flour-paste']);
 route('cookingFire',['ut07c2-root-stew','ut07c2-fruit-tart','ut07b-hearth-bread','ut07b-berry-tart','ut07b-herb-stew']);
 route('composter',['ut07c2-vegetable-compost','ut05-compost','ut05-compost-fibre']);
+route('cookingFire',FOOD_RECIPES.map(r=>r.id));
 export const UT05_REQUIRED=Object.freeze(required);
 export const stationFor=id=>UT05_REQUIRED[typeof id==='string'?id:id?.id]??null;
 export const stationAllows=(kind,recipe)=>{

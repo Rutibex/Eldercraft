@@ -126,6 +126,10 @@ const Wilds=(()=>{
     for(const e of equipment){const def=CAT.templates[e.itemId],slot=def?.slots?.find(k=>!used.has(k));if(!slot)continue;used.add(slot);const item=MaxxiaItemCore.makeInstance(CAT,e.itemId,'uid:ec-preview:'+a.gear.length,{...(e.materialId?{materialId:e.materialId}:{}),owner:'world'});a.gear.push({item,slot,equipped:true})}
    }
   }
+  if(role!=='hostile'){
+   const title=t.name.toLowerCase(),id=/deer|elk|stag/.test(title)?'MX-IT17-venison':/boar|wild pig/.test(title)?'MX-IT17-boar-meat':/rabbit|hare/.test(title)?'MX-UT07C5-rabbit-meat':/pheasant/.test(title)?'MX-IT17-pheasant-breast':/goat/.test(title)?'MX-IT17-goat-leg':/bird|duck|quail|hen/.test(title)?'MX-UT07C5-poultry':null;
+   if(id&&CAT.templates[id])a.loot.push([id,1+EC.hash(k,'food')%2])
+  }
   reset(a);return a;
  }
  function ecAdd(a){if(ecActive.size>=EC.MAX_ACTIVE||actors.has(a.id))return false;actors.set(a.id,a);ecActive.set(a.id,a);const k=cell(a.X,a.Z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(a);return true}

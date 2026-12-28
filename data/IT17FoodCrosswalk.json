@@ -1,0 +1,5305 @@
+{
+  "source": "https://en.uesp.net/wiki/Skyrim:Food",
+  "sourceRecords": 184,
+  "uniqueSourceNames": 183,
+  "crosswalk": [
+    {
+      "source": "Angler",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-anglerfish",
+      "name": "Anglerfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Arctic Char",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-arctic-char",
+      "name": "Arctic char",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Arctic Grayling",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-arctic-grayling",
+      "name": "Arctic grayling",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ash Hopper Leg",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-ash-locust-leg",
+      "name": "Ash locust leg",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ash Hopper Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-ash-locust-meat",
+      "name": "Ash locust meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Boar Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-boar-meat",
+      "name": "Boar meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Brook Bass",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-brook-bass",
+      "name": "Brook bass",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Carp",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-carp",
+      "name": "Carp",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Catfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-catfish",
+      "name": "Catfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Chicken Breast",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-UT07C5-poultry",
+      "name": "Poultry meat",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Clam Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-clam-meat",
+      "name": "Clam meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cod",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-cod",
+      "name": "Cod",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Crab Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-crab-meat",
+      "name": "Crab meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Direfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-fangfish",
+      "name": "Fangfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Dog Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-hound-meat",
+      "name": "Hound meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Fresh Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-fresh-game-meat",
+      "name": "Fresh game meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Glass Catfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-glass-catfish",
+      "name": "Glass catfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horker Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-tusk-seal-meat",
+      "name": "Tusk seal meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horse Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-horse-meat",
+      "name": "Horse meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Leg of Goat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-goat-leg",
+      "name": "Goat leg",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Mammoth Snout",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-mammoth-snout",
+      "name": "Mammoth snout",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Mudcrab Legs",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-mudcrab-legs",
+      "name": "Mudcrab legs",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Nix-Hound Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-chitin-hound-meat",
+      "name": "Chitin hound meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Pheasant Breast",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-pheasant-breast",
+      "name": "Pheasant breast",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Pogfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-reedfish",
+      "name": "Reedfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Raw Beef",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-UT07C5-beef",
+      "name": "Beef",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Raw Rabbit Leg",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-UT07C5-rabbit-meat",
+      "name": "Rabbit meat",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Salmon",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-salmon",
+      "name": "Salmon",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Salmon Meat",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-salmon-fillet",
+      "name": "Salmon fillet",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Scorpion Fish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-scorpionfish",
+      "name": "Scorpionfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Slaughterfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-razorfish",
+      "name": "Razorfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Tripod Spiderfish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-spindlefish",
+      "name": "Spindlefish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Vampire Fish",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-nightfish",
+      "name": "Nightfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Venison",
+      "category": "Regular Food / Raw Meat",
+      "target": "MX-IT17-venison",
+      "name": "Venison",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ash Yam",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-ash-yam",
+      "name": "Cinder yam",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cabbage",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-cabbage",
+      "name": "Cabbage",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Carrot",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-carrot",
+      "name": "Carrot",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Gourd",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-gourd",
+      "name": "Gourd",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Green Apple",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-green-apple",
+      "name": "Green apple",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Leek",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-leek",
+      "name": "Leek",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Potato",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-potato",
+      "name": "Potato",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Red Apple",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-apple",
+      "name": "Orchard apple",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Soul Husk",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-IT17-spirit-husk",
+      "name": "Spirit husk",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Tomato",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-tomato",
+      "name": "Tomato",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Wild Gourd",
+      "category": "Regular Food / Fruit/Vegetables",
+      "target": "MX-UT07C2-wild-gourd",
+      "name": "Wild gourd",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Butter",
+      "category": "Regular Food / Baking & Cooking Items",
+      "target": "MX-IT17-butter",
+      "name": "Butter",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Honey",
+      "category": "Regular Food / Baking & Cooking Items",
+      "target": "MX-UT07C4-honey",
+      "name": "Honey",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Jug of Milk",
+      "category": "Regular Food / Baking & Cooking Items",
+      "target": "MX-UT07C5-milk",
+      "name": "Fresh milk",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Sack of Flour",
+      "category": "Regular Food / Baking & Cooking Items",
+      "target": "MX-UT05-flour",
+      "name": "Grain flour",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Chicken's Egg",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-UT07C5-egg",
+      "name": "Farm egg",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Garlic",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-UT07C2-garlic",
+      "name": "Garlic bulb",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Jazbay Grapes",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-UT07C2-grape",
+      "name": "Purple grapes",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Juniper Berries",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-juniper-berries",
+      "name": "Juniper berries",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ironwood Fruit",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-ironwood-fruit",
+      "name": "Ironwood fruit",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Lavender",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-lavender-sprig",
+      "name": "Lavender sprig",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Moon Sugar",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-UT07C2-sugar",
+      "name": "Cane sugar",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Salt Pile",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-cooking-salt",
+      "name": "Cooking salt",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Slaughterfish Egg",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-razorfish-roe",
+      "name": "Razorfish roe",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Snowberries",
+      "category": "Regular Food / Other Raw Food",
+      "target": "MX-IT17-frostberries",
+      "name": "Frostberries",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Wheat",
+      "category": "Regular Food / Other Raw Food",
+      "target": "AL-F01-01",
+      "name": "Crown Wheat",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Charred Skeever Meat",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-charred-rat-meat",
+      "name": "Charred rat meat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Eidar Cheese Wedge",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-blue-cheese-wedge",
+      "name": "Blue cheese wedge",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Goat Cheese Wedge",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-goat-cheese-wedge",
+      "name": "Goat cheese wedge",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Homecooked Meal",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-homecooked-meal",
+      "name": "Homecooked meal",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Honey Nut Treat",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-honey-nut-treat",
+      "name": "Honey nut treat",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Mammoth Cheese Bowl",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-tusk-cream-cheese-bowl",
+      "name": "Tusk cream cheese bowl",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Sliced Eidar Cheese",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-sliced-blue-cheese",
+      "name": "Sliced blue cheese",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Sliced Goat Cheese",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-sliced-goat-cheese",
+      "name": "Sliced goat cheese",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Spiced Beef",
+      "category": "Regular Food / Ready Made Food",
+      "target": "MX-IT17-spiced-beef",
+      "name": "Spiced beef",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Apple Dumpling",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-apple-dumpling",
+      "name": "Apple dumpling",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Apple Pie",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-apple-pie",
+      "name": "Apple pie",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Baked Potatoes",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-baked-potatoes",
+      "name": "Baked potatoes",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Boiled Creme Treat",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-custard-cream-pastry",
+      "name": "Custard cream pastry",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Braided Bread",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-braided-bread",
+      "name": "Braided bread",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Bread",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-UT05-bread",
+      "name": "Hearth bread",
+      "status": "Existing ID, revised model"
+    },
+    {
+      "source": "Chicken Dumpling",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-chicken-dumpling",
+      "name": "Chicken dumpling",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Crab Cakes",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-crab-cakes",
+      "name": "Crab cakes",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Garlic Bread",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-garlic-bread",
+      "name": "Garlic bread",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Jazbay Crostata",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-grape-crostata",
+      "name": "Grape crostata",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Juniper Berry Crostata",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-juniper-berry-crostata",
+      "name": "Juniper berry crostata",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Lavender Dumpling",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-lavender-honey-dumpling",
+      "name": "Lavender honey dumpling",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Potato Bread",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-potato-bread",
+      "name": "Potato bread",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Snowberry Crostata",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-frostberry-crostata",
+      "name": "Frostberry crostata",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Sweet Roll",
+      "category": "Ready Made Food / Player-Baked Food",
+      "target": "MX-IT17-sweet-roll",
+      "name": "Sweet roll",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Apple Cabbage Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-apple-cabbage-stew",
+      "name": "Apple cabbage stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Beef Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-beef-stew",
+      "name": "Beef stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cabbage Potato Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cabbage-potato-soup",
+      "name": "Cabbage potato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cabbage Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cabbage-soup",
+      "name": "Cabbage soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Clam Chowder",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-clam-chowder",
+      "name": "Clam chowder",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Angelfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-angelfish",
+      "name": "Cooked angelfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Angler",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-anglerfish",
+      "name": "Cooked anglerfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Angler Larvae",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-angler-larvae",
+      "name": "Cooked angler larvae",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Arctic Char",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-arctic-char",
+      "name": "Cooked arctic char",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Arctic Grayling",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-arctic-grayling",
+      "name": "Cooked arctic grayling",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Beef",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-roast-beef",
+      "name": "Roast beef",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Boar Meat",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-roast-boar",
+      "name": "Roast boar",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Brook Bass",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-brook-bass",
+      "name": "Cooked brook bass",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Carp",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-carp",
+      "name": "Cooked carp",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Catfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-catfish",
+      "name": "Cooked catfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Cod",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-cod",
+      "name": "Cooked cod",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Direfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-fangfish",
+      "name": "Cooked fangfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Glass Catfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-glass-catfish",
+      "name": "Cooked glass catfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Glassfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-glassfish",
+      "name": "Cooked glassfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Goldfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-goldfish",
+      "name": "Cooked goldfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Juvenile Mudcrab",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-juvenile-crab",
+      "name": "Cooked juvenile crab",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Lyretail Anthias",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-lyretail-anthias",
+      "name": "Cooked lyretail anthias",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Nix-Hound Meat",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-roast-chitin-hound",
+      "name": "Roast chitin hound",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Pearlfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-pearlfish",
+      "name": "Cooked pearlfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Pogfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-reedfish",
+      "name": "Cooked reedfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Pygmy Sunfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-pygmy-sunfish",
+      "name": "Cooked pygmy sunfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Scorpion Fish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-scorpionfish",
+      "name": "Cooked scorpionfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Spadefish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-spadefish",
+      "name": "Cooked spadefish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Tripod Spiderfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-spindlefish",
+      "name": "Cooked spindlefish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Cooked Vampire Fish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cooked-nightfish",
+      "name": "Cooked nightfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Crab Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-crab-stew",
+      "name": "Crab stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Creamy Crab Bisque",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-creamy-crab-bisque",
+      "name": "Creamy crab bisque",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Eidar Cheese Wheel",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-blue-cheese-wheel",
+      "name": "Blue cheese wheel",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Elsweyr Fondue",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-saffron-cheese-fondue",
+      "name": "Saffron cheese fondue",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Goat Cheese Wheel",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-goat-cheese-wheel",
+      "name": "Goat cheese wheel",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Grilled Chicken Breast",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-grilled-chicken-breast",
+      "name": "Grilled chicken breast",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Grilled Leeks",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-grilled-leeks",
+      "name": "Grilled leeks",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horker and Ash Yam Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-tusk-seal-and-cinder-yam-stew",
+      "name": "Tusk seal and cinder yam stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horker Loaf",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-tusk-seal-loaf",
+      "name": "Tusk seal loaf",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horker Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-tusk-seal-stew",
+      "name": "Tusk seal stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Horse Haunch",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-horse-haunch-roast",
+      "name": "Horse haunch roast",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ironwood Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-ironwood-fruit-soup",
+      "name": "Ironwood fruit soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Leg of Goat Roast",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-goat-leg-roast",
+      "name": "Goat leg roast",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Long Taffy Treat",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-honey-taffy",
+      "name": "Honey taffy",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Mammoth Steak",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-mammoth-steak",
+      "name": "Mammoth steak",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Pheasant Roast",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-pheasant-roast",
+      "name": "Pheasant roast",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Poisoned Green Apple",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cursed-green-apple",
+      "name": "Cursed green apple",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Poisoned Red Apple",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-cursed-red-apple",
+      "name": "Cursed red apple",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Potato Crab Chowder",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-potato-crab-chowder",
+      "name": "Potato crab chowder",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Potato Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-potato-soup",
+      "name": "Potato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Rabbit Haunch",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-roast-rabbit-haunch",
+      "name": "Roast rabbit haunch",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Roasted Tomato Crab Bisque",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-roasted-tomato-crab-bisque",
+      "name": "Roasted tomato crab bisque",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Salmon Steak",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-salmon-steak",
+      "name": "Salmon steak",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Seared Slaughterfish",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-seared-razorfish",
+      "name": "Seared razorfish",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Steamed Mudcrab Legs",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-steamed-mudcrab-legs",
+      "name": "Steamed mudcrab legs",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Tomato Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-tomato-soup",
+      "name": "Tomato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Vegetable Soup",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-vegetable-soup",
+      "name": "Vegetable soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Venison Chop",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-venison-chop",
+      "name": "Venison chop",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Venison Stew",
+      "category": "Ready Made Food / Player-Cooked Food",
+      "target": "MX-IT17-venison-stew",
+      "name": "Venison stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Apple Cabbage Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-apple-cabbage-stew",
+      "name": "Hot apple cabbage stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Beef Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-beef-stew",
+      "name": "Hot beef stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Cabbage Potato Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-cabbage-potato-soup",
+      "name": "Hot cabbage potato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Cabbage Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-cabbage-soup",
+      "name": "Hot cabbage soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Clam Chowder",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-clam-chowder",
+      "name": "Hot clam chowder",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Crab Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-crab-stew",
+      "name": "Hot crab stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Creamy Crab Bisque",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-creamy-crab-bisque",
+      "name": "Hot creamy crab bisque",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Elsweyr Fondue",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-saffron-cheese-fondue",
+      "name": "Hot saffron cheese fondue",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Horker and Ash Yam Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-tusk-seal-and-cinder-yam-stew",
+      "name": "Hot tusk seal and cinder yam stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Horker Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-tusk-seal-stew",
+      "name": "Hot tusk seal stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Ironwood Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-ironwood-fruit-soup",
+      "name": "Hot ironwood fruit soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Potato Crab Chowder",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-potato-crab-chowder",
+      "name": "Hot potato crab chowder",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Potato Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-potato-soup",
+      "name": "Hot potato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Roasted Tomato Crab Bisque",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-roasted-tomato-crab-bisque",
+      "name": "Hot roasted tomato crab bisque",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Tomato Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-tomato-soup",
+      "name": "Hot tomato soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Vegetable Soup",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-vegetable-soup",
+      "name": "Hot vegetable soup",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Hot Venison Stew",
+      "category": "Player-Cooked Food / Hot SoupsCC",
+      "target": "MX-IT17-hot-venison-stew",
+      "name": "Hot venison stew",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Aged Flin",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-aged-barley-spirits",
+      "name": "Aged barley spirits",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ale",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-ale",
+      "name": "Ale",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Alto Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-highland-wine",
+      "name": "Highland wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Argonian Bloodwine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-crimson-marsh-wine",
+      "name": "Crimson marsh wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Ashfire Mead",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-cinder-mead",
+      "name": "Cinder mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Black-Briar Mead",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-blackthorn-mead",
+      "name": "Blackthorn mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Black-Briar Reserve",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-blackthorn-reserve",
+      "name": "Blackthorn reserve",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Colovian Brandy",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-imperial-brandy",
+      "name": "Imperial brandy",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Dragon's Breath Mead",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-dragonfire-mead",
+      "name": "Dragonfire mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Emberbrand Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-ember-wine",
+      "name": "Ember wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Firebrand Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-flamecrest-wine",
+      "name": "Flamecrest wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Flin",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-barley-spirits",
+      "name": "Barley spirits",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Honningbrew Mead",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-honeybrook-mead",
+      "name": "Honeybrook mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Jessica's Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-vesper-s-reserve-wine",
+      "name": "Vesper's reserve wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Matze",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-malt-spirits",
+      "name": "Malt spirits",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Mead with Juniper Berry",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-juniper-mead",
+      "name": "Juniper mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Nord Mead",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-northland-mead",
+      "name": "Northland mead",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Sadri's Sujamma",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-spiced-mountain-spirits",
+      "name": "Spiced mountain spirits",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Shein",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-island-red-wine",
+      "name": "Island red wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Spiced Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-spiced-cellar-wine",
+      "name": "Spiced cellar wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Sujamma",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-mountain-spirits",
+      "name": "Mountain spirits",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Surilie Brothers Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-twin-vintners-wine",
+      "name": "Twin Vintners wine",
+      "status": "New or new farm crop"
+    },
+    {
+      "source": "Wine",
+      "category": "Hot SoupsCC / Beverages",
+      "target": "MX-IT17-cellar-wine",
+      "name": "Cellar wine",
+      "status": "New or new farm crop"
+    }
+  ],
+  "food": {
+    "MX-UT07C2-cabbage": {
+      "id": "MX-UT07C2-cabbage",
+      "name": "Cabbage",
+      "kind": "cabbage",
+      "color": "78a64b",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-carrot": {
+      "id": "MX-UT07C2-carrot",
+      "name": "Carrot",
+      "kind": "carrot",
+      "color": "df7b30",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-potato": {
+      "id": "MX-UT07C2-potato",
+      "name": "Potato",
+      "kind": "potato",
+      "color": "aa8458",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-apple": {
+      "id": "MX-UT07C2-apple",
+      "name": "Orchard apple",
+      "kind": "apple",
+      "color": "bc392d",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-grape": {
+      "id": "MX-UT07C2-grape",
+      "name": "Purple grapes",
+      "kind": "grape",
+      "color": "80508d",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-green-apple": {
+      "id": "MX-UT07C2-green-apple",
+      "name": "Green apple",
+      "kind": "apple",
+      "color": "91ba45",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-leek": {
+      "id": "MX-UT07C2-leek",
+      "name": "Leek",
+      "kind": "leek",
+      "color": "839b4e",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-tomato": {
+      "id": "MX-UT07C2-tomato",
+      "name": "Tomato",
+      "kind": "tomato",
+      "color": "ce4036",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-garlic": {
+      "id": "MX-UT07C2-garlic",
+      "name": "Garlic bulb",
+      "kind": "garlic",
+      "color": "ded3b3",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-ash-yam": {
+      "id": "MX-UT07C2-ash-yam",
+      "name": "Cinder yam",
+      "kind": "yam",
+      "color": "b88955",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-gourd": {
+      "id": "MX-UT07C2-gourd",
+      "name": "Gourd",
+      "kind": "gourd",
+      "color": "c4a74a",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-wild-gourd": {
+      "id": "MX-UT07C2-wild-gourd",
+      "name": "Wild gourd",
+      "kind": "gourd",
+      "color": "538d51",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-pear": {
+      "id": "MX-UT07C2-pear",
+      "name": "Honey pear",
+      "kind": "pear",
+      "color": "bccb57",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-plum": {
+      "id": "MX-UT07C2-plum",
+      "name": "Violet plum",
+      "kind": "apple",
+      "color": "70508b",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-onion": {
+      "id": "MX-UT07C2-onion",
+      "name": "Onion",
+      "kind": "onion",
+      "color": "d6b58b",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-pumpkin": {
+      "id": "MX-UT07C2-pumpkin",
+      "name": "Pumpkin",
+      "kind": "pumpkin",
+      "color": "d98a2b",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-beetroot": {
+      "id": "MX-UT07C2-beetroot",
+      "name": "Beetroot",
+      "kind": "beet",
+      "color": "98364c",
+      "category": "produce",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-maize": {
+      "id": "MX-UT07C2-maize",
+      "name": "Sun maize",
+      "kind": "maize",
+      "color": "e0bd4f",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C4-honey": {
+      "id": "MX-UT07C4-honey",
+      "name": "Honey",
+      "kind": "honey",
+      "color": "d89e34",
+      "category": "pantry",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C5-milk": {
+      "id": "MX-UT07C5-milk",
+      "name": "Fresh milk",
+      "kind": "milkjug",
+      "color": "e3ded1",
+      "category": "pantry",
+      "fatigue": 3,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT05-flour": {
+      "id": "MX-UT05-flour",
+      "name": "Grain flour",
+      "kind": "sack",
+      "color": "dfcfac",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 0
+    },
+    "MX-UT07C5-egg": {
+      "id": "MX-UT07C5-egg",
+      "name": "Farm egg",
+      "kind": "egg",
+      "color": "e4c397",
+      "category": "pantry",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C5-beef": {
+      "id": "MX-UT07C5-beef",
+      "name": "Beef",
+      "kind": "meat",
+      "color": "b34d42",
+      "category": "raw meat",
+      "fatigue": 3,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C5-poultry": {
+      "id": "MX-UT07C5-poultry",
+      "name": "Poultry meat",
+      "kind": "breast",
+      "color": "d4a38f",
+      "category": "raw meat",
+      "fatigue": 3,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C5-rabbit-meat": {
+      "id": "MX-UT07C5-rabbit-meat",
+      "name": "Rabbit meat",
+      "kind": "leg",
+      "color": "b87e72",
+      "category": "raw meat",
+      "fatigue": 3,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT05-bread": {
+      "id": "MX-UT05-bread",
+      "name": "Hearth bread",
+      "kind": "bread",
+      "color": "b77b36",
+      "category": "bakery",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C2-sugar": {
+      "id": "MX-UT07C2-sugar",
+      "name": "Cane sugar",
+      "kind": "sack",
+      "color": "eee1ca",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 0
+    },
+    "AL-F01-01": {
+      "id": "AL-F01-01",
+      "name": "Crown Wheat",
+      "kind": "grain",
+      "color": "b99443",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 0
+    },
+    "MX-UT07C5-pork": {
+      "id": "MX-UT07C5-pork",
+      "name": "Pork",
+      "kind": "meat",
+      "color": "d58d86",
+      "category": "raw meat",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C5-mutton": {
+      "id": "MX-UT07C5-mutton",
+      "name": "Mutton",
+      "kind": "meat",
+      "color": "a65d53",
+      "category": "raw meat",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C4-trout": {
+      "id": "MX-UT07C4-trout",
+      "name": "Trout",
+      "kind": "fish",
+      "color": "738f8b",
+      "category": "seafood",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C4-perch": {
+      "id": "MX-UT07C4-perch",
+      "name": "Perch",
+      "kind": "fish",
+      "color": "718a46",
+      "category": "seafood",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C4-koi": {
+      "id": "MX-UT07C4-koi",
+      "name": "Koi",
+      "kind": "fish",
+      "color": "d59d61",
+      "category": "seafood",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07C4-reef-fish": {
+      "id": "MX-UT07C4-reef-fish",
+      "name": "Azure reef fish",
+      "kind": "fish",
+      "color": "4f9ca9",
+      "category": "seafood",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07B-tart": {
+      "id": "MX-UT07B-tart",
+      "name": "Berry tart",
+      "kind": "tart",
+      "color": "7d354f",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-UT07B-stew": {
+      "id": "MX-UT07B-stew",
+      "name": "Garden herb stew",
+      "kind": "stew",
+      "color": "89944d",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 2,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-IT17-anglerfish": {
+      "id": "MX-IT17-anglerfish",
+      "name": "Anglerfish",
+      "kind": "fish",
+      "color": "807965",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0,
+      "fish": "angler"
+    },
+    "MX-IT17-arctic-char": {
+      "id": "MX-IT17-arctic-char",
+      "name": "Arctic char",
+      "kind": "fish",
+      "color": "bc786c",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 1,
+      "fish": "salmon"
+    },
+    "MX-IT17-arctic-grayling": {
+      "id": "MX-IT17-arctic-grayling",
+      "name": "Arctic grayling",
+      "kind": "fish",
+      "color": "8794a3",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "fish": "grayling"
+    },
+    "MX-IT17-brook-bass": {
+      "id": "MX-IT17-brook-bass",
+      "name": "Brook bass",
+      "kind": "fish",
+      "color": "8e9d62",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 3,
+      "fish": "bass"
+    },
+    "MX-IT17-carp": {
+      "id": "MX-IT17-carp",
+      "name": "Carp",
+      "kind": "fish",
+      "color": "b8a26c",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 4,
+      "fish": "carp"
+    },
+    "MX-IT17-catfish": {
+      "id": "MX-IT17-catfish",
+      "name": "Catfish",
+      "kind": "fish",
+      "color": "827984",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 5,
+      "fish": "catfish"
+    },
+    "MX-IT17-cod": {
+      "id": "MX-IT17-cod",
+      "name": "Cod",
+      "kind": "fish",
+      "color": "9ba9a6",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 6,
+      "fish": "cod"
+    },
+    "MX-IT17-fangfish": {
+      "id": "MX-IT17-fangfish",
+      "name": "Fangfish",
+      "kind": "fish",
+      "color": "72848b",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 7,
+      "fish": "fang"
+    },
+    "MX-IT17-glass-catfish": {
+      "id": "MX-IT17-glass-catfish",
+      "name": "Glass catfish",
+      "kind": "fish",
+      "color": "92b7ba",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 8,
+      "fish": "catfish"
+    },
+    "MX-IT17-reedfish": {
+      "id": "MX-IT17-reedfish",
+      "name": "Reedfish",
+      "kind": "fish",
+      "color": "a6b56c",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 9,
+      "fish": "bass"
+    },
+    "MX-IT17-salmon": {
+      "id": "MX-IT17-salmon",
+      "name": "Salmon",
+      "kind": "fish",
+      "color": "bf726a",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 10,
+      "fish": "salmon"
+    },
+    "MX-IT17-scorpionfish": {
+      "id": "MX-IT17-scorpionfish",
+      "name": "Scorpionfish",
+      "kind": "fish",
+      "color": "b66d42",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 11,
+      "fish": "spined"
+    },
+    "MX-IT17-razorfish": {
+      "id": "MX-IT17-razorfish",
+      "name": "Razorfish",
+      "kind": "fish",
+      "color": "849d6c",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 12,
+      "fish": "fang"
+    },
+    "MX-IT17-spindlefish": {
+      "id": "MX-IT17-spindlefish",
+      "name": "Spindlefish",
+      "kind": "fish",
+      "color": "ae8668",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 13,
+      "fish": "spined"
+    },
+    "MX-IT17-nightfish": {
+      "id": "MX-IT17-nightfish",
+      "name": "Nightfish",
+      "kind": "fish",
+      "color": "8c677e",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 14,
+      "fish": "fang"
+    },
+    "MX-IT17-angelfish": {
+      "id": "MX-IT17-angelfish",
+      "name": "Angelfish",
+      "kind": "fish",
+      "color": "d5a752",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 15,
+      "fish": "angel"
+    },
+    "MX-IT17-angler-larvae": {
+      "id": "MX-IT17-angler-larvae",
+      "name": "Angler larvae",
+      "kind": "fish",
+      "color": "8d9f7d",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 16,
+      "fish": "larva"
+    },
+    "MX-IT17-glassfish": {
+      "id": "MX-IT17-glassfish",
+      "name": "Glassfish",
+      "kind": "fish",
+      "color": "92bdbf",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 17,
+      "fish": "glassfish"
+    },
+    "MX-IT17-goldfish": {
+      "id": "MX-IT17-goldfish",
+      "name": "Goldfish",
+      "kind": "fish",
+      "color": "e3ad3c",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 18,
+      "fish": "carp"
+    },
+    "MX-IT17-lyretail-anthias": {
+      "id": "MX-IT17-lyretail-anthias",
+      "name": "Lyretail anthias",
+      "kind": "fish",
+      "color": "d8956d",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 19,
+      "fish": "angel"
+    },
+    "MX-IT17-pearlfish": {
+      "id": "MX-IT17-pearlfish",
+      "name": "Pearlfish",
+      "kind": "fish",
+      "color": "b6b9c6",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 20,
+      "fish": "glassfish"
+    },
+    "MX-IT17-pygmy-sunfish": {
+      "id": "MX-IT17-pygmy-sunfish",
+      "name": "Pygmy sunfish",
+      "kind": "fish",
+      "color": "c5ad58",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 21,
+      "fish": "bass"
+    },
+    "MX-IT17-spadefish": {
+      "id": "MX-IT17-spadefish",
+      "name": "Spadefish",
+      "kind": "fish",
+      "color": "8da6ab",
+      "category": "seafood",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 22,
+      "fish": "angel"
+    },
+    "MX-IT17-ash-locust-leg": {
+      "id": "MX-IT17-ash-locust-leg",
+      "name": "Ash locust leg",
+      "kind": "leg",
+      "color": "bb8466",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-IT17-ash-locust-meat": {
+      "id": "MX-IT17-ash-locust-meat",
+      "name": "Ash locust meat",
+      "kind": "meat",
+      "color": "b58a63",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 1
+    },
+    "MX-IT17-boar-meat": {
+      "id": "MX-IT17-boar-meat",
+      "name": "Boar meat",
+      "kind": "meat",
+      "color": "bc6650",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 2
+    },
+    "MX-IT17-clam-meat": {
+      "id": "MX-IT17-clam-meat",
+      "name": "Clam meat",
+      "kind": "clam",
+      "color": "e1b99b",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 3
+    },
+    "MX-IT17-crab-meat": {
+      "id": "MX-IT17-crab-meat",
+      "name": "Crab meat",
+      "kind": "crabmeat",
+      "color": "e6bb98",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 4
+    },
+    "MX-IT17-hound-meat": {
+      "id": "MX-IT17-hound-meat",
+      "name": "Hound meat",
+      "kind": "meat",
+      "color": "ae6257",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 5
+    },
+    "MX-IT17-fresh-game-meat": {
+      "id": "MX-IT17-fresh-game-meat",
+      "name": "Fresh game meat",
+      "kind": "meat",
+      "color": "b54e43",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 6
+    },
+    "MX-IT17-tusk-seal-meat": {
+      "id": "MX-IT17-tusk-seal-meat",
+      "name": "Tusk seal meat",
+      "kind": "meat",
+      "color": "a3665b",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 7
+    },
+    "MX-IT17-horse-meat": {
+      "id": "MX-IT17-horse-meat",
+      "name": "Horse meat",
+      "kind": "meat",
+      "color": "a44841",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 8
+    },
+    "MX-IT17-goat-leg": {
+      "id": "MX-IT17-goat-leg",
+      "name": "Goat leg",
+      "kind": "leg",
+      "color": "b67662",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 9
+    },
+    "MX-IT17-mammoth-snout": {
+      "id": "MX-IT17-mammoth-snout",
+      "name": "Mammoth snout",
+      "kind": "snout",
+      "color": "a46755",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 10
+    },
+    "MX-IT17-mudcrab-legs": {
+      "id": "MX-IT17-mudcrab-legs",
+      "name": "Mudcrab legs",
+      "kind": "crablegs",
+      "color": "b96c49",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 11
+    },
+    "MX-IT17-chitin-hound-meat": {
+      "id": "MX-IT17-chitin-hound-meat",
+      "name": "Chitin hound meat",
+      "kind": "meat",
+      "color": "b69371",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 12
+    },
+    "MX-IT17-pheasant-breast": {
+      "id": "MX-IT17-pheasant-breast",
+      "name": "Pheasant breast",
+      "kind": "breast",
+      "color": "c19a86",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 13
+    },
+    "MX-IT17-salmon-fillet": {
+      "id": "MX-IT17-salmon-fillet",
+      "name": "Salmon fillet",
+      "kind": "fillet",
+      "color": "e59978",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 14
+    },
+    "MX-IT17-venison": {
+      "id": "MX-IT17-venison",
+      "name": "Venison",
+      "kind": "meat",
+      "color": "a5453c",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 15
+    },
+    "MX-IT17-juvenile-crab": {
+      "id": "MX-IT17-juvenile-crab",
+      "name": "Juvenile crab",
+      "kind": "crab",
+      "color": "b77542",
+      "category": "raw meat",
+      "fatigue": 2,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 16
+    },
+    "MX-IT17-butter": {
+      "id": "MX-IT17-butter",
+      "name": "Butter",
+      "kind": "butter",
+      "color": "e7cf7a",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 0
+    },
+    "MX-IT17-juniper-berries": {
+      "id": "MX-IT17-juniper-berries",
+      "name": "Juniper berries",
+      "kind": "berry",
+      "color": "627d99",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 1
+    },
+    "MX-IT17-ironwood-fruit": {
+      "id": "MX-IT17-ironwood-fruit",
+      "name": "Ironwood fruit",
+      "kind": "fruit",
+      "color": "a88a55",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 2
+    },
+    "MX-IT17-lavender-sprig": {
+      "id": "MX-IT17-lavender-sprig",
+      "name": "Lavender sprig",
+      "kind": "herb",
+      "color": "9781b8",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 3
+    },
+    "MX-IT17-cooking-salt": {
+      "id": "MX-IT17-cooking-salt",
+      "name": "Cooking salt",
+      "kind": "salt",
+      "color": "e4e0d8",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 4
+    },
+    "MX-IT17-razorfish-roe": {
+      "id": "MX-IT17-razorfish-roe",
+      "name": "Razorfish roe",
+      "kind": "roe",
+      "color": "c38853",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 5
+    },
+    "MX-IT17-frostberries": {
+      "id": "MX-IT17-frostberries",
+      "name": "Frostberries",
+      "kind": "berry",
+      "color": "b53f4c",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 6
+    },
+    "MX-IT17-spirit-husk": {
+      "id": "MX-IT17-spirit-husk",
+      "name": "Spirit husk",
+      "kind": "husk",
+      "color": "c1aa86",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 7
+    },
+    "MX-IT17-culinary-herbs": {
+      "id": "MX-IT17-culinary-herbs",
+      "name": "Culinary herbs",
+      "kind": "herb",
+      "color": "698f4a",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 8
+    },
+    "MX-IT17-dry-yeast": {
+      "id": "MX-IT17-dry-yeast",
+      "name": "Dry yeast",
+      "kind": "sack",
+      "color": "bca174",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 9
+    },
+    "MX-IT17-cooking-oil": {
+      "id": "MX-IT17-cooking-oil",
+      "name": "Cooking oil",
+      "kind": "oil",
+      "color": "b8a14c",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 10
+    },
+    "MX-IT17-pearl-barley": {
+      "id": "MX-IT17-pearl-barley",
+      "name": "Pearl barley",
+      "kind": "grain",
+      "color": "b79b68",
+      "category": "pantry",
+      "fatigue": 0,
+      "health": 0,
+      "magicka": 0,
+      "edible": false,
+      "style": 11
+    },
+    "MX-IT17-blackberries": {
+      "id": "MX-IT17-blackberries",
+      "name": "Blackberries",
+      "kind": "berry",
+      "color": "423850",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 12
+    },
+    "MX-IT17-strawberries": {
+      "id": "MX-IT17-strawberries",
+      "name": "Strawberries",
+      "kind": "berry",
+      "color": "bc4650",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 13
+    },
+    "MX-IT17-hazelnuts": {
+      "id": "MX-IT17-hazelnuts",
+      "name": "Hazelnuts",
+      "kind": "nut",
+      "color": "936a47",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 14
+    },
+    "MX-IT17-raw-peanuts": {
+      "id": "MX-IT17-raw-peanuts",
+      "name": "Raw peanuts",
+      "kind": "nut",
+      "color": "c19661",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 15
+    },
+    "MX-IT17-fresh-water-jug": {
+      "id": "MX-IT17-fresh-water-jug",
+      "name": "Fresh water jug",
+      "kind": "milkjug",
+      "color": "8badae",
+      "category": "produce",
+      "fatigue": 1,
+      "health": 1,
+      "magicka": 0,
+      "edible": true,
+      "style": 16
+    },
+    "MX-IT17-charred-rat-meat": {
+      "id": "MX-IT17-charred-rat-meat",
+      "name": "Charred rat meat",
+      "kind": "roast",
+      "color": "71442d",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-IT17-blue-cheese-wedge": {
+      "id": "MX-IT17-blue-cheese-wedge",
+      "name": "Blue cheese wedge",
+      "kind": "cheesewedge",
+      "color": "d7c99a",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 1
+    },
+    "MX-IT17-goat-cheese-wedge": {
+      "id": "MX-IT17-goat-cheese-wedge",
+      "name": "Goat cheese wedge",
+      "kind": "cheesewedge",
+      "color": "e4d3a0",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 2
+    },
+    "MX-IT17-homecooked-meal": {
+      "id": "MX-IT17-homecooked-meal",
+      "name": "Homecooked meal",
+      "kind": "plate-meal",
+      "color": "bd7642",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 3
+    },
+    "MX-IT17-honey-nut-treat": {
+      "id": "MX-IT17-honey-nut-treat",
+      "name": "Honey nut treat",
+      "kind": "nutbar",
+      "color": "b57c39",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 4
+    },
+    "MX-IT17-tusk-cream-cheese-bowl": {
+      "id": "MX-IT17-tusk-cream-cheese-bowl",
+      "name": "Tusk cream cheese bowl",
+      "kind": "cheesebowl",
+      "color": "e4d5ac",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 5
+    },
+    "MX-IT17-sliced-blue-cheese": {
+      "id": "MX-IT17-sliced-blue-cheese",
+      "name": "Sliced blue cheese",
+      "kind": "cheeseslices",
+      "color": "d1c8a0",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 6
+    },
+    "MX-IT17-sliced-goat-cheese": {
+      "id": "MX-IT17-sliced-goat-cheese",
+      "name": "Sliced goat cheese",
+      "kind": "cheeseslices",
+      "color": "e4d7a8",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 7
+    },
+    "MX-IT17-spiced-beef": {
+      "id": "MX-IT17-spiced-beef",
+      "name": "Spiced beef",
+      "kind": "roast",
+      "color": "905039",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 8
+    },
+    "MX-IT17-apple-dumpling": {
+      "id": "MX-IT17-apple-dumpling",
+      "name": "Apple dumpling",
+      "kind": "dumpling",
+      "color": "cf9751",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-IT17-apple-pie": {
+      "id": "MX-IT17-apple-pie",
+      "name": "Apple pie",
+      "kind": "pie",
+      "color": "bb792d",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 1
+    },
+    "MX-IT17-baked-potatoes": {
+      "id": "MX-IT17-baked-potatoes",
+      "name": "Baked potatoes",
+      "kind": "bakedpotato",
+      "color": "ab7940",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 2
+    },
+    "MX-IT17-custard-cream-pastry": {
+      "id": "MX-IT17-custard-cream-pastry",
+      "name": "Custard cream pastry",
+      "kind": "custard",
+      "color": "e5c166",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 3
+    },
+    "MX-IT17-braided-bread": {
+      "id": "MX-IT17-braided-bread",
+      "name": "Braided bread",
+      "kind": "braid",
+      "color": "c18a43",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 4
+    },
+    "MX-IT17-chicken-dumpling": {
+      "id": "MX-IT17-chicken-dumpling",
+      "name": "Chicken dumpling",
+      "kind": "dumpling",
+      "color": "c9a36d",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 5
+    },
+    "MX-IT17-crab-cakes": {
+      "id": "MX-IT17-crab-cakes",
+      "name": "Crab cakes",
+      "kind": "cake",
+      "color": "bf833d",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 6
+    },
+    "MX-IT17-garlic-bread": {
+      "id": "MX-IT17-garlic-bread",
+      "name": "Garlic bread",
+      "kind": "garlicbread",
+      "color": "c3873c",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 7
+    },
+    "MX-IT17-grape-crostata": {
+      "id": "MX-IT17-grape-crostata",
+      "name": "Grape crostata",
+      "kind": "tart",
+      "color": "875375",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 8
+    },
+    "MX-IT17-juniper-berry-crostata": {
+      "id": "MX-IT17-juniper-berry-crostata",
+      "name": "Juniper berry crostata",
+      "kind": "tart",
+      "color": "64799e",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 9
+    },
+    "MX-IT17-lavender-honey-dumpling": {
+      "id": "MX-IT17-lavender-honey-dumpling",
+      "name": "Lavender honey dumpling",
+      "kind": "dumpling",
+      "color": "d6a773",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 10
+    },
+    "MX-IT17-potato-bread": {
+      "id": "MX-IT17-potato-bread",
+      "name": "Potato bread",
+      "kind": "bread",
+      "color": "c39458",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 11
+    },
+    "MX-IT17-frostberry-crostata": {
+      "id": "MX-IT17-frostberry-crostata",
+      "name": "Frostberry crostata",
+      "kind": "tart",
+      "color": "b33e52",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 12
+    },
+    "MX-IT17-sweet-roll": {
+      "id": "MX-IT17-sweet-roll",
+      "name": "Sweet roll",
+      "kind": "sweetroll",
+      "color": "bd803b",
+      "category": "bakery",
+      "fatigue": 3,
+      "health": 3,
+      "magicka": 0,
+      "edible": true,
+      "style": 13
+    },
+    "MX-IT17-cooked-anglerfish": {
+      "id": "MX-IT17-cooked-anglerfish",
+      "name": "Cooked anglerfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 0,
+      "fish": "angler"
+    },
+    "MX-IT17-cooked-arctic-char": {
+      "id": "MX-IT17-cooked-arctic-char",
+      "name": "Cooked arctic char",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 1,
+      "fish": "salmon"
+    },
+    "MX-IT17-cooked-arctic-grayling": {
+      "id": "MX-IT17-cooked-arctic-grayling",
+      "name": "Cooked arctic grayling",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "fish": "grayling"
+    },
+    "MX-IT17-cooked-brook-bass": {
+      "id": "MX-IT17-cooked-brook-bass",
+      "name": "Cooked brook bass",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 3,
+      "fish": "bass"
+    },
+    "MX-IT17-cooked-carp": {
+      "id": "MX-IT17-cooked-carp",
+      "name": "Cooked carp",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 4,
+      "fish": "carp"
+    },
+    "MX-IT17-cooked-catfish": {
+      "id": "MX-IT17-cooked-catfish",
+      "name": "Cooked catfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 5,
+      "fish": "catfish"
+    },
+    "MX-IT17-cooked-cod": {
+      "id": "MX-IT17-cooked-cod",
+      "name": "Cooked cod",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 6,
+      "fish": "cod"
+    },
+    "MX-IT17-cooked-fangfish": {
+      "id": "MX-IT17-cooked-fangfish",
+      "name": "Cooked fangfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 7,
+      "fish": "fang"
+    },
+    "MX-IT17-cooked-glass-catfish": {
+      "id": "MX-IT17-cooked-glass-catfish",
+      "name": "Cooked glass catfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 8,
+      "fish": "catfish"
+    },
+    "MX-IT17-cooked-reedfish": {
+      "id": "MX-IT17-cooked-reedfish",
+      "name": "Cooked reedfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 9,
+      "fish": "bass"
+    },
+    "MX-IT17-cooked-scorpionfish": {
+      "id": "MX-IT17-cooked-scorpionfish",
+      "name": "Cooked scorpionfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 11,
+      "fish": "spined"
+    },
+    "MX-IT17-cooked-spindlefish": {
+      "id": "MX-IT17-cooked-spindlefish",
+      "name": "Cooked spindlefish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 13,
+      "fish": "spined"
+    },
+    "MX-IT17-cooked-nightfish": {
+      "id": "MX-IT17-cooked-nightfish",
+      "name": "Cooked nightfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 14,
+      "fish": "fang"
+    },
+    "MX-IT17-cooked-angelfish": {
+      "id": "MX-IT17-cooked-angelfish",
+      "name": "Cooked angelfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 15,
+      "fish": "angel"
+    },
+    "MX-IT17-cooked-angler-larvae": {
+      "id": "MX-IT17-cooked-angler-larvae",
+      "name": "Cooked angler larvae",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 16,
+      "fish": "larva"
+    },
+    "MX-IT17-cooked-glassfish": {
+      "id": "MX-IT17-cooked-glassfish",
+      "name": "Cooked glassfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 17,
+      "fish": "glassfish"
+    },
+    "MX-IT17-cooked-goldfish": {
+      "id": "MX-IT17-cooked-goldfish",
+      "name": "Cooked goldfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 18,
+      "fish": "carp"
+    },
+    "MX-IT17-cooked-lyretail-anthias": {
+      "id": "MX-IT17-cooked-lyretail-anthias",
+      "name": "Cooked lyretail anthias",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 19,
+      "fish": "angel"
+    },
+    "MX-IT17-cooked-pearlfish": {
+      "id": "MX-IT17-cooked-pearlfish",
+      "name": "Cooked pearlfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 20,
+      "fish": "glassfish"
+    },
+    "MX-IT17-cooked-pygmy-sunfish": {
+      "id": "MX-IT17-cooked-pygmy-sunfish",
+      "name": "Cooked pygmy sunfish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 21,
+      "fish": "bass"
+    },
+    "MX-IT17-cooked-spadefish": {
+      "id": "MX-IT17-cooked-spadefish",
+      "name": "Cooked spadefish",
+      "kind": "fishcooked",
+      "color": "ba8b57",
+      "category": "meal",
+      "fatigue": 3,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 22,
+      "fish": "angel"
+    },
+    "MX-IT17-apple-cabbage-stew": {
+      "id": "MX-IT17-apple-cabbage-stew",
+      "name": "Apple cabbage stew",
+      "kind": "stew",
+      "color": "9da351",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 0,
+      "toppings": [
+        "apple",
+        "cabbage",
+        "onion"
+      ]
+    },
+    "MX-IT17-beef-stew": {
+      "id": "MX-IT17-beef-stew",
+      "name": "Beef stew",
+      "kind": "stew",
+      "color": "8b5736",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 1,
+      "toppings": [
+        "meat",
+        "potato",
+        "carrot"
+      ]
+    },
+    "MX-IT17-cabbage-potato-soup": {
+      "id": "MX-IT17-cabbage-potato-soup",
+      "name": "Cabbage potato soup",
+      "kind": "soup",
+      "color": "bac47b",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "toppings": [
+        "cabbage",
+        "potato",
+        "onion"
+      ]
+    },
+    "MX-IT17-cabbage-soup": {
+      "id": "MX-IT17-cabbage-soup",
+      "name": "Cabbage soup",
+      "kind": "soup",
+      "color": "91a75b",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 3,
+      "toppings": [
+        "cabbage",
+        "leek"
+      ]
+    },
+    "MX-IT17-clam-chowder": {
+      "id": "MX-IT17-clam-chowder",
+      "name": "Clam chowder",
+      "kind": "chowder",
+      "color": "dfcaa0",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 4,
+      "toppings": [
+        "clam",
+        "potato",
+        "herb"
+      ]
+    },
+    "MX-IT17-crab-stew": {
+      "id": "MX-IT17-crab-stew",
+      "name": "Crab stew",
+      "kind": "stew",
+      "color": "af7850",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 5,
+      "toppings": [
+        "crab",
+        "potato",
+        "leek"
+      ]
+    },
+    "MX-IT17-creamy-crab-bisque": {
+      "id": "MX-IT17-creamy-crab-bisque",
+      "name": "Creamy crab bisque",
+      "kind": "chowder",
+      "color": "ce936a",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 6,
+      "toppings": [
+        "crab",
+        "herb"
+      ]
+    },
+    "MX-IT17-saffron-cheese-fondue": {
+      "id": "MX-IT17-saffron-cheese-fondue",
+      "name": "Saffron cheese fondue",
+      "kind": "fondue",
+      "color": "e6be67",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 7,
+      "toppings": [
+        "cheese",
+        "herb"
+      ]
+    },
+    "MX-IT17-tusk-seal-and-cinder-yam-stew": {
+      "id": "MX-IT17-tusk-seal-and-cinder-yam-stew",
+      "name": "Tusk seal and cinder yam stew",
+      "kind": "stew",
+      "color": "a27649",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 8,
+      "toppings": [
+        "meat",
+        "yam",
+        "onion"
+      ]
+    },
+    "MX-IT17-tusk-seal-stew": {
+      "id": "MX-IT17-tusk-seal-stew",
+      "name": "Tusk seal stew",
+      "kind": "stew",
+      "color": "905e47",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 9,
+      "toppings": [
+        "meat",
+        "potato",
+        "carrot"
+      ]
+    },
+    "MX-IT17-ironwood-fruit-soup": {
+      "id": "MX-IT17-ironwood-fruit-soup",
+      "name": "Ironwood fruit soup",
+      "kind": "soup",
+      "color": "b4a166",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 10,
+      "toppings": [
+        "fruit",
+        "onion",
+        "herb"
+      ]
+    },
+    "MX-IT17-potato-crab-chowder": {
+      "id": "MX-IT17-potato-crab-chowder",
+      "name": "Potato crab chowder",
+      "kind": "chowder",
+      "color": "dcc7a1",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 11,
+      "toppings": [
+        "potato",
+        "crab",
+        "herb"
+      ]
+    },
+    "MX-IT17-potato-soup": {
+      "id": "MX-IT17-potato-soup",
+      "name": "Potato soup",
+      "kind": "soup",
+      "color": "d6c494",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 12,
+      "toppings": [
+        "potato",
+        "leek",
+        "herb"
+      ]
+    },
+    "MX-IT17-roasted-tomato-crab-bisque": {
+      "id": "MX-IT17-roasted-tomato-crab-bisque",
+      "name": "Roasted tomato crab bisque",
+      "kind": "chowder",
+      "color": "c36a3e",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 13,
+      "toppings": [
+        "tomato",
+        "crab",
+        "herb"
+      ]
+    },
+    "MX-IT17-tomato-soup": {
+      "id": "MX-IT17-tomato-soup",
+      "name": "Tomato soup",
+      "kind": "soup",
+      "color": "bf5335",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 14,
+      "toppings": [
+        "tomato",
+        "herb"
+      ]
+    },
+    "MX-IT17-vegetable-soup": {
+      "id": "MX-IT17-vegetable-soup",
+      "name": "Vegetable soup",
+      "kind": "soup",
+      "color": "bca061",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 15,
+      "toppings": [
+        "cabbage",
+        "carrot",
+        "potato",
+        "onion"
+      ]
+    },
+    "MX-IT17-venison-stew": {
+      "id": "MX-IT17-venison-stew",
+      "name": "Venison stew",
+      "kind": "stew",
+      "color": "86543a",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 5,
+      "magicka": 0,
+      "edible": true,
+      "style": 16,
+      "toppings": [
+        "meat",
+        "potato",
+        "leek"
+      ]
+    },
+    "MX-IT17-hot-apple-cabbage-stew": {
+      "id": "MX-IT17-hot-apple-cabbage-stew",
+      "name": "Hot apple cabbage stew",
+      "kind": "stew",
+      "color": "9da351",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 0,
+      "toppings": [
+        "apple",
+        "cabbage",
+        "onion"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-beef-stew": {
+      "id": "MX-IT17-hot-beef-stew",
+      "name": "Hot beef stew",
+      "kind": "stew",
+      "color": "8b5736",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 1,
+      "toppings": [
+        "meat",
+        "potato",
+        "carrot"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-cabbage-potato-soup": {
+      "id": "MX-IT17-hot-cabbage-potato-soup",
+      "name": "Hot cabbage potato soup",
+      "kind": "soup",
+      "color": "bac47b",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "toppings": [
+        "cabbage",
+        "potato",
+        "onion"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-cabbage-soup": {
+      "id": "MX-IT17-hot-cabbage-soup",
+      "name": "Hot cabbage soup",
+      "kind": "soup",
+      "color": "91a75b",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 3,
+      "toppings": [
+        "cabbage",
+        "leek"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-clam-chowder": {
+      "id": "MX-IT17-hot-clam-chowder",
+      "name": "Hot clam chowder",
+      "kind": "chowder",
+      "color": "dfcaa0",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 4,
+      "toppings": [
+        "clam",
+        "potato",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-crab-stew": {
+      "id": "MX-IT17-hot-crab-stew",
+      "name": "Hot crab stew",
+      "kind": "stew",
+      "color": "af7850",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 5,
+      "toppings": [
+        "crab",
+        "potato",
+        "leek"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-creamy-crab-bisque": {
+      "id": "MX-IT17-hot-creamy-crab-bisque",
+      "name": "Hot creamy crab bisque",
+      "kind": "chowder",
+      "color": "ce936a",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 6,
+      "toppings": [
+        "crab",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-saffron-cheese-fondue": {
+      "id": "MX-IT17-hot-saffron-cheese-fondue",
+      "name": "Hot saffron cheese fondue",
+      "kind": "fondue",
+      "color": "e6be67",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 7,
+      "toppings": [
+        "cheese",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-tusk-seal-and-cinder-yam-stew": {
+      "id": "MX-IT17-hot-tusk-seal-and-cinder-yam-stew",
+      "name": "Hot tusk seal and cinder yam stew",
+      "kind": "stew",
+      "color": "a27649",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 8,
+      "toppings": [
+        "meat",
+        "yam",
+        "onion"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-tusk-seal-stew": {
+      "id": "MX-IT17-hot-tusk-seal-stew",
+      "name": "Hot tusk seal stew",
+      "kind": "stew",
+      "color": "905e47",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 9,
+      "toppings": [
+        "meat",
+        "potato",
+        "carrot"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-ironwood-fruit-soup": {
+      "id": "MX-IT17-hot-ironwood-fruit-soup",
+      "name": "Hot ironwood fruit soup",
+      "kind": "soup",
+      "color": "b4a166",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 10,
+      "toppings": [
+        "fruit",
+        "onion",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-potato-crab-chowder": {
+      "id": "MX-IT17-hot-potato-crab-chowder",
+      "name": "Hot potato crab chowder",
+      "kind": "chowder",
+      "color": "dcc7a1",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 11,
+      "toppings": [
+        "potato",
+        "crab",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-potato-soup": {
+      "id": "MX-IT17-hot-potato-soup",
+      "name": "Hot potato soup",
+      "kind": "soup",
+      "color": "d6c494",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 12,
+      "toppings": [
+        "potato",
+        "leek",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-roasted-tomato-crab-bisque": {
+      "id": "MX-IT17-hot-roasted-tomato-crab-bisque",
+      "name": "Hot roasted tomato crab bisque",
+      "kind": "chowder",
+      "color": "c36a3e",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 13,
+      "toppings": [
+        "tomato",
+        "crab",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-tomato-soup": {
+      "id": "MX-IT17-hot-tomato-soup",
+      "name": "Hot tomato soup",
+      "kind": "soup",
+      "color": "bf5335",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 14,
+      "toppings": [
+        "tomato",
+        "herb"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-vegetable-soup": {
+      "id": "MX-IT17-hot-vegetable-soup",
+      "name": "Hot vegetable soup",
+      "kind": "soup",
+      "color": "bca061",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 15,
+      "toppings": [
+        "cabbage",
+        "carrot",
+        "potato",
+        "onion"
+      ],
+      "hot": true
+    },
+    "MX-IT17-hot-venison-stew": {
+      "id": "MX-IT17-hot-venison-stew",
+      "name": "Hot venison stew",
+      "kind": "stew",
+      "color": "86543a",
+      "category": "hot meal",
+      "fatigue": 5,
+      "health": 6,
+      "magicka": 0,
+      "edible": true,
+      "style": 16,
+      "toppings": [
+        "meat",
+        "potato",
+        "leek"
+      ],
+      "hot": true
+    },
+    "MX-IT17-roast-beef": {
+      "id": "MX-IT17-roast-beef",
+      "name": "Roast beef",
+      "kind": "roast",
+      "color": "945438",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 0
+    },
+    "MX-IT17-roast-boar": {
+      "id": "MX-IT17-roast-boar",
+      "name": "Roast boar",
+      "kind": "roast",
+      "color": "a4683d",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 1
+    },
+    "MX-IT17-cooked-juvenile-crab": {
+      "id": "MX-IT17-cooked-juvenile-crab",
+      "name": "Cooked juvenile crab",
+      "kind": "crabcooked",
+      "color": "c85f38",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 2
+    },
+    "MX-IT17-roast-chitin-hound": {
+      "id": "MX-IT17-roast-chitin-hound",
+      "name": "Roast chitin hound",
+      "kind": "roast",
+      "color": "ac7545",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 3
+    },
+    "MX-IT17-blue-cheese-wheel": {
+      "id": "MX-IT17-blue-cheese-wheel",
+      "name": "Blue cheese wheel",
+      "kind": "cheesewheel",
+      "color": "d5bc85",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 4
+    },
+    "MX-IT17-goat-cheese-wheel": {
+      "id": "MX-IT17-goat-cheese-wheel",
+      "name": "Goat cheese wheel",
+      "kind": "cheesewheel",
+      "color": "e0d09b",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 5
+    },
+    "MX-IT17-grilled-chicken-breast": {
+      "id": "MX-IT17-grilled-chicken-breast",
+      "name": "Grilled chicken breast",
+      "kind": "roast",
+      "color": "b77a3e",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 6
+    },
+    "MX-IT17-grilled-leeks": {
+      "id": "MX-IT17-grilled-leeks",
+      "name": "Grilled leeks",
+      "kind": "grilledveg",
+      "color": "97a959",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 7
+    },
+    "MX-IT17-tusk-seal-loaf": {
+      "id": "MX-IT17-tusk-seal-loaf",
+      "name": "Tusk seal loaf",
+      "kind": "meatloaf",
+      "color": "925b3b",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 8
+    },
+    "MX-IT17-horse-haunch-roast": {
+      "id": "MX-IT17-horse-haunch-roast",
+      "name": "Horse haunch roast",
+      "kind": "roastleg",
+      "color": "97603c",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 9
+    },
+    "MX-IT17-goat-leg-roast": {
+      "id": "MX-IT17-goat-leg-roast",
+      "name": "Goat leg roast",
+      "kind": "roastleg",
+      "color": "a6653d",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 10
+    },
+    "MX-IT17-honey-taffy": {
+      "id": "MX-IT17-honey-taffy",
+      "name": "Honey taffy",
+      "kind": "taffy",
+      "color": "d59b53",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 11
+    },
+    "MX-IT17-mammoth-steak": {
+      "id": "MX-IT17-mammoth-steak",
+      "name": "Mammoth steak",
+      "kind": "roast",
+      "color": "915338",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 12
+    },
+    "MX-IT17-pheasant-roast": {
+      "id": "MX-IT17-pheasant-roast",
+      "name": "Pheasant roast",
+      "kind": "wholebird",
+      "color": "b27836",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 13
+    },
+    "MX-IT17-roast-rabbit-haunch": {
+      "id": "MX-IT17-roast-rabbit-haunch",
+      "name": "Roast rabbit haunch",
+      "kind": "roastleg",
+      "color": "af7447",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 14
+    },
+    "MX-IT17-salmon-steak": {
+      "id": "MX-IT17-salmon-steak",
+      "name": "Salmon steak",
+      "kind": "fishsteak",
+      "color": "c77951",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 15
+    },
+    "MX-IT17-seared-razorfish": {
+      "id": "MX-IT17-seared-razorfish",
+      "name": "Seared razorfish",
+      "kind": "fishcooked",
+      "color": "af7e45",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 16
+    },
+    "MX-IT17-steamed-mudcrab-legs": {
+      "id": "MX-IT17-steamed-mudcrab-legs",
+      "name": "Steamed mudcrab legs",
+      "kind": "crablegscooked",
+      "color": "cd6d37",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 17
+    },
+    "MX-IT17-venison-chop": {
+      "id": "MX-IT17-venison-chop",
+      "name": "Venison chop",
+      "kind": "roast",
+      "color": "8c4b35",
+      "category": "meal",
+      "fatigue": 4,
+      "health": 4,
+      "magicka": 0,
+      "edible": true,
+      "style": 18
+    },
+    "MX-IT17-cursed-green-apple": {
+      "id": "MX-IT17-cursed-green-apple",
+      "name": "Cursed green apple",
+      "kind": "apple",
+      "color": "73894e",
+      "category": "cursed food",
+      "fatigue": 0,
+      "health": -4,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "curse": true
+    },
+    "MX-IT17-cursed-red-apple": {
+      "id": "MX-IT17-cursed-red-apple",
+      "name": "Cursed red apple",
+      "kind": "apple",
+      "color": "963b3f",
+      "category": "cursed food",
+      "fatigue": 0,
+      "health": -4,
+      "magicka": 0,
+      "edible": true,
+      "style": 2,
+      "curse": true
+    },
+    "MX-IT17-aged-barley-spirits": {
+      "id": "MX-IT17-aged-barley-spirits",
+      "name": "Aged barley spirits",
+      "kind": "liquor",
+      "color": "976037",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 0,
+      "drink": true
+    },
+    "MX-IT17-ale": {
+      "id": "MX-IT17-ale",
+      "name": "Ale",
+      "kind": "tankard",
+      "color": "ac7838",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 1,
+      "drink": true
+    },
+    "MX-IT17-highland-wine": {
+      "id": "MX-IT17-highland-wine",
+      "name": "Highland wine",
+      "kind": "wine",
+      "color": "7d414b",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 2,
+      "drink": true
+    },
+    "MX-IT17-crimson-marsh-wine": {
+      "id": "MX-IT17-crimson-marsh-wine",
+      "name": "Crimson marsh wine",
+      "kind": "wine",
+      "color": "962d49",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 3,
+      "drink": true
+    },
+    "MX-IT17-cinder-mead": {
+      "id": "MX-IT17-cinder-mead",
+      "name": "Cinder mead",
+      "kind": "mead",
+      "color": "b86d37",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 4,
+      "drink": true
+    },
+    "MX-IT17-blackthorn-mead": {
+      "id": "MX-IT17-blackthorn-mead",
+      "name": "Blackthorn mead",
+      "kind": "mead",
+      "color": "9d633b",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 5,
+      "drink": true
+    },
+    "MX-IT17-blackthorn-reserve": {
+      "id": "MX-IT17-blackthorn-reserve",
+      "name": "Blackthorn reserve",
+      "kind": "mead",
+      "color": "956344",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 6,
+      "drink": true
+    },
+    "MX-IT17-imperial-brandy": {
+      "id": "MX-IT17-imperial-brandy",
+      "name": "Imperial brandy",
+      "kind": "liquor",
+      "color": "ad6832",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 7,
+      "drink": true
+    },
+    "MX-IT17-dragonfire-mead": {
+      "id": "MX-IT17-dragonfire-mead",
+      "name": "Dragonfire mead",
+      "kind": "mead",
+      "color": "bc7330",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 8,
+      "drink": true
+    },
+    "MX-IT17-ember-wine": {
+      "id": "MX-IT17-ember-wine",
+      "name": "Ember wine",
+      "kind": "wine",
+      "color": "9b3c43",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 9,
+      "drink": true
+    },
+    "MX-IT17-flamecrest-wine": {
+      "id": "MX-IT17-flamecrest-wine",
+      "name": "Flamecrest wine",
+      "kind": "wine",
+      "color": "ad4445",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 10,
+      "drink": true
+    },
+    "MX-IT17-barley-spirits": {
+      "id": "MX-IT17-barley-spirits",
+      "name": "Barley spirits",
+      "kind": "liquor",
+      "color": "d49b58",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 11,
+      "drink": true
+    },
+    "MX-IT17-honeybrook-mead": {
+      "id": "MX-IT17-honeybrook-mead",
+      "name": "Honeybrook mead",
+      "kind": "mead",
+      "color": "c8963d",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 12,
+      "drink": true
+    },
+    "MX-IT17-vesper-s-reserve-wine": {
+      "id": "MX-IT17-vesper-s-reserve-wine",
+      "name": "Vesper's reserve wine",
+      "kind": "wine",
+      "color": "8d4053",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 13,
+      "drink": true
+    },
+    "MX-IT17-malt-spirits": {
+      "id": "MX-IT17-malt-spirits",
+      "name": "Malt spirits",
+      "kind": "liquor",
+      "color": "b98245",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 14,
+      "drink": true
+    },
+    "MX-IT17-juniper-mead": {
+      "id": "MX-IT17-juniper-mead",
+      "name": "Juniper mead",
+      "kind": "mead",
+      "color": "b78d3d",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 15,
+      "drink": true
+    },
+    "MX-IT17-northland-mead": {
+      "id": "MX-IT17-northland-mead",
+      "name": "Northland mead",
+      "kind": "mead",
+      "color": "b78a43",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 16,
+      "drink": true
+    },
+    "MX-IT17-spiced-mountain-spirits": {
+      "id": "MX-IT17-spiced-mountain-spirits",
+      "name": "Spiced mountain spirits",
+      "kind": "liquor",
+      "color": "a47650",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 17,
+      "drink": true
+    },
+    "MX-IT17-island-red-wine": {
+      "id": "MX-IT17-island-red-wine",
+      "name": "Island red wine",
+      "kind": "wine",
+      "color": "944a4a",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 18,
+      "drink": true
+    },
+    "MX-IT17-spiced-cellar-wine": {
+      "id": "MX-IT17-spiced-cellar-wine",
+      "name": "Spiced cellar wine",
+      "kind": "wine",
+      "color": "a04744",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 19,
+      "drink": true
+    },
+    "MX-IT17-mountain-spirits": {
+      "id": "MX-IT17-mountain-spirits",
+      "name": "Mountain spirits",
+      "kind": "liquor",
+      "color": "b28854",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 20,
+      "drink": true
+    },
+    "MX-IT17-twin-vintners-wine": {
+      "id": "MX-IT17-twin-vintners-wine",
+      "name": "Twin Vintners wine",
+      "kind": "wine",
+      "color": "87404d",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 21,
+      "drink": true
+    },
+    "MX-IT17-cellar-wine": {
+      "id": "MX-IT17-cellar-wine",
+      "name": "Cellar wine",
+      "kind": "wine",
+      "color": "7b3946",
+      "category": "drink",
+      "fatigue": 2,
+      "health": 0,
+      "magicka": 1,
+      "edible": true,
+      "style": 22,
+      "drink": true
+    },
+    "MX-IT17-rat-meat": {
+      "id": "MX-IT17-rat-meat",
+      "name": "Rat meat",
+      "kind": "meat",
+      "color": "9b6559",
+      "category": "raw meat",
+      "fatigue": 1,
+      "health": 0,
+      "magicka": 0,
+      "edible": true,
+      "style": 19
+    }
+  },
+  "recipes": [
+    {
+      "id": "it17-cook-charred-rat-meat",
+      "output": "MX-IT17-charred-rat-meat",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-rat-meat"
+      ],
+      "description": "Prepare Charred rat meat at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-blue-cheese-wedge",
+      "output": "MX-IT17-blue-cheese-wedge",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Blue cheese wedge at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-goat-cheese-wedge",
+      "output": "MX-IT17-goat-cheese-wedge",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Goat cheese wedge at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-homecooked-meal",
+      "output": "MX-IT17-homecooked-meal",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-beef",
+        "MX-UT07C2-carrot",
+        "MX-UT07C2-potato"
+      ],
+      "description": "Prepare Homecooked meal at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-honey-nut-treat",
+      "output": "MX-IT17-honey-nut-treat",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-hazelnuts"
+      ],
+      "description": "Prepare Honey nut treat at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-tusk-cream-cheese-bowl",
+      "output": "MX-IT17-tusk-cream-cheese-bowl",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Tusk cream cheese bowl at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-sliced-blue-cheese",
+      "output": "MX-IT17-sliced-blue-cheese",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Sliced blue cheese at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-sliced-goat-cheese",
+      "output": "MX-IT17-sliced-goat-cheese",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Sliced goat cheese at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-spiced-beef",
+      "output": "MX-IT17-spiced-beef",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-beef",
+        "MX-IT17-culinary-herbs",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Spiced beef at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-apple-dumpling",
+      "output": "MX-IT17-apple-dumpling",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-apple",
+        "MX-UT05-flour",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Apple dumpling at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-apple-pie",
+      "output": "MX-IT17-apple-pie",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-apple",
+        "MX-UT05-flour",
+        "MX-IT17-butter",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Apple pie at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-baked-potatoes",
+      "output": "MX-IT17-baked-potatoes",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-potato",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Baked potatoes at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-custard-cream-pastry",
+      "output": "MX-IT17-custard-cream-pastry",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-UT07C5-egg",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Custard cream pastry at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-braided-bread",
+      "output": "MX-IT17-braided-bread",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT05-flour",
+        "MX-UT07C5-egg"
+      ],
+      "description": "Prepare Braided bread at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-chicken-dumpling",
+      "output": "MX-IT17-chicken-dumpling",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-poultry",
+        "MX-UT05-flour",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Chicken dumpling at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-crab-cakes",
+      "output": "MX-IT17-crab-cakes",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-crab-meat",
+        "MX-UT05-flour",
+        "MX-UT07C5-egg"
+      ],
+      "description": "Prepare Crab cakes at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-garlic-bread",
+      "output": "MX-IT17-garlic-bread",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT05-bread",
+        "MX-UT07C2-garlic",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Garlic bread at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-grape-crostata",
+      "output": "MX-IT17-grape-crostata",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT05-flour",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Grape crostata at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-juniper-berry-crostata",
+      "output": "MX-IT17-juniper-berry-crostata",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-juniper-berries",
+        "MX-UT05-flour",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Juniper berry crostata at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-lavender-honey-dumpling",
+      "output": "MX-IT17-lavender-honey-dumpling",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-lavender-sprig",
+        "MX-UT05-flour",
+        "MX-UT07C4-honey"
+      ],
+      "description": "Prepare Lavender honey dumpling at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-potato-bread",
+      "output": "MX-IT17-potato-bread",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-potato",
+        "MX-UT05-flour",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Potato bread at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-frostberry-crostata",
+      "output": "MX-IT17-frostberry-crostata",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-frostberries",
+        "MX-UT05-flour",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Frostberry crostata at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-sweet-roll",
+      "output": "MX-IT17-sweet-roll",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT05-flour",
+        "MX-UT07C2-sugar",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Sweet roll at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-anglerfish",
+      "output": "MX-IT17-cooked-anglerfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-anglerfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked anglerfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-arctic-char",
+      "output": "MX-IT17-cooked-arctic-char",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-arctic-char",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked arctic char at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-arctic-grayling",
+      "output": "MX-IT17-cooked-arctic-grayling",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-arctic-grayling",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked arctic grayling at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-brook-bass",
+      "output": "MX-IT17-cooked-brook-bass",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-brook-bass",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked brook bass at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-carp",
+      "output": "MX-IT17-cooked-carp",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-carp",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked carp at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-catfish",
+      "output": "MX-IT17-cooked-catfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-catfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked catfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-cod",
+      "output": "MX-IT17-cooked-cod",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-cod",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked cod at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-fangfish",
+      "output": "MX-IT17-cooked-fangfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-fangfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked fangfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-glass-catfish",
+      "output": "MX-IT17-cooked-glass-catfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-glass-catfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked glass catfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-reedfish",
+      "output": "MX-IT17-cooked-reedfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-reedfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked reedfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-scorpionfish",
+      "output": "MX-IT17-cooked-scorpionfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-scorpionfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked scorpionfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-spindlefish",
+      "output": "MX-IT17-cooked-spindlefish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-spindlefish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked spindlefish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-nightfish",
+      "output": "MX-IT17-cooked-nightfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-nightfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked nightfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-angelfish",
+      "output": "MX-IT17-cooked-angelfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-angelfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked angelfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-angler-larvae",
+      "output": "MX-IT17-cooked-angler-larvae",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-angler-larvae",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked angler larvae at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-glassfish",
+      "output": "MX-IT17-cooked-glassfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-glassfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked glassfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-goldfish",
+      "output": "MX-IT17-cooked-goldfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-goldfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked goldfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-lyretail-anthias",
+      "output": "MX-IT17-cooked-lyretail-anthias",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-lyretail-anthias",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked lyretail anthias at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-pearlfish",
+      "output": "MX-IT17-cooked-pearlfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-pearlfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked pearlfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-pygmy-sunfish",
+      "output": "MX-IT17-cooked-pygmy-sunfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-pygmy-sunfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked pygmy sunfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-spadefish",
+      "output": "MX-IT17-cooked-spadefish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-spadefish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked spadefish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-apple-cabbage-stew",
+      "output": "MX-IT17-apple-cabbage-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-apple",
+        "MX-UT07C2-cabbage",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Apple cabbage stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-beef-stew",
+      "output": "MX-IT17-beef-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-beef",
+        "MX-UT07C2-potato",
+        "MX-UT07C2-carrot"
+      ],
+      "description": "Prepare Beef stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cabbage-potato-soup",
+      "output": "MX-IT17-cabbage-potato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-cabbage",
+        "MX-UT07C2-potato",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Cabbage potato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cabbage-soup",
+      "output": "MX-IT17-cabbage-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-cabbage",
+        "MX-UT07C2-leek",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cabbage soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-clam-chowder",
+      "output": "MX-IT17-clam-chowder",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-clam-meat",
+        "MX-UT07C2-potato",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Clam chowder at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-crab-stew",
+      "output": "MX-IT17-crab-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-crab-meat",
+        "MX-UT07C2-leek",
+        "MX-UT07C2-potato"
+      ],
+      "description": "Prepare Crab stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-creamy-crab-bisque",
+      "output": "MX-IT17-creamy-crab-bisque",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-crab-meat",
+        "MX-UT07C5-milk",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Creamy crab bisque at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-saffron-cheese-fondue",
+      "output": "MX-IT17-saffron-cheese-fondue",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-goat-cheese-wedge",
+        "MX-UT07C5-milk",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Saffron cheese fondue at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-tusk-seal-and-cinder-yam-stew",
+      "output": "MX-IT17-tusk-seal-and-cinder-yam-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tusk-seal-meat",
+        "MX-UT07C2-ash-yam",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Tusk seal and cinder yam stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-tusk-seal-stew",
+      "output": "MX-IT17-tusk-seal-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tusk-seal-meat",
+        "MX-UT07C2-potato",
+        "MX-UT07C2-carrot"
+      ],
+      "description": "Prepare Tusk seal stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-ironwood-fruit-soup",
+      "output": "MX-IT17-ironwood-fruit-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-ironwood-fruit",
+        "MX-UT07C2-onion",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Ironwood fruit soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-potato-crab-chowder",
+      "output": "MX-IT17-potato-crab-chowder",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-potato",
+        "MX-IT17-crab-meat",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Potato crab chowder at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-potato-soup",
+      "output": "MX-IT17-potato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-potato",
+        "MX-UT07C2-leek",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Potato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-roasted-tomato-crab-bisque",
+      "output": "MX-IT17-roasted-tomato-crab-bisque",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-tomato",
+        "MX-IT17-crab-meat",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Roasted tomato crab bisque at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-tomato-soup",
+      "output": "MX-IT17-tomato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-tomato",
+        "MX-UT07C2-garlic",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Tomato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-vegetable-soup",
+      "output": "MX-IT17-vegetable-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-cabbage",
+        "MX-UT07C2-carrot",
+        "MX-UT07C2-potato",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Vegetable soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-venison-stew",
+      "output": "MX-IT17-venison-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-venison",
+        "MX-UT07C2-potato",
+        "MX-UT07C2-leek"
+      ],
+      "description": "Prepare Venison stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-apple-cabbage-stew",
+      "output": "MX-IT17-hot-apple-cabbage-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-apple-cabbage-stew"
+      ],
+      "description": "Prepare Hot apple cabbage stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-beef-stew",
+      "output": "MX-IT17-hot-beef-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-beef-stew"
+      ],
+      "description": "Prepare Hot beef stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-cabbage-potato-soup",
+      "output": "MX-IT17-hot-cabbage-potato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-cabbage-potato-soup"
+      ],
+      "description": "Prepare Hot cabbage potato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-cabbage-soup",
+      "output": "MX-IT17-hot-cabbage-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-cabbage-soup"
+      ],
+      "description": "Prepare Hot cabbage soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-clam-chowder",
+      "output": "MX-IT17-hot-clam-chowder",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-clam-chowder"
+      ],
+      "description": "Prepare Hot clam chowder at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-crab-stew",
+      "output": "MX-IT17-hot-crab-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-crab-stew"
+      ],
+      "description": "Prepare Hot crab stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-creamy-crab-bisque",
+      "output": "MX-IT17-hot-creamy-crab-bisque",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-creamy-crab-bisque"
+      ],
+      "description": "Prepare Hot creamy crab bisque at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-saffron-cheese-fondue",
+      "output": "MX-IT17-hot-saffron-cheese-fondue",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-saffron-cheese-fondue"
+      ],
+      "description": "Prepare Hot saffron cheese fondue at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-tusk-seal-and-cinder-yam-stew",
+      "output": "MX-IT17-hot-tusk-seal-and-cinder-yam-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tusk-seal-and-cinder-yam-stew"
+      ],
+      "description": "Prepare Hot tusk seal and cinder yam stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-tusk-seal-stew",
+      "output": "MX-IT17-hot-tusk-seal-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tusk-seal-stew"
+      ],
+      "description": "Prepare Hot tusk seal stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-ironwood-fruit-soup",
+      "output": "MX-IT17-hot-ironwood-fruit-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-ironwood-fruit-soup"
+      ],
+      "description": "Prepare Hot ironwood fruit soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-potato-crab-chowder",
+      "output": "MX-IT17-hot-potato-crab-chowder",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-potato-crab-chowder"
+      ],
+      "description": "Prepare Hot potato crab chowder at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-potato-soup",
+      "output": "MX-IT17-hot-potato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-potato-soup"
+      ],
+      "description": "Prepare Hot potato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-roasted-tomato-crab-bisque",
+      "output": "MX-IT17-hot-roasted-tomato-crab-bisque",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-roasted-tomato-crab-bisque"
+      ],
+      "description": "Prepare Hot roasted tomato crab bisque at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-tomato-soup",
+      "output": "MX-IT17-hot-tomato-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tomato-soup"
+      ],
+      "description": "Prepare Hot tomato soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-vegetable-soup",
+      "output": "MX-IT17-hot-vegetable-soup",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-vegetable-soup"
+      ],
+      "description": "Prepare Hot vegetable soup at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-hot-venison-stew",
+      "output": "MX-IT17-hot-venison-stew",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-venison-stew"
+      ],
+      "description": "Prepare Hot venison stew at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-roast-beef",
+      "output": "MX-IT17-roast-beef",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-beef",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Roast beef at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-roast-boar",
+      "output": "MX-IT17-roast-boar",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-boar-meat",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Roast boar at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cooked-juvenile-crab",
+      "output": "MX-IT17-cooked-juvenile-crab",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-juvenile-crab",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Cooked juvenile crab at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-roast-chitin-hound",
+      "output": "MX-IT17-roast-chitin-hound",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-chitin-hound-meat",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Roast chitin hound at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-blue-cheese-wheel",
+      "output": "MX-IT17-blue-cheese-wheel",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-UT07C5-milk",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Blue cheese wheel at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-goat-cheese-wheel",
+      "output": "MX-IT17-goat-cheese-wheel",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-UT07C5-milk",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Goat cheese wheel at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-grilled-chicken-breast",
+      "output": "MX-IT17-grilled-chicken-breast",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-poultry",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Grilled chicken breast at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-grilled-leeks",
+      "output": "MX-IT17-grilled-leeks",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-leek",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Grilled leeks at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-tusk-seal-loaf",
+      "output": "MX-IT17-tusk-seal-loaf",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-tusk-seal-meat",
+        "MX-UT05-flour",
+        "MX-UT07C2-onion"
+      ],
+      "description": "Prepare Tusk seal loaf at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-horse-haunch-roast",
+      "output": "MX-IT17-horse-haunch-roast",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-horse-meat",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Horse haunch roast at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-goat-leg-roast",
+      "output": "MX-IT17-goat-leg-roast",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-goat-leg",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Goat leg roast at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-honey-taffy",
+      "output": "MX-IT17-honey-taffy",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-UT07C2-sugar",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Honey taffy at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-mammoth-steak",
+      "output": "MX-IT17-mammoth-steak",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-mammoth-snout",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Mammoth steak at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-pheasant-roast",
+      "output": "MX-IT17-pheasant-roast",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-pheasant-breast",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Pheasant roast at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-roast-rabbit-haunch",
+      "output": "MX-IT17-roast-rabbit-haunch",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-rabbit-meat",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Roast rabbit haunch at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-salmon-steak",
+      "output": "MX-IT17-salmon-steak",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-salmon-fillet",
+        "MX-IT17-butter"
+      ],
+      "description": "Prepare Salmon steak at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-seared-razorfish",
+      "output": "MX-IT17-seared-razorfish",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-razorfish",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Seared razorfish at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-steamed-mudcrab-legs",
+      "output": "MX-IT17-steamed-mudcrab-legs",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-mudcrab-legs",
+        "MX-IT17-cooking-salt"
+      ],
+      "description": "Prepare Steamed mudcrab legs at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-venison-chop",
+      "output": "MX-IT17-venison-chop",
+      "quantity": 1,
+      "inputs": [
+        "MX-IT17-venison",
+        "MX-IT17-culinary-herbs"
+      ],
+      "description": "Prepare Venison chop at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-ale",
+      "output": "MX-IT17-ale",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-barley",
+        "MX-IT17-fresh-water-jug"
+      ],
+      "description": "Prepare Ale at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-highland-wine",
+      "output": "MX-IT17-highland-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Highland wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-crimson-marsh-wine",
+      "output": "MX-IT17-crimson-marsh-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Crimson marsh wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cinder-mead",
+      "output": "MX-IT17-cinder-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug"
+      ],
+      "description": "Prepare Cinder mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-blackthorn-mead",
+      "output": "MX-IT17-blackthorn-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug"
+      ],
+      "description": "Prepare Blackthorn mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-blackthorn-reserve",
+      "output": "MX-IT17-blackthorn-reserve",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug",
+        "MX-IT17-juniper-berries"
+      ],
+      "description": "Prepare Blackthorn reserve at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-dragonfire-mead",
+      "output": "MX-IT17-dragonfire-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug"
+      ],
+      "description": "Prepare Dragonfire mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-ember-wine",
+      "output": "MX-IT17-ember-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Ember wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-flamecrest-wine",
+      "output": "MX-IT17-flamecrest-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Flamecrest wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-honeybrook-mead",
+      "output": "MX-IT17-honeybrook-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug",
+        "MX-IT17-juniper-berries"
+      ],
+      "description": "Prepare Honeybrook mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-vesper-s-reserve-wine",
+      "output": "MX-IT17-vesper-s-reserve-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Vesper's reserve wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-juniper-mead",
+      "output": "MX-IT17-juniper-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug",
+        "MX-IT17-juniper-berries"
+      ],
+      "description": "Prepare Juniper mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-northland-mead",
+      "output": "MX-IT17-northland-mead",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C4-honey",
+        "MX-IT17-fresh-water-jug"
+      ],
+      "description": "Prepare Northland mead at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-island-red-wine",
+      "output": "MX-IT17-island-red-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Island red wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-spiced-cellar-wine",
+      "output": "MX-IT17-spiced-cellar-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Spiced cellar wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-twin-vintners-wine",
+      "output": "MX-IT17-twin-vintners-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Twin Vintners wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-cellar-wine",
+      "output": "MX-IT17-cellar-wine",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C2-grape",
+        "MX-UT07C2-sugar"
+      ],
+      "description": "Prepare Cellar wine at the cooking hearth."
+    },
+    {
+      "id": "it17-cook-butter",
+      "output": "MX-IT17-butter",
+      "quantity": 1,
+      "inputs": [
+        "MX-UT07C5-milk",
+        "MX-UT07C5-milk"
+      ],
+      "description": "Prepare Butter at the cooking hearth."
+    }
+  ]
+}

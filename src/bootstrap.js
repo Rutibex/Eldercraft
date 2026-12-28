@@ -9,12 +9,12 @@ globalThis.iw04CallEnabled=true;
 import './environment/kestrel.mjs';
 import {livestockPose} from './actors/livestock-mesh.mjs';globalThis.MaxxiaLivestockPose=livestockPose;
 import * as Husbandry from './engine/husbandry.mjs';globalThis.MaxxiaHusbandry=Husbandry;
-import * as Agriculture from './engine/agriculture.mjs';globalThis.MaxxiaAgriculture=Agriculture;
-import * as HearthHome from './engine/hearth-home.mjs';globalThis.MaxxiaHearthHome=HearthHome;
+import * as Agriculture from './engine/agriculture.mjs?v=CD04';globalThis.MaxxiaAgriculture=Agriculture;
+import * as HearthHome from './engine/hearth-home.mjs?v=CD04';globalThis.MaxxiaHearthHome=HearthHome;
 import * as LooseCharge from './engine/loose-charge.mjs';globalThis.MaxxiaLooseCharge=LooseCharge;
 import * as PhysicalMaterials from './engine/physical-materials.mjs';globalThis.MaxxiaPhysicalMaterials=PhysicalMaterials;
 import * as Aetherstone from './engine/aetherstone.mjs';globalThis.MaxxiaAetherstone=Aetherstone;
-import * as Crafting from './engine/crafting.mjs';globalThis.MaxxiaCrafting=Crafting;
+import * as Crafting from './engine/crafting.mjs?v=CD04';globalThis.MaxxiaCrafting=Crafting;
 import {installGraphics,DRAW_DISTANCES} from './engine/graphics-budget.mjs';
 import {SolarClock} from './engine/sky.mjs';
 globalThis.MaxxiaSolarClock=new SolarClock();
@@ -65,7 +65,7 @@ import {createResourceRuntime} from './resource-residency.mjs';
 import {loadResponse,checkedBytes,parseBytes,validateCompiledManifest,decodeAtlasImage,createAtlasLibrary} from './compiled-assets.mjs';
 import {createStartupPolicy} from './startup-policy.mjs';
 const $=id=>document.getElementById(id),panel=$('panel'),status=$('bootStatus'),titleHTML=panel.innerHTML,dev=$('devToggle');
-const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=LV09'),base='assets/compiled/';
+const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=CD04'),base='assets/compiled/';
 const stats={titleMs:performance.now(),creationMs:null,coreMs:null,coreStages:[]};
 const mark=(stage,t)=>stats.coreStages.push({stage,ms:performance.now()-t});
 window.MaxxiaStartupStats=()=>structuredClone(stats);
@@ -77,7 +77,7 @@ const shell=()=>shellPromise??=manifest().then(m=>compiled(m,'creation-shell.jso
 function slotExists(){try{return ['market',...Array.from({length:16},(_,i)=>'al'+String(i+1).padStart(2,'0')),'en07','en06','en05','en04','en03','en02','en01','ms06','ms05','ms04','ms03','ms02','ms01','mx01','ui05','ui04','ui03'].some(v=>['demo','recovery'].some(k=>MaxxiaArchive.read('maxxia-'+v+'-'+k+'-v2')))}catch{return false}}
 function iwSlotExists(version=4){try{const prefix=version===4?'maxxia-iw05':'maxxia-iw0'+version;return !!(MaxxiaArchive.read(prefix+'-demo-v2')||MaxxiaArchive.read(prefix+'-recovery-v2'))}catch{return false}}
 function flatSlotExists(){try{return !!(MaxxiaArchive.read('maxxia-ut01-flat-demo-v2')||MaxxiaArchive.read('maxxia-ut01-flat-recovery-v2'))}catch{return false}}
-function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build LV09 · Constellation Atlas</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
+function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build CD04 · The Living World</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
 function chooseWorld(load=false){if(!policy.show(load?'continue':'worlds'))return;panel.dataset.screen=load?'continue':'worlds';
  const button=(id,label,body,disabled=false)=>'<button class="worldChoice" type="button" data-action="'+id+'" '+(disabled?'disabled':'')+'><span>'+label+'</span><small>'+body+'</small></button>';
  const devMode=MaxxiaDemo.developer();
@@ -86,7 +86,7 @@ function chooseWorld(load=false){if(!policy.show(load?'continue':'worlds'))retur
  panel.innerHTML='<h2 id="heading">'+(load?'Continue your journey':'Begin your journey')+'</h2><p class="worldIntro">'+(load?'Choose a saved world.':'A vast world of adventure awaits.')+'</p><div class="worldGrid dp-world">'+normal+'</div>'+((load||devMode)?'<details class="dp-disclosure"><summary>'+(load?'Other and legacy saves':'Developer worlds')+'</summary><div class="worldGrid">'+extras+'</div></details>':'')+'<div class="worldFooter"><button type="button" data-action="13">Back</button></div>';
  panel.querySelector('button:not([disabled])')?.focus();}
 function paintStatus(text){status.textContent=text;status.hidden=false;}
-function fail(e){console.error(e);paintStatus('Maxxia LV09 could not start: '+e.message+' — reload the page, or check the developer console for the failed resource.');dev.hidden=true;}
+function fail(e){console.error(e);paintStatus('Maxxia CD04 could not start: '+e.message+' — reload the page, or check the developer console for the failed resource.');dev.hidden=true;}
 async function showShell(kind){if(shellBusy||!['title','worlds','continue','creator','options'].includes(policy.state()))return;shellBusy=true;const t=performance.now();try{const data=await shell();if(!policy.show(kind))return;panel.dataset.screen=kind;panel.innerHTML=data[kind].replace('Who came ashore?','Choose your explorer');if(kind==='creator'){const c=panel.querySelector('.careers');if(c){const origins=[['Warrior','Strength','⚔'],['Artificer','Intelligence','⚙'],['Witch','Willpower','✧'],['Thief','Agility','⚿'],['Ranger','Speed','➶'],['Sentinel','Endurance','⛨'],['Bard','Personality','♫'],['Fortune Seeker','Luck','✦']];c.innerHTML=origins.map(([name,attr,glyph],i)=>'<section><span class="careerIcon">'+glyph+'</span><small>'+attr+'</small><p>'+['Melee and block','Science and ancient technology','Spellcasting and lore','Stealth and locks','Archery and exploration','Armor and endurance','Music and monster diplomacy','Luck and treasure'][i]+'</p><button type="button" data-action="20" data-career="'+name+'">'+name+'</button></section>').join('')+ '<section><span class="careerIcon">✺</span><small>Your own path</small><p>Choose your skills and origin.</p><button type="button" data-action="20" data-career="Custom">Custom class</button></section>';}if(shellImperial||shellMode==='flat'){const label=document.createElement('label');label.className='nameLabel';label.innerHTML='World seed <input id="iwSeed" type="number" min="0" max="4294967295" step="1" value="824719"> '+(shellMode==='flat'?'(Sandbox)':'');panel.querySelector('#name').closest('label')?.after(label);if(shellImperial){const random=document.createElement('button');random.type='button';random.textContent='Random seed';random.onclick=()=>{const old=Number($('iwSeed').value);let seed;do{seed=crypto.getRandomValues(new Uint32Array(1))[0]}while(seed===old);$('iwSeed').value=seed};label.append(random);const advanced=document.createElement('details');advanced.className='dp-disclosure';advanced.innerHTML='<summary>Advanced world options</summary>';label.before(advanced);advanced.append(label);
 
 
@@ -108,7 +108,7 @@ async function core(){
   }
   return (await load(url)).json()
  }
- const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=LV09')]);
+ const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=CD04')]);
  mark('manifest and engine',t);const t2=performance.now();
  const [entries,source,meta,frames,imageBytes]=await Promise.all([
   Promise.all(names.filter(n=>n!=='MB05AtlasData').map(async n=>[n,await catalogue(n)])),
@@ -119,7 +119,7 @@ async function core(){
  // HU01: optional renderer-only adapter; a failed module load must not break the base game.
  globalThis.MaxxiaHumanoids=(await import('./actors/humanoids.mjs').catch(err=>{console.warn('HU01 unavailable; using legacy sprites',err);return null}))?.api??null;
  globalThis.MaxxiaWolves=(await import('./actors/wolves.mjs').catch(err=>{console.warn('PA01 unavailable; using compact wolf stills',err);return null}))?.api??null;
- globalThis.MaxxiaEquipment=(await import('./actors/equipment-runtime.mjs?v=LV09').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null}))?.api??null;
+ globalThis.MaxxiaEquipment=(await import('./actors/equipment-runtime.mjs?v=CD04').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null}))?.api??null;
  globalThis.MaxxiaGrowth=(await import('./actors/growth-renderer.mjs').catch(err=>{console.warn('Growth models unavailable',err);return null}))?.api??null;
  globalThis.MaxxiaFauna=(await import('./actors/fauna.mjs').catch(err=>{console.warn('FA01 unavailable; using placeholders',err);return null}))?.api??null;
  globalThis.MaxxiaVerifiedBakes=verified;globalThis.MaxxiaData=Object.fromEntries(entries);globalThis.MaxxiaPixels=Object.fromEntries(m.static.sourceIds.map(k=>[k,k]));
@@ -127,7 +127,7 @@ async function core(){
  globalThis.MaxxiaCompiled=Object.freeze({staticAtlas:Object.freeze({...m.static,image}),atlasLibrary:validator=>createAtlasLibrary(meta,frames,validator,MaxxiaResources.limits)});
  mark('atlas decode',t3);const t4=performance.now();
  let scriptError=null;const onError=e=>{scriptError=e.error??Error(e.message)};window.addEventListener('error',onError);try{const gameScript=document.createElement('script');gameScript.textContent=source+'\n//# sourceURL=maxxia-rpg-combined.js';document.head.append(gameScript);}finally{window.removeEventListener('error',onError)}if(scriptError)throw scriptError;
- await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=LV09';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=CD04';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
  paintStatus('Initializing native voxel world…');const t5=performance.now();
  const d=$('vxDev'),toggle=()=>{if(!MaxxiaDemo.developer())return;d.hidden=!d.hidden;dev.textContent=d.hidden?'DEV':'CLOSE DEV';document.exitPointerLock?.();document.dispatchEvent(new Event('maxxia-modechange'))};dev.onclick=toggle;document.addEventListener('keydown',e=>{if(e.code==='Backquote'&&MaxxiaDemo.developer()&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!e.target?.isContentEditable){e.preventDefault();toggle()}});
  const editor=document.createElement('button');editor.type='button';editor.textContent='Environment editor';

@@ -39,7 +39,7 @@ const POI=(()=>{
  function stock(r){
   sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-65&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
   let roll=hash((c.magic==='random'?MaxxiaEngine.imperialSeed():'artifact')+':'+c.id);if(c.uwLevel>0){const tier=c.uwLevel===2?85+roll%15:55+roll%45;roll=(Math.floor(roll/100)*100+tier)>>>0}const magic=c.magic?reward(c.magic,roll,c.site):null
-  const stock=c.items.slice();if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
+  const stock=c.items.slice();if(!c.magic&&r.kind==='storage')stock.push(...ITExpansion.extraLoot(c,r),...BookDistribution.loot(c,r));if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
   s.flags[flag('stocked',c.id)]=true;checkpoint();return true
  }
  function seedCart(r){
@@ -58,10 +58,10 @@ const POI=(()=>{
  function sceneRows(x,y,z,radius=36){
   sync();const rows=y<-65?[]:[...(MaxxiaEngine.imperialPOIs?.(x,z,radius)||[])];
   for(let i=Math.floor((x-radius-20)/128);i<=Math.floor((x+radius+20)/128);i++)for(let j=Math.floor((z-radius-20)/128);j<=Math.floor((z+radius+20)/128);j++)rows.push(...(entries.get(i+','+j)||[]));
-  return [...new Map(rows.filter(r=>r.design.story&&Math.hypot(x-r.origin[0],z-r.origin[2])<radius+45&&Math.abs(y-r.origin[1])<35).map(r=>[r.id,r])).values()]
+  return [...new Map(rows.filter(r=>(r.design.story||ITExpansion.modernSite(r))&&Math.hypot(x-r.origin[0],z-r.origin[2])<radius+45&&Math.abs(y-r.origin[1])<35).map(r=>[r.id,r])).values()]
  }
  function documentAt(r){
-  for(const site of sceneRows(...r.p,12))for(const d of site.design.story.documents||[])if(d.at.every((v,i)=>v+site.origin[i]===r.p[i]))return {site,d}
+  for(const site of sceneRows(...r.p,12))for(const d of site.design.story?.documents||[])if(d.at.every((v,i)=>v+site.origin[i]===r.p[i]))return {site,d}
   return null
  }
  function stockDocument(r){
@@ -104,12 +104,12 @@ const POI=(()=>{
   if(!MaxxiaEngine.mxRead||!MaxxiaEngine.floorSurface)return 0;
   let st=null,seeded=[],jobs=0;
   for(const r of rows){
-   const story=r.design.story;if(!story)continue;
-   for(const d of [...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[])]){
+   const story=r.design.story??{};if(!r.underworld&&!r.design.story&&!ITExpansion.modernSite(r))continue;
+   for(const d of [...(r.underworld?Clutter.deepProps(r):[...(story.documents||[]).map(v=>({...v,doc:true})),...(story.props||[]),...ITExpansion.extraProps(r),...BookDistribution.props(r),...Clutter.storyProps(r)])]){
     if(jobs>=8)break;const k=sceneKey(r,d),p=d.at.map((v,i)=>v+r.origin[i]);if(s.flags[k]||Math.hypot(p[0]+.5-feet[0],p[1]-feet[1],p[2]+.5-feet[2])>24)continue;
     const fixture=r.design.devices?.find(a=>a.kind==='lectern'&&a.at.join()===d.at.join());
     if(d.doc&&fixture){if(st)continue;const row=UT.network().get(p);if(row?.kind==='lectern'&&stockDocument(row))jobs++;continue}
-    if(MaxxiaEngine.mxRead(p)!==0)continue;const f=MaxxiaEngine.floorSurface([p[0]+.5,p[1]+.65,p[2]+.5],1.7);
+    if(MaxxiaEngine.mxRead(p)!==0)continue;if(d.wall&&(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>{const q=[p[0]+dx,p[1],p[2]+dz],m=MaxxiaAetherstone.markerInfo(MaxxiaEngine.mxRead(q));return m?['storage','bookcase','barrel'].includes(m.kind):MaxxiaEngine.structureRead(q)?.solid})))continue;const f=MaxxiaEngine.floorSurface([p[0]+.5,p[1]+.65,p[2]+.5],1.7);
     if(!f?.support||f.position[1]<p[1]-.9||f.position[1]>p[1]+.25)continue;
     // Clone only once per admission, use ordinary physical piles, not scripted pickups.
     st??=MI.clone(s.inventoryState);const inv='pile:'+st.nextPile++,item=d.doc?'MX-B001':d.item,t=CAT.templates[item];if(!t)continue;
@@ -127,7 +127,7 @@ const POI=(()=>{
   sync();if(!graph)return
   claimMagic();elapsed+=dt;if(elapsed<.6)return;elapsed=0
   const [x,y,z]=MaxxiaEngine.position().feet
-  const sight=38+Math.floor(LVTree.effective(s,'Perception')*.12)+Math.min(45,LVPerks.r('discover')),rows=MaxxiaEngine.imperialPOIs?.(x,z,sight+7)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z])
+  const sight=38+Math.floor(LVTree.effective(s,'Perception')*.12)+Math.min(45,LVPerks.r('discover')),rows=MaxxiaEngine.imperialPOIs?.(x,z,sight+7)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z]);else seedScenes(MaxxiaEngine.underworldSites(x,y,z,30),[x,y,z])
   for(let i=Math.floor((x-sight)/128);i<=Math.floor((x+sight)/128);i++)for(let j=Math.floor((z-sight)/128);j<=Math.floor((z+sight)/128);j++)rows.push(...(entries.get(i+','+j)||[]))
   for(const r of rows){
    if(discovered(r)||Math.hypot(x-r.entry[0],z-r.entry[2])>sight||Math.abs(y-r.entry[1])>20)continue

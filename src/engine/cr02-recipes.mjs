@@ -1,7 +1,7 @@
 // CR02 original workbench recipes. These are deliberately abstract workshop
 // processes; later furnace infrastructure can attach heat/fuel requirements.
 import {CR02_SHAPES} from './cr02-shapes.mjs';
-import {CR02_HIDE_BEASTS} from './cr02-materials.mjs';
+import {CR02_HIDE_BEASTS} from './cr02-materials.mjs?v=IT17';
 const m=k=>'m:'+k,i=k=>'i:'+k,c=k=>i('MX-CR02-'+k);
 export const CR02_GROUPS={
  'g:fibre-raw':[i('MX-ME45-straw'),i('MX-I028'),i('AL-F01-04'),i('AL-F02-04'),i('AL-F12-02')],

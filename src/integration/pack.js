@@ -29,6 +29,7 @@ function inspectAimed(details=false){
  if(o?.kind==='works'){useWorks(o);return true}
  if(o?.kind==='sensor'){useControl(o);return true}
  if(o?.kind==='witness'){ledgerWindow(o.source);return true}
+ if(BookServices.loose(o))return true;
  if(titleOf(o)&&packReach(o)){propertyWindow(o);return true}
  if(o?.kind==='corpse'){if(o.life)MB05.interact(o.life);else storageWindow(o.id);return true}
  if(o?.kind==='plant'){if(details)plantWindow(o);else if(!o.rooted)changeRoots(o.id);else gardenHarvest(o.id);return true}

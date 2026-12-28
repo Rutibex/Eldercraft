@@ -239,6 +239,7 @@ const EN=(()=>{
  }
  function powers(only){
   if(!s?.en01)return []
+  ITExpansion.ensureScrolls();
   const out=[]
   const push=(uid,id,name,charge,cost,run,sp)=>{
    const key='e:'+uid+'#'+id

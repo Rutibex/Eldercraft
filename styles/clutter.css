@@ -1,0 +1,8 @@
+/* CD: display inventory, styled as the rest of the provincial interface. */
+.cdDisplay {max-height: min(54vh, 460px); overflow:auto; padding: .2rem;}
+.cdRow {display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:.6rem;align-items:center;border-bottom:1px solid #745b35;padding:.35rem .5rem;}
+.cdRow img {width:44px;height:44px;object-fit:contain;image-rendering:pixelated;}
+.cdRow small {font-size:.85em;color:#c0b084;}
+.cdSelected {background:#352b17;border:1px solid #b99856;}
+.cdRow button {font-size:.95em;padding:.35rem .6rem;}
+@media(max-width:600px){.cdRow{grid-template-columns:40px 1fr;}.cdRow>div:last-child{grid-column:2;}}

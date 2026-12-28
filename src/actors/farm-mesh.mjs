@@ -1,7 +1,7 @@
 // Original UT07C2 polygonal geometry in world metres. Planting stock and
 // harvestable objects remain ordinary inventory meshes, no texture assets.
-import {Mesh} from './equipment-mesh.mjs';
-import {PROFILE_BY_KEY} from '../engine/agriculture.mjs';
+import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {PROFILE_BY_KEY} from '../engine/agriculture.mjs?v=IT17';
 const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const shades=(c,k)=>c.map(v=>Math.min(1,v*k)),green=rgb('54823b'),light=rgb('89ad4e'),wood=rgb('765332'),leafDark=rgb('355e32');
 const tau=2*Math.PI;
@@ -147,7 +147,9 @@ export function farmPlantMesh(key,stage,established=false){
  }else if(p.model==='cabbage'){
   for(let i=0;i<8;i++)blade(m,[0,.025,0],i*tau/8,.35*f,.12*f,.09*f,i%2?green:light);
   m.ell([0,.16*f,0],[.26*f,.21*f,.25*f],r?c:light,9);if(stage>0)for(let i=0;i<5;i++)blade(m,[0,.10*f,0],i*tau/5,.21*f,.10*f,.15*f,shades(c,.9+i*.05));
- }else if(p.model==='pumpkin'){
+ }else if(p.model==='tomato'){for(let j=0;j<4;j++){const a=j*tau/4,x=.14*f*Math.cos(a),z=.14*f*Math.sin(a);m.tube([0,0,0],[x,.54*f,z],.014,.009,green,6);for(let i=0;i<3;i++)blade(m,[x,.16*f+i*.1*f,z],a+i*1.6,.16*f,.052*f,.08*f,light);if(stage>=2){m.ell([x*1.35,.27*f,z*1.35],[.079*f,.066*f,.079*f],r?c:green,9);m.ell([x*1.17,.43*f,z*1.17],[.065*f,.055*f,.065*f],r?c:green,8)}}
+ }else if(p.model==='leek'||p.model==='garlic'){for(let j=0;j<6;j++)blade(m,[0,.035,0],j*tau/6,.10*f,.045*f,(p.model==='leek'?.64:.35)*f,green);if(stage>=2)m.ell([0,.035*f,0],[.08*f,.07*f,.08*f],p.model==='garlic'?rgb('e5d8bc'):rgb('d4ddb5'),8);
+ }else if(p.model==='pumpkin'||p.model==='gourd'){
   for(let i=0;i<5;i++){const a=i*tau/5,tip=[Math.cos(a)*.39*f,.03,Math.sin(a)*.39*f];m.tube([0,.035,0],tip,.015,.01,green,5);blade(m,tip,a,.20*f,.10*f,.07*f,light)}
   if(stage>=2){m.ell([.12*f,.21*f,0],[.30*f,.21*f,.29*f],r?c:green,10);m.tube([.12*f,.36*f,0],[.12*f,.46*f,0],.032*f,.024*f,wood,6)}
  }else{

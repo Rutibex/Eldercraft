@@ -454,12 +454,12 @@ const UT04=(()=>{
  }
  function homeRead(r,uid,index=null){
   if(!near(r)||!['lectern','bookcase'].includes(r.kind)||!own(active(),id(r.p)).includes(uid))return false;
-  const x=active().instances[uid];if(x?.metadata?.poiDocument)return POI.readItem(uid,()=>open(r));const book=CAT.templates[x?.templateId]?.reading;if(!book)return false;
-  index=index??mi09Entry(x.templateId).page;if(!mi09Page(uid,index,id(r.p)))return false;
-  const k=mi09Entry(x.templateId);windowUI('hearthBook',book.displayName||materialName(x),()=>'<article style="padding:1em;font-size:16px;line-height:1.55"><small>Folio '+(k.page+1)+' of '+book.pages.length+'</small><p>'+esc(book.pages[k.page])+'</p></article>'+button('Previous',()=>homeRead(r,uid,k.page-1),k.page===0)+' '+button('Next',()=>homeRead(r,uid,k.page+1),k.page>=book.pages.length-1)+' '+button('Back',()=>open(r)));return true
+  const x=active().instances[uid];if(x?.metadata?.poiDocument)return POI.readItem(uid,()=>open(r));if(!CAT.templates[x?.templateId]?.reading)return false;
+  const from=id(r.p),access=()=>near(r)&&own(active(),from).includes(uid);
+  return BookServices.instance(uid,from,()=>open(r),{access,source:r.kind==='lectern'?'On lectern':'On bookshelf',start:index,take:()=>{if(access())transfer(r,'in','u:'+uid,1,true);open(r)}})
  }
  function harvestCrop(r,uid){if(!near(r)||r.kind!=='cropBed'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid];if(!H.CROP_PROFILES[x?.templateId])return false;return change(st=>{if(!own(st,id(r.p)).includes(uid))return false;I.issue(CAT,st,'bag',x.templateId,{owner:'player',quantity:1});touch(st,'bag');return true},{manual:true})}
- function homeEat(r,uid){if(!near(r)||r.kind!=='foodPlatter'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid],gain=H.HOME_FOOD_GAIN[x?.templateId]*(1+LVPerks.cap("food.fatigue",1));if(!gain)return false;if(s.fatigue>=12){note('You are already well rested.');return false}const ok=commitItem({type:'ut05Eat',uid,from:id(r.p)},d=>{d.fatigue=Math.min(12,d.fatigue+gain)});if(ok){note('Warm food restores fatigue.');refresh()}return !!ok}
+ function homeEat(r,uid){if(!near(r)||r.kind!=='foodPlatter'||!own(active(),id(r.p)).includes(uid))return false;return FoodServices.eat(uid,id(r.p),refresh)}
  function render(){
   const r=current();if(!r)return '<p>Approach a workshop machine and press E.</p>';if(settingsMode)return settingsRender(r);
   const st=active(),d=record(st,r);

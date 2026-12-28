@@ -2,14 +2,15 @@
 // A type key is m:<voxel stock id> or i:<stable item template>. Actual references
 // are supplied independently from the inventory/automation adapter.
 import {FEED as HERD_FEED,SHEARS,LEAD,KNIFE,EGG,MILK,PREFIX as HERD_PREFIX} from "./husbandry.mjs";
-import {PROFILES as FARM_PROFILES,NEW_PROFILES,TRELLIS,BOTANICAL_PROFILES,ROOTSTOCK,AQUA_PROFILES,SEA_PROFILES,CORAL_PROFILE,HIVE_PROFILE,QUEEN,FEED,NET,HONEY,COMB,CORAL,EXOTIC_PROFILES,APPARATUS,MEDIA,EXOTIC_PREFIX} from './agriculture.mjs';
+import {PROFILES as FARM_PROFILES,NEW_PROFILES,TRELLIS,BOTANICAL_PROFILES,ROOTSTOCK,AQUA_PROFILES,SEA_PROFILES,CORAL_PROFILE,HIVE_PROFILE,QUEEN,FEED,NET,HONEY,COMB,CORAL,EXOTIC_PROFILES,APPARATUS,MEDIA,EXOTIC_PREFIX} from './agriculture.mjs?v=IT17';
 import {markerId} from './aetherstone.mjs';
-import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs';
+import {appendCR02,CR02_GROUPS,CR02_GROUP_NAMES} from './cr02-recipes.mjs?v=IT17';
 import {appendCR03} from './cr03-recipes.mjs';export {CR03_MATERIAL_INPUTS} from './cr03-recipes.mjs';
-import {appendUT05,stationFor,stationAllows} from './ut05-recipes.mjs';export * from './ut05-recipes.mjs';
+import {FOOD_RECIPES} from './food-data.mjs?v=IT17';
+import {appendUT05,stationFor,stationAllows} from './ut05-recipes.mjs?v=IT17';export * from './ut05-recipes.mjs?v=IT17';
 export * from './cr03-item-data.mjs';
 export * from './cr03-materials.mjs';
-export * from './cr02-materials.mjs';
+export * from './cr02-materials.mjs?v=IT17';
 export * from './cr02-shapes.mjs';
 export * from './cr02-device-icons.mjs';
 export * from './ut04-icons.mjs';
@@ -67,6 +68,7 @@ shaped('ut04-dropper',u('dropper'),1,['SSS','SCS','SWS'],{S:m(11),C:u('storage')
 shaped('ut04-dispenser',u('dispenser'),1,['SSS','SDS','SAS'],{S:m(11),D:u('dropper'),A:i('MX-CR02-aether-core')},'A powered block placing and item ejection device.');
 shaped('ut04-autocrafter',u('autocrafter'),1,['III','CBC','WGW'],{I:i('MX-CR02-iron'),C:u('storage'),B:u('workbench'),W:u('wire'),G:i('MX-CR02-gear')},'A preset recipe machine with separate output storage.');
 appendUT05({shaped,loose,device:u});
+for(const r of FOOD_RECIPES)loose(r.id,i(r.output),r.quantity,r.inputs.map(i),r.description);
 shaped('ut06-rail',u('rail'),12,['I I','IPI','I I'],{I:i('MX-CR02-iron'),P:m(14)},'Six iron billets and a plank produce twelve railway sections.');
 shaped('ut06-powered-rail',u('poweredRail'),6,['B B','BWB','BRB'],{B:i('MX-CR02-brass'),W:u('wire'),R:u('rail')},'Brass conductors accelerate a cart when energized.');
 loose('ut06-detector-rail',u('detectorRail'),2,[u('rail'),u('rail'),u('plate'),u('wire')],'Contact rails produce a signal when occupied.');
