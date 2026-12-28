@@ -119,26 +119,16 @@ function chapter(title,subtitle){
  el.hidden=false;
  el.classList.remove('arrive');void el.offsetWidth;el.classList.add('arrive');
 }
-const careerCopy={
- Warrior:['Iron and grit','Stand your ground with an iron sword and the widest margin for error.','⚔'],
- Witch:['Light in the deep','Bring more magicka to the ruins. Burn enemies with Spark and recover with Mend.','✧'],
- Thief:['The way around','Master stealth, lockpicking and quick strikes. Explore without attracting attention.','⚿'],
- Merchant:['A fair bargain','Trade, persuade and build your fortune. Better deals help you equip for the road.','⚖']
-};
+const careerCopy=Object.fromEntries(Object.entries(LV.config).map(([k,d])=>[k,[d.attribute,d.major.join(' · '),['⚔','⚙','✧','⚿','➶','⛨','♫','✦'][LV.index[d.attribute]]]]));
 function creator(imperial=false,seed=824719,mode=imperial?'normal':'demo'){iwCreation=imperial===true;iwSeed=seed;utCreationMode=mode;mi08CreationRig='classic';
- windowUI('creator','Choose your explorer',()=>'<label class="nameLabel">Name <input id="name" maxlength="28" value="Wayfarer"></label>'+((iwCreation||utCreationMode==='flat')?'<details class="dp-disclosure"><summary>Advanced world options</summary><label class="nameLabel">World seed <input id="iwSeed" type="number" min="0" max="4294967295" step="1" value="'+iwSeed+'"> '+(utCreationMode==='flat'?'(Sandbox)':'')+'</label></details>':'')+mi08CreationControl()+'<div class="careers">'+Object.keys(careers).map(k=>{
+ windowUI('creator','Choose your explorer',()=>'<label class="nameLabel">Name <input id="name" maxlength="28" value="Wayfarer"></label>'+((iwCreation||utCreationMode==='flat')?'<details class="dp-disclosure"><summary>Advanced world options</summary><label class="nameLabel">World seed <input id="iwSeed" type="number" min="0" max="4294967295" step="1" value="'+iwSeed+'"> '+(utCreationMode==='flat'?'(Sandbox)':'')+'</label></details>':'')+mi08CreationControl()+'<div class="careers">'+Object.keys(LV.config).map(k=>{
   const [motto,detail,glyph]=careerCopy[k];
   return '<section><span class="careerIcon">'+glyph+'</span><small>'+motto+'</small><p>'+detail+'</p>'+button(k,()=>begin(k,$('name').value))+'</section>'
  }).join('')+'</div><div class="row">'+(iwCreation?button('Random seed',()=>{const old=Number($('iwSeed').value);do{iwSeed=crypto.getRandomValues(new Uint32Array(1))[0]}while(iwSeed===old);$('iwSeed').value=iwSeed}):'')+button('Design a custom class',()=>{mi08CreationRig=$('mi08Rig').value;if(iwCreation||utCreationMode==='flat')iwSeed=Number($('iwSeed').value);custom($('name').value)})+button('Back',()=>worldPicker(false))+'</div>');
 }
 function custom(name){
- const choices=(rank,i)=>'<label>'+rank+' '+(i+1)+'<select class="skill">'+skillNames.map((k,j)=>'<option '+(j===i+(rank==='Major'?3:rank==='Minor'?6:0)?'selected':'')+'>'+k+'</option>').join('')+'</select></label>';
- windowUI('custom','Custom class',()=>'<label>Career name <input id="career" maxlength="24" value="Adventurer"></label><p>Choose 3 primary, 3 major and 6 minor skills. Each skill can appear once.</p><div class="grid">'+Array.from({length:3},(_,i)=>choices('Primary',i)+choices('Major',i)).join('')+Array.from({length:6},(_,i)=>choices('Minor',i)).join('')+'</div><div class="row"><label>Advantage <select id="adv"><option>Hardy</option><option>Deep reserves</option></select></label><label>Disadvantage <select id="dis"><option>Fragile</option><option>Limited magicka</option></select></label></div><p id="error" role="status"></p>'+button('Begin',()=>{
- const fields=[...panel.querySelectorAll('.skill')].map(x=>x.value);
- const groups=[fields.filter((_,i)=>i<6&&i%2===0),fields.filter((_,i)=>i<6&&i%2===1),fields.slice(6)];
- if(new Set(fields).size!==12){$('error').textContent='Each skill must be unique.';return}
- begin('Custom',name,{groups,c:$('career').value,adv:$('adv').value,dis:$('dis').value});
- })+' '+button('Back',()=>creator(iwCreation,iwSeed,utCreationMode)));
+ const choices=(rank,i)=>'<label>'+rank+' '+(i+1)+'<select class="skill">'+Object.entries(LV.groups).map(([g,ks])=>'<optgroup label="'+g+'">'+ks.map(k=>'<option '+(k===LV.skills[i+(rank==='Minor'?5:0)]?'selected':'')+'>'+k+'</option>').join('')+'</optgroup>').join('')+'</select></label>';
+ windowUI('custom','Custom class',()=>'<label>Career name <input id="career" maxlength="24" value="Adventurer"></label><label>Favored attribute <select id="lvOrigin">'+LV.attrs.map(k=>'<option>'+k+'</option>').join('')+'</select></label><p>Choose five Major and five Minor skills. Any ten permanent increases among them qualify you to level after resting.</p><div class="grid">'+Array.from({length:5},(_,i)=>choices('Major',i)).join('')+Array.from({length:5},(_,i)=>choices('Minor',i)).join('')+'</div><p id="error" role="status"></p>'+button('Begin',()=>{const fields=[...panel.querySelectorAll('.skill')].map(x=>x.value);if(new Set(fields).size!==10){$('error').textContent='Each skill must be unique.';return}begin('Custom',name,{groups:[fields.slice(0,5),fields.slice(5)],c:$('career').value,origin:$('lvOrigin').value})})+' '+button('Back',()=>creator(iwCreation,iwSeed,utCreationMode)));
 }
 function begin(k,name,customData){
  if(iwCreation && globalThis.iw04CallEnabled){
@@ -154,19 +144,13 @@ function begin(k,name,customData){
  return iw04Start(k,name,customData)
 }
 function iw04Start(k,name,customData){if(iwCreation||utCreationMode==='flat'){const seed=page==='creator'?Number($('iwSeed').value):iwSeed;if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295){note('World seed must be an integer from 0 to 4294967295.');return}iwSeed=seed;if(utCreationMode==='flat')window.MaxxiaEngine.newFlat(seed);else window.MaxxiaEngine.newImperial(seed)}else window.MaxxiaEngine?.newVeyr();const rig=$('mi08Rig')?.value||mi08CreationRig;if(!mi08RigValid(rig))return;
- const preset=careers[k];
- const primary=preset?.slice(0,3);
- const rest=skillNames.filter(v=>!primary?.includes(v));
- const groups=customData?.groups??[primary,rest.slice(0,3),rest.slice(3,9)];
+ const preset=LV.classFor(k),groups=customData?.groups??LV.preset(k);
  const advance=customData?.adv, drawback=customData?.dis;
- const maxHP=preset?.[4]??(12+(advance==='Hardy'?4:0)-(drawback==='Fragile'?4:0));
- const maxSP=preset?.[5]??(8+(advance==='Deep reserves'?6:0)-(drawback==='Limited magicka'?4:0));
- const weapon=preset?.[3]??(groups[0].includes('Blades')?'sword':'knife');
- const skills=Object.fromEntries(skillNames.map(n=>[n,groups[0].includes(n)?25:groups[1].includes(n)?15:groups[2].includes(n)?9:4]));skills.Enchanting=Math.max(10,skills.Enchanting);
- for(const name of ['Short Blade','Long Blade'])if(!groups.flat().includes(name))skills[name]=skills.Blades;
- const loadout=buildLoadout(customData?.c.trim()||k,weapon);
+ const maxHP=16,maxSP=8,weapon=preset?.weapon??(groups[0].includes('Long Blade')?'sword':'knife');
+ const skills=LV.initial(groups),origin=LV.startFor(k,customData?.origin);
+ const loadout=buildLoadout(preset?.gear??'Merchant',weapon);
  s={version:1,bodyRig:rig,name:name.trim()||'Wayfarer',career:customData?.c.trim()||k,groups,advance,drawback,skills,progress:{},loc:'island',x:(iwCreation||utCreationMode==='flat')?.5:1504.5,y:(iwCreation||utCreationMode==='flat')?(globalThis.iw07Network?.terrainVersion===6?-189.5:.5):1206.5,feet:10,a:iwCreation||utCreationMode==='flat'?(globalThis.iw07Network?.terrainVersion===6?-Math.PI/2:0):-1.57,bag:loadout.bag,worn:loadout.worn,cartBag:{},equipped:weapon,gold:75,hp:maxHP,maxHP,sp:maxSP,maxSP,fatigue:12,hours:8,flags:{me01:true,dpGuideStarted:iwCreation&&utCreationMode==='normal'},seen:{},ready:true,spell:'Spark'};
- MC01.reset();mi23Reset();materialShop='base';s=attachViews(convertLegacy(JSON.parse(JSON.stringify(s)),(crypto.getRandomValues(new Uint32Array(1))[0]||1)));selectedPileId=null;uiSelected={uid:null,source:'bag'};inventoryTab='All';grantRenewal(s);AL01.migrate(s);UT.reset();enterArea();meStart();play();UT.startWorld();FieldBook.arrive();GQ.reset(true);checkpoint();if(utFreshWorld){utFreshWorld=false;save()}if(utFlat()){lastDistrict='Superflat';updateHUD();chapter('Superflat','Empty testing world · F2 Aetherstone workshop');note('Build freely · F2 devices · Home returns to origin')}else if(iwActive()){lastDistrict='Malidor Heartlands';updateHUD();chapter('Malidor Heartlands','Your journey begins');note('WASD move · E interact · Tab inventory · M map')}else{chapter('The Meridian','Meridian Market · 16 merchants and a banker');note('E · Trade at a stall    Esc · Meridian Market    Home · Nexus')}
+ MC01.reset();mi23Reset();materialShop='base';s=attachViews(convertLegacy(JSON.parse(JSON.stringify(s)),(crypto.getRandomValues(new Uint32Array(1))[0]||1)));LV.initialize(s,origin);LVServices.starter(k);if(customData){const a=Object.fromEntries(LV.attrs.map(k=>[k,k===origin?55:38]));s.attributes=a;s.hp=s.maxHP=Math.floor((a.Strength+a.Endurance)/2);s.sp=s.maxSP=a.Intelligence;s.inventoryState.inventories.bag.capacity=Math.max(s.inventoryState.inventories.bag.capacity,a.Strength*5000)}selectedPileId=null;uiSelected={uid:null,source:'bag'};inventoryTab='All';grantRenewal(s);AL01.migrate(s);UT.reset();enterArea();meStart();play();UT.startWorld();FieldBook.arrive();GQ.reset(true);checkpoint();if(utFreshWorld){utFreshWorld=false;save()}if(utFlat()){lastDistrict='Superflat';updateHUD();chapter('Superflat','Empty testing world · F2 Aetherstone workshop');note('Build freely · F2 devices · Home returns to origin')}else if(iwActive()){lastDistrict='Malidor Heartlands';updateHUD();chapter('Malidor Heartlands','Your journey begins');note('WASD move · E interact · Tab inventory · M map')}else{chapter('The Meridian','Meridian Market · 16 merchants and a banker');note('E · Trade at a stall    Esc · Meridian Market    Home · Nexus')}
 }
 const hudButtons={character:()=>Meridian.open(0),inventory:()=>Meridian.open(1),spellbook:()=>Meridian.open(2),map:()=>Meridian.map(false),journal:journal,pause:pause,status:statusWindow,rest:restWindow,travel:()=>Meridian.map(true)};
 hud.onclick=e=>{const k=e.target.closest('[data-key]')?.dataset.key;if(page==='play'&&k)hudButtons[k]?.()};
@@ -734,7 +718,7 @@ function graphicsOptions(){
  const g=globalThis.MaxxiaGraphics;if(!g)return;const p=g.config,q=g.snapshot(),perf=window.MaxxiaPerf;
  windowUI('graphics','Graphics & performance',()=>'<p>Adjust the 3D image and distant decorative detail. Nearby harvestables, equipment, monsters, collision, combat and simulation stay unchanged.</p><dl class="keys"><dt><label for="pxPreset">Quality preset</label></dt><dd><select id="pxPreset">'+[['high','High · 1440 px'],['balanced','Balanced · 1000 px (original)'],['economy','Economy · 800 px'],['low','Low · 640 px']].map(([k,n])=>'<option value="'+k+'" '+(p.preset===k?'selected':'')+'>'+n+'</option>').join('')+'</select></dd><dt><label for="pxDistance">Terrain draw distance</label></dt><dd><select id="pxDistance">'+[32,48,64,96,128,160,192].map(n=>'<option value="'+n+'" '+(p.distance===n?'selected':'')+'>'+n+' m'+(n===64?' (default)':n>128?' (experimental)':'')+'</option>').join('')+'</select></dd><dt><label for="pxHorizon">Distant terrain detail</label></dt><dd><input id="pxHorizon" type="checkbox" '+(p.horizon?'checked':'')+'> Use procedural horizon beyond 64 m</dd><dt><label for="pxAdaptive">Adaptive quality</label></dt><dd><input id="pxAdaptive" type="checkbox" '+(p.adaptive?'checked':'')+'></dd><dt><label for="pxTarget">Adaptive target</label></dt><dd><select id="pxTarget"><option value="60" '+(p.target===60?'selected':'')+'>60 FPS</option><option value="30" '+(p.target===30?'selected':'')+'>30 FPS</option></select></dd><dt><label for="pxDiagnostics">Performance display</label></dt><dd><input id="pxDiagnostics" type="checkbox" '+(p.diagnostics?'checked':'')+'></dd></dl><p>Current: '+q.effective+' · '+q.pixels+' px maximum. Terrain draws up to '+p.distance+' m; higher distances stream more chunks and use more VRAM. Adaptive mode only adjusts the quality preset; draw distance remains manual. It is not a frame-rate limiter.</p>'+button('Apply',()=>{g.set({preset:$('pxPreset').value,distance:Number($('pxDistance').value),horizon:$('pxHorizon').checked,adaptive:$('pxAdaptive').checked,target:Number($('pxTarget').value),diagnostics:$('pxDiagnostics').checked});document.dispatchEvent(new Event('maxxia-presentationchange'));closeWindow()})+' '+button('Reset defaults',()=>{g.set({preset:'balanced',adaptive:false,target:60,diagnostics:false,distance:64,horizon:true});document.dispatchEvent(new Event('maxxia-presentationchange'));graphicsOptions()})+' '+back()+(dpDev()?'<h3>Performance capture</h3><p>Record a fixed route, then export the JSON for a detailed frame-time report. Menu and gameplay samples are separated.</p>'+button(perf?.active()?'Recording…':'Record 1,800 frames',()=>{try{perf.start('PX04-'+g.snapshot().effective,1800);note('Recording; return to the world.');graphicsOptions()}catch(e){note(e.message)}},!perf||perf.active())+' '+button('Stop & export',()=>{if(!perf?.download())note('No capture yet.');graphicsOptions()},!perf):''));
 }
-function mark(skill){s.progress[skill]=(s.progress[skill]||0)+1}
+function mark(skill){return LV.used(skill)}
 const weaponIds=['sword','knife','staff',...ArsenalDefs.filter(x=>x.family==='weapon').map(x=>'mi03_'+x.referenceId)];
 const ArmorDefs=globalThis.MaxxiaData.ArmorDefs;
 const ArmorByAlias=Object.freeze({...Object.fromEntries(ArmorDefs.map(x=>["mi04_"+x.referenceId,x])),...{"mi17_000":{"id":"MX-A000","referenceId":1000,"displayName":"Mask of the Bargain King","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A000-icon","worldSpriteId":"MX-MI17-MX-A000-world","wornLayerIds":["MX-MI17-MX-A000-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"head","region":"head","armorRating":10,"regionProtection":48,"weightGrams":2400,"baseValue":30},"mi17_015":{"id":"MX-A015","referenceId":1015,"displayName":"Mail of the Last Warden","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A015-icon","worldSpriteId":"MX-MI17-MX-A015-world","wornLayerIds":["MX-MI17-MX-A015-worn","MX-MI17-MX-A015-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_018":{"id":"MX-A018","referenceId":1018,"displayName":"Nightglass Mail","family":"armor","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A018-icon","worldSpriteId":"MX-MI17-MX-A018-world","wornLayerIds":["MX-MI17-MX-A018-worn","MX-MI17-MX-A018-pose-chest"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"chest","region":"torso","armorRating":19,"regionProtection":47,"weightGrams":6500,"baseValue":72},"mi17_019":{"id":"MX-A019","referenceId":1019,"displayName":"Shield of the First Dawn","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A019-icon","worldSpriteId":"MX-MI17-MX-A019-world","wornLayerIds":["MX-MI17-MX-A019-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":17,"weightGrams":3700,"baseValue":48,"blockPercent":58,"blockFatigue":1,"condition":105,"coverage":["shoulderLeft","hands","torso","legs"],"blockArc":1.05},"mi17_020":{"id":"MX-A020","referenceId":1020,"displayName":"Hexward","family":"shield","phase":"MI17","availability":"active","iconId":"MX-MI17-MX-A020-icon","worldSpriteId":"MX-MI17-MX-A020-world","wornLayerIds":["MX-MI17-MX-A020-shield-worn"],"provenance":{"source":"MI17 original normalized artifact armor stats"},"slot":"offhand","armorRating":0,"shieldRating":13,"weightGrams":2800,"baseValue":34,"blockPercent":48,"blockFatigue":0.75,"condition":80,"coverage":["shoulderLeft","hands","torso"],"blockArc":0.9}}});
@@ -870,7 +854,7 @@ function interact(details=false){
  switch(id){
  case 'door':
   if(s.flags.open){note('The bulkhead is open.');break}
-  if(s.bag.key||Traits.roll(10+s.skills.Security*2+Traits.get('Agility')*.45)){s.flags.open=true;window.MaxxiaEngine?.openBulkhead(voxelOrigin("vault"));if(!s.bag.key)mark('Security');note(s.bag.key?'Key turns.':'You pick the lock.')}
+  if(s.bag.key||Traits.roll(10+LVTree.effective(s,'Lockpick')*2+Traits.get('Agility')*.45+LVPerks.r('lock')*100)){s.flags.open=true;window.MaxxiaEngine?.openBulkhead(voxelOrigin("vault"));if(!s.bag.key)mark('Lockpick');note(s.bag.key?'Key turns.':'You pick the lock.')}
   else note('The customs gate is locked. The key hangs in the west intake recess.');
   break;
  case 'sign':note('WEST FLIGHT ↓ INTAKE AND KEY HOOK · EAST FLIGHT ↑ COASTAL EXIT');break;
@@ -910,7 +894,7 @@ function legacyAttack(spell=false){
  if(!spell&&!s.ready){note('Press F to ready your weapon.');return}
  if(performance.now()<hitUntil)return;
  const uid=slotUID('weapon'),k=spell?'Destruction':MC04.legacy(uid?s.equipped:null);
- const level=mi15Skill(k), timing=MC04.technique({attackRecoveryMs:420,fatigueCost:Traits.cost(1)},level);
+ const level=mi15Skill(k), timing=MC04.technique(LVPerks.derived(s,k,{attackRecoveryMs:420,fatigueCost:Traits.cost(1),damageMin:materialStats(materialItem('weapon'))?.damageMin??1,damageMax:materialStats(materialItem('weapon'))?.damageMax??1}),level);
  if(spell&&s.sp<3){note('Not enough spell points.');return}
  if(!spell&&s.fatigue<timing.fatigueCost){note('Too exhausted to attack.');return}
  let contact=MC03.pick(spell?5:1.85,spell?'spell':Field.strike.kind);
@@ -922,11 +906,11 @@ function legacyAttack(spell=false){
   mi14Dispatch('on-use','spell:Spark','player',{},'MI14:spell-spark');
  }else{
   const rng=ArsenalRules.roll(s.inventoryState.rngState);
-  const strike=MC04.strike(materialStats(weapon)?.damageMin??1,level,s.fatigue,rng.value);
+  const strike=MC04.strike(timing.damageMin,level,s.fatigue,rng.value,timing.lvPerk);
   const res=MI.transact(CAT,s.inventoryState,{type:uid?'legacyWear':'unarmedStrike',uid,nextSeed:rng.seed,expectedRevision:s.inventoryState.revision});
   if(!res.ok){note(res.error);return}
   s.inventoryState=res.state;
-  damage=Field.damage(mi13PlayerAttack(strike.damage+mi12Strength()));
+  damage=LVPerks.melee(s,k,contact,Field.damage(mi13PlayerAttack(strike.damage+mi12Strength())));
   quality=strike.quality;pierce=strike.pierce;
   s.fatigue=hpDisplay(Math.max(0,s.fatigue-timing.fatigueCost));
  }
@@ -939,7 +923,7 @@ function legacyAttack(spell=false){
   MC01.aim(contact);if(contact?.id)MC01.quality(quality);
   if(contact?.group==='beast'){
    const dealt=MB03.damage(contact.id,damage,spell?'arcane':'physical',material,null,!spell,pierce);
-   mark(k);if(dealt)cue('hit');note((!spell&&AL05.melee(uid,contact.id,dealt))||MC04.label(quality,dealt));
+   mark(k);if(dealt){cue('hit');LVPerks.finishMelee(null,k,contact.id,dealt,quality)}note((!spell&&AL05.melee(uid,contact.id,dealt))||MC04.label(quality,dealt));
   }else if(contact?.group==='reagent'){
    mi11Strike(MI11BySource[contact.id],damage,k,quality);if(!spell)AL05.melee(uid,contact.id,damage);
   }else if(contact?.group==='rat'){

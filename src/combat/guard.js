@@ -35,7 +35,7 @@ const MC07=(()=>{
    return MC02.guard()&&ready()&&!shieldDefinition()&&!!weapon();
  }
  function plan({raw,region,angle,shield,condition=1,weaponSkill=null,melee=true,
-                fatigue,age,active}){
+                fatigue,age,active,costScale=1}){
    const none={kind:null,cost:0,reduction:0,shield:false,parry:false};
    if(!active||raw<=0||(!shield&&(weaponSkill===null||!melee)))return none;
    if(angle>(shield?.blockArc??.8))return {...none,kind:'rear'};
@@ -43,7 +43,7 @@ const MC07=(()=>{
    if(shield&&!timed&&!shield.coverage.includes(region))return {...none,kind:'exposed'};
    const base=shield?.blockFatigue??.65;
    const pressure=Math.max(0,raw-3)*(shield?.shieldRating>=15?.12:.19);
-   const cost=Math.max(.1,Math.round((base+pressure)*(perfect?.5:timed?.75:1)*100)/100);
+   const cost=Math.max(.1,Math.round((base+pressure)*(perfect?.5:timed?.75:1)*costScale*100)/100);
    if(fatigue+1e-6<cost)return {...none,kind:'break',cost:fatigue,shield:!!shield,parry:!shield};
    const normal=shield?shield.blockPercent/100*(.5+.5*condition):MC04.tuning(weaponSkill).parry;
    const reduction=perfect?1:timed?Math.min(.95,normal+(1-normal)*.6):normal;
@@ -54,7 +54,7 @@ const MC07=(()=>{
    const now=performance.now(),shield=d&&item?.currentCondition>0?d:null;
    const w=d?null:weapon();
    const result=plan({raw,region,angle,shield,melee,weaponSkill:w?mi15Skill(w.family):null,
-     condition:shield?item.currentCondition/item.maxCondition:0,fatigue:s.fatigue,age:now-opened,
+     condition:shield?item.currentCondition/item.maxCondition:0,fatigue:s.fatigue,age:now-opened,costScale:1-LVPerks.cap('block.cost',.65),
      active:MC02.guard()&&ready(now)&&(!shield||Traits.roll(65+Traits.get("Agility")*.55))});
    return {...result,uid:shield?item.uid:w?.uid,family:w?.family};
  }
@@ -84,7 +84,7 @@ const MC07=(()=>{
    const d=shieldDefinition();
    if(!d){note('Release guard to attack.');return}
    if(!ready()||!shieldRaised())return;
-   const cost=hpDisplay(1+d.blockFatigue);
+   const cost=hpDisplay((1+d.blockFatigue)*(1-LVPerks.cap('block.cost',.65)));
    if(s.fatigue<cost){note('Too exhausted to bash.');return}
    const uid=slotUID('offhand'),x=s.inventoryState.instances[uid];
    const contact=MC03.pick(1.35,'dagger'),id=contact?.id;
@@ -98,7 +98,7 @@ const MC07=(()=>{
    s.fatigue=hpDisplay(s.fatigue-cost);
    MC01.run(MC01.begin('bash',uid),()=>{
      MC01.aim?.(contact);let crush=false;
-     const force=d.shieldRating>=15?2:1;
+     const force=Math.max(1,Math.round((d.shieldRating>=15?2:1)*(1+LVPerks.cap('bash',2))));
      if(contact?.group==='beast'){
        crush=Wilds.actors.has(id)?Wilds.disrupt(id):MB05.combat()?.disrupt(id,true)??false;
        MB03.damage(id,force,'physical',x.materialId);

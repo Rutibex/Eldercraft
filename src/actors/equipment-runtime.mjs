@@ -2,7 +2,7 @@
 // Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
 // No inventory mutation, no new gameplay items, no separate faction/profession body.
 import {buildRig,sample,meshVertices,dispose,semanticSocket} from './humanoids.mjs';
-import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs';
+import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs?v=LV09';
 import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs';
 import {plantDefinitions,plantMesh,plantSignature} from './plant-mesh.mjs';
 export {plantDefinitions,plantMesh};

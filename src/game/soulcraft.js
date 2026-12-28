@@ -27,7 +27,7 @@ const Soul=(()=>{
   const e=s.en02
   e.xp=Math.round((e.xp+n)*1e6)/1e6
   while(skill()<100&&e.xp>=threshold(skill())){
-   e.xp-=threshold(skill());s.skills.Enchanting++;Traits.grow(1)
+   e.xp-=threshold(skill());LV.learned('Enchanting')
    note('Enchanting advanced to '+skill())
   }
   if(skill()===100)e.xp=0
@@ -45,8 +45,8 @@ const Soul=(()=>{
   observe()
   practice(({magicUse:1,wandUse:1,legendUse:1,soulRecharge:5,makerBind:10})[cmd.type]||0)
  }
- const cost=n=>n>0?Math.max(1,Math.ceil(n*Math.max(25,110-skill())/100)):0
- const info=()=>'Enchanting '+skill()+(skill()===100?' · Master':' · '+Math.floor(s.en02.xp)+' / '+threshold(skill())+' XP')+' · Charge cost '+Math.max(25,110-skill())+'% (rounded up)'
+ const cost=n=>n>0?Math.max(1,Math.ceil(n*Math.max(25,110-LVTree.effective(s,'Enchanting'))/100*(1-LVPerks.cap('charge',.75)))):0
+ const info=()=>'Enchanting '+skill()+(skill()===100?' · Master':' · '+Math.floor(s.en02.xp)+' / '+threshold(skill())+' XP')+' · Charge cost '+Math.round(Math.max(25,110-LVTree.effective(s,'Enchanting'))*(1-LVPerks.cap('charge',.75)))+'% (rounded up)'
  const samples=['lesson-1','lesson-2']
  function origin(id){
   if(samples.includes(id))return {name:'Academy echo',strength:4}

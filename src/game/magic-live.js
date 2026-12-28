@@ -48,24 +48,24 @@ const MS=(()=>{
  }
  function chance(name){
   const sp=lookup(name)
-  return sp?C.chance(sp,{skills:Pact.skills(),will:Traits.get('Willpower'),luck:Traits.get('Luck'),stamina:s.fatigue/12,noise:value('sound')}):0
+  return sp?Math.min(100,Math.round(C.chance({...sp,lvChance:Math.min(40,(LVPerks.r('cast')+LVPerks.r('magic.chance/'+sp.rows[0].def.school))*100)},{skills:Pact.skills(),will:Traits.get('Willpower'),luck:Traits.get('Luck'),stamina:s.fatigue/12,noise:value('sound')}))):0
  }
  function adjust(t,k,n,element){
   if(String(t.id).startsWith('practice.'))return Academy.adjust(t,k,n)
   if(t.group==='faculty')return 0
   if(t.id==='player'&&element==='cost'&&n<0)Academy.spent(-n)
   if(t.id==='player'){
-   if(k==='health'&&n<0){n=-Pact.ward(-n);if(n<0)EN.react('hurt')}
+   if(k==='health'&&n<0){if(!['physical','toxin','poison'].includes(element)){if(Math.random()<LVPerks.cap('absorb',.5)){s.sp=Math.min(s.maxSP,s.sp-n);return 0}n*=1-LVPerks.magicGuard(s,!!shieldRaised())}else if(['toxin','poison'].includes(element))n*=1-LVPerks.cap('poison.guard',.8);n=-Pact.ward(-n);if(n<0)EN.react('hurt')}
    const [field,max,scale]=k==='health'?['hp',s.maxHP,1]:k==='magicka'?['sp',s.maxSP,1]:['fatigue',12,12/Traits.max()]
    const old=s[field];s[field]=Math.max(0,Math.min(max,Math.round((old+n*scale)*1e6)/1e6))
-   return (s[field]-old)/scale
+   if(k==='health'&&n>0&&s.hp>old&&LVPerks.r('respite'))s.fatigue=Math.min(12,s.fatigue+(s.hp-old)*LVPerks.r('respite'));return (s[field]-old)/scale
   }
-  const changed=Pact.adjust(t,k,n);if(changed!==undefined)return changed
+  const changed=Pact.adjust(t,k,n);if(changed!==undefined){if(changed<0&&k==='health'&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return changed}
   if(n>=0||k!=='health')return 0
   const key=t.id+'|'+element,points=(credit.get(key)||0)-n,amount=Math.floor(points+1e-7)
   credit.set(key,points-amount)
   if(!amount)return 0
-  if(t.group==='beast')return -(MB03.damage(t.id,amount,({poison:'venom',fire:'fireball',frost:'iceStorm',shock:'shock'})[element]||'arcane',null,null,false,0)||0)
+  if(t.group==='beast'){const dealt=MB03.damage(t.id,amount,({poison:'venom',fire:'fireball',frost:'iceStorm',shock:'shock'})[element]||'arcane',null,null,false,0)||0;if(dealt&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return -dealt}
   if(t.group==='rat'&&present('rat')){strikeCrawler(amount,'Destruction','normal');return -amount}
   return 0
  }
@@ -133,7 +133,8 @@ const MS=(()=>{
   }else if(eng.hands.has('linked')||eng.cool.has('linked'))return true
   if(old&&(old.sp.host||old.sp.name!==name))eng.cancel(hand)
   if(sp.rows.some(r=>r.def.id==='core.raise')&&!Wilds.corpse()){note('Face a fresh, unclaimed corpse.');return true}
-  Pact.reveal()
+  if(!LVPerks.r('quiet.cast'))Pact.reveal()
+  sp=LVPerks.cast(s,sp,hand);
   const meter={elapsed:0}
   const result=eng.start(hand,sp,()=>Object.assign(context(sp,hand),{meter}))
   if(result==='invalid'){Stage03.fizzle(hand);return true}
@@ -163,7 +164,8 @@ const MS=(()=>{
  function stop(hand){if(owner===s&&engine){if(hand){engine.cancel(hand);engine.cancel('linked')}else engine.interrupt()}}
  function release(hand){if(owner===s&&engine)engine.release(hand)}
  function lookup(n){return library.get(n)||legacy.get(n)||Craft.find(n)}
- function entries(){return [...library.values(),...Craft.list()].map(p=>[p.name,p.cost+(p.channel?'/s':''),p.description])}
+ function costText(name){const p=library.get(name)||Craft.find(name)||baseSpell(name);if(!p)return '—';return LVPerks.cast(s,p,'main').cost+(p.channel?'/s':'')}
+ function entries(){return [...library.values(),...Craft.list()].map(p=>[p.name,costText(p.name),p.description])}
  function info(name){const p=lookup(name);return p.rows[0].def.school+' · '+(p.mode||'single')+' · '+chance(name)+'%'}
  function display(c,w,h){
   if(owner!==s||!engine?.hands.size)return
@@ -184,7 +186,7 @@ const MS=(()=>{
  }
  document.addEventListener('maxxia-modechange',()=>{if(page!=='play')stop()})
  window.addEventListener('blur',()=>stop())
- return {baseSpell,enchantPulse,itemCast,link(){const a=Stage03.selected("main");if(!a||a!==Stage03.selected("off"))return note("Equip the same spell in both hands to link.");cast(a,"linked")},names,lookup,display,cast,tick,stop,release,validate,entries,info,chance,protect,value,activeText}
+ return {baseSpell,enchantPulse,itemCast,link(){const a=Stage03.selected("main");if(!a||a!==Stage03.selected("off"))return note("Equip the same spell in both hands to link.");cast(a,"linked")},names,lookup,display,cast,tick,stop,release,validate,entries,costText,info,chance,protect,value,activeText}
 })();
 
 // Read-only reference. A catalogue record is distinct from a learned spell.

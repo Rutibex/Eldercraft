@@ -18,17 +18,17 @@ const MC04 = (() => {
     return {...w,mc04:t,attackRecoveryMs:Math.round(w.attackRecoveryMs*t.recovery),
       fatigueCost:round(w.fatigueCost*t.cost)};
   }
-  function strike(base,skill,fatigue,roll) {
+  function strike(base,skill,fatigue,roll,perk={}) {
     const t=tuning(skill), tired=Math.max(0,1-fatigue/3);
     const quality=roll<t.glance+tired*.15?'glancing':
-      roll>=1-t.critical*(1-tired)?'critical':'normal';
-    const factor=quality==='critical'?1.55:quality==='glancing'?.55:1;
-    return {quality,damage:Math.max(1,Math.round(base*t.power*factor)),
-      pierce:t.pierce,level:t.level};
+      roll>=1-Math.min(.65,t.critical+(perk.crit??0))*(1-tired)?'critical':'normal';
+    const factor=quality==='critical'?1.55*(1+(perk.critMult??0)):quality==='glancing'?.55:1;
+    return {quality,damage:Math.max(1,Math.round(base*t.power*factor*(1+(perk.damage??0)))),
+      pierce:Math.min(.9,t.pierce+(perk.pierce??0)),level:t.level};
   }
   function legacy(alias){
     return alias==='staff'?'Blunt Weapon':alias==='knife'?'Short Blade':
-      !alias?'Athletics':'Blades';
+      !alias?'Hand-to-Hand':'Long Blade';
   }
   function label(quality,n){
     if(n<=0)return 'Damage prevented';

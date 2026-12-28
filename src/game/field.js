@@ -56,10 +56,10 @@ const Field=(()=>{
  function trade(n){if(n?.store)return start(n.store,n.name,()=>Borough.reachable(n),true,n)}
  function container(id,title,reach,bins,obj,index){return start(id,title,reach,false,null,null,bins,obj,index)}
  const valid=()=>pair&&pair.owner===s&&pair.reach()&&pair.rev===s.inventoryState.revision
- const price=(x,buy)=>pair.region?mi22Quote(CAT,x,buy,s.skills.Mercantile,MI22Markets[pair.region]):MI.price(CAT,x,buy,s.skills.Mercantile)
+ const price=(x,buy)=>pair.region?mi22Quote(CAT,x,buy,LVTree.effective(s,'Mercantile'),MI22Markets[pair.region]):MI.price(CAT,x,buy,LVTree.effective(s,'Mercantile'))
  const total=()=>[...pair.cart.values()].reduce((n,l)=>n+l.price*l.n*(l.buy?1:-1),0)
  const balance=()=>pair.region?mi22Data(s.inventoryState).markets[pair.region].till:(s.purses?.[pair.id]??500)
- function chestReward(d){if(pair.id==='chest'&&!d.flags.looted){d.flags.looted=true;awardProgress(d,'Scavenging')}}
+ function chestReward(d){if(pair.id==='chest'&&!d.flags.looted){d.flags.looted=true;awardProgress(d,'Survival')}}
  function transfer(uid,n=1){
   if(!valid())return note('Reopen the container.')
   const st=s.inventoryState,x=st.instances[uid],buy=invIds(pair.id).includes(uid)
@@ -94,7 +94,7 @@ const Field=(()=>{
   const reject=t=>{pair.message=t;redraw();return false}
   if(due>s.gold||-due>merchant)return reject('Insufficient gold for this offer.')
   const gross=[...pair.cart.values()].reduce((a,l)=>a+l.price*l.n,0)
-  const allowance=Math.floor(gross*Math.min(.25,(s.skills.Mercantile+Traits.bonus('Personality')+(pair.npc?Voices.attitude():50))/600))
+  const allowance=Math.floor(gross*Math.min(.25,(LVTree.effective(s,'Mercantile')+Traits.bonus('Personality')+(pair.npc?Voices.attitude():50))/600))
   if(pair.adjust< -allowance){
    if(pair.npc)Voices.adjust(-1)
    pair.adjust=0;return reject('Offer refused. Try a smaller concession.')
@@ -105,7 +105,7 @@ const Field=(()=>{
   const changes=[]
   for(const l of [...pair.cart.values()].sort((a,b)=>Number(a.buy)-Number(b.buy))){
    if(!st.instances[l.uid]||!MI.ids(st,l.from).includes(l.uid)||l.n>st.instances[l.uid].quantity||titles?.rows.has(l.uid))return reject('Invalid or protected lot.')
-   const cmd={type:l.buy?'buy':'sell',uid:l.uid,quantity:l.n,from:l.from,to:l.to,skill:s.skills.Mercantile,expectedRevision:st.revision}
+   const cmd={type:l.buy?'buy':'sell',uid:l.uid,quantity:l.n,from:l.from,to:l.to,skill:LVTree.effective(s,'Mercantile'),expectedRevision:st.revision}
    const r=MI.transact(CAT,st,cmd)
    if(!r.ok)return reject(r.error)
    changes.push([st,r.state,cmd,r]);st=r.state

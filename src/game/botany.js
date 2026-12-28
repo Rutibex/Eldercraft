@@ -298,7 +298,7 @@ const AL06=(()=>{
   const cuts=st.al06Cuts??={}
   for(const id in cuts)if(cuts[id]<=hour)delete cuts[id]
   cuts[r.id]=hour+n.respawnHours
-  const score=PP.hash(floor(r.x*10)+hour,floor(r.z*10))*100+s.skills.Scavenging+(mi10Herbal(st)?25:0)
+  const score=PP.hash(floor(r.x*10)+hour,floor(r.z*10))*100+s.skills.Survival+(mi10Herbal(st)?25:0)
   return issue(cat,st,'bag',n.id,{owner:'player',metadata:{quality:Math.min(3,1+floor(score/65)+(cmd.mine?1:0))}})
  }
  function valid(cuts){

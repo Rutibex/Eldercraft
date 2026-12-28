@@ -179,8 +179,8 @@ const NexusMarket=(()=>{
    mi22Tradable(CAT,x)&&!titles?.rows.has(x.uid)&&!s.en01.bindings.some(b=>b.uid===x.uid)&&
    !MI.ids(st,mi18Child(x.uid)).length&&!x.metadata.marketStudy
  }
- const sale=x=>MI.price(CAT,x,false,s.skills.Mercantile)
- const concession=(cost,credit)=>Math.floor((cost+credit)*Math.max(0,Math.min(.25,(s.skills.Mercantile+Traits.bonus('Personality')+50)/600)))
+ const sale=x=>MI.price(CAT,x,false,LVTree.effective(s,'Mercantile'))
+ const concession=(cost,credit)=>Math.floor((cost+credit)*Math.max(0,Math.min(.25,(LVTree.effective(s,'Mercantile')+Traits.bonus('Personality')+50)/600)))
  function quote(i,buy,sell){
   const st=s.inventoryState
   let cost=0,credit=0
@@ -210,7 +210,7 @@ const NexusMarket=(()=>{
   try{
    let st=MI.clone(old)
    for(const [uid,n] of sell){
-    const cmd={type:'sell',uid,quantity:n,from:'bag',to:'shop',skill:s.skills.Mercantile,expectedRevision:st.revision}
+    const cmd={type:'sell',uid,quantity:n,from:'bag',to:'shop',skill:LVTree.effective(s,'Mercantile'),expectedRevision:st.revision}
     const result=MI.transact(CAT,st,cmd)
     check(result.ok,result.error)
     moves.push([st,result.state,cmd,result]);st=result.state
@@ -233,7 +233,7 @@ const NexusMarket=(()=>{
  // The imperial counter uses the same item transactions and barter panel,
  // with a separate daily till and stock ledger for each shopkeeper.
  function counter(a,d,live){
-  const rows=new Map(),factor=Math.max(.88,1.24-d*.0025-s.skills.Mercantile*.001)
+  const rows=new Map(),factor=Math.max(.88,1.24-d*.0025-LVTree.effective(s,'Mercantile')*.001)
   const alchemist=a.service==='alchemy'||/alchemist|apothecary|herbalist/i.test(a.role||'');
   const goods=new Set([...a.kit.goods,...(alchemist?AL02.tools.filter(t=>t.tier<=3).map(t=>t.id):[])]);
   for(const id of goods){
@@ -268,7 +268,7 @@ const NexusMarket=(()=>{
    let st=MI.clone(old)
    const moves=[]
    for(const [uid,n] of sell){
-    const cmd={type:'sell',uid,quantity:n,from:'bag',to:'shop',skill:s.skills.Mercantile,expectedRevision:st.revision}
+    const cmd={type:'sell',uid,quantity:n,from:'bag',to:'shop',skill:LVTree.effective(s,'Mercantile'),expectedRevision:st.revision}
     const result=MI.transact(CAT,st,cmd)
     check(result.ok,result.error)
     moves.push([st,result.state,cmd,result]);st=result.state

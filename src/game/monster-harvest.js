@@ -37,10 +37,10 @@ const AL12=(()=>{
   for(const d of items)MaxxiaItemCore.issue(CAT,st,'bag',d.id,{owner:'player',metadata:['MX-CR02-hide','MX-CR03-wool'].includes(d.id)?{}:{quality:d.quality}})
   if(MI.weight(CAT,st,'bag')>st.inventories.bag.capacity)throw Error('Make room for the specimens.')
  }
- function wild(a,st=s.inventoryState){return roll(st,a.k,a.id+':'+a.cycle,s.skills.Scavenging)}
+ function wild(a,st=s.inventoryState){return roll(st,a.k,a.id+':'+a.cycle,s.skills.Survival)}
  function legacy(alias,st=s.inventoryState){
   const d=MB01.definition(alias)
-  return d?roll(st,d.templateId,d.id,s.skills.Scavenging):[]
+  return d?roll(st,d.templateId,d.id,s.skills.Survival):[]
  }
  function list(items){
   return items.map(d=>'<p>'+uiImage(d.id)+esc(CAT.templates[d.id].displayName)+' · '+(AL01.ingredients[d.id]?.slot||'crafting material')+' · grade '+d.quality+'</p>').join('')

@@ -171,15 +171,15 @@ const Voices=(()=>{
   if(!live()||cost&&!pay(cost))return
   const p=person(),skill=kind==='Intimidate'?'Streetwise':cost?'Mercantile':'Etiquette'
   p.attempts++
-  const win=cost||Math.random()*100<Math.min(95,48+Traits.bonus('Personality')+s.skills[skill]+s.fatigue-6+(is('Watch officer')&&kind==='Intimidate'?-20:0))
+  const win=cost||Math.random()*100<Math.min(95,48+Traits.bonus('Personality')+LVTree.effective(s,skill)+LVPerks.r('social')*100+s.fatigue-6+(is('Watch officer')&&kind==='Intimidate'?-20:0))
   const change=cost?({10:8,25:16,50:28})[cost]:kind==='Taunt'?-12:win?(kind==='Admire'?7:11):-5
   const before=p.d;adjust(change);mark(skill)
   const response=cost?'I can spare you a moment.':kind==='Taunt'?'Do you want the whole watch to hear you?':!win?'Spare me the performance.':kind==='Admire'?'You noticed! Thank you.':'Very well. Lower your voice.'
   say(kind,response+'  ('+(p.d>=before?'+':'')+(p.d-before)+')')
  }
- function lesson(k){
-  if(!live()||a.kit&&(!a.kit.skills.includes(k)||person().d<25)||!Number.isFinite(s.skills[k])||s.skills[k]>=100||!pay(GF.trainingFee(a)))return
-  s.skills[k]++;GQ.event('skill',{id:k,value:s.skills[k]});Traits.grow(1);say('Training',k+' increased to '+s.skills[k]+'.')
+ function lesson(k){k=LV.canon(k);
+  if(!live()||a.kit&&(!LVServices.training(a).includes(k)||person().d<25)||!Number.isFinite(s.skills[k])||s.skills[k]>=100||!pay(GF.trainingFee(a)))return
+  LV.learned(k);say('Training',k+' increased to '+s.skills[k]+'.')
  }
  function present(x){
   if(!live()||!invIds('bag').includes(x.uid))return
@@ -214,7 +214,7 @@ const Voices=(()=>{
    for(const k of ['Admire','Intimidate','Taunt'])out.push(b(k,()=>persuade(k)))
    for(const n of [10,25,50])out.push(b('Bribe · '+n,()=>persuade('Bribe',n),s.gold<n))
   }else if(section==='Train'){
-   for(const k of (a.kit?a.kit.skills:is('Tutor')?['Etiquette','Security','Streetwise']:is('Watch officer')?['Blades','Athletics']:['First Aid']))out.push(b(k+' '+s.skills[k]+' · '+GF.trainingFee(a)+' gold',()=>lesson(k),s.gold<GF.trainingFee(a)||s.skills[k]>=100))
+   for(const k of LVServices.training(a))out.push(b(k+' '+s.skills[k]+' · '+GF.trainingFee(a)+' gold',()=>lesson(k),s.gold<GF.trainingFee(a)||s.skills[k]>=100))
   }else if(section==='Buy'||section==='Sell'){
    const buy=section==='Buy'
    for(const uid of invIds(buy?a.store:'bag')){
@@ -253,10 +253,10 @@ const Voices=(()=>{
    const topic=(label,fn,locked=false,key='extra:'+label)=>{topicRows.push({label,fn,locked,key});return ''};
    const select=k=>{section=k;choices=[];render()};
    service('Persuade',()=>select('Persuade'),false,true)
-   topic('Present item',()=>select('Present item'),p.d<25)
+   topic('Present item',()=>select('Present item'),p.d<25);if(LVServices.shop(resident)||LVServices.tavern(resident))topic('Adventurer provisions',()=>LVServices.shopWindow(resident,here),p.d<25);if(LVServices.tavern(resident)){topic('Dice game',()=>LVServices.dice(resident,here));topic('Perform music',()=>LVServices.perform(resident,here))}if(!/watch|guard|captain/i.test(a.role))topic('Pickpocket',()=>LVServices.pick(resident,stillHere,adjust))
    if(!a.kit)topic('Find someone',()=>select('Find someone'),p.d<25)
    if(a.store)service('Barter',()=>Field.trade(a))
-   if(a.kit?a.kit.skills.length:is('Tutor','Watch officer','Herbalist'))service('Train',()=>select('Train'))
+   if(LVServices.training(a).length)service('Train',()=>select('Train'))
    if(is('Smith')||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
    if(a===tallis)service('Barter',()=>{mi22Selected=null;materialShop='base';inventory('shop')})
    for(const k of v.known.filter(knows))topic(names[k],()=>ask(k),false,k)

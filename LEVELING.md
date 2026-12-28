@@ -1,0 +1,60 @@
+# LV09 — Constellation Atlas redesign
+
+This replaces the LV08 passive graph, not the 49-skill leveling system. Existing LV08 worlds are compatible. Old stars are refunded automatically; all earned points can be spent again. The permanent skill values, major/minor choices, level-up progress, inventory and save origin stay intact. Export a portable backup first as usual.
+
+- Eight class origins; 655 connected nodes, 736 links, 65 perk districts (49 skill-themed pockets and 16 hybrid branches). Roads raise attributes by +2. Perks change mechanical results, not skill values or skill practice rate.
+- No allocation requirements besides one remaining point and an adjacent allocated star. A distant star shows the number of points along a shortest route. Refund still costs 25 gold for ordinary refunds and cannot disconnect other allocated nodes.
+- Scroll around the cursor to zoom, drag to pan, use Whole sky, My origin, and Regions. Search names, themes and actual effects. The map is intentionally wide with open space between pockets.
+- Node mechanics span combat, defenses, magic, alchemy, social actions, exploration, companion behavior, gathering, farms, machinery, weapon recovery, repair, resource reserves, and loot. Perk effects are limited at runtime to avoid extreme stacking; not all effects can be combined cheaply because of the topology.
+- The reference audit is in PERK_RESEARCH.md. It explicitly marks mechanics which would require a new engine (VATS, radiation, forms, terminal hacking, etc.). No unimplemented nodes are added.
+
+## LV09 verification
+
+- Graph geometry: 655 nodes; 736 links; minimum center-to-center separation 32.93 atlas units; zero intersections between nonadjacent straight link segments. All nodes reachable and all 654 non-home stars allocated and refunded in a model test. Permanent skill JSON remained unchanged. Health, Magicka and carrying capacity returned to baseline after refund.
+- Actual Chromium/WebGL browser on the GitHub Pages-style /Eldercraft/ path: fresh Bard character, 49 skills and unrestricted weapon perk allocation (Short Blade remained 5); complete atlas, search and regional zoom rendered without page errors.
+- Imported actual LV08 browser export with a test allocation made by the LV08 graph (9 spent, 11 remaining). LV09 returned 9 spent points, preserving all 20 earned, all 119 item instances, level 1, permanent Long Blade 30 and position (0.5, 10, -189.5). Effective Short Blade/Long Blade no longer includes old passive skill bonuses. The migration is one-time via treeVersion.
+- Browser fixture allocated Master of Steel, Field Experimenter, Sparing Flame, Arrow Screen, Mercy's Refuge, Green Thumb and Scrounger through actual connected paths. No skill value changed. Long Blade damage/critical/recovery rules became active; Spark derived cost 3 → 2.7. Actual ingredient analysis consumed a carried portion and recorded its first three effects (mask 7). New graph and world validation accepted the state, without browser page errors.
+- All modified JavaScript and ES modules parsed. Exact ZIP CRC and complete payload hash manifests verified. Full release and overlay are byte-equivalent when applied over LV08. No new third-party assets.
+- This is an integration test, not an exhaustive playthrough of every combat, alchemy, farm and perk combination. The Windows GPU and all 399 perk nodes remain for ordinary gameplay balancing.
+## Historical LV01–LV08 foundation (LV09 replaces obsolete passive-tree particulars)
+A cumulative update to GP02. The world seed, public URL and browser archive are unchanged. Export a backup before first updating or importing a character. New saves use a versioned advancement ledger; old builds do not understand the new ledger. Do not downgrade an updated save.
+
+## LV01 — Permanent skills
+49 skills, range 0–100. Stable canonical names appear in the character screen. Legacy Blades seeds both blade families, but they advance independently. Security → Lockpick, Sneaking → Sneak, Scavenging → Survival. The 43 nonlanguage skills are:
+- Combat: Short Blade, Long Blade, Blunt Weapon, Axe, Spear, Archery, Guns, Energy Weapons, Throwing, Hand-to-Hand, Block.
+- Armor: Light Armor, Medium Armor, Heavy Armor, Power Armor.
+- Magic: Alteration, Conjuration, Destruction, Illusion, Mysticism, Restoration, Enchanting.
+- Adventuring: Athletics, Acrobatics, Climbing, Sneak, Lockpick, Pickpocket, Perception, First Aid, Survival.
+- Industry: Alchemy, Repair, Science, Mining, Smithing, Construction, Agriculture, Animal Handling.
+- Social: Mercantile, Streetwise, Etiquette, Gambling.
+- Languages: Music, Sylvan, Elder Tongue, Spirit Speech, Aetheric, Deep Speech.
+
+## LV02 — Practice, training and rest
+Major skills begin at 30, Minor at 15, miscellaneous at 5 for new characters. Practice thresholds grow as permanent skill rises; Major and Minor skills improve more readily. Temporary and passive effectiveness bonuses never count as permanent rank gains. Successful use, paid NPC lessons, and completed skill books award progress/improvements. Existing enchanting experience shares the ledger.
+Ten permanent Major/Minor increases make a character eligible for a level. Rest safely to advance one level; excess class-skill increases roll over. Miscellaneous increases are consumed once when sleeping. Points = 2 + min(2, floor(misc increases / 3)) + min(2, floor(distinct misc skills / 2)). Health grows by a tenth of permanent Endurance, retaining fractional carry. The character sheet and rest screen preview the next reward.
+
+## LV03 — Character creation
+Warrior (Strength), Artificer (Intelligence), Witch (Willpower), Thief (Agility), Ranger (Speed), Sentinel (Endurance), Bard (Personality), Fortune Seeker (Luck). Each has 5 Major and 5 Minor skills, a unique starting origin and profile. The custom class chooses its own origin and ten nonduplicated skills. Legacy players retain existing levels, stats, inventory and world; the class list is normalized to 5+5. A single optional re-selection is available in the character sheet.
+
+## LV04 — The shared constellation
+880 permanent node identities and 1,035 undirected links: eight origins, eight keystones, spokes, bridges, and clusters for every one of the 49 skills. Your origin is free. Other stars cost one point and must adjoin the allocated connected component. Travel stars increase attributes by two (cap 100); skill stars improve effective skill; notable stars improve proficiency and practice efficiency and require a permanent skill of 25, 50 or 75. Eight keystones modify rules, with drawbacks. Skills are capped at 100 effective in current skill checks. Search by name, pan, zoom, fit the sky, see candidate paths and prerequisites. Travel to the tree via the character sheet or the desk sidebar. Refund leaf or otherwise non-disconnecting stars for 25 game gold. Earned/spent balances, valid node IDs and graph connectivity are validated on load.
+
+## LV05 — Martial and exploration
+New separate combat and armor skills use the existing attack, shield, armor-wear, projectile and item systems. Spear, fantasy powder hand cannon, Aether crystal projector, throwing knife sling, ammunition, five Aetherframe armor pieces, lute and lockpick kit have distinct compact equipment-model entries. Projectiles use the engine's existing abstract swept collision, magazine-free inventory ammunition and attack recovery. Athletics improves pace; Acrobatics improves jump height; Climbing improves ladder motion; exploration, picking locks, armor and block give practice. Some deep Underworld chests have locks; carry a lockpick kit and seek an attempt when the chest is not already stocked. No story or magical treasure cache is intentionally locked by this addition.
+
+## LV06 — Magic and industry
+Canonical Alchemy rank feeds ingredient discovery and brewing, with old alchemy experience migrated. Enchanting, magic-school checks, repair fees, mining, construction, smithing, machinery, agriculture, and animal handling use skill-aware adapters. Notables can award bonus seed stock, practice efficiency, and companion protection through blocking. Learning occurs only on committed actions; intentional time/target limits apply to device operation, conversation, gambling stakes and repeatable actions. Several skill clusters provide numerical rather than entirely new subsystems.
+
+## LV07 — Six creature languages
+220 nonhumanoid bestiary entries have a primary communication family (ordinary human professions use Etiquette or Streetwise). Primary coverage: Music 35, Sylvan 36, Elder Tongue 37, Spirit Speech 38, Aetheric 38, Deep Speech 36. There are additional alternate-language affinities. Sheathe the weapon, aim at a living creature in reach, and press E. Approach success uses the appropriate effective skill, Personality, creature level and disposition constraints. Conversation can reveal habitat and information, provide a finite supplies exchange, and invite ordinary creatures to join at permanent language skill 40 or better. Bosses, unique creatures and story actors may not be recruited. Companion count is bounded (up to four); companions can follow, wait or return home, preserve their actor identities and assist in fights. Water-only creatures cannot freely follow onto land. Use the character sheet's Companions button. Tavern keepers and bards provide dice games and lute performance; money is entirely fictional in-game gold.
+
+## LV08 — Integration
+Existing NPC services now teach additional disciplines by profession; provisioners sell the new equipment. A few ordinary Underworld caches may contain advanced loot. GP02 streaming, recovery archive and media remain intact. The same GitHub Pages address, Discord invitation and soundfont are retained. The start page reports build LV08. An original gameplay screenshot is included as the social preview for the public website.
+
+## Verified tests
+- Pure model checks: 49 canonical skills; eight unique 5+5 presets; 880 stars, 1,035 connections; level eligibility, six-point varied-practice reward, Health growth, adjacency, disconnected-refund rejection, legacy alias migration, preserved level/point balances and 35–38 primary language assignments across 220 entries.
+- Real headless Chromium with software WebGL, local static /Eldercraft/ URL: created a GP02 Warrior, saved, replaced files and ordinarily reloaded; Continue migrated from 23 to 49 skills with the same character, position and 119 inventory instances. Using disposable skill-increase fixtures, earned level 2 on resting, 6 points and +5 health. Allocated a Strength star (+2), saved and loaded the allocation. No page errors.
+- Real Chromium created an Artificer: Energy Weapons and Power Armor gear present. Verified all 14 new item model registrations and a committed Aether shot consumed one of 18 cells and created one projectile. Negotiated with a real dynamically generated carrion crow using Music, recruited it, saved and restored its companion record. The negotiation fixture used a deterministic successful roll; this was not a balance playtest. No page errors.
+- Final incremental changes to locomotion, station skill modifiers and layout were checked for syntax and pure-model invariants. Native Windows performance, long-duration pet navigation in every biome, all trainer locations and perk balance still need ordinary playtesting. No new world required for the main update.
+- Final-build Superflat smoke test with a new Bard: started with a real lute, loaded the constellation via the desk sidebar, rendered the complete sky, and displayed the live rest reward preview. No browser errors. The full-sky view is zoomable and does not render during gameplay.
+- Native regression checks: PX05 pacing, GQ04/GF01 quest reservation/faction rules, UT07C7 agricultural automation, UW15 depth/darkness/collision/population/refill/save passed. Updated equipment count/model-plan assertions for the 14 additional original models; loose geometry and worn attachments were checked by the EQ test.

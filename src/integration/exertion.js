@@ -43,8 +43,8 @@ function physicalMotion(input,distance,jumped,dt){
  const e=exertion();
  e.moving=distance>.0001;
  e.running=e.moving&&input.run;
- if(jumped)spendPhysical(input.jumpCost);
- if(e.running)spendPhysical((.63+.45*(1-input.pace))*dt);
+ if(jumped)spendPhysical(input.jumpCost*(1-LVPerks.cap('jump.cost',.75)));
+ if(e.running)spendPhysical((.63+.45*(1-input.pace))*dt*(1-LVPerks.cap('run.cost',.75)));
 }
 function tickExertion(dt,time){
  const e=exertion();
@@ -61,7 +61,7 @@ function tickExertion(dt,time){
    }
   }
  }else if(s.hp>0&&s.fatigue<12){
-  const recovery=(2+Traits.get('Endurance')*.12)*(e.running?.22:e.moving?.7:1)
+  const recovery=(2+Traits.get('Endurance')*.12)*(e.running?.22:e.moving?.7:1)*(1+LVPerks.cap('recover',1.5)+LVPerks.armorRecovery(s))
   s.fatigue=Math.min(12,s.fatigue+dt*recovery*12/Traits.max())
   e.delay=0
  }

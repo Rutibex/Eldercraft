@@ -56,7 +56,7 @@ function move(dt,time){
  const previous=sampledPlayer?.owner===s&&sampledPlayer.loc===s.loc?sampledPlayer:null;const prevX=previous?.x??s.x,prevZ=previous?.z??s.y;syncVoxelPlayer();sampledPlayer={owner:s,loc:s.loc,x:s.x,z:s.y};
  s.quiet=Math.max(0,(s.quiet||0)-dt);
  const bearing=$('bearing');if(bearing)setRpgText(bearing,['E','SE','S','SW','W','NW','N','NE'][(Math.round(s.a/(Math.PI/4))+8)%8]);
- if(Math.hypot(s.x-prevX,s.y-prevZ)>.002){mi19Stand();if(exertion().running&&!s.flags.sprinted){s.flags.sprinted=true;mark('Athletics')};if(time>stepTime){stepTime=time+(exertion().running?280:420);cue('footstep')};mi20Sync(dt,prevX,prevZ);discover()}
+ LVServices.movement(s.x-prevX,s.y-prevZ,s.feet,dt);if(Math.hypot(s.x-prevX,s.y-prevZ)>.002){mi19Stand();if(time>stepTime){stepTime=time+(exertion().running?280:420);cue('footstep')};mi20Sync(dt,prevX,prevZ);discover()}
  if(s.loc==='island'&&time>nextDistrictCheck){
   nextDistrictCheck=time+250;
   const district=districtAt(s.x,s.y);
@@ -79,7 +79,7 @@ function move(dt,time){
 }
 function updateCrawler(rat,dt,time){
  const dx=s.x-rat[1],dz=s.y-rat[2],distance=Math.hypot(dx,dz);
- if(mi13Pacified('rat'))return;const sense=mi12Sense(s.quiet?.55:keys.has('AltLeft')?1.1:3.5-s.skills.Sneaking*.034)*mi13SightFactor('rat');
+ if(mi13Pacified('rat'))return;const sense=mi12Sense(s.quiet?.55:keys.has('AltLeft')?1.1:3.5-s.skills.Sneak*.034)*mi13SightFactor('rat');
  if(distance>sense||s.loc==='vault'&&(s.feet>.52||!vaultSight(rat)))return;
  if(distance>.71){
   const step=Math.min(distance-.7,dt*.76),x=rat[1]+dx/distance*step,z=rat[2]+dz/distance*step;
@@ -99,7 +99,7 @@ function rpgStep(dt,time){
  if(page!=='play'||!$('vxDev').hidden||$('workDialog').open)return;
  if(Meridian.area()===3&&Meridian.interactGate(true))return;
  globalThis.MaxxiaSolarClock?.advance(s,dt);
- MS.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);UT.tick(dt);NPCSocial.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
+ MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);UT.tick(dt);NPCSocial.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
  if(page==='play'){iwPatrolTime+=dt;move(dt,time);mi12Water(dt);tickArsenal(dt,time);MC02.tick();tickExertion(dt,time);MB02.frame(dt);MB04Journal.frame(dt);if(!MB05.frame(dt))MB04Player.frame(s,dt);if(s.hp<=0&&page==='play')death()}
 }
 function setRpgText(node,value){if(node.textContent!==value)node.textContent=value;}
@@ -131,7 +131,7 @@ function maxxiaMusicFrame(time){
 }
 function rpgOverlay(time){maxxiaMusicFrame(time);Meridian.frame(time);globalThis.MaxxiaGuide?.frame(time);MX.overlay();MC11.tick(time);const active=page==='play';if(!active||!$('vxDev').hidden)setRpgText($('hint'),'');if(time>messageUntil)setRpgText($('notice'),'');const c=$('overlay');if(active||overlayWasPlay||overlayW!==c.width||overlayH!==c.height){MaxxiaResources.beginOverlay();try{renderPlayerOverlay()}finally{MaxxiaResources.endOverlay()}}overlayWasPlay=active;overlayW=c.width;overlayH=c.height;}
 const hotkeys={Digit9:deepWindow,Digit8:vaultWindow,...Object.fromEntries(MaxxiaArcana.spells.map((x,i)=>['Digit'+(i+1),()=>readyArc(i)])),KeyY:()=>keys.has('ShiftLeft')||keys.has('ShiftRight')?galleryVisit():visitScenery,KeyK:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?salvageAim(true):packAimed(),KeyU:()=>keys.has('ShiftLeft')||keys.has('ShiftRight')?gardenVisit():stationVisit,KeyP:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitSensors():runCourse(),KeyJ:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitWorks():keys.has('AltLeft')?exitCourse():journal(),KeyH:()=>{if(keys.has("ShiftLeft")||keys.has("ShiftRight"))return visitSalvage();meShow=!meShow;meNext=0;note(meShow?'Collision view · gold blocks movement · cyan is selectable':'Collision view off')},KeyO:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitMarket():meRegister(),KeyT:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?plateWindow():globalThis.iw07Network&&iwActive()?iw07Board():mi20Service(),KeyI:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?worksWindow():statusWindow(),F5:character,F6:inventory,KeyM:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?logicWindow():mapWindow(),KeyL:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?ledgerWindow():journal(),KeyN:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitRemains():FieldBook.newNote(),
- KeyV:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitControls():travelMap(),Backspace:spellbook,F10:help,Enter:()=>{if(iw11Talk()||iw08Interact())return;if(!grip&&iw07Stop()>=0&&!currentTarget&&!AH.mounted())return iw07Board();if(AH.interact()||AG.interact()||UT.interact())return;const person=!grip&&Borough.target();if(person)return Borough.talk(person);if(!grip&&(Wilds.loot()||AL12.rat()||Depths.use()))return;if(inspectAimed())return;if(!grip&&(AL06.quick(true)||AL07.quick()||AL06.quick()))return;if(currentTarget)interact();else if(!window.MaxxiaEngine?.interactDoor())note('Nothing within reach.')},KeyQ:()=>MC02.press(true),KeyX:()=>MC02.press(),KeyB:()=>MC02.defend(false,true),KeyE:()=>hotkeys.Enter(),KeyR:()=>keys.has('ShiftLeft')||keys.has('ShiftRight')?gardenClock():restWindow,
+ KeyV:()=>keys.has("ShiftLeft")||keys.has("ShiftRight")?visitControls():travelMap(),Backspace:spellbook,F10:help,Enter:()=>{if(iw11Talk()||iw08Interact())return;if(!grip&&iw07Stop()>=0&&!currentTarget&&!AH.mounted())return iw07Board();if(AH.interact()||AG.interact()||UT.interact())return;const person=!grip&&Borough.target();if(person)return Borough.talk(person);if(!grip&&(Wilds.parley()||Wilds.loot()||AL12.rat()||Depths.use()))return;if(inspectAimed())return;if(!grip&&(AL06.quick(true)||AL07.quick()||AL06.quick()))return;if(currentTarget)interact();else if(!window.MaxxiaEngine?.interactDoor())note('Nothing within reach.')},KeyQ:()=>MC02.press(true),KeyX:()=>MC02.press(),KeyB:()=>MC02.defend(false,true),KeyE:()=>hotkeys.Enter(),KeyR:()=>keys.has('ShiftLeft')||keys.has('ShiftRight')?gardenClock():restWindow,
  BracketLeft:()=>fieldEarth('dig'),BracketRight:()=>fieldEarth('fill'),Backslash:()=>fieldEarth('smooth'),
  Comma:()=>structuralAction(true),Period:()=>structuralAction(false),Equal:()=>aimThermal(false),Minus:()=>aimThermal(true),F8:()=>aimFire(keys.has('ShiftLeft')||keys.has('ShiftRight')),F7:()=>geometryHall(),F9:save,F11:()=>{if(!load(readCurrentSlot()))note('No valid saved game.')},
  Space:()=>{if(mi20ActiveKind())return;mi19Stand();if(s.loc==='vault'?Math.abs(s.feet-vaultGround(s.x,s.y,s.feet+.01))<.03&&velocity===0:lift===0&&velocity===0)velocity=3.05*(mi15Active('leap')||1)},

@@ -39,12 +39,12 @@ const AL03=(()=>{
    for(const k of traits)if(k)votes[k]=(votes[k]||0)+1;else unknown=true
   }
   const {raw,kept,learned}=match(ids,votes)
-  const skill=st.alchemy?.skill||0
+  const skill=s?.advancement?LVTree.effective(s,'Alchemy'):st.alchemy?.skill||0
   const mean=grades.reduce((a,b)=>a+b,0)/grades.length
   const base=Math.round(45+skill*.55+mean*14+kit[0].tier*5+lab.chance+lab.quality*35+Math.min(12,Math.max(0,Traits.bonus('Intelligence'))))
   const rows=kept.map(id=>{
    const e=effect(id),count=votes[id],harm=e.polarity==='harmful'
-   const power=Math.min(250,base+(count===4?25:count===3&&!e.seconds?12:0)+(harm?lab.venom*5:0))
+   const power=Math.min(250,Math.round((base+(count===4?25:count===3&&!e.seconds?12:0)+(harm?lab.venom*5:0))*(1+LVPerks.cap(harm?'brew.bad':'brew.good',.8))))
    const amount=Math.max(1,Math.round(e.base*power/100))
    const seconds=e.seconds?Math.max(1,Math.min(190,Math.round(e.seconds*power/100*(1+.25*(count-2))))):0
    return {id,count,power,amount,seconds}
@@ -99,17 +99,17 @@ const AL03=(()=>{
    const n=Number(row.id.slice(4)),q=row.power>=125?3:row.power>=85?2:1
    if(n<=3){
     const stat=['','hp','fatigue','sp'][n],cap=[0,s.maxHP,12,s.maxSP][n]
-    d[stat]=Math.min(cap,d[stat]+row.amount)
+    d[stat]=Math.min(cap,d[stat]+row.amount*(n===1?1+LVPerks.cap('drink.heal',1):1))
    }else if(native[n]){
     const ref=native[n],templateId='MX-P'+String(ref).padStart(2,'0')
     const prior=v.effects[templateId]?.until||0
     mi12Apply(d,{templateId,metadata:{quality:q}})
-    if(row.seconds)v.effects[templateId].until=Math.max(prior,v.clock+row.seconds)
+    if(row.seconds)v.effects[templateId].until=Math.max(prior,v.clock+Math.min(190,Math.round(row.seconds*(1+LVPerks.cap('drink.duration',1.5)))))
     if(d.bestiary?.playerEffects&&[8,14,15,19].includes(ref))MB04Player.cure(d,MB04Player.potionKind(ref))
    }else{
     v.infusions??={}
     const prev=v.infusions[row.id]
-    v.infusions[row.id]={until:Math.max(prev?.until||0,v.clock+row.seconds),amount:Math.max(prev?.amount||0,row.amount)}
+    v.infusions[row.id]={until:Math.max(prev?.until||0,v.clock+Math.min(190,Math.round(row.seconds*(1+LVPerks.cap('drink.duration',1.5))))),amount:Math.max(prev?.amount||0,row.amount)}
    }
   }
  }

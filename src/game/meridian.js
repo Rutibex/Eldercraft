@@ -35,6 +35,7 @@ const Meridian=(()=>{
  // UI-N01: the rail is a registry, not a fixed list of buttons. Legacy numeric indices remain stable.
  const key='ui01.layout.3',oldKey='ui01.layout.2',railWidth=72,railGap=6
  const icons={
+  constellation:'<path d="M3 20l5-10 6 4 7-11 M8 10l-4-7M14 14l6 6"/><circle cx="3" cy="20" r="1.7"/><circle cx="8" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/><circle cx="21" cy="3" r="1.7"/>',
   character:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3Z"/>',
   inventory:'<path d="M5 8h14l2 13H3Z M8 8V5a4 4 0 0 1 8 0v3 M8 13h8"/>',
   magic:'<path d="M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z M19 2v5 M16.5 4.5h5"/>',
@@ -54,7 +55,7 @@ const Meridian=(()=>{
   {id:'character',label:'Character',icon:'character',rect:[1,1,27,42],title:()=>s.name,render:()=>stats()},
   {id:'inventory',label:'Inventory',icon:'inventory',rect:[1,44,48,55],title:()=>s.equipped?materialName(s.inventoryState.instances[slotUID('weapon')]):'Inventory',render:()=>bag()},
   {id:'magic',label:'Magic',icon:'magic',rect:[29,1,20,42],title:()=>s.spell,render:()=>spells()},
-  {id:'map',label:'Map',icon:'map',rect:[50,1,49,98],title:()=>iwOutside(s.x,s.y)?(world?'Imperial Atlas':MaxxiaEngine.imperialInfo(s.x,s.y).name):world?'Kestrel Island':Depths.nowRoom()?.name||PP.region(s.x,s.y),render:()=>chart()}
+  {id:'map',label:'Map',icon:'map',rect:[50,1,49,98],title:()=>iwOutside(s.x,s.y)?(world?'Imperial Atlas':(MaxxiaEngine.imperialInfo(s.x,s.y)?.name??'Superflat')):world?'Kestrel Island':Depths.nowRoom()?.name||PP.region(s.x,s.y),render:()=>chart()}
  ]
  const glyph=(id)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(icons[id]||icons.window)+'</svg>'
  function defaultRect(d){const [x,y,w,h]=d.rect;return {x,y,w,h,pin:false,hide:!!d.hidden}}
@@ -78,16 +79,16 @@ const Meridian=(()=>{
  function focus(i){if(!registry[i]||layout[i].hide)return;order=order.filter(j=>j!==i);order.push(i);focused=i;updateFocus()}
  function railClick(i){if(compactDesk())return open(i);if(layout[i].hide)return open(i);if(focused===i){layout[i].hide=true;saveLayout();return open()}focus(i)}
  function rail(){const item=(icon,label,attributes='')=>'<button type="button" class="urailBtn" '+attributes+' title="'+esc(label)+'" aria-label="'+esc(label)+'">'+glyph(icon)+'<small>'+esc((label==='Factions'?'Factions':label==='Quest book'?'Quests':({character:'Character',inventory:'Pack',magic:'Magic',map:'Map',recipes:'Recipes',crafting:'Craft',machines:'Machines',recall:'Recall',journal:'Journal',options:'Options',reset:'Reset',resume:'Resume'})[icon]||label))+'</small></button>'
-  return '<nav class="urail" aria-label="Window selection"><div class="urailBrand" title="Maxxia · Field windows"><span>✦</span></div><div class="urailWindows">'+registry.map((d,i)=>item(d.icon||d.id,d.label,'data-rail-window="'+i+'" aria-pressed="'+!layout[i].hide+'"')).join('')+'</div><div class="urailAux">'+item('journal','Journal / field archive','data-rail-action="journal"')+item('options','Options','data-rail-action="options"')+'</div><div class="urailBottom">'+item('reset','Reset layout','data-rail-action="reset"')+item('resume','Resume · Tab / Esc','data-rail-action="resume"')+'</div></nav>'
+  return '<nav class="urail" aria-label="Window selection"><div class="urailBrand" title="Maxxia · Field windows"><span>✦</span></div><div class="urailWindows">'+registry.map((d,i)=>item(d.icon||d.id,d.label,'data-rail-window="'+i+'" aria-pressed="'+!layout[i].hide+'"')).join('')+'</div><div class="urailAux">'+item('constellation','Constellations','data-rail-action="constellation"')+item('journal','Journal / field archive','data-rail-action="journal"')+item('options','Options','data-rail-action="options"')+'</div><div class="urailBottom">'+item('reset','Reset layout','data-rail-action="reset"')+item('resume','Resume · Tab / Esc','data-rail-action="resume"')+'</div></nav>'
  }
  const row=(a,b,tip='')=>'<div class="urow" title="'+esc(tip)+'"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>'
  const bar=(a,b,c,d)=>'<div class="ubar" style="--fill:'+Math.min(100,Math.max(0,b/c*100))+'%;--ink:'+d+'">'+esc(a)+'　'+hpDisplay(b)+' / '+c+'</div>'
  function stats(){
-  return '<div class="ustats"><div>'+bar('Health',s.hp,s.maxHP,'#92372a')+bar('Magicka',s.sp,s.maxSP,'#324f92')+bar('Fatigue',Traits.display(),Traits.max(),'#346647')+row('Career',s.career)+Traits.rows(row)+row('Armour',armorRating(),'Total armour rating')+row('Protection',protection()+'%','Physical mitigation before other effects')+row('Gold',s.gold)+'</div><div>'+[...s.groups,skillNames.filter(k=>!s.groups.flat().includes(k))].map((group,i)=>'<strong>'+['Primary','Major','Minor','Other'][i]+'</strong>'+group.map(k=>row(k,s.skills[k],k==='Enchanting'?Soul.info():k+' · Practice '+(s.progress[k]||0))).join('')).join('')+'</div></div>'
+  return '<div class="ustats"><div>'+bar('Health',s.hp,s.maxHP,'#92372a')+bar('Magicka',s.sp,s.maxSP,'#324f92')+bar('Fatigue',Traits.display(),Traits.max(),'#346647')+row('Career',s.career)+Traits.rows(row)+row('Armour',armorRating(),'Total armour rating')+row('Protection',protection()+'%','Physical mitigation before other effects')+row('Gold',s.gold)+'</div><div>'+[...s.groups,skillNames.filter(k=>!s.groups.flat().includes(k))].map((group,i)=>'<strong>'+['Major','Minor','Other'][i]+'</strong>'+group.map(k=>row(k,s.skills[k],k==='Enchanting'?Soul.info():k+' · Practice '+(s.progress[k]||0)+' / '+LV.threshold(s,k))).join('')).join('')+'</div></div>'
  }
  function spells(){
   const list=[['Spark',3,'Arcane strike'],['Mend',4,'Restore five health'],['Still Step',2,'Muffle footsteps'],...MaxxiaArcana.spells.map(x=>[x.name,x.cost,x.description]),...MS.entries()]
-  return '<strong>Spells <small> · chance / cost</small></strong>'+button('Spellbook',()=>Craft.book())+(dpDev()?button('Arcane register',magicIndex):'')+list.map(([n,c,d])=>'<div title="'+esc(MS.info(n)+' · '+d)+'" data-spell="'+esc(n)+'" class="uspell '+(s.spell===n?'uselected':'')+'">'+button(esc(n)+' <b>'+MS.chance(n)+'% / '+c+'</b>',()=>{s.spell=n;MX.manual();open(2)})+'</div>').join('')+EN.section()+'<strong>Active effects</strong>'+(MS.activeText()+mi13StatusText()+mi15Status()||'None')+'<p>Backspace · Spellbook · Drag to belt · R ready</p>'
+  return '<strong>Spells <small> · chance / cost</small></strong>'+button('Spellbook',()=>Craft.book())+(dpDev()?button('Arcane register',magicIndex):'')+list.map(([n,c,d])=>'<div title="'+esc(MS.info(n)+' · '+d)+'" data-spell="'+esc(n)+'" class="uspell '+(s.spell===n?'uselected':'')+'">'+button(esc(n)+' <b>'+MS.chance(n)+'% / '+MS.costText(n)+'</b>',()=>{s.spell=n;MX.manual();open(2)})+'</div>').join('')+EN.section()+'<strong>Active effects</strong>'+(MS.activeText()+mi13StatusText()+mi15Status()||'None')+'<p>Backspace · Spellbook · Drag to belt · R ready</p>'
  }
  function tip(x){
   const d=materialStats(x)
@@ -158,7 +159,7 @@ const Meridian=(()=>{
   if(compactDesk()&&front==null&&page==='play'){focused=layout[1].hide?focused:1}
   windowUI('desk','Field windows',()=>rail()+layout.map((v,i)=>v.hide||compactDesk()&&focused!==i?'':'<section class="uw" data-win="'+i+'" data-window-id="'+esc(registry[i].id)+'" aria-label="'+esc(registry[i].label)+'"><header title="Drag to move · double-click to hide · Shift + double-click to enlarge"><button data-pin title="Keep visible in play" aria-label="Pin '+esc(registry[i].label)+'" aria-pressed="'+v.pin+'">'+(v.pin?'◆':'◇')+'</button><span>'+esc(registry[i].title())+'</span><button data-hide title="Minimize" aria-label="Minimize '+esc(registry[i].label)+'">×</button></header><main>'+registry[i].render()+'</main><i data-size></i></section>').join(''))
   panel.querySelectorAll('[data-rail-window]').forEach(el=>el.onclick=()=>railClick(+el.dataset.railWindow))
-  const launch={journal:()=>dpJournal(),options:()=>options(),reset:()=>{layout=defaults();order=registry.map((_,i)=>i);focused=null;saveLayout();open()},resume:play}
+  const launch={constellation:()=>LVTree.open(),journal:()=>dpJournal(),options:()=>options(),reset:()=>{layout=defaults();order=registry.map((_,i)=>i);focused=null;saveLayout();open()},resume:play}
   panel.querySelectorAll('[data-rail-action]').forEach(el=>el.onclick=()=>launch[el.dataset.railAction]?.())
   panel.querySelectorAll('[data-win]').forEach(el=>{
    const i=+el.dataset.win,v=layout[i],h=el.querySelector('header')

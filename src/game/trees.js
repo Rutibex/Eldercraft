@@ -138,7 +138,7 @@ const AL07=(()=>{
   const ledger=st.al07Trees??={}
   for(const n in ledger)if(ledger[n]<=s.hours)delete ledger[n]
   ledger[t.key+'/'+k]=Math.ceil(s.hours)+(k?72:48)
-  const quality=Math.min(3,1+floor((s.skills.Scavenging+t.seed*70+(mi10Herbal(st)?25:0))/60))
+  const quality=Math.min(3,1+floor((s.skills.Survival+t.seed*70+(mi10Herbal(st)?25:0))/60))
   return issue(cat,st,'bag',item,{owner:'player',metadata:{quality}})
  }
  function tooltip(t){

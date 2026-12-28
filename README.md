@@ -1,9 +1,18 @@
 # Maxxia: The Malicite Empire
-**Public Demo — GP02** · Created by Michael Robinson, Witches Mirror Games.
+**Public Demo — LV09** · Created by Michael Robinson, Witches Mirror Games.
+
+**[Play Maxxia in your browser](https://rutibex.github.io/Eldercraft/)** · Free desktop-browser demo, no installation.
 
 **[Join the Maxxia Discord](https://discord.gg/c6QQsGUF3d)** for community, feedback, and development updates.
 
 An open-world fantasy RPG set in the twelve provinces of the Malicite Empire. Explore a seeded voxel world, delve into the Underworld, join guilds, uncover original stories, learn magic, grow crops, craft equipment, and construct a home. The demo has a 34-track original MIDI score.
+
+## LV09 — Constellation Atlas
+
+655 connected stars in 65 legible perk districts. No passive skill increases or skill/level gates. Current LV08 allocations refund on first load. See [PERKS.md](PERKS.md) for every native perk, [PERK_RESEARCH.md](PERK_RESEARCH.md) for the Skyrim/New Vegas comparison and [LEVELING.md](LEVELING.md) for migration and testing.
+
+## LV08 — Classes and advancement foundation
+Choose one of eight attribute origins or create a custom class. Practice 49 skills, sleep to advance after 10 Major/Minor improvements, and spend 2–6 passive points per level in the connected constellation. Six languages offer new ways to approach creatures. [Read the progression guide](LEVELING.md).
 
 ## GP02 — Smooth traversal update
 This release avoids rebuilding the entire generated world on automatic recovery saves. Optional terrain probes, wildlife and botanical generation share bounded worker jobs, while fixed machine geometry is cached in smaller cells. Existing characters, named saves, exported JSON, the Discord link, soundtrack, draw distance, and all authored content are retained. See [PERFORMANCE.md](PERFORMANCE.md).

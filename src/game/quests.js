@@ -87,7 +87,7 @@ const GQ=(()=>{
    case 'dialog':case 'rumor':{q.flags['topic.'+(a.key||q.seq)]={person:a.target??q.bindings.giver?.id,text:a.text||'',label:a.label||'Contract information'};return true}
    case 'removeDialog':delete q.flags['topic.'+a.key];return true;
    case 'playSound':cue(a.sound||'learn');return true;
-   case 'train':if(!Object.hasOwn(s.skills,a.skill))return false;s.skills[a.skill]=Math.min(100,s.skills[a.skill]+Math.max(0,Math.floor(a.amount??1)));return true;
+   case 'train':if(!LV.skills.includes(LV.canon(a.skill)))return false;LV.learned(a.skill,Math.max(1,Math.floor(a.amount??1)));return true;
    case 'protect':if(!b||b.kind!=='actor')return false;q.flags.protect={id:a.target,until:state.clock+Math.max(1,Math.floor(a.minutes??10))};return true;
    case 'permanent':return !!state.sites[a.target]; // native reserved sites remain permanent
    default:return false; // unsupported native actions cannot silently complete a task

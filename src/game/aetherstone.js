@@ -202,10 +202,10 @@ const UT=(()=>{
   if(A.HOME_BEDS.has(r.kind)){openBed(r);return true;}
   if(A.HOME_LIGHTS.has(r.kind)){net.use(r.p);checkpoint();note(DEVICES[r.kind].name+(r.toggle?' lit':' extinguished'));cue('confirm');return true}
   if(r.kind==='cropBed'){if(cropHarvest(r))return true;if(!cropSeed(r))UT04.open(r);else note(cropInfo(r));return true;}
-  if(A.ITEM_MACHINES.has(r.kind)){if(r.kind==='lectern'&&typeof POI!=='undefined'&&POI.readLectern(r))return true;if(r.kind==='storage'&&typeof POI!=='undefined')POI.stock(r);UT04.open(r);return true;}
+  if(A.ITEM_MACHINES.has(r.kind)){if(r.kind==='lectern'&&typeof POI!=='undefined'&&POI.readLectern(r))return true;if(r.kind==='storage'&&typeof POI!=='undefined'){if(POI.lock(r))return true;POI.stock(r);}UT04.open(r);return true;}
   if(r.kind==='workbench'){CR01.openWorkbench(r.p);return true;}
   if(r.kind==='sign'||r.kind==='hangingSign'){windowUI('utSign','Wayfinding sign',()=>'<blockquote style="white-space:pre-wrap">'+esc(r.text||'(Blank sign)')+'</blockquote>'+button('Edit sign',()=>configure(r.p))+button('Close',play));return true;}
-  if(net.use(r.p)){GQ.event('device',{id:r.p.join('.'),kind:r.kind,value:r.value,toggle:!!r.toggle});if(r.kind!=='bell')cue('confirm');note(r.kind==='lever'?(r.toggle?'Lever on':'Lever off'):A.PLATFORMS.has(r.kind)?'Travel destination requested':A.MOVING.has(r.kind)?(r.toggle?'Opening mechanism':'Closing mechanism'):r.kind==='lantern'?(r.toggle?'Light requested':'Light off requested'):r.kind==='bell'?'Bell rung':'Pulse started');checkpoint();}
+  if(net.use(r.p)){LVServices.once('Science',r.p.join(','),4);GQ.event('device',{id:r.p.join('.'),kind:r.kind,value:r.value,toggle:!!r.toggle});if(r.kind!=='bell')cue('confirm');note(r.kind==='lever'?(r.toggle?'Lever on':'Lever off'):A.PLATFORMS.has(r.kind)?'Travel destination requested':A.MOVING.has(r.kind)?(r.toggle?'Opening mechanism':'Closing mechanism'):r.kind==='lantern'?(r.toggle?'Light requested':'Light off requested'):r.kind==='bell'?'Bell rung':'Pulse started');checkpoint();}
   else note(DEVICES[r.kind].name+' · '+r.value+'/15 · F2 configure, F3 rotate');
   return true;
  }
@@ -220,9 +220,9 @@ const UT=(()=>{
    if(!writing)for(let d=0;d<6;d++){const n=net.get(add(p,d));if(n&&(cellKey(add(n.p,n.mount))===cellKey(p)||A.HOME_BEDS.has(n.kind)&&A.cellsOf(n).some(c=>cellKey(add(c,5))===cellKey(p))))supportDirty.add(cellKey(n.p))}
   }
  }
- function actualMass(p,player,bodies,loads,actors){
+ function actualMass(p,player,bodies,loads,actors,ignoreAvatar=false){
   let mass=0;const inside=(q,rad=.0)=>Math.abs(q[0]-p[0]-.5)<.5+rad&&Math.abs(q[2]-p[2]-.5)<.5+rad&&Math.abs(q[1]-p[1])<.17;
-  if(player.grounded&&inside(player.feet,.18))mass+=70+invWeight('bag')/1000+(grip&&!grip.drag?(motionWorld.bodies.get(grip.key)?.massKg??0):0);
+  if(!ignoreAvatar&&player.grounded&&inside(player.feet,.18))mass+=70+invWeight('bag')/1000+(grip&&!grip.drag?(motionWorld.bodies.get(grip.key)?.massKg??0):0);
   for(const b of bodies){if(b.state==='held')continue;const feet=[b.p[0],b.p[1]+b.low,b.p[2]];if(inside(feet,.05))mass+=loads.get(b.id)?.groundKg??0}
   for(const a of actors){if(inside([a.x,a.y,a.z],.18))mass+=a.mass??(a.radius<.45?18:65)}
   return mass;
@@ -248,7 +248,7 @@ const UT=(()=>{
   }}
   if(contacts.length)actors.push(...AH.bodies(pos.feet[0],pos.feet[2],26));
   for(const r of contacts){const k=cellKey(r.p);sampled.add(k);if(r.kind==='plate'||r.kind==='weighted'){
-    const m=actualMass(r.p,pos,bodies,loads,actors);net.sample(r.p,r.kind==='plate'?m>=r.threshold?15:0:Math.min(15,Math.ceil(15*m/r.threshold)));
+    const m=actualMass(r.p,pos,bodies,loads,actors,r.kind==='plate'&&LVPerks.r('plate')>0);net.sample(r.p,r.kind==='plate'?m>=r.threshold?15:0:Math.min(15,Math.ceil(15*m/r.threshold)));
    }else{const q=net.pair(r,read);if(!q)continue;
     const pts=previousFeet&&Math.hypot(...pos.feet.map((v,i)=>v-previousFeet[i]))<3?Array.from({length:6},(_,i)=>pos.feet.map((v,j)=>previousFeet[j]+(v-previousFeet[j])*i/5)):[pos.feet];
     if(pts.some(p=>lineTouches(r.p,q.p,p,.30))||bodies.some(b=>lineTouches(r.p,q.p,[b.p[0],b.p[1]+b.low,b.p[2]],.28))||actors.some(b=>lineTouches(r.p,q.p,[b.x,b.y,b.z],.30))){net.pulse(r.p,15,2);net.pulse(q.p,15,2)}

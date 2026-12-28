@@ -12,7 +12,7 @@ const AL05=(()=>{
   const c=x.metadata.al05
   return !Object.hasOwn(x.metadata,'al05')||!!(c&&!x.metadata.coating&&Object.keys(c).length===2&&
    (eligible(cat,x)||x.owner==='merchant'&&eligible(cat,{...x,owner:'player'}))&&
-   Number.isInteger(c.left)&&c.left>=1&&c.left<=Math.min(3,ammo(x)?x.quantity:3)&&
+   Number.isInteger(c.left)&&c.left>=1&&c.left<=(ammo(x)?Math.min(3,x.quantity):6)&&
    c.batch&&AL03.valid({templateId:AL03.extract,metadata:c.batch}))
  }
  function coat(cat,st,cmd,owned,remove,ok){
@@ -27,7 +27,7 @@ const AL05=(()=>{
   ok(flask.templateId===AL03.extract&&flask.owner==='player'&&!flask.boundQuestId,'Select your own harmful extract.')
   ok(!x.metadata.coating&&!x.metadata.al05,'Already coated.')
   ok(ammo(x)||x.currentCondition!==0,'Repair the weapon first.')
-  x.metadata.al05={left:ammo(x)?Math.min(3,x.quantity):3,batch:MI.clone(flask.metadata)}
+  x.metadata.al05={left:ammo(x)?Math.min(3,x.quantity):Math.min(6,3+LVPerks.r('poison.hits')),batch:MI.clone(flask.metadata)}
   remove(cmd.uid,'bag')
  }
  function spend(x){

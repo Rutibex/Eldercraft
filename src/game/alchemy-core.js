@@ -58,7 +58,7 @@ const AL01=(()=>{
  }
  function visible(world,id){
   const row=ingredients[id];check(row,'unknown ingredient')
-  const count=Math.min(4,1+Math.floor((world.inventoryState.alchemy?.skill||0)/20))
+  const count=Math.min(4,1+Math.floor((world.advancement?LVTree.effective(world,'Alchemy'):world.inventoryState.alchemy?.skill||0)/20))
   const mask=world.fieldAlchemy?.known[id]||0
   return row.traits.map((key,i)=>i<count||(mask&(1<<i))?effects[key]:null)
  }

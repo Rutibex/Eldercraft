@@ -108,7 +108,7 @@ const Inscription=(()=>{
    if(p.cost)p.cost=Math.max(1,Math.ceil(p.cost*(1-(bonus.discount||0))))
    return p
   })
-  const chance=npc?100:Math.min(100,Math.max(5,Math.floor(38+s.skills.Enchanting+Traits.get('Intelligence')*.4+Traits.get('Luck')*.1-size*1.5+(bonus.chance||0))))
+  const chance=npc?100:Math.min(100,Math.max(5,Math.floor(38+LVTree.effective(s,'Enchanting')+Traits.get('Intelligence')*.4+Traits.get('Luck')*.1-size*1.5+(bonus.chance||0)+LVPerks.r('enchant.chance')*100)))
   const paper=Implements.paper(x.uid),charge=paper?1:Math.floor(soul.strength*50*(1+(bonus.power||0)))
   const gold=fee(npc,6+size*2)
   const error=size>space?'Capacity exceeded':s.gold<gold?'Not enough gold':!clean(d.name)?'Name your enchantment':!paper&&props.some(p=>p.cost>0&&S.cost(p.cost)>charge)?'Use a stronger soul':''

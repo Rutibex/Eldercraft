@@ -61,7 +61,7 @@ const MagicCore=(()=>{
  }
  function chance(sp,a){
   const skill=Math.min(...sp.rows.map(r=>a.skills?.[r.def.school]??0))
-  return clamp(Math.round((55+skill*1.45+(a.will??40)*.2+(a.luck??40)*.1-sp.difficulty-(a.noise||0))*(.75+.5*clamp(a.stamina??1,0,1))),5,100)
+  return clamp(Math.round((55+skill*1.45+(a.will??40)*.2+(a.luck??40)*.1-sp.difficulty-(a.noise||0))*(.75+.5*clamp(a.stamina??1,0,1))+(sp.lvChance??0)),5,100)
  }
  function select(r,ctx){
   if(r.shape==='self')return [ctx.caster]

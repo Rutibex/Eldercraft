@@ -133,14 +133,14 @@ const AH=(()=>{
   const p=H.BY_KEY[a.species];if(!H.accepts(p,item.templateId)){note(p.name+' does not eat that.');return true}
   if(a.owned&&a.food>.98&&(a.heat||!H.adult(a)||!p.breeds)){note(p.name+' is already well fed.');return true}
   const r=stage({type:'herdFeed',uid:item.uid,animal:a.id});if(!r)return true;
-  const wild=!a.owned;H.feed(a);if(wild)a.home=a.p.slice();a.last=null;publish(r);
+  const wild=!a.owned;H.feed(a);const prod=H.productFor(a);if(prod)a.product=Math.min(prod.period,a.product+prod.period*(LVTree.effective(s,'Animal Handling')*.001+LVPerks.cap('herd',.6)));if(wild)a.home=a.p.slice();a.last=null;publish(r);LV.used('Animal Handling',wild?3:1);
   return done(wild?'Tamed '+p.name+' · use a lead to move it':'Fed '+p.name+(H.adult(a)&&p.breeds?' · ready to mate with a fed partner':''))
  }
  function collect(a,item,kind){
   const p=H.readyProduct(a);
   if(!p||p.kind!==kind){note('No '+(kind==='wool'?'fleece':kind)+' ready · feed the animal and allow it to recover.');return true}
   const r=stage({type:'herdProduct',uid:item?.uid,animal:a.id});if(!r)return true;
-  a.product=0;publish(r);return done(kind==='milk'?'Filled a pail of milk':kind==='wool'?'Sheared '+p.n+' fleece · coat will regrow':'Collected a farm egg')
+  a.product=0;publish(r);LV.used('Animal Handling');return done(kind==='milk'?'Filled a pail of milk':kind==='wool'?'Sheared '+p.n+' fleece · coat will regrow':'Collected a farm egg')
  }
  function lead(a){
   if(!a.owned){note('Feed this wild animal first to tame it.');return true}

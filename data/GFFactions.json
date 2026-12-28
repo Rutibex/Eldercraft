@@ -41,7 +41,7 @@
   "id": "arms",
   "name": "Imperial Arms Company",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Axe",
    "Blunt Weapon",
@@ -79,8 +79,8 @@
   "id": "unseen",
   "name": "Guild of the Unseen Hand",
   "skills": [
-   "Sneaking",
-   "Security",
+   "Sneak",
+   "Lockpick",
    "Streetwise",
    "Mercantile"
   ],
@@ -118,7 +118,7 @@
   "id": "legion",
   "name": "Malicite Legion",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Archery"
   ],
@@ -172,9 +172,9 @@
   "id": "secret",
   "name": "Crown's Secret Service",
   "skills": [
-   "Sneaking",
+   "Sneak",
    "Etiquette",
-   "Blades"
+   "Long Blade"
   ],
   "enabled": false,
   "aliases": [],
@@ -198,9 +198,9 @@
   "id": "veiled",
   "name": "Veiled Covenant",
   "skills": [
-   "Sneaking",
+   "Sneak",
    "Short Blade",
-   "Security",
+   "Lockpick",
    "Illusion"
   ],
   "enabled": true,
@@ -235,8 +235,8 @@
   "id": "writbound",
   "name": "Writbound Tribunal",
   "skills": [
-   "Sneaking",
-   "Blades",
+   "Sneak",
+   "Long Blade",
    "Etiquette"
   ],
   "enabled": false,
@@ -292,7 +292,7 @@
   "name": "Apothecaries Guild",
   "skills": [
    "Restoration",
-   "Scavenging",
+   "Survival",
    "Mercantile"
   ],
   "enabled": true,
@@ -372,7 +372,7 @@
   "id": "smiths",
   "name": "Smiths Guild",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Blunt Weapon",
    "Mercantile"
   ],
@@ -401,7 +401,7 @@
   "skills": [
    "Mercantile",
    "Etiquette",
-   "Scavenging"
+   "Survival"
   ],
   "enabled": true,
   "aliases": [
@@ -508,7 +508,7 @@
   "name": "Dawn Chapter",
   "skills": [
    "Restoration",
-   "Blades",
+   "Long Blade",
    "First Aid"
   ],
   "enabled": true,
@@ -537,7 +537,7 @@
   "skills": [
    "Etiquette",
    "Mysticism",
-   "Blades"
+   "Long Blade"
   ],
   "enabled": false,
   "aliases": [],
@@ -568,7 +568,7 @@
   "skills": [
    "Etiquette",
    "Mysticism",
-   "Blades"
+   "Long Blade"
   ],
   "enabled": false,
   "aliases": [],
@@ -599,7 +599,7 @@
   "skills": [
    "Etiquette",
    "Mysticism",
-   "Blades"
+   "Long Blade"
   ],
   "enabled": false,
   "aliases": [],
@@ -628,7 +628,7 @@
   "id": "knights-of-the-imperial-kestrel",
   "name": "Knights of the Imperial Kestrel",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -656,7 +656,7 @@
   "id": "knights-of-the-ember-wheel",
   "name": "Knights of the Ember Wheel",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -684,7 +684,7 @@
   "id": "order-of-the-high-pinion",
   "name": "Order of the High Pinion",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -712,7 +712,7 @@
   "id": "order-of-the-silver-owl",
   "name": "Order of the Silver Owl",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -740,7 +740,7 @@
   "id": "knights-of-the-crowncap",
   "name": "Knights of the Crowncap",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -768,7 +768,7 @@
   "id": "knights-of-the-forged-wheel",
   "name": "Knights of the Forged Wheel",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -796,7 +796,7 @@
   "id": "order-of-the-sun-lantern",
   "name": "Order of the Sun Lantern",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -824,7 +824,7 @@
   "id": "knights-of-the-last-vigil",
   "name": "Knights of the Last Vigil",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -852,7 +852,7 @@
   "id": "order-of-the-golden-carapace",
   "name": "Order of the Golden Carapace",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -880,7 +880,7 @@
   "id": "host-of-the-frost-horn",
   "name": "Host of the Frost Horn",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -908,7 +908,7 @@
   "id": "knights-of-the-tide-compass",
   "name": "Knights of the Tide Compass",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -936,7 +936,7 @@
   "id": "order-of-the-prism-lance",
   "name": "Order of the Prism Lance",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Etiquette"
   ],
@@ -965,7 +965,7 @@
   "name": "Sable Lexicon",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -992,7 +992,7 @@
   "name": "Chalcedon Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1019,7 +1019,7 @@
   "name": "Twin Tempest Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1046,7 +1046,7 @@
   "name": "Stillfang Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1073,7 +1073,7 @@
   "name": "Veilwraith Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1100,7 +1100,7 @@
   "name": "Wayfarer Revenants",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1127,7 +1127,7 @@
   "name": "Cinderfrost Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1154,7 +1154,7 @@
   "name": "Mercy of Night",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -1181,7 +1181,7 @@
   "name": "Swiftvein Line",
   "skills": [
    "Mysticism",
-   "Sneaking",
+   "Sneak",
    "Restoration"
   ],
   "enabled": false,
@@ -2795,7 +2795,7 @@
   "name": "Open Road Fellowship",
   "skills": [
    "Athletics",
-   "Security",
+   "Lockpick",
    "Etiquette"
   ],
   "enabled": false,
@@ -2819,7 +2819,7 @@
   "id": "soldiers-oath",
   "name": "Soldiers' Oath Society",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Etiquette",
    "Athletics"
   ],
@@ -2847,7 +2847,7 @@
   "id": "provincial-banner",
   "name": "Provincial Free Banner",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Athletics",
    "Archery"
   ],
@@ -2875,8 +2875,8 @@
   "id": "veiled-gate",
   "name": "Keepers of the Veiled Gate",
   "skills": [
-   "Sneaking",
-   "Security",
+   "Sneak",
+   "Lockpick",
    "Illusion"
   ],
   "enabled": false,
@@ -2957,7 +2957,7 @@
   "name": "Forge and Tide Compact",
   "skills": [
    "Mercantile",
-   "Blades",
+   "Long Blade",
    "Athletics"
   ],
   "enabled": false,
@@ -2983,7 +2983,7 @@
   "name": "Frontier Mutual Defense Pact",
   "skills": [
    "Athletics",
-   "Blades",
+   "Long Blade",
    "First Aid"
   ],
   "enabled": false,
@@ -3008,9 +3008,9 @@
   "id": "delvers",
   "name": "Delvers' Company",
   "skills": [
-   "Blades",
+   "Long Blade",
    "Perception",
-   "Security"
+   "Lockpick"
   ],
   "enabled": false,
   "aliases": [],
@@ -3035,7 +3035,7 @@
   "skills": [
    "Mysticism",
    "Perception",
-   "Scavenging"
+   "Survival"
   ],
   "enabled": false,
   "aliases": [],

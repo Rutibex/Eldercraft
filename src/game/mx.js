@@ -334,7 +334,7 @@ const MX=(()=>{
   if(Runes.shutter(h.cell))return note('Temporary shutter · Approach to open.')
   const time=b.plant?Math.max(.08,b.work/(b.baseId===13?(k==='axe'?18:4):(k==='axe'||k==='shovel'?4:2))):timeFor(id,k)
   if(!Number.isFinite(time))return note([23,6823].includes(id)?'Protected block':'Use a pickaxe.')
-  job={k,right,p:h.cell,raw:b.id,id,shapeStock:!b.profile&&shapeKinds[b.material+':'+b.shape]?.id,t:0,time:time/Math.max(.1,1+EN.bonus('mining',{material:id,tool:k})/100)/(.55+Traits.get('Strength')*.009)* (1.3-.45*Math.min(1,s.fatigue/Traits.max())),beat:-1}
+  job={k,right,p:h.cell,raw:b.id,id,shapeStock:!b.profile&&shapeKinds[b.material+':'+b.shape]?.id,t:0,time:time/(1+LVTree.effective(s,'Mining')*.006+LVPerks.cap('mine',1.5))/Math.max(.1,1+EN.bonus('mining',{material:id,tool:k})/100)/(.55+Traits.get('Strength')*.009)* (1.3-.45*Math.min(1,s.fatigue/Traits.max())),beat:-1}
  }
  function work(dt){
   if(!job)return
@@ -344,7 +344,7 @@ const MX=(()=>{
   if(Math.floor(j.t/.35)!==j.beat){j.beat++;cue('swing')}
   if(j.t<j.time)return
   job=null
-  if(!write([[...j.p,0]]))return;GQ.event('break',{id:j.p.join('.'),material:j.id,position:j.p});GQ.propertyDamage(j.p,j.id);
+  if(!write([[...j.p,0]]))return;GQ.event('break',{id:j.p.join('.'),material:j.id,position:j.p});GQ.propertyDamage(j.p,j.id);if(j.k==='pickaxe')LV.used('Mining');else if(j.k==='axe'||j.k==='shovel')LV.used('Survival');
   const a=state();if(j.k&&!Runes.hard(j.k))a.stock[j.k]--
   const loot=j.shapeStock??Runes.harvest(j.k,j.id);a.stock[loot]=(a.stock[loot]||0)+1;spendPhysical(.4);cue('hit')
   for(let i=0;i<15;i++)fx.push([Math.random()-.5,Math.random()-.8,performance.now(),paint(j.id)])
@@ -385,7 +385,7 @@ const MX=(()=>{
     MC02.defend(true,true);updateHUD();return
    }
    if(slots.length&&!slots.includes('weapon'))return Field.equip(x.uid)
-   if(!slots.includes('weapon')&&MaxxiaHearthHome.HOME_FOODS.has(x.templateId)){if(s.fatigue>=12)return note('Already well rested.');const gain=MaxxiaHearthHome.HOME_FOOD_GAIN[x.templateId];if(commitItem({type:'ut05Eat',uid:x.uid},d=>{d.fatigue=Math.min(12,d.fatigue+gain)})){note('Ate '+CAT.templates[x.templateId].displayName);cue('confirm');updateHUD()}return}
+   if(!slots.includes('weapon')&&MaxxiaHearthHome.HOME_FOODS.has(x.templateId)){if(s.fatigue>=12)return note('Already well rested.');const gain=MaxxiaHearthHome.HOME_FOOD_GAIN[x.templateId]*(1+LVPerks.cap("food.fatigue",1));if(commitItem({type:'ut05Eat',uid:x.uid},d=>{d.fatigue=Math.min(12,d.fatigue+gain)})){note('Ate '+CAT.templates[x.templateId].displayName);cue('confirm');updateHUD()}return}
    if(!slots.includes('weapon'))return inventory(false,{op:'use',key:x.uid,n:1,belt:true})
    if(right)change={weapon:slotUID('weapon'),offhand:slotUID('offhand'),ready:s.ready,magic:!!s.flags.magicReady}
    if(slotUID('weapon')!==x.uid)Field.equip(x.uid,true)
@@ -398,11 +398,11 @@ const MX=(()=>{
    if(contact?.id&&!contact.blocked&&['beast','rat','reagent'].includes(contact.group)){
     if(performance.now()<hitUntil||!a.stock[k])return
     hitUntil=performance.now()+560;a.stock[k]--;spendPhysical(.6);cue('swing')
-    if(!Traits.hit(s.skills.Blades))return note('Miss')
+    if(!Traits.hit(s.skills["Long Blade"]))return note('Miss')
     const damage=Traits.damage(k==='axe'?5:k==='shovel'?2:4)
     if(contact.group==='beast')MB03.damage(contact.id,damage,'physical',null,null,true,0)
-    else if(contact.group==='rat')strikeCrawler(damage,'Blades','normal')
-    else mi11Strike(MI11BySource[contact.id],damage,'Blades','normal')
+    else if(contact.group==='rat')strikeCrawler(damage,'Long Blade','normal')
+    else mi11Strike(MI11BySource[contact.id],damage,'Long Blade','normal')
     EN.hit(k,contact.id,damage)
     return
    }
@@ -414,7 +414,7 @@ const MX=(()=>{
    const id=placementId(k),p=placementPoint(id);
    if(!a.stock[k])return note('No material left.')
    if(!validPlace(p,id))return note('Placement obstructed.')
-   if(write([[...p,id]])){GQ.event('place',{id:p.join('.'),material:id,position:p});a.stock[k]--;EN.emit('place',{material:id});cue('confirm')}
+   if(write([[...p,id]])){GQ.event('place',{id:p.join('.'),material:id,position:p});LV.used('Construction');a.stock[k]--;EN.emit('place',{material:id});cue('confirm')}
   }
  }
  function stateGuardMain(){if(!s?.mx)return false;const x=item(s.mx.slots[s.mx.index]);return !!x&&CAT.templates[x.templateId].slots.includes('offhand')}

@@ -269,7 +269,7 @@ const UT04=(()=>{
  function advanceStation(r,dt=4){
   const d=record(active(),r),w=d?.work,t=C.UT05_STATIONS[r.kind];if(!w||!d.recipe||!(w.enabled||r.value))return false;
   const p=craftingPlan(active(),r),was=w.progress>0;if(!p||capacity(active(),r,'out')<p.output.n){if(w.progress){w.progress=0;dirtyAt=performance.now();UT.network().revision++;UT.network().visualTouch(r.p)}return false;}
-  w.progress=Math.min(t.ticks,w.progress+dt);dirtyAt=performance.now();if(!was){UT.network().revision++;UT.network().visualTouch(r.p)}
+  w.progress=Math.min(t.ticks,w.progress+Math.max(dt,Math.round(dt*(1+(s?.advancement?LVTree.effective(s,/forge|smelt|anvil/i.test(r.kind)?'Smithing':/machine|assembler|workbench/i.test(r.kind)?'Construction':'Science'):0)*.004+LVPerks.cap(/forge|smelt|anvil/i.test(r.kind)?'forge':/machine|assembler|workbench/i.test(r.kind)?'build':'science',1.5)))));dirtyAt=performance.now();if(!was){UT.network().revision++;UT.network().visualTouch(r.p)}
   if(w.progress<t.ticks)return false;
   return craft(r)
  }
@@ -459,7 +459,7 @@ const UT04=(()=>{
   const k=mi09Entry(x.templateId);windowUI('hearthBook',book.displayName||materialName(x),()=>'<article style="padding:1em;font-size:16px;line-height:1.55"><small>Folio '+(k.page+1)+' of '+book.pages.length+'</small><p>'+esc(book.pages[k.page])+'</p></article>'+button('Previous',()=>homeRead(r,uid,k.page-1),k.page===0)+' '+button('Next',()=>homeRead(r,uid,k.page+1),k.page>=book.pages.length-1)+' '+button('Back',()=>open(r)));return true
  }
  function harvestCrop(r,uid){if(!near(r)||r.kind!=='cropBed'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid];if(!H.CROP_PROFILES[x?.templateId])return false;return change(st=>{if(!own(st,id(r.p)).includes(uid))return false;I.issue(CAT,st,'bag',x.templateId,{owner:'player',quantity:1});touch(st,'bag');return true},{manual:true})}
- function homeEat(r,uid){if(!near(r)||r.kind!=='foodPlatter'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid],gain=H.HOME_FOOD_GAIN[x?.templateId];if(!gain)return false;if(s.fatigue>=12){note('You are already well rested.');return false}const ok=commitItem({type:'ut05Eat',uid,from:id(r.p)},d=>{d.fatigue=Math.min(12,d.fatigue+gain)});if(ok){note('Warm food restores fatigue.');refresh()}return !!ok}
+ function homeEat(r,uid){if(!near(r)||r.kind!=='foodPlatter'||!own(active(),id(r.p)).includes(uid))return false;const x=active().instances[uid],gain=H.HOME_FOOD_GAIN[x?.templateId]*(1+LVPerks.cap("food.fatigue",1));if(!gain)return false;if(s.fatigue>=12){note('You are already well rested.');return false}const ok=commitItem({type:'ut05Eat',uid,from:id(r.p)},d=>{d.fatigue=Math.min(12,d.fatigue+gain)});if(ok){note('Warm food restores fatigue.');refresh()}return !!ok}
  function render(){
   const r=current();if(!r)return '<p>Approach a workshop machine and press E.</p>';if(settingsMode)return settingsRender(r);
   const st=active(),d=record(st,r);

@@ -57,6 +57,7 @@ const Wilds=(()=>{
   lastX=s.x;lastZ=s.y;nextScan=now+.4;local=[];syncWilderness(s.x,s.y);ecSync();darkSync();
   for(let x=floor(s.x/32)-3;x<=floor(s.x/32)+3;x++)for(let z=floor(s.y/32)-3;z<=floor(s.y/32)+3;z++)
    for(const a of grid.get(x+','+z)||[])if(hypot(a.x-s.x,a.z-s.y)<52&&(!a.underworld||Math.abs(a.y-(MaxxiaEngine.position()?.feet?.[1]??0))<20))local.push(a);
+  for(const [id,c] of Object.entries(s.advancement?.companions??{})){let a=actors.get(id);if(!a&&ecArchive.has(id)){const v=ecArchive.get(id);a=ecRestore(ecActor(id,v.home.slice(1)),v.row);if(ecAdd(a))ecArchive.delete(id);else a=null}if(!a)a=materializeSaved(id);if(a?.hp&&c.cycle===(a.cycle??0)){if(!local.includes(a)){if(c.p){[a.x,a.y,a.z]=c.p}local.push(a)}}else if(a&&!a.hp)delete s.advancement.companions[id]}
  }
  // IW14: the identities, spawn positions and loot are already baked into the
  // immutable world. This only indexes them; no procedural spawning at travel time.
@@ -98,7 +99,7 @@ const Wilds=(()=>{
   const sites=y<-65?(MaxxiaEngine.underworldSites?.(x,y,z,84)||[]):(MaxxiaEngine.imperialPOIs?.(x,z,110)||[]);for(const r of sites)for(const m of r.monsters)addWild(r,m)
   // Only visited/changed encounters persist; untouched far actors are cheap
   // to regenerate. Claimed corpses and wounded monsters retain their identity.
-  for(const [id,a] of actors)if(a.wilderness&&(a.hp===a.maxhp||a.initialDead&&!a.harvested)&&(!a.alert||a.underworld)&&!a.claimed&&(hypot(a.X-x,a.Z-z)>210||a.underworld&&Math.abs(a.Y-y)>50)){
+  for(const [id,a] of actors)if(!LVParley.contract(a)&&a.wilderness&&(a.hp===a.maxhp||a.initialDead&&!a.harvested)&&(!a.alert||a.underworld)&&!a.claimed&&(hypot(a.X-x,a.Z-z)>210||a.underworld&&Math.abs(a.Y-y)>50)){
    actors.delete(id);const k=cell(a.X,a.Z),rows=grid.get(k);if(rows){const i=rows.indexOf(a);if(i>=0)rows.splice(i,1);if(!rows.length)grid.delete(k)}
   }
  }
@@ -114,7 +115,7 @@ const Wilds=(()=>{
  function ecClear(token,seed){for(const a of ecActive.values())ecRemove(a);ecArchive.clear();ecPlans.clear();ecAttempts.clear();ecWait.clear();ecToken=token;ecSeed=seed;ecSites=[];ecRoads=ecRoadIndex(token);ecRestored=false;ecCreated=ecRefilled=0}
  function ecEnsure(){const E=globalThis.MaxxiaEngine,seed=E?.imperialSeed?.(),token=globalThis.iw07Network??null;if(seed==null||!iwActive()||!token){if(ecSeed!==null)ecClear(null,null);return false}if(ecToken!==token||ecSeed!==seed)ecClear(token,seed);return true}
  function ecHome(a){return [a.id,a.X,a.Y,a.Z]}
- function ecRow(a){return [a.id,a.x,a.y,a.z,a.hp,a.death,a.claimed,a.cycle,Math.max(0,a.cool-now),a.harvested]}
+ function ecRow(a){const p=LVParley.contract(a)?[a.X,a.Y,a.Z]:[a.x,a.y,a.z];return [a.id,...p,a.hp,a.death,a.claimed,a.cycle,Math.max(0,a.cool-now),a.harvested]}
  function ecRemember(a){if(a.hp!==a.maxhp||a.cycle||a.claimed||a.harvested)ecArchive.set(a.id,{home:ecHome(a),row:ecRow(a)});else ecArchive.delete(a.id)}
  function ecActor(k,p){const slot=EC.parse(k),t=slot&&MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')];if(!slot||!t)throw Error('Invalid ecology slot');
   const st=t.stats,[X,Y,Z]=p,role=slot.kind,human=t.family==='humanoid professions',maxhp=Math.max(1,Math.round((st.healthMin+st.healthMax)/2)),power=role==='predator'||role==='hostile'?Math.max(1,Math.round((st.damageMin+st.damageMax)/2)):0;
@@ -156,7 +157,7 @@ const Wilds=(()=>{
   if(!ecEnsure()||!s||s.loc!=='island')return;
   const E=MaxxiaEngine,player=E.position(),feet=player.feet,eye=player.eye,yaw=player.yaw??s.a;
   const dark=EC.night(globalThis.MaxxiaSolarClock?.time(s)??s.hours);
-  for(const a of [...ecActive.values()])if(Math.hypot(a.x-feet[0],a.z-feet[2])>142||!a.alert&&(a.ec.nocturnal&&!dark&&a.hp&&EC.outsideView([a.x,a.y,a.z],eye,yaw,(x,y)=>(E.backgroundRay??E.navigationRay).call(E,x,y)))){ecRemember(a);ecRemove(a)}
+  for(const a of [...ecActive.values()])if(!LVParley.contract(a)&&(Math.hypot(a.x-feet[0],a.z-feet[2])>142||!a.alert&&(a.ec.nocturnal&&!dark&&a.hp&&EC.outsideView([a.x,a.y,a.z],eye,yaw,(x,y)=>(E.backgroundRay??E.navigationRay).call(E,x,y))))){ecRemember(a);ecRemove(a)}
   if(E.imperialHeritage?.(feet[0],feet[2])||feet[1]<E.imperialHeight(feet[0],feet[2])-5)return;
   const nearby=(ecToken.pois?.sites||[]).filter(r=>Math.hypot(r.entry[0]-feet[0],r.entry[2]-feet[2])<220);
   ecSites=[...nearby,...(E.imperialPOIs?.(feet[0],feet[2],145)||[])];
@@ -260,7 +261,7 @@ const Wilds=(()=>{
    const d=Math.hypot(a.x-feet[0],a.y-feet[1],a.z-feet[2]);
    // Claimed corpses and old remains vacate a slot; living monsters stay
    // until distant. Light prevents new births but doesn't kill existing mobs.
-   if(d>66||Math.abs(a.y-feet[1])>30||!a.hp&&(a.claimed&&now-a.death>18||now-a.death>135&&d>12))darkRemove(a)
+   if(!LVParley.contract(a)&&(d>66||Math.abs(a.y-feet[1])>30||!a.hp&&(a.claimed&&now-a.death>18||now-a.death>135&&d>12)))darkRemove(a)
   }
   if(depth<12){darkPending.clear();return}
   const target=depth<32?5:depth<105?8:depth<155?10:12;
@@ -326,7 +327,7 @@ const Wilds=(()=>{
   scan();return local.filter(a=>a.hp&&!GQ.actorState(a.id)?.hidden&&hypot(x-a.x,z-a.z)<r+.8).map(a=>({group:'beast',id:a.id,x:a.x,y:a.y,z:a.z,radius:a.radius??(a.boss?.61:.41),height:a.h*1.18}));
  }
  function wound(a,n,player=true,inventory=s.inventoryState){
-  if(!a?.hp||!Number.isFinite(n)||n<=0)return 0;
+  if(!a?.hp||!Number.isFinite(n)||n<=0)return 0;if(player&&LVParley.friendly(a))LVParley.harm(a);
   const loss=min(a.hp,Math.max(1,Math.round(n)));a.hp-=loss;a.hurt=now;
   if(player){
    a.angry=now+9;MC01.result('player',a.id,loss,!a.hp);
@@ -386,6 +387,7 @@ const Wilds=(()=>{
     if(!a.poi&&!a.boss&&!a.dungeon&&now-a.death>480&&dist(a)>24&&hypot(a.X-s.x,a.Z-s.y)>24){a.cycle++;reset(a)}
     continue;
    }
+   if(LVParley.follow(a,local,dt,now,wound))continue;
    const d=dist(a);if(d>38||a.dungeon&&eye>1){a.alert=false;continue}
    let adt=dt;if(a.ec||a.dark){if(a.ecNext===undefined){a.ecNext=now+EC.unit(a.id,'turnBudget')*.10;a.ecLast=now-dt}if(now<a.ecNext)continue;adt=Math.min(.20,Math.max(dt,now-a.ecLast));a.ecLast=now;a.ecNext=now+.10;}
 
@@ -469,13 +471,14 @@ const Wilds=(()=>{
   s.inventoryState=st;a.claimed=true;a.harvested=true;GQ.event('loot',{id:a.id,template:a.k});const relic=a.poi?null:Legacies.loot(a);FieldBook.beast(a,false,true);spatialInvalidateInventory();updateHUD();checkpoint();
   note((a.poi?a.loot.map(([id,n])=>CAT.templates[id].displayName+' ×'+n).join(', ')||'Specimens':CAT.templates[a.item].displayName)+' · '+a.gold+' gold'+(relic?' · Sealed equipment':'')+(!a.poi&&AL02.spoils(a)?' · '+AL02.spoils(a).name:''));return true;
  }
+ function parley(){scan();const a=LVParley.target(local);return a?LVParley.open(a):false}
  function loot(){
   const a=corpse();if(!a)return false;
   windowUI('spoils',a.name+' · Remains',()=>'<p>'+esc(a.poi?a.loot.map(([id,n])=>CAT.templates[id].displayName+' ×'+n).join(', ')||'Specimens':CAT.templates[a.item].displayName)+' · '+a.gold+' gold'+(!a.poi&&AL02.spoils(a)?' · '+esc(AL02.spoils(a).name):'')+(!a.poi&&Legacies.drop(a)?' · Sealed equipment':'')+'</p>'+(a.harvested?'<p>Specimens collected.</p>':AL12.list(AL12.wild(a))+button('Collect specimens',()=>{if(harvest(a))play()}))+button('Take all',()=>{if(take(a))play()})+back());return true;
  }
  function hint(){
   if(s.loc!=='island'||safe(s.x,s.y)&&(!iwActive()||darkDepth(MaxxiaEngine,[s.x,cameraY()-1.5,s.y])<12))return '';
-  const c=corpse();if(c)return c.name+' · E to search';
+  const c=corpse();if(c)return c.name+' · E to search';const spoken=LVParley.target(local);if(spoken)return spoken.name+' · E speak ('+LVParley.language(spoken).join(' / ')+')';
   const a=local.filter(a=>a.hp&&(a.alert||dist(a)<8&&Math.abs(a.y-(a.poi?cameraY()-1.5:groundHeight()))<3&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.85&&sees(a))).sort((a,b)=>(!!b.wind-!!a.wind)||dist(a)-dist(b))[0];
   return a?a.name+' · '+a.hp+'/'+a.maxhp+' HP'+(a.wind?' · GUARD NOW':a.alert?' · '+Math.ceil(dist(a))+' m':''):'';
  }
@@ -488,7 +491,7 @@ const Wilds=(()=>{
  }
  function save(){
   syncPOI();ecEnsure();
-  const rows=Array.from(actors.values()).filter(a=>!a.ec&&!a.dark&&(a.hp!==(a.initialDead?0:a.maxhp)||a.claimed||a.harvested||a.cycle||a.alert||dist(a)<45)).map(ecRow);
+  const rows=Array.from(actors.values()).filter(a=>!a.ec&&!a.dark&&(LVParley.contract(a)||a.hp!==(a.initialDead?0:a.maxhp)||a.claimed||a.harvested||a.cycle||a.alert||dist(a)<45)).map(ecRow);
   const homes=[],saved=new Map(ecArchive);for(const a of ecActive.values())saved.set(a.id,{home:ecHome(a),row:ecRow(a)});
   for(const {home,row} of saved.values()){homes.push(home);rows.push(row)}
   const darkHomes=[];for(const a of darkActive.values()){darkHomes.push(ecHome(a));rows.push(ecRow(a))}
@@ -525,5 +528,5 @@ const Wilds=(()=>{
 
   };
  }
- return {syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,hint,stage,save,wound};
+ return {syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,parley,hint,stage,save,wound};
 })();

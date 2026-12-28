@@ -128,7 +128,7 @@ const AG=(()=>{
   const before=F.cropRows(r),after=p.renewable?{...r,established:true,progress:0}:{...r,crop:null,progress:0,established:false};
   if(!write(diffCells(before,F.cropRows(after))))return true;
   if(p.renewable){r.established=true;r.progress=0;r.good=false;r.last=null;r.blocked=false;if(p.fish||p.exotic)r.fertility=0}else resetCrop(r);
-  publish(result);if(p.exotic)return finish('Collected '+p.yield+' × '+p.name+' · sample preserved · recharge to grow again');if(p.aquaculture)return finish(p.fish?'Collected '+p.yield+' fish and '+p.seedYield+' live offspring · breeding pair remains':p.kind==='hive'?'Collected honeycomb and a new queen · colony remains':'Collected '+p.name+' and living propagation stock · colony remains');return finish('Harvested '+p.yield+' × '+p.name+' and '+p.seedYield+' planting stock'+(p.renewable?' · regrows':''))
+  publish(result);LV.used('Agriculture',2);if(p.exotic)return finish('Collected '+p.yield+' × '+p.name+' · sample preserved · recharge to grow again');if(p.aquaculture)return finish(p.fish?'Collected '+p.yield+' fish and '+p.seedYield+' live offspring · breeding pair remains':p.kind==='hive'?'Collected honeycomb and a new queen · colony remains':'Collected '+p.name+' and living propagation stock · colony remains');return finish('Harvested '+p.yield+' × '+p.name+' and '+p.seedYield+' planting stock'+(p.renewable?' · regrows':''))
  }
  function catchFish(a,item){
   if(!a||!F.waterId(a.h.id)){note('Aim the net into deep open water.');return true}

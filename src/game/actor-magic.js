@@ -48,6 +48,7 @@ const Pact=(()=>{
   }
   if(k==='turn-undead')return t.id==='practice.0'||undead(a)
   if(k==='charm')return t.group==='resident'
+  if(LVPerks.r('mind.all')&&r.def.school==='Illusion'&&(/-(humanoid|creature)$/.test(k)))return true
   if(k.endsWith('-humanoid'))return t.group==='resident'||human(a)
   if(k.endsWith('-creature'))return t.group!=='resident'&&!human(a)
   return true
@@ -75,7 +76,7 @@ const Pact=(()=>{
    if(e.borrowed!==undefined&&(!Number.isFinite(e.borrowed)||e.borrowed<0||e.borrowed>e.amount))throw Error('Invalid drain')
    if(e.reserve!==undefined&&(!Number.isFinite(e.reserve)||e.reserve<0||e.reserve>e.amount))throw Error('Invalid vitality')
    if(!a)continue
-   if(++count>2||e.target!=='player'||!summons.has(e.effect)&&e.effect!=='core.raise'||!MB01.catalogue.byId[a.k]||a.id!=='familiar:'+e.effect||a.loc!=='island'||![a.hp,a.maxhp,a.h,a.x,a.y,a.z,a.yaw,a.cool,a.power].every(Number.isFinite)||a.hp<=0||a.hp>a.maxhp||a.maxhp>100||a.power<1||a.power>15||a.name!==MB01.catalogue.byId[a.k].name)throw Error('Invalid familiar')
+   if(++count>3||e.target!=='player'||!summons.has(e.effect)&&e.effect!=='core.raise'||!MB01.catalogue.byId[a.k]||a.id!=='familiar:'+e.effect||a.loc!=='island'||![a.hp,a.maxhp,a.h,a.x,a.y,a.z,a.yaw,a.cool,a.power].every(Number.isFinite)||a.hp<=0||a.hp>a.maxhp||a.maxhp>100||a.power<1||a.power>15||a.name!==MB01.catalogue.byId[a.k].name)throw Error('Invalid familiar')
   }
  }
  function spot(){
@@ -110,9 +111,9 @@ const Pact=(()=>{
   if(!where||!corpse&&e.effect==='core.raise'){active().splice(active().indexOf(e),1);note(e.effect==='core.raise'?'Face a fresh, unclaimed corpse.':'Find clear ground for the summoning.');return}
   if(corpse)corpse.claimed=true
   const old=bonds()
-  if(old.length>=2){active().splice(active().indexOf(old[0]),1)}
+  if(old.length>=Math.min(3,2+LVPerks.r('summon.slots'))){active().splice(active().indexOf(old[0]),1)}
   const k=corpse?.k||'MX-B'+String(summons.get(e.effect)).padStart(3,'0'),d=MB01.catalogue.byId[k]
-  const hp=Math.min(65,12+Math.round(d.stats.heightM*6+e.amount*3))
+  const hp=Math.min(100,Math.round(Math.min(65,12+Math.round(d.stats.heightM*6+e.amount*3))*(1+LVPerks.cap('summon.hp',.65))))
   e.pet={...where,id:'familiar:'+e.effect,loc:s.loc,k,name:d.name,h:Math.max(.65,d.stats.heightM),hp,maxhp:hp,power:Math.min(12,Math.round(2+e.amount+d.stats.heightM)),cool:.5,yaw:s.a,hurt:-100}
   note(d.name+' answers your call.')
  }
@@ -189,7 +190,7 @@ const Pact=(()=>{
   return n
  }
  function skills(){
-  const o={...s.skills}
+  const o=Object.fromEntries(LV.skills.map(k=>[k,LVTree.effective(s,k)]))
   for(const k of MagicCore.schools)o[k]=Math.max(0,(o[k]||0)+val('player','fortify-skill/'+k)-penalty('player',k))
   return o
  }
@@ -216,6 +217,7 @@ const Pact=(()=>{
   return true
  }
  function defense(source,n,element){
+  if(element!=='physical'&&element!=='toxin'&&n>0&&Math.random()<LVPerks.cap('absorb',.5)){s.sp=Math.min(s.maxSP,s.sp+n);return 0}
   if(!active().length&&!s.en01?.bindings.length)return n
   if(stopped(source.id))return 0
   if(element==='physical'){

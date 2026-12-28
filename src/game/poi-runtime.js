@@ -35,10 +35,11 @@ const POI=(()=>{
   }
   return null
  }
+ function lock(r){if(!s||!iwActive()||r.kind!=='storage'||r.p[1]>=-65)return false;sync();const c=cacheIndex.get(key(r.p))??dynamicCache(r.p);if(!c||c.magic||hash(c.id)%4!==0||s.flags[flag('stocked',c.id)]||s.flags['lv.unlocked.'+c.id])return false;const has=LVPerks.r('lock.kit')>0||MI.ids(s.inventoryState,'bag').some(uid=>s.inventoryState.instances[uid].templateId==='MX-LV-lockpick');const difficulty=20+hash(c.id)%40,n=LVTree.effective(s,'Lockpick'),chance=Math.max(8,Math.min(95,45+n-difficulty+Traits.bonus('Agility')+LVPerks.r('lock')*100));windowUI('lvLock','Locked treasure chest',()=>'<p>Lock difficulty '+difficulty+' · '+chance+'% chance with your Lockpick skill.</p>'+(!has?'<p>Carry a lockpick kit, available from adventurer provisioners.</p>':button('Pick lock',()=>{if(UT.network().get(r.p)!==r||Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return play();if(!LVServices.once('Lockpick',c.id,.3*(1-LVPerks.cap('lock.cool',.75)),2)){note('The tumblers need a moment before another attempt.');return}if(Math.random()*100<chance){s.flags['lv.unlocked.'+c.id]=true;stock(r);checkpoint();UT04.open(r)}else{checkpoint();note('The lock resists. Try again after a short rest.');play()}}))+exitButton());return true}
  function stock(r){
   sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-65&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
   let roll=hash((c.magic==='random'?MaxxiaEngine.imperialSeed():'artifact')+':'+c.id);if(c.uwLevel>0){const tier=c.uwLevel===2?85+roll%15:55+roll%45;roll=(Math.floor(roll/100)*100+tier)>>>0}const magic=c.magic?reward(c.magic,roll,c.site):null
-  if(!UT04.seedDemo([[r,{},null,c.items,magic?[magic]:[]]]))return false
+  const stock=c.items.slice();if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
   s.flags[flag('stocked',c.id)]=true;checkpoint();return true
  }
  function seedCart(r){
@@ -126,11 +127,11 @@ const POI=(()=>{
   sync();if(!graph)return
   claimMagic();elapsed+=dt;if(elapsed<.6)return;elapsed=0
   const [x,y,z]=MaxxiaEngine.position().feet
-  const rows=MaxxiaEngine.imperialPOIs?.(x,z,45)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z])
-  for(let i=Math.floor((x-38)/128);i<=Math.floor((x+38)/128);i++)for(let j=Math.floor((z-38)/128);j<=Math.floor((z+38)/128);j++)rows.push(...(entries.get(i+','+j)||[]))
+  const sight=38+Math.floor(LVTree.effective(s,'Perception')*.12)+Math.min(45,LVPerks.r('discover')),rows=MaxxiaEngine.imperialPOIs?.(x,z,sight+7)||[];if(y>=-65)seedScenes(sceneRows(x,y,z),[x,y,z])
+  for(let i=Math.floor((x-sight)/128);i<=Math.floor((x+sight)/128);i++)for(let j=Math.floor((z-sight)/128);j<=Math.floor((z+sight)/128);j++)rows.push(...(entries.get(i+','+j)||[]))
   for(const r of rows){
-   if(discovered(r)||Math.hypot(x-r.entry[0],z-r.entry[2])>38||Math.abs(y-r.entry[1])>20)continue
-   s.flags[flag('discovered',r.id)]=true;note('Discovered '+r.name);checkpoint()
+   if(discovered(r)||Math.hypot(x-r.entry[0],z-r.entry[2])>sight||Math.abs(y-r.entry[1])>20)continue
+   s.flags[flag('discovered',r.id)]=true;LV.used('Perception');note('Discovered '+r.name);checkpoint()
   }
  }
  // Stable seed-based equipment rewards. Metadata stores only the recipe identity;
@@ -213,5 +214,5 @@ const POI=(()=>{
    return out
   });return true
  }
- return {sync,stock,seedCart,seedScenes,sceneRows,storySite,related,readyConclusion,conclude,markLead,validStoryItem,readItem,readLectern,stockDocument,tick,discovered,remembered,survey,reward,validMagic,planMagic,magicName,claimMagic,reveal,sites:()=>{sync();return graph?.sites||[]}}
+ return {lock,sync,stock,seedCart,seedScenes,sceneRows,storySite,related,readyConclusion,conclude,markLead,validStoryItem,readItem,readLectern,stockDocument,tick,discovered,remembered,survey,reward,validMagic,planMagic,magicName,claimMagic,reveal,sites:()=>{sync();return graph?.sites||[]}}
 })();globalThis.MaxxiaPOI=POI
