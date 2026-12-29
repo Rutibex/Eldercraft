@@ -4,7 +4,7 @@ function packReach(o){
  return o?.kind==='item'&&o.location==='ground'&&o.map===s.loc&&
   voxelVisiblePoint(o.position[0],o.position[1]+.22,o.position[2],2.98,o.id);
 }
-function packObject(o){
+function packObject(o){if(o?.kind==='item'&&globalThis.MaxxiaCapsules?.deployed(s.inventoryState.instances[o.source]))return MaxxiaCapsules.itemMenu(o.source);
  if(!packReach(o)||!pileReach(getPile(o.holder))){note('Aim at a loose item within reach.');return}
  const claim=Interaction.looseOwner(o);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return}
  const b=motionOf(o);
@@ -27,7 +27,7 @@ function inspectAimed(details=false){
  if(!MaxxiaEngine.isVeyr())return false;
  meIndex();
  const o=meObjects.get(MaxxiaEngine.aimSurface('selectable',2.75)?.objectId);
- if(o?.kind==='works'){useWorks(o);return true}
+ if(o?.kind==='item'&&globalThis.MaxxiaCapsules?.deployed(s.inventoryState.instances[o.source])){MaxxiaCapsules.itemMenu(o.source);return true}if(o?.kind==='works'){useWorks(o);return true}
  if(o?.kind==='sensor'){useControl(o);return true}
  if(o?.kind==='witness'){ledgerWindow(o.source);return true}
  if(BookServices.loose(o))return true;
@@ -59,7 +59,7 @@ function freeItemSpace(o,p){
  if(!gripClear(o,p))return false;
  for(const a of MEPhysics.primitives({...o,position:p})){
   for(const other of meCollisions.region(a.lo,a.hi)){
-   if(other.object.template!=='pad'&&other.object.id!==o.id&&other.hi.every((v,i)=>v>a.lo[i]+.002&&other.lo[i]<a.hi[i]-.002))return false;
+   if(other.object.template!=='pad'&&other.object.id!==o.id&&!(other.object.kind==='plant'&&!other.solid)&&other.hi.every((v,i)=>v>a.lo[i]+.002&&other.lo[i]<a.hi[i]-.002))return false;
   }
  }
  return true;
@@ -68,20 +68,42 @@ function looseDrop(uid){
  if(Legacies.locked(uid)){note("Break the binding in Legacies first.");return null}
  meIndex();
  const o=loosePreview(uid);if(!o)return null;
+ return looseSpot(o,itemPoses.get(uid));
+}
+function looseSpot(o,pose={pose:[0,0,0],mode:'fixed'},reserved=[]){
  const {eye,yaw}=MaxxiaEngine.position(),h=groundHeight();
+ const sample=MaxxiaMotion.body({...o,position:[s.x,h,s.y]});
+ // Physics worlds release inventory objects in reachable free air. A floor
+ // is neither required nor queried on the normal release path. Keep the
+ // exact shaped clearance and visibility checks so drops cannot enter walls.
+ if(s.loc==='island'){
+  const mid=(sample.low+sample.high)/2;
+  const minRange=Math.max(.70,Math.min(1.9,Math.max(...sample.radius)+.40));
+  const ranges=[minRange,Math.max(minRange,1.20),Math.max(minRange,1.65),2.05];
+  for(const y of [eye[1]-.40,eye[1]-.75,eye[1]+.08,eye[1]-1.0])
+   for(const offset of [0,.40,-.40,.80,-.80,1.2,-1.2,Math.PI/2,-Math.PI/2,Math.PI])
+    for(const range of ranges){
+     const x=s.x+range*Math.cos(yaw+offset),z=s.y+range*Math.sin(yaw+offset),height=y-mid,p=[x,height,z],centre=[x,y,z];
+     if(reserved.some(q=>Math.hypot(q.x-x,q.z-z)<.60&&Math.abs(q.height-height)<.60))continue;
+     const delta=centre.map((v,i)=>v-eye[i]),distance=Math.hypot(...delta);
+     if(!MaxxiaSpace.positionValid(p)||MaxxiaEngine.surface(eye,delta.map(v=>v/distance),distance,'solid',o.id)||!freeItemSpace(o,p))continue;
+     return {location:{mapId:s.loc,x,z,height,...pose}}
+    }
+ }
+ // Legacy non-physics rooms, and physically cramped corners, may still use
+ // the previous surface-placement search as a safe alternative.
  const aimed=MaxxiaEngine.aimSurface('solid',2.7);
  const points=[];
  if(aimed?.support)points.push([aimed.position[0],aimed.position[2]]);
  for(const range of [.85,1.4,1.95])for(const offset of [0,.4,-.4,.8,-.8,1.2,-1.2]){
   points.push([s.x+range*Math.cos(yaw+offset),s.y+range*Math.sin(yaw+offset)]);
  }
- const sample=MaxxiaMotion.body({...o,position:[s.x,h,s.y]});
  for(const [x,z] of points){
   const floor=MaxxiaEngine.stackSurface([x,eye[1]+.04,z],2.65,o.id);
   if(!floor||floor.normal[1]<.7)continue;
   const height=floor.position[1]-sample.low+.005;
-  const loc={mapId:s.loc,x,z,height,...itemPoses.get(uid)};
-  if(!pileReach(loc)||!freeItemSpace(o,[x,height,z]))continue;
+  const loc={mapId:s.loc,x,z,height,...(s.loc==='island'?pose:{})};
+  if(!pileReach(loc)||!freeItemSpace(o,[x,height,z])||reserved.some(p=>Math.hypot(p.x-x,p.z-z)<.60))continue;
   const release=height+.38;
   if(!floor.objectId&&freeItemSpace(o,[x,release,z])&&voxelVisiblePoint(x,release+.2,z,2.9))loc.height=release;
   return {location:loc};

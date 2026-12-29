@@ -1,0 +1,12 @@
+{
+  "package": "jolt-physics",
+  "version": "1.1.2",
+  "source": "https://github.com/jrouwe/JoltPhysics.js",
+  "registry": "https://registry.npmjs.org/jolt-physics/-/jolt-physics-1.1.2.tgz",
+  "license": "MIT",
+  "npmTarballSha1": "2b350d0f9ccc8dd87701348be2c7fe59c527f121",
+  "files": {
+    "jolt-physics.wasm.js": "dbf26c49be76946b9f881961862512d2dafed687a36a8314e140c7c09c18ef6d",
+    "jolt-physics.wasm.wasm": "13de99d6b111f8a9ed934d39bfa9093ea767e05a2cc1b30ff1025d5f175b5080"
+  }
+}

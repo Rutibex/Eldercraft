@@ -88,7 +88,7 @@ const Stage03=(()=>{
    const q=shots[i],r=q.sp.rows[q.index],len=Math.min(q.left,dt*q.speed)
    const bodies=(typeof Pact==='undefined'?MC03:Pact).bodies(q.pos[0],q.pos[2],len+r.width+3).filter(b=>typeof Pact==='undefined'||Pact.permits(r,b)&&(r.filter==='all'||Pact.target(b).team==='enemy'))
     .map(b=>({...b,radius:b.radius+r.width*.5,y:b.y-r.width*.5,height:b.height+r.width}))
-   const hit=MC03.segment(q.pos,q.d,len,bodies,MC03.wall)
+   const actorHit=MC03.segment(q.pos,q.d,len,bodies,MC03.wall),vehicleHit=r.def.op==='damage'&&Capsule.ray(q.pos,q.d,len),hit=vehicleHit&&(!actorHit||vehicleHit.distance<=actorHit.distance+.015)?{...vehicleHit,kind:'actor'}:actorHit
    q.pos=add(q.pos,q.d,hit?.distance??len);q.left-=len
    if(!hit&&q.left>1e-6)continue
    shots.splice(i,1)

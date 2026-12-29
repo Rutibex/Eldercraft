@@ -449,7 +449,7 @@ const UT=(()=>{
     const v=loose.chargeImpulse(center,c.p,c.id);c.v=c.v.map((x,i)=>Math.max(-14,Math.min(14,x+v[i])));c.end=Math.max(c.end,net.now+5);
    }
    for(const c of chains)newFlight(c.p,loose.chargeImpulse(center,c.p,flightSerial+1),c.end);
-   flightRevision++;physicalStats.blasts++;geometryEpoch++;physicalBursts.push({p:center.slice(),tick:net.now});if(physicalBursts.length>8)physicalBursts.shift();signalEvent(center,2);
+   flightRevision++;physicalStats.blasts++;geometryEpoch++;globalThis.MaxxiaPhysics?.blast(center,16,4.5);globalThis.MaxxiaCapsules?.blastDamage(center,22,5,'fire');physicalBursts.push({p:center.slice(),tick:net.now});if(physicalBursts.length>8)physicalBursts.shift();signalEvent(center,2);
    hurtActors(center,5,22,'TNT blast!');cue('hit');checkpoint();return true;
  }
  function explode(r){return explodeAt(r.p.map(x=>x+.5),r)}

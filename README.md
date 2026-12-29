@@ -1,11 +1,47 @@
 # Maxxia: The Malicite Empire
-**Public Demo — LV09** · Created by Michael Robinson, Witches Mirror Games.
+**Public Demo — AC09D** · Created by Michael Robinson, Witches Mirror Games.
 
 **[Play Maxxia in your browser](https://rutibex.github.io/Eldercraft/)** · Free desktop-browser demo, no installation.
 
 **[Join the Maxxia Discord](https://discord.gg/c6QQsGUF3d)** for community, feedback, and development updates.
 
 An open-world fantasy RPG set in the twelve provinces of the Malicite Empire. Explore a seeded voxel world, delve into the Underworld, join guilds, uncover original stories, learn magic, grow crops, craft equipment, and construct a home. The demo has a 34-track original MIDI score.
+
+## AC09D — Vehicle integrity and safe capsule deployment
+
+Only houses displace terrain, never below their foundation. Vehicles unfold into existing geometry, float on undisturbed water and suffer persistent collision and combat damage. Wrecks retain cargo and can be repaired. See [AC09D notes](AC09D_VEHICLE_INTEGRITY.md).
+
+## AC09C — Chase camera and mouse flight
+
+All capsule vehicles use external third-person chase cameras; flying vehicles climb or dive toward mouse aim. See [AC09C notes](AC09C_CHASE_CAMERA.md).
+
+## AC09B — Vehicle controls
+
+E/Enter reliably dismount, even at the legacy arena counters. Steer with mouse look or A/D. See [AC09B notes](AC09B_VEHICLE_CONTROLS.md).
+
+## AC09 — The Aether Corporation
+
+Native dome dealerships in every capital and regional town, monumental Aeriehold headquarters, paid local capsule dealers and a joinable ten-rank faction with contracts. Existing worlds retain their street plans; new Normal worlds receive the showrooms. See [AC09 instructions](AC09_AETHER_CORPORATION_SHOWROOMS.md).
+
+## AC08B — Proving ground hotfix
+
+Legacy-world capsule issuing and developer grants work correctly; normal Options contains settings only. See [AC08B notes](AC08B_FIX.md).
+
+## AC08 — Aether Corporation
+
+62 reusable vehicle and house capsules with native cargo, Jolt driving, sailing and flight, excavation, portable voxel homes and Worldfold seed travel. The optional developer showroom includes a full proving ground and all 62 designs. See [Aether Corporation instructions](AC08_AETHER_CORPORATION.md).
+
+## PH07B — No More Cardboard Cabbages
+
+Dense piles now retain model-derived 3D geometry instead of grey fallback sprites. Field tools swing as improvised weapons when aimed off blocks, and inventory drops release into free air. See [PH07B notes](PH07B_RENDERING_AND_TOOLS.md).
+
+## PH07 — Living Possessions
+
+Grab and sling objects with momentum, drag field tools and construction materials into the physical world, and test a hundred rolling cabbages in the developer workshop. See [PH07 controls and inventory audit](PH07_LIVING_POSSESSIONS.md).
+
+## PH06 — The Physical World
+
+Nearby objects now collide, tumble, roll, float, sleep and wake with Jolt Physics. Articulated combatant ragdolls retain their loot; terrain modifications invalidate local physical collision surfaces. Options → Developer tools → Physical world / stress workshop offers Low, Balanced, High and legacy detail. The independent [physics workshop](PH_Physics_Workshop.html) supports 1,000-object solver demonstrations. See [PHYSICS.md](PHYSICS.md) for controls, technical scope and test results.
 
 ## LV09 — Constellation Atlas
 

@@ -1,3 +1,4 @@
+import {augmentAetherCensus} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {baType} from './architect.mjs?v=BL09';
 // Browser port of tools/people.py and interiors.py. Same seed, same cast.
@@ -25,7 +26,7 @@ export async function chooseVariants(records,seed){
  }));return out;
 }
 export async function bakeCensus(records,seed,g){
- augmentMiningRecords(records);
+ augmentMiningRecords(records);augmentAetherCensus(records,g);
  const rules=records['empire.census'], d=g.districts, choices=await chooseVariants(records,seed);
  const people={},houses={},sites={},rosters={},pending=[],poi={},pools={};
  const roll=(key,tag,n)=>roll8(seed+'|'+key+'|'+tag,n),part=(key,field)=>rules[field][roll(key,field,rules[field].length)];

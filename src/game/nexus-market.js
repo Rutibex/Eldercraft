@@ -45,6 +45,7 @@ const NexusMarket=(()=>{
    list.set(key,{key,t,label,opts,i,price:Math.max(1,Math.ceil(price)),limit,unique,ench})
   }
   for(const t of Object.values(CAT.templates)){
+   if(t.tags?.includes('fieldStock')||t.tags?.includes('aetherCapsule'))continue;
    let opts={},label=t.displayName,cost=null
    const id=t.id
    if(MaxxiaAgriculture.PROFILE_BY_SEED[id]?.exotic||MaxxiaHusbandry.FERTILE_EGGS[id])continue;

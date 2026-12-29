@@ -51,6 +51,7 @@ const Clutter=(()=>{
   ruin:[['The last occupants','cup|bowl|plate','candle|lantern','@book','rag|cloth'],['Earlier explorers passed through','lantern|bottle','scrap|broken|rag','@food','@book']]
  };
  const classify=(label,modern=false)=>{
+  if(/aether corporation|aethercorp|capsule dealer/.test(label))return 'industry';
   if(/unseen hand|thiev|smuggl|fence|quiet exchange|candle registry|assassin/.test(label))return 'unseen';
   if(/hospital|clinic|medical|infirmary|patient|surgeon/.test(label))return 'clinic';
   if(/alchemist|apothecar|herbalist|pharmacy|alchemy/.test(label))return 'alchemy';
@@ -77,7 +78,7 @@ const Clutter=(()=>{
  };
  let catalogue=null,pools=new Map(),siteCache=new Map(),plans=new WeakMap(),stockCache=new WeakMap(),owner=null,net=null,planCount=0;
  function reset(){if(owner!==s||net!==UT.network()){owner=s;net=UT.network();siteCache.clear();plans=new WeakMap();stockCache=new WeakMap();planCount=0}}
- function items(){if(catalogue?.cat===CAT)return catalogue.rows;const rows=Object.values(CAT.templates).filter(t=>t.availability==='active'&&!t.boundQuestId&&!t.id.includes('Testing')&&MaxxiaEquipment.hasModel(t.id)&&t.baseValue<=420&&!/testing|developer|practice kit|quest|parcel/i.test(t.displayName));catalogue={cat:CAT,rows};pools.clear();return rows}
+ function items(){if(catalogue?.cat===CAT)return catalogue.rows;const rows=Object.values(CAT.templates).filter(t=>t.availability==='active'&&!t.boundQuestId&&!t.artifact&&!t.tags?.includes('aetherCapsule')&&!t.tags?.includes('fieldStock')&&(!(globalThis.MaxxiaFieldCarryModels?.descriptor(t.id)?.kind==='sample')||['MX-UG-66084','MX-UG-66085'].includes(t.id))&&!t.id.includes('Testing')&&MaxxiaEquipment.hasModel(t.id)&&t.baseValue<=420&&!/testing|developer|practice kit|quest|parcel/i.test(t.displayName));catalogue={cat:CAT,rows};pools.clear();return rows}
  function pool(key,modern){items();const id=key+'|'+modern;if(pools.has(id))return pools.get(id);
   const re=key.startsWith('@')?null:new RegExp('(?:^|[^a-z])(?:'+key+')(?:$|[^a-z])','i');
   const rows=items().filter(t=>{
@@ -213,7 +214,7 @@ const Clutter=(()=>{
  function render(){if(!s||!iwActive()||s.loc!=='island'||!globalThis.MaxxiaEquipment)return;reset();const {feet,eye,yaw,pitch}=MaxxiaEngine.position(),f=[Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch)],rank=r=>{const d=[r.p[0]+.5-eye[0],r.p[1]+(r.kind==='bookcase'||r.kind==='armorStand'?1:.7)-eye[1],r.p[2]+.5-eye[2]],dist=Math.hypot(...d),alignment=d.reduce((n,v,i)=>n+v*f[i],0)/Math.max(.01,dist);return dist+(alignment<-.15?5:alignment<.25?2:0)};const rows=UT.network().nearby(feet,18).filter(r=>plans.has(r)).sort((a,b)=>rank(a)-rank(b));let count=0,newMeshes=0;
   for(const r of rows){const plan=plans.get(r);if(s.flags[plan.key+'.removed']||!plan.rows.length)continue;
    if(r.kind==='armorStand'){const f=A.DIRS[r.dir%4],gear=plan.rows.filter(row=>!taken(plan,row.i)).map(row=>iwThing(row.id));if(gear.length&&count<96){if(!plan.standReady&&newMeshes>=4)continue;if(!plan.standReady)newMeshes++;plan.standReady=true;if(MaxxiaEquipment.offerClutterStand(gear,[r.p[0]+.5,r.p[1]+.1,r.p[2]+.5],Math.atan2(f[2],f[0])-Math.PI/2,plan.key))count++}continue}
-   for(const row of plan.rows){if(count>=96)return;if(taken(plan,row.i))continue;if(!row.mesh&&newMeshes>=4)continue;if(!row.mesh)newMeshes++;const m=model(plan,row);if(m&&(MaxxiaEquipment.offerClutter??MaxxiaEquipment.offerWorld)(m.item,m.p,m.basis,m.id))count++}
+   for(const row of plan.rows){if(count>=96)return;if(taken(plan,row.i))continue;if(!row.mesh&&newMeshes>=4)continue;if(!row.mesh)newMeshes++;const m=model(plan,row);if(m){globalThis.MaxxiaPhysics?.observe(m,()=>detach(plan,row,m));if((MaxxiaEquipment.offerClutter??MaxxiaEquipment.offerWorld)(m.item,m.p,m.basis,m.id))count++}}
   }
  }
  function authorized(cmd){if(!s||!iwActive()||s.loc!=='island'||!Array.isArray(cmd.p)||cmd.p.length!==3||!cmd.p.every(Number.isInteger))return null;const r=UT.network().get(cmd.p),plan=r&&get(r),row=plan?.rows.find(q=>q.i===cmd.i&&q.id===cmd.item);return row&&visible(plan,row)&&cmd.stolen===!owned(plan)&&(!cmd.stolen||Interaction.sneaking())?{plan,row}:null}
@@ -228,7 +229,9 @@ const Clutter=(()=>{
  }
  function hint(hit){const f=focus(hit);if(!f)return '';const t=CAT.templates[f.row.id];return t.displayName+'\n'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg\nE '+(t.reading?'Read':owned(f.plan)?'Take':'Owned · Ctrl + E to steal')}
  function interact(r){const plan=get(r);if(!plan||!['table','bookcase','armorStand','foodPlatter'].includes(r.kind))return false;if(r.kind==='armorStand'){const row=entries(plan)[0];if(row){take(plan,row);return true}}return false}
- function remove(r){const p=get(r);if(p)mark(r)}
+ function detach(plan,row,m,removed=false){if(!removed&&!live(plan)||taken(plan,row.i)||!m||!CAT.templates[row.id]||plan.r.kind==='armorStand')return null;const st=MI.clone(s.inventoryState),inv='pile:'+st.nextPile++,p=m.centre.slice();p[1]-=m.radius[1];if(!MaxxiaSpace.positionValid(p))return null;
+  try{MaxxiaItemCore.addInventory(st,inv,'pile',null,'player');const uid=MaxxiaItemCore.issue(CAT,st,inv,row.id,{owner:'player'});st.piles.push({inventoryId:inv,mapId:'island',x:p[0],z:p[2],height:p[1]+.015,pose:[0,0,0],mode:'fixed'});st.revision++;MI.validate(CAT,st);s.inventoryState=st;s.flags[plan.key+'.'+row.i]=true;if(!owned(plan))s.flags['ia.owner.'+uid]=true;spatialInvalidateInventory();return dressing.itemId(uid)}catch(e){console.warn('Physical clutter admission failed',e);return null}}
+ function remove(r){const p=get(r);if(p){if(globalThis.MaxxiaPhysics?.ready())for(const row of p.rows.filter(q=>!taken(p,q.i)).slice(0,24)){const m=model(p,row);if(m)detach(p,row,m,true)}mark(r)}}
  // Dungeon vignettes beside actual cache/furniture positions. Candidate
  // coordinates are deterministic; the POI admission verifies live air, floor
  // and backing. The graph excludes the certified main routes and switches.
@@ -258,5 +261,5 @@ const Clutter=(()=>{
   const offs=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];for(let j=0;j<Math.min(4,anchors.length);j++){const a=anchors[j];for(let i=0;i<2;i++){const h=hash(site.id+'|'+j+'|'+i),o=offs[h%4],at=a.at.map((v,k)=>v+o[k]),key=at.join(',');if(positions.has(key))continue;const item=choose(patterns[(h>>>5)%patterns.length],site.id+'|'+j+'|'+i,mode,reg,modern,used);if(!item)continue;const t=CAT.templates[item];if(t.furniture&&Math.max(t.furniture.w,t.furniture.d,t.furniture.h)>.45||['weapon','armor'].includes(t.family))continue;used.add(item);positions.add(key);out.push({id:'cd04-'+j+'-'+i,at,item,quantity:1})}}
   if(storyCache.size>=128)storyCache.delete(storyCache.keys().next().value);storyCache.set(cacheKey,out);return out
  }
- return {themes,ensembles,classify,pool,context,admit,get,model,entries,render,authorized,take,show,aimed,focus,hint,interact,remove,shelfNative,storyProps,deepProps,stats:()=>({planCount,cacheSites:siteCache.size,pools:pools.size})}
+ return {themes,ensembles,classify,pool,context,admit,get,model,entries,render,authorized,take,detach,show,aimed,focus,hint,interact,remove,shelfNative,storyProps,deepProps,stats:()=>({planCount,cacheSites:siteCache.size,pools:pools.size})}
 })();globalThis.MaxxiaClutter=Clutter;

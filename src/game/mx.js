@@ -16,7 +16,7 @@ const MX=(()=>{
  const bays=['Material gallery','Tool workshop','Quarry','Gravity columns','Water channel','Cascade tower','Lava pool','Mixing chamber','Sluice','Flood basin','Building yard','Stress basin']
  const title=k=>MaxxiaMiningKernel.TOOLS[k]?.name||names[k]||(newLiquids[k]?k[0].toUpperCase()+k.slice(1)+' bucket':null)||({pickaxe:'Pickaxe',axe:'Axe',shovel:'Shovel',hammer:'Hammer',hoe:'Iron hoe',bucket:'Bucket',water:'Water bucket',lava:'Lava bucket'})[k]||k
  const read=p=>MaxxiaEngine.mxRead(p)
- let owner,job,elapsed=0,pauseUntil=0,change=null,busy=false,bar,last='',hover=null,fx=[],clock=0
+ let owner,job,toolSwing=null,elapsed=0,pauseUntil=0,change=null,busy=false,bar,last='',hover=null,fx=[],clock=0
  const idOf=k=>'i:'+k
  const torchKey=String(MaxxiaAetherstone.markerId('walltorch'));
  // Equipment/stock toolbar is the authoritative carried source. No separate
@@ -54,7 +54,7 @@ const MX=(()=>{
   }
  }
  function state(){
-  if(owner!==s){owner=s;shapeRotation={};job=null;change=null;elapsed=0;last='';pauseUntil=0;fx=[];clock=0}
+  if(owner!==s){owner=s;shapeRotation={};job=null;toolSwing=null;change=null;elapsed=0;last='';pauseUntil=0;fx=[];clock=0}
   if(!s.mx){
    const w=slotUID('weapon'),shield=slotUID('offhand')
    s.mx={tick:0,queue:{},stock:{...basicTools,water:1,lava:1,2:16,14:16,6820:16,[torchKey]:32},slots:[w?idOf(w):null,'pickaxe','axe','shovel','hammer','bucket','water','lava',torchKey,shield?idOf(shield):'s:Spark'],index:0,manual:false,hot:{}}
@@ -236,13 +236,13 @@ const MX=(()=>{
  }
  function supply(){
   const a=state()
-  return Object.keys(a.stock).filter(k=>a.stock[k]>0||tools[k]).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+' · '+a.stock[k]+(symbols[k]?' durability':' carried')+(+k>0?' · '+MN.kg(MN.weightFor(k,1,MN.factor()))+' effective / '+MN.kg(MN.rawMass(k))+' physical':''))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')+(globalThis.MaxxiaMining?.packPanel()??'')
+  return Object.keys(a.stock).filter(k=>a.stock[k]>0||globalThis.MaxxiaFieldCarry?.count('m:'+k)>0).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+' · '+a.stock[k]+(symbols[k]?' durability':' carried')+(+k>0?' · '+MN.kg(MN.weightFor(k,1,MN.factor()))+' effective / '+MN.kg(MN.rawMass(k))+' physical':''))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')+(globalThis.MaxxiaMining?.packPanel()??'')
  }
  function bind(){
   panel.querySelectorAll('[data-mx],.uspell').forEach((el,i)=>{
    const k=el.dataset.mx||'s:'+el.dataset.spell
    el.draggable=true;if(el.dataset.spell||k.startsWith('e:'))el.querySelector('button').draggable=true
-   el.ondragstart=e=>{e.dataTransfer.setData('text/plain',k);e.dataTransfer.effectAllowed='copy';if(el.closest('[data-window-id=inventory]')&&/^\d+$/.test(k)&&state().stock[k]>0){e.dataTransfer.setData('application/x-maxxia-pack-item',JSON.stringify({ref:'m:'+k,n:e.shiftKey?state().stock[k]:1,all:e.shiftKey}));e.dataTransfer.effectAllowed='copyMove'}}
+   el.ondragstart=e=>{e.dataTransfer.setData('text/plain',k);e.dataTransfer.effectAllowed='copy';if(el.closest('[data-window-id=inventory]')&&globalThis.MaxxiaFieldCarry?.count('m:'+k)>0){const n=globalThis.MaxxiaFieldCarry.count('m:'+k);const payload=JSON.stringify({ref:'m:'+k,n:e.shiftKey?n:1,all:e.shiftKey});e.dataTransfer.setData('application/x-maxxia-field-item',payload);if(/^\d+$/.test(k))e.dataTransfer.setData('application/x-maxxia-pack-item',payload);e.dataTransfer.effectAllowed='copyMove'}}
    if(el.dataset.mx&&!k.startsWith('e:'))el.onclick=()=>{assign(state().index,k);note(label(k)+' assigned')}
   })
   drawBar()
@@ -278,7 +278,7 @@ const MX=(()=>{
  }
  function select(i){
   if(change||grip)return
-  MS.stop('main');const a=state();job=null;MC02.interrupt();a.index=(i+9)%9;a.manual=false
+  MS.stop('main');const a=state();job=null;toolSwing=null;MC02.interrupt();a.index=(i+9)%9;a.manual=false
   const k=a.slots[a.index],x=item(k)
   if(page==='play'){
    if(k?.startsWith('s:')){s.spell=k.slice(2);s.flags.magicReady=true;s.ready=false}
@@ -341,7 +341,7 @@ const MX=(()=>{
  function mine(k,right){
   if(AG.mine(k)||UT.tryMine())return;
   if(k&&(AL07.destroy?.(k)||AL06.destroy?.(k)))return;
-  const h=mineTarget();if(!h)return note('Aim at a block within reach.')
+  const h=mineTarget();if(!h)return k&&symbols[k]?startToolSwing(k,right):note('Aim at a block within reach.')
   const b=MaxxiaEngine.structureRead(h.cell),id=b.ba?b.baseId:b.mx?b.id:b.baseId??b.id
   if(k&&!actionAllowed(.15))return;if(k&&!state().stock[k])return note('Tool worn out · repair at the Mineralogical Society or craft a replacement.')
   if(Runes.shutter(h.cell))return note('Temporary shutter · Approach to open.')
@@ -366,6 +366,64 @@ const MX=(()=>{
   for(let i=0;i<15;i++)fx.push([Math.random()-.5,Math.random()-.8,performance.now(),paint(j.id)])
   if(j.k&&legacy)EN.emit('mine',{uid:j.k,material:j.id});checkpoint()
  }
+ // Tools also use the normal combat contact sweep. Mining and combat remain
+ // mutually exclusive; one click starts one timed, interruptible melee stroke.
+ const toolCombat={
+  axe:{skill:'Axe',damage:5,reach:1.85,ms:560,cost:.60},
+  pickaxe:{skill:'Blunt Weapon',damage:4,reach:1.85,ms:660,cost:.70},
+  steelPickaxe:{skill:'Blunt Weapon',damage:6,reach:1.85,ms:640,cost:.72},
+  hammer:{skill:'Blunt Weapon',damage:5,reach:1.70,ms:560,cost:.65},
+  shovel:{skill:'Blunt Weapon',damage:3,reach:1.95,ms:600,cost:.55},
+  hoe:{skill:'Axe',damage:3,reach:1.95,ms:610,cost:.60},
+  chisel:{skill:'Blunt Weapon',damage:3,reach:1.35,ms:480,cost:.42},
+  drill:{skill:'Blunt Weapon',damage:7,reach:1.55,ms:850,cost:.90}
+ };
+ function toolContact(k){
+  const w=toolCombat[k];if(!w)return null;
+  const actor=MC03.pick(w.reach,'chop'),surface=MaxxiaEngine.aimSurface('selectable',w.reach);
+  const o=surface?.objectId&&meObjects.get(surface.objectId),d=surface?.distance??(surface?.position?Math.hypot(...surface.position.map((x,i)=>x-MaxxiaEngine.position().eye[i])):Infinity);
+  if(o&&( !actor?.id||actor.blocked||d<=actor.distance+.05))return {object:o};
+  if(actor?.id&&!actor.blocked&&['beast','rat','reagent'].includes(actor.group))return {actor};
+  return null
+ }
+ function startToolSwing(k,right){
+  const a=state(),w=toolCombat[k],now=performance.now();if(!w||toolSwing||now<hitUntil||now<arsenalReadyAt)return;
+  if(!a.stock[k])return note('Tool worn out · repair at the Mineralogical Society or craft a replacement.');
+  if(MB04Player.modifiers(s).stunned||shieldRaised())return note('Your condition prevents that attack.');
+  if(!actionAllowed(w.cost))return;mi12BreakVeil();
+  const ms=w.ms,impact=now+Math.round(ms*.43);toolSwing={k,right,started:now,impact,end:now+ms,w,done:false,owner:s,loc:s.loc};
+  hitUntil=now+ms;arsenalReadyAt=hitUntil;spendPhysical(w.cost);cue('swing');
+  MC01.publish('strike-profile',{source:'player',weapon:k,direction:'chop',reach:w.reach,rawDamage:w.damage});
+  return true
+ }
+ function tickToolSwing(now=performance.now()){
+  const t=toolSwing;if(!t)return;const a=state();
+  if(t.owner!==s||t.loc!==s.loc||page!=='play'||s.hp<=0||MB04Player.modifiers(s).stunned||a.slots[t.right?9:a.index]!==t.k||grip){toolSwing=null;return}
+  if(!t.done&&now>=t.impact){
+   t.done=true;const w=t.w,k=t.k,q=toolContact(k);
+   if(!a.stock[k]){toolSwing=null;return}
+   if(!q){note('Your swing hits air.');MC01.publish('result',{source:'player',target:null,damage:0,outcome:'miss'});}
+   else{
+    if(!Object.hasOwn(basicTools,k)||!Runes.hard(k))a.stock[k]=Math.max(0,a.stock[k]-1);
+    const actor=q.actor,o=q.object;
+    const damage=Traits.damage(w.damage),level=mi15Skill(w.skill);
+    if(o){
+     const body=motionOf(o);if(body){const speed=Math.min(5,Math.max(.25,damage/Math.max(.6,Math.sqrt(body.massKg))));motionWorld.kick(body.key,[Math.cos(s.a)*speed,.32,Math.sin(s.a)*speed]);}
+     if(o.acVehicle)Capsule.damageVehicle(o.source,damage,'Tool strike');else if(MaxxiaDamage.profile(o))damageObject(o.id,Math.max(1,Math.round(damage)));
+     cue('hit');note('Struck '+o.name+'.');
+    }else if(actor){
+     if(!Traits.hit(level)){note('Miss');MC01.publish('result',{source:'player',target:actor.id,damage:0,outcome:'miss'});}
+     else{
+      const n=LVPerks.melee(s,w.skill,actor,damage),dealt=actor.group==='beast'?MB03.damage(actor.id,n,'physical',null,null,true,0):actor.group==='rat'?(strikeCrawler(n,w.skill,'normal')?n:0):mi11Strike(MI11BySource[actor.id],n,w.skill,'normal')?n:0;
+      if(actor.group==='beast'&&dealt){mark(w.skill);LVPerks.kill(actor.id);cue('hit');note(MC04.label('normal',dealt));}
+      if(dealt)EN.hit(k,actor.id,dealt,false,false,!mi15TargetAlive(s.inventoryState,s.flags,actor.id));
+     }
+    }
+   }
+   updateHUD();checkpoint()
+  }
+  if(now>=t.end)toolSwing=null
+ }
  function restore(){
   if(!change)return
   const c=change;change=null
@@ -374,16 +432,17 @@ const MX=(()=>{
   for(const key of ['weapon','offhand'])eq[key]=c[key]&&invIds('bag').includes(c[key])?c[key]:null
   s.ready=c.ready;s.flags.magicReady=c.magic;s.inventoryState.revision++;updateHUD()
  }
- function cancel(){job=null;MC02.interrupt();restore()}
+ function cancel(){job=null;toolSwing=null;MC02.interrupt();restore()}
  function press(right=false,src=right?'right':'mouse',at){
-  if(AH.mounted()){note('Dismount before using tools or weapons.');return}
+  if(AH.mounted()||globalThis.MaxxiaCapsules?.mounted()){note('Dismount before using tools or weapons.');return}
   if(right&&offhandReserved())return offhandDenied();
   if(right&&arsenalDraw){MC02.interrupt();restore();return}
-  if(!MC02.active()||grip||change||job||arsenalDraw||arsenalPending||Field.holding)return
+  if(!MC02.active()||grip||change||job||toolSwing||arsenalDraw||arsenalPending||Field.holding)return
   const a=state(),i=right?9:a.index,k=a.slots[i]
   if(free())return // A focus click must never activate a nearby object or NPC.
   if(!right&&a.manual)return Field.press(src,at)
-  if(AH.tool(k,i)||AG.tool(k,i))return
+  if(symbols[k]&&(s.loc!=='island'||toolContact(k)))return startToolSwing(k,right);
+  if(AH.tool(k,i)||(k!=='hoe'||mineTarget())&&AG.tool(k,i))return
   if(k?.startsWith('e:'))return EN.use(k,right?'off':'main')
   if(!k)return right?note('Drag a weapon, shield, tool or spell to RMB.'):mine(null,false)
   if(k.startsWith('s:')){
@@ -394,7 +453,7 @@ const MX=(()=>{
    updateHUD();return
   }
   if(k.startsWith('i:')){
-   const x=item(k);if(!x)return note('That item is no longer carried.')
+   const x=item(k);if(!x)return note('That item is no longer carried.');if(globalThis.MaxxiaCapsules?.profile(x))return MaxxiaCapsules.throwCapsule(x.uid);
    const slots=CAT.templates[x.templateId].slots
    if(right&&twoHandTemplate(CAT.templates[x.templateId]))return offhandDenied();
    if(Implements.paper(x.uid))return note(EN.describe(x.uid)||'Blank parchment · Open Enchanting')
@@ -411,21 +470,7 @@ const MX=(()=>{
    s.ready=true;s.flags.magicReady=false;Field.press(src,at);updateHUD();return
   }
   if(pailKeys.includes(k))return bucket(k,i)
-  if(symbols[k]){
-   const contact=MC03.pick(1.85,'chop')
-   if(contact?.id&&!contact.blocked&&['beast','rat','reagent'].includes(contact.group)){
-    if(performance.now()<hitUntil||!a.stock[k])return
-    hitUntil=performance.now()+560;a.stock[k]--;spendPhysical(.6);cue('swing')
-    if(!Traits.hit(s.skills["Long Blade"]))return note('Miss')
-    const damage=Traits.damage(k==='axe'?5:k==='shovel'?2:4)
-    if(contact.group==='beast')MB03.damage(contact.id,damage,'physical',null,null,true,0)
-    else if(contact.group==='rat')strikeCrawler(damage,'Long Blade','normal')
-    else mi11Strike(MI11BySource[contact.id],damage,'Long Blade','normal')
-    if(Object.hasOwn(basicTools,k))EN.hit(k,contact.id,damage)
-    return
-   }
-   return mine(k,right)
-  }
+  if(symbols[k])return mine(k,right)
   if(right&&k===torchKey&&!torchHands().includes('off'))return note('Ready your free hand to use the torch.');
   if(MaxxiaAetherstone.markerInfo(Number(k)))return UT.placeAimed(MaxxiaAetherstone.markerInfo(Number(k)).kind);
   if(+k){
@@ -480,8 +525,8 @@ const MX=(()=>{
   }
  }
  function tick(dt){
-  if(s.loc!=='island'||!MaxxiaEngine.mxRead)return
-  state();work(dt)
+  if(!s||!MaxxiaEngine.mxRead)return
+  state();tickToolSwing();if(s.loc!=='island')return;work(dt)
   if(change&&!Field.holding&&!arsenalPending&&!arsenalDraw)restore()
   elapsed=Math.min(.25,elapsed+dt)
   while(elapsed>=.05){elapsed-=.05;step()}
@@ -504,7 +549,7 @@ const MX=(()=>{
  }
  function paintView(c,w,h){
   if(!s||!MaxxiaEngine.mxRead)return
-  const a=state(),k=job?.k||a.slots[a.index]
+  const a=state(),swing=toolSwing,k=job?.k||swing?.k||a.slots[a.index]
   if(grip||a.manual&&!job||!k||k.includes(':'))return
   c.save()
   if(MaxxiaAetherstone.markerInfo(Number(k))){c.restore();return;}
@@ -529,9 +574,10 @@ const MX=(()=>{
    for(let i=0;i<job.t/job.time*12;i++){c.beginPath();c.moveTo(160,90);c.lineTo(160+7*Math.sin(i*2),90+8*Math.cos(i*2));c.lineTo(160+15*Math.sin(i*2+.4),90+15*Math.cos(i*2+.4));c.stroke()}
   }
   fx=fx.filter(([x,y,t,color])=>{const d=(performance.now()-t)/450;c.fillStyle=color;c.fillRect(160+x*110*d,90+y*75*d+70*d*d,3,3);return d<1})
-  c.translate(job?.right?49:271,186);if(job?.right)c.scale(-1,1)
-  c.rotate(job?-.18-.95*Math.sin(job.t*9)**2:-.25)
-  if(globalThis.MaxxiaMining?.paintHeld(c,k,+k?placementId(k):NaN,job?job.t/job.time:0)){c.restore();return}
+  const off=job?.right||swing?.right;c.translate(off?49:271,186);if(off)c.scale(-1,1)
+  const progress=swing?Math.min(1,Math.max(0,(performance.now()-swing.started)/(swing.end-swing.started))):0;
+  c.rotate(job?-.18-.95*Math.sin(job.t*9)**2:swing?-.25-1.12*Math.sin(progress*Math.PI)+.45*Math.sin(progress*2*Math.PI):-.25)
+  if(globalThis.MaxxiaMining?.paintHeld(c,k,+k?placementId(k):NaN,job?job.t/job.time:progress)){c.restore();return}
   if(symbols[k]){
    c.fillStyle='#4b2f1b';c.fillRect(-7,-69,12,80);c.fillStyle='#aa743d';c.fillRect(-5,-69,5,80)
    c.translate(-32,-100);c.scale(3,3);c.rotate(.38);c.fillStyle='#b9c6c7'
@@ -553,5 +599,5 @@ const MX=(()=>{
  view.addEventListener('wheel',e=>{if(!grip&&MC02.active()&&e.deltaY){e.preventDefault();select(state().index+Math.sign(e.deltaY))}},{passive:false})
  window.addEventListener('blur',cancel)
  document.addEventListener('maxxia-modechange',()=>{if(page!=='play')cancel();drawBar()})
- return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat([...Object.keys(tools),...liquidKeys].map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>id===66050?'Burning oil':fluid(id)?fluidNames[fluid(id)]:names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job}
+ return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat([...Object.keys(tools),...liquidKeys].map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>id===66050?'Burning oil':fluid(id)?fluidNames[fluid(id)]:names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job,toolAttack:()=>toolSwing?{k:toolSwing.k,started:toolSwing.started,impact:toolSwing.impact,end:toolSwing.end,done:toolSwing.done}:null}
 })();

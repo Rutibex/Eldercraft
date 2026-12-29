@@ -50,22 +50,24 @@ const MS=(()=>{
   const sp=lookup(name)
   return sp?Math.min(100,Math.round(C.chance({...sp,lvChance:Math.min(40,(LVPerks.r('cast')+LVPerks.r('magic.chance/'+sp.rows[0].def.school))*100)},{skills:Pact.skills(),will:Traits.get('Willpower'),luck:Traits.get('Luck'),stamina:s.fatigue/12,noise:value('sound')}))):0
  }
- function adjust(t,k,n,element){
+ function adjust(t,k,n,element,source){
   if(String(t.id).startsWith('practice.'))return Academy.adjust(t,k,n)
   if(t.group==='faculty')return 0
   if(t.id==='player'&&element==='cost'&&n<0)Academy.spent(-n)
+  if(t.group==='vehicle')return k==='health'&&n<0?-Capsule.damageVehicle(t.id,-n,'Spell impact',false,element):0;
   if(t.id==='player'){
+   if(k==='health'&&n<0){Capsule.mountedDamage(-n,element)}
    if(k==='health'&&n<0){if(!['physical','toxin','poison'].includes(element)){if(Math.random()<LVPerks.cap('absorb',.5)){s.sp=Math.min(s.maxSP,s.sp-n);return 0}n*=1-LVPerks.magicGuard(s,!!shieldRaised())}else if(['toxin','poison'].includes(element))n*=1-LVPerks.cap('poison.guard',.8);n=-Pact.ward(-n);if(n<0)EN.react('hurt')}
    const [field,max,scale]=k==='health'?['hp',s.maxHP,1]:k==='magicka'?['sp',s.maxSP,1]:['fatigue',12,12/Traits.max()]
    const old=s[field];s[field]=Math.max(0,Math.min(max,Math.round((old+n*scale)*1e6)/1e6))
    if(k==='health'&&n>0&&s.hp>old&&LVPerks.r('respite'))s.fatigue=Math.min(12,s.fatigue+(s.hp-old)*LVPerks.r('respite'));return (s[field]-old)/scale
   }
-  const changed=Pact.adjust(t,k,n);if(changed!==undefined){if(changed<0&&k==='health'&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return changed}
+  if(k==='health'&&n<0&&['fire','frost','shock'].includes(element)&&t.pos)globalThis.MaxxiaPhysics?.blast(t.pos,Math.min(12,-n*.35),2.4);const changed=Pact.adjust(t,k,n);if(changed!==undefined){if(changed<0&&k==='health'&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return changed}
   if(n>=0||k!=='health')return 0
   const key=t.id+'|'+element,points=(credit.get(key)||0)-n,amount=Math.floor(points+1e-7)
   credit.set(key,points-amount)
   if(!amount)return 0
-  if(t.group==='beast'){const dealt=MB03.damage(t.id,amount,({poison:'venom',fire:'fireball',frost:'iceStorm',shock:'shock'})[element]||'arcane',null,null,false,0)||0;if(dealt&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return -dealt}
+  if(t.group==='beast'){const native=Wilds.actors.get(t.id);if(native&&source?.id&&source.id!=='player'){const r=CB.profile(native),res=MB01.catalogue.byId[native.k]?.resistanceMultipliers?.[element==='poison'?'toxin':element]??1;return -Wilds.wound(native,Math.max(0,Math.round(amount*res*(1-Math.min(.8,Pact.val(t.id,'shield')/100)))),false)}const dealt=MB03.damage(t.id,amount,({poison:'venom',fire:'fireball',frost:'iceStorm',shock:'shock'})[element]||'arcane',null,null,false,0)||0;if(dealt&&['fire','frost','shock'].includes(element)&&Math.random()<LVPerks.cap('spell.stagger',.5)){Wilds.disrupt(t.id);MB05.combat()?.disrupt(t.id,true)}return -dealt}
   if(t.group==='rat'&&present('rat')){strikeCrawler(amount,'Destruction','normal');return -amount}
   return 0
  }
@@ -84,7 +86,7 @@ const MS=(()=>{
      arcEffect={now:performance.now(),index:spell.index,to:[...hit.position],from:[...MaxxiaEngine.position().eye]}
      note(spell.name+' · '+result)
     }catch(err){note(err.message)}
-   },resolve:id=>id==='player'?player():Pact.resolve(id),event:e=>{
+   },resolve:id=>id==='player'?player():Capsule.profile(s.inventoryState.instances[id])?{id,group:'vehicle',alive:Capsule.condition(id)>0}:Pact.resolve(id),event:e=>{
     if(typeof e==='string')return
 
     updateHUD()
@@ -93,12 +95,12 @@ const MS=(()=>{
   return engine
  }
  function context(sp,hand){
-  const caster=player(),ctx={caster,hand,permits:Pact.permits,source:'player',clear:MC03.clear}
+  const caster=player(),ctx={caster,hand,permits:(r,t)=>t.group==='vehicle'?r.def.op==='damage':Pact.permits(r,t),source:'player',clear:MC03.clear}
   if(sp.rows.every(r=>r.shape==='self'))return ctx
   const p=typeof pitch==='number'?pitch:0
   ctx.dir=[Math.cos(s.a)*Math.cos(p),Math.sin(p),Math.sin(s.a)*Math.cos(p)]
   let targets
-  Object.defineProperty(ctx,'targets',{get:()=>targets??=Pact.bodies(s.x,s.y,Math.min(46,Math.max(...sp.rows.map(r=>r.shape==='chain'?46:r.range+r.radius+r.width+3)))).map(Pact.target)})
+  Object.defineProperty(ctx,'targets',{get:()=>{if(targets)return targets;const range=Math.min(46,Math.max(...sp.rows.map(r=>r.shape==='chain'?46:r.range+r.radius+r.width+3)));targets=Pact.bodies(s.x,s.y,range).map(Pact.target);const h=Capsule.ray(caster.pos,ctx.dir,range);if(h){const pos=h.point.map((n,i)=>n-ctx.dir[i]*.035);targets.push({id:h.id,group:'vehicle',team:'enemy',pos,radius:.2,height:.4,alive:true})}return targets}})
   return ctx
  }
  function enchantPulse(sp,target,uid){

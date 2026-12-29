@@ -39,6 +39,7 @@ const Pact=(()=>{
  const stopped=k=>val(k,'paralyze')||calm(k)
  function permits(r,t){
   const k=r.def.key
+  if(t.group==='vehicle')return r.def.op==='damage'&&r.def.stat==='health';
   if(t.id==='player')return true
   if(t.group==='resident'&&/^(summon-|soultrap|absorb-magicka|absorb-fatigue|damage-magicka|damage-fatigue)/.test(k))return false
   const a=Wilds.actors.get(t.id)||t
@@ -88,10 +89,12 @@ const Pact=(()=>{
  }
  function accept(e,t,c){
   if(e.effect==='core.raise')return !!Wilds.corpse()
+  if(summons.has(e.effect)&&c?.id!=='player'){const a=Wilds.actors.get(c.id);return !!a&&!!CB.summonSpot(a)&&!Wilds.hasSummon(a.id)}
   if(summons.has(e.effect)&&!spot()){note('Find clear ground for the summoning.');return false}
   return true
  }
- function status(e,t){
+ function status(e,t,c){
+  if(summons.has(e.effect)&&e.source!=='player'){const a=Wilds.actors.get(e.source);if(a)Wilds.addSummon(a,summons.get(e.effect),CB.summonSpot(a),e.left);return}
   if(e.key.startsWith('absorb-attribute/')||e.key.startsWith('absorb-skill/')){
    const key=e.key.replace('absorb-','fortify-')
    const old=active().find(v=>v.key===key&&v.source===t.id&&v.spell===e.spell)
@@ -141,6 +144,7 @@ const Pact=(()=>{
   }
   const a=Wilds.actors.get(t.id)
   if(k!=='health'){
+   if(a&&a.poi&&k==='magicka'&&typeof CB!=='undefined')return CB.adjustResource(a,n);
    if(a){
     const key='reserve.'+k
     let e=active().find(e=>e.target===t.id&&e.key===key)
@@ -196,10 +200,18 @@ const Pact=(()=>{
  }
  function force(a){
   const k=a.id
-  const n=a.power-penalty(k)*.09-val(k,'disintegrate-weapon')*.15+mind(k,'rally')*.15-val(k,'drain-fatigue')*.15
+  const n=a.power+val(k,'fortify-attribute/Strength')*.13-penalty(k)*.09-val(k,'disintegrate-weapon')*.15+mind(k,'rally')*.15-val(k,'drain-fatigue')*.15
   return Math.max(1,Math.round(n*AL05.attack(k)*(reserve(k,'fatigue')<=0?.5:1)))
  }
  function reserve(k,key){return active().find(e=>e.target===k&&e.key==='reserve.'+key)?.amount??20}
+ function enemySummonEffect(a){const raw=MB01.catalogue.byId[a.k]?.summonTemplateId,n=Number(raw?.slice?.(4));return [...summons].find(([,v])=>v===n)?.[0]??[id(102),id(106),id(107),id(111)][a.n%4]}
+ function tacticalCast(a,t,effect,power,duration,shape='beam',parameter=''){
+  if(!engine||!a?.hp||!t||!MagicCore.effects[effect])return false;
+  try{const sp=MagicCore.compile({id:'cb.'+a.n+'.'+effect.replace(/[^a-zA-Z0-9]/g,''),cost:0,rows:[{effect,shape,power,duration,parameter,range:shape==='self'?0:18}]});
+   const caster={id:a.id,team:'enemy',group:'beast',pos:[a.x,a.y+a.h*.72,a.z]},target=t.id==='player'?playerView():{id:t.id,team:t.id===a.id?'enemy':'party',group:'beast',pos:t.eye};
+   if(!target)return false;const before=s.hp;engine.pulse(sp,{caster,source:'monster',impact:{index:0,target}});Stage03.lesson(sp.rows[0],caster.pos,target.pos??caster.pos);note(a.name+' · '+sp.rows[0].def.name);if(s.hp<before)damageUntil=performance.now()+250;return true
+  }catch(e){console.warn('Living Bestiary spell',effect,e.message);return false}
+ }
  function enemyCast(a,now,d){
   const k=a.id
   if(!engine||!a.alert||a.wind||d<2.5||d>10||now<a.cool||!a.boss&&![115,121,139,157,169].includes(a.n))return false
@@ -287,7 +299,7 @@ const Pact=(()=>{
  function wild(a,local,dt,step,yaw,now){
   const k=a.id
   if(!active().length)return false
-  if(stopped(k)||val(k,'turn-undead')||mind(k,'demoralize')&&!mind(k,'rally')||val('player','invisibility')){
+  if(stopped(k)||val(k,'turn-undead')||mind(k,'demoralize')&&!mind(k,'rally')||val('player','invisibility')&&!a.poi){
    a.wind=0;a.alert=false
    if(!val(k,'paralyze')&&(val(k,'turn-undead')||mind(k,'demoralize')))step(a,yaw+Math.PI,a.speed*1.5,dt)
    return true
@@ -333,5 +345,5 @@ const Pact=(()=>{
   const n=val('player','resist-'+type)-val('player','weakness-to-'+type)
   return n>0&&Math.random()*100<n
  }
- return {accept,resisted,expire,skills,penalty,force,enemyCast,defense,melee,counter,armor,weapon,teach,shapes,aimed,permits,bodies,target,resolve,validate,health,charm,npc,status,adjust,cleanse,pet:bonds,pets,tick,wild,stopped,calm,mind,val,ward,conceal,reveal,struck,hud}
+ return {enemySummonEffect,tacticalCast,accept,resisted,expire,skills,penalty,force,enemyCast,defense,melee,counter,armor,weapon,teach,shapes,aimed,permits,bodies,target,resolve,validate,health,charm,npc,status,adjust,cleanse,pet:bonds,pets,tick,wild,stopped,calm,mind,val,ward,conceal,reveal,struck,hud}
 })();

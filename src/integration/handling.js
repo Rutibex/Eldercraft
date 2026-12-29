@@ -16,6 +16,19 @@ function holdBody(b){
  motionWorld.kick(b.key,[0,0,0]);
  motionWorld.active.delete(b.key);b.state='held';
 }
+// PH07: release derives velocity from the displacement that actually passed
+// collision sweeps, not the requested mouse aim. Exponential smoothing and
+// freshness prevent stale movement, teleport or wall-clipping impulses.
+function recordGripMotion(g,from,to,dt,now=performance.now()){
+ if(!g||!(dt>0)||dt>.25||!from||!to){if(g){g.releaseV=[0,0,0];g.releaseAt=now}return [0,0,0]}
+ const d=to.map((v,i)=>(v-from[i])/dt),speed=Math.hypot(...d),max=10;
+ const v=d.map(n=>n*Math.min(1,max/Math.max(.001,speed))),old=g.releaseV??[0,0,0],alpha=1-Math.exp(-dt*28);
+ g.releaseV=old.map((n,i)=>n+(v[i]-n)*alpha);g.releaseAt=now;return g.releaseV
+}
+function gripReleaseVelocity(g,now=performance.now()){
+ if(!g||g.releaseAt===undefined||now-g.releaseAt>180)return [0,0,0];
+ const v=g.releaseV??[0,0,0],speed=Math.hypot(...v);return speed<.12?[0,0,0]:v.map(n=>n*Math.min(1,(g.drag?3:10)/Math.max(.001,speed)))
+}
 function letGo(v=[0,0,0]){
  if(!grip)return;
  const g=grip;grip=null;
@@ -24,9 +37,10 @@ function letGo(v=[0,0,0]){
  }
 }
 function grabObject(drag){
+ if(globalThis.MaxxiaPhysics?.gripActive()){globalThis.MaxxiaPhysics.gripCorpse();return}
  meIndex();
- const hit=MaxxiaEngine.aimSurface('selectable',2.75),o=hit&&meObjects.get(hit.objectId);
- const claim=Interaction.looseOwner(o);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return}
+ const hit=MaxxiaEngine.aimSurface('selectable',2.75);let o=hit&&meObjects.get(hit.objectId);if(!o){const id=globalThis.MaxxiaPhysics?.grabDisplay();if(id)o=meObjects.get(id);else if(globalThis.MaxxiaPhysics?.gripCorpse())return}
+ if(o?.kind==='item'&&globalThis.MaxxiaCapsules?.deployed(s.inventoryState.instances[o.source])){MaxxiaCapsules.itemMenu(o.source);return}const claim=Interaction.looseOwner(o);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return}
  const heat=o&&thermalWorld.rows.get(o.id);
  if(heat&&(heat.temp>=65||heat.temp<=-25)){note('Unsafe to handle · '+Math.round(heat.temp)+' °C');return}
  if(o?.rooted&&o.kind==='prop'&&MaxxiaWorkshop.Textiles.designs[o.template]){
@@ -105,11 +119,11 @@ function handleStep(dt){
   const speed=Math.min(3,stats.drag/Math.max(1,stats.kg)*1.25);
   const k=Math.min(6,speed/Math.max(.001,Math.hypot(diff[0],diff[2])));
   if(b.contacts.length)motionWorld.kick(b.key,[diff[0]*k,0,diff[2]*k]);
-  return;
+  recordGripMotion(g,[0,0,0],b.v.map(v=>v*dt),dt);return;
  }
  if(b.state!=='held')holdBody(b);
- const length=Math.hypot(...diff);
- if(length<.0001)return;
+ const before=b.p.slice(),length=Math.hypot(...diff);
+ if(length<.0001){recordGripMotion(g,before,before,dt);return;}
  const scale=Math.min(1,dt*8/length,.45/length);
  const steps=Math.ceil(length*scale/.08),delta=diff.map(v=>v*scale/steps);
  for(let j=0;j<steps;j++){
@@ -122,6 +136,7 @@ function handleStep(dt){
   }
   b.p=next;updatePlacement(b);
  }
+ recordGripMotion(g,before,b.p,dt);
 }
 function turnGrip(sign){
  const o=meObjects.get(grip.id),rotation=[...(o.rotation||[0,0,0])];
@@ -146,7 +161,7 @@ function placeGrip(){
 function throwGrip(){
  if(grip.drag){note('Lift the object before throwing.');return}
  const {yaw,pitch}=MaxxiaEngine.position();
- letGo(gripPoint([0,0,0],yaw,pitch,grip.stats.speed));
+ const a=gripReleaseVelocity(grip),v=gripPoint([0,0,0],yaw,pitch,grip.stats.speed).map((n,i)=>n+a[i]);const l=Math.hypot(...v);letGo(v.map(n=>n*Math.min(1,18/Math.max(.001,l))));
 }
 function gripKey(e){
  if(page!=='play'||!$('vxDev').hidden||$('workDialog').open||$('rpgDialog').open||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -156,7 +171,8 @@ function gripKey(e){
  e.preventDefault();e.stopImmediatePropagation();
  if(e.repeat)return;
  if(!grip)grabObject(e.shiftKey);
- else if(k==='KeyG'||k==='Escape')letGo();
+ else if(k==='KeyG')letGo(gripReleaseVelocity(grip));
+ else if(k==='Escape')letGo();
  else if(k==='KeyK')packAimed();
  else if(k==='KeyR')turnGrip(e.shiftKey?-1:1);
  else if(k==='KeyX')tryThrow();
@@ -171,5 +187,5 @@ view.addEventListener('wheel',e=>{
 },{passive:false});
 function gripLabel(){
  const {stats:t,name,drag,range}=grip;
- return (drag?'DRAGGING':'CARRYING')+'   ·   '+name+'   '+massLabel(t.kg)+'   ·   '+range.toFixed(1)+' m\nSTR '+t.str+'   ·   Lift '+massLabel(t.lift)+'   ·   Drag '+massLabel(t.drag)+'\nR turn   ·   Wheel reach   ·   G drop'+(drag?'':'\nE place   ·   X throw')+'\n'+staminaReadout();
+ return (drag?'DRAGGING':'CARRYING')+'   ·   '+name+'   '+massLabel(t.kg)+'   ·   '+range.toFixed(1)+' m\nSTR '+t.str+'   ·   Lift '+massLabel(t.lift)+'   ·   Drag '+massLabel(t.drag)+'\nR turn   ·   Wheel reach   ·   G release / sling'+(drag?'':'\nE place   ·   X throw')+'\n'+staminaReadout();
 }

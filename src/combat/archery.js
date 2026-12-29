@@ -82,6 +82,7 @@ const MC12=(()=>{
    paintShot(c,w,h,cam,p,MC03.clear);
   }
   for(const p of arsenalProjectiles)if(!p.magic&&p.loc===s.loc)paintShot(c,w,h,cam,p,MC03.clear);
+  for(const p of CB.flights())paintShot(c,w,h,cam,p,MC03.clear);
   const sim=MB05.combat();
   if(sim)for(const p of sim.flights(s.loc))paintShot(c,w,h,cam,p,MC03.clear);
  }

@@ -1,4 +1,4 @@
-import {bootVoxel} from './voxel.js?v=BL09';
+import {bootVoxel} from './voxel.js?v=AC09';
 import {DynamicLight} from './dynamic-light.mjs';
 const K=bootVoxel.terrainKernel;
 let world=null,field=null,timer=null,dynamic=new DynamicLight(),dynamicRows=[],dynamicDirty=false,serial=0;

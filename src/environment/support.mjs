@@ -25,6 +25,7 @@ export function checkStores(scene,st,bodies){
 }
 import {furniture} from './furniture.mjs';
 export function canBear(o){
+ if(o.acVehicle)return true;
  if(o.kind==='works')return ['lift','landing'].includes(o.template);
  if(furniture(o))return true;
  return o.kind==='prop'?['table','barrel','chest','book'].includes(o.template):

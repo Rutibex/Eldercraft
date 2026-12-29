@@ -198,3 +198,8 @@ body #panel .dp-community-link{box-sizing:border-box;display:flex;flex-direction
 body #panel .dp-community-link small{color:#d6d4ed;font-size:11px;font-weight:normal;letter-spacing:.03em}
 body #panel .dp-community-link:hover,body #panel .dp-community-link:focus-visible{background:#44477b;color:#fff;outline:2px solid #e8c67d;outline-offset:2px}
 @media(max-height:570px){body #panel .dp-community-link{min-height:34px;padding:4px 8px}}
+
+/* AC08B: the action group is one grid cell, never a fourth grid child. */
+body #panel .ac-catalogue-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+body #panel .ac-catalogue-actions button{white-space:nowrap;min-width:0;word-break:normal;overflow-wrap:normal;padding:7px 10px}
+@media(max-width:550px){body #panel .ac-catalogue-actions{grid-column:2/-1;justify-content:flex-start}}

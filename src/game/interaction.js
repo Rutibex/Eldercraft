@@ -11,14 +11,17 @@ const Interaction=(()=>{
  function fixtureOwner(r){if(!r||!iwActive()||!s)return null;return owner(Clutter.get(r)?.context??Clutter.context(r))}
  function looseOwner(o){if(!o||o.kind!=='item'||o.holder==='bag')return null;const title=titleOf(o);if(title&&!title.taken)return {name:'Mara'};if(!s.flags['ia.owner.'+o.source])return null;const [x,y,z]=o.position;return owner(Clutter.context({p:[Math.floor(x),Math.floor(y),Math.floor(z)],kind:'table'}))??{name:'The owner'}}
  function beginDisplays(){displayOwner=s;displays=[]}
- function observeDisplay(r,item,centre,radius){if(displayOwner!==s||!item?.uid||!['bookcase','lectern','foodPlatter','itemFrame'].includes(r.kind))return;const eye=MaxxiaEngine.position().eye;if(Math.hypot(...centre.map((v,i)=>v-eye[i]))<=4.0)displays.push({r,item,centre,radius})}
+ function observeDisplay(r,item,centre,radius){if(displayOwner!==s||!item?.uid||!['bookcase','lectern','foodPlatter','itemFrame'].includes(r.kind))return;const eye=MaxxiaEngine.position().eye;if(Math.hypot(...centre.map((v,i)=>v-eye[i]))<=4.0){const q={r,item,centre,radius};displays.push(q);if(r.kind!=='itemFrame')globalThis.MaxxiaPhysics?.observe({id:'display:'+r.p.join(',')+':'+item.uid,centre,radius},()=>detachDisplay(q))}}
  function focusDisplay(){if(displayOwner!==s||!s||grip||!displays.length||page!=='play')return null;const {eye,yaw,pitch}=MaxxiaEngine.position(),d=[Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch)],hit=MaxxiaEngine.aimSurface('selectable',3.2),limit=hit?.position?Math.hypot(...hit.position.map((v,i)=>v-eye[i])):3.2;let best=null;
   for(const q of displays){if(UT.network().get(q.r.p)!==q.r||!MI.ids(s.inventoryState,UT04.id(q.r.p)).includes(q.item.uid))continue;let lo=0,hi=Math.min(3.2,limit+.08);for(let k=0;k<3;k++){const a=q.centre[k]-q.radius[k]-.018,b=q.centre[k]+q.radius[k]+.018;if(Math.abs(d[k])<1e-7){if(eye[k]<a||eye[k]>b){lo=Infinity;break}}else{let x=(a-eye[k])/d[k],y=(b-eye[k])/d[k];if(x>y)[x,y]=[y,x];lo=Math.max(lo,x);hi=Math.min(hi,y)}if(lo>hi)break}if(lo<=hi&&(!best||lo<best.t))best={...q,t:lo}}
   return best
  }
+ function detachDisplay(q){const {r,item,centre,radius}=q;if(UT.network().get(r.p)!==r||r.kind==='itemFrame')return null;const st=MI.clone(s.inventoryState),src=st.inventories[UT04.id(r.p)],x=st.instances[item.uid];if(!src?.instanceIds.includes(item.uid)||!x||x.boundQuestId)return null;
+  try{const inv='pile:'+st.nextPile++,p=centre.slice();p[1]-=radius[1];if(!MaxxiaSpace.positionValid(p))return null;MaxxiaItemCore.addInventory(st,inv,'pile',null,'player');let uid=x.uid;if(x.quantity>1&&CAT.templates[x.templateId].stackPolicy==='compatible'){x.quantity--;uid=MaxxiaItemCore.issue(CAT,st,inv,x.templateId,{...x,quantity:1})}else{src.instanceIds=src.instanceIds.filter(k=>k!==uid);st.inventories[inv].instanceIds.push(uid)}st.piles.push({inventoryId:inv,mapId:'island',x:p[0],z:p[2],height:p[1]+.015,pose:[0,0,0],mode:'fixed'});src.revision++;st.revision++;MI.validate(CAT,st);if(fixtureOwner(r))s.flags['ia.owner.'+uid]=true;s.inventoryState=st;spatialInvalidateInventory();return dressing.itemId(uid)}catch(e){console.warn('Display physics admission failed',e);return null}
+ }
  function aimedDisplay(){const a=focusDisplay();if(!a||Clutter.focus()?.t<a.t)return false;const {r,item}=a,uid=item.uid,claim=fixtureOwner(r),access=()=>UT.network().get(r.p)===r&&MI.ids(s.inventoryState,UT04.id(r.p)).includes(uid)&&Math.hypot(...r.p.map((n,i)=>n+.5-MaxxiaEngine.position().feet[i]))<4.2;
   const take=()=>{if(access())UT04.takeDisplayed(r,uid)};
-  if(item.metadata?.poiDocument||CAT.templates[item.templateId]?.reading)return BookServices.instance(uid,UT04.id(r.p),play,{access,take,stolen:!!claim,source:'On display'});
+  if(item.metadata?.cbMap||item.metadata?.poiDocument||CAT.templates[item.templateId]?.reading)return BookServices.instance(uid,UT04.id(r.p),play,{access,take,stolen:!!claim,source:'On display'});
   take();return true
  }
  function nearby(){const list=[];if(iwActive())iw11Nearby((id,p,x,y,z,yaw,d)=>{if(d<14)list.push({id,p,position:[x,y,z],yaw,d})});return list}
@@ -33,11 +36,11 @@ const Interaction=(()=>{
  function refuse(claim){const w=witness(claim.id),p=claim.person??w?.p,id=claim.id??w?.id;disposition(id,p,-5);
   const name=p?.name||claim.name||'The owner';if(w)NPCSocial.rebuke(w.id,'Hands off! That belongs to me.');
   note(name+': “Hands off! That isn’t yours.” Hold Ctrl to sneak.');checkpoint();return false}
- function issue(row,stolen=false){const old=s.inventoryState,st=MI.clone(old);try{if(row.gold)st.gold+=row.gold;
-   else {const t=CAT.templates[row.item];if(!t)return false;const props={owner:'player',stolen,...row.props};if(t.stackPolicy==='compatible')MaxxiaItemCore.issue(CAT,st,'bag',row.item,{...props,quantity:row.n||1});else for(let i=0;i<(row.n||1);i++)MaxxiaItemCore.issue(CAT,st,'bag',row.item,props)}
+ function issue(row,stolen=false){const old=s.inventoryState,st=MI.clone(old);let uid=null,len=s.en01?.bindings?.length??0;try{if(row.cost){if(!Number.isSafeInteger(row.cost)||row.cost<0||st.gold<row.cost)return false;st.gold-=row.cost}if(row.gold)st.gold+=row.gold;
+   else {const t=CAT.templates[row.item];if(!t)return false;const props={owner:'player',stolen,...row.props};if(t.stackPolicy==='compatible')uid=MaxxiaItemCore.issue(CAT,st,'bag',row.item,{...props,quantity:row.n||1});else for(let i=0;i<(row.n||1);i++)uid=MaxxiaItemCore.issue(CAT,st,'bag',row.item,props)}
    st.revision++;st.inventories.bag.revision++;MI.validate(CAT,st);if(!MN.fits(st,s.mx?.stock??{},s.mn?.parts??{},old))return false;
-   EN.reconcile(old,st);s.inventoryState=st;try{spatialInvalidateInventory();GQ.inventoryCommitted(old,{type:'interactionLoot'},{state:st});FieldBook.items();updateHUD()}catch(e){console.warn('Loot presentation refresh',e)}return true
-  }catch(e){note(e.message);return false}}
+   EN.reconcile(old,st);s.inventoryState=st;if(row.relic){if(!uid)throw Error('No relic host');CB.bindRelic(uid,row.relic);EN.validate(s)}try{spatialInvalidateInventory();GQ.inventoryCommitted(old,{type:'interactionLoot'},{state:st});FieldBook.items();updateHUD()}catch(e){console.warn('Loot presentation refresh',e)}return true
+  }catch(e){s.inventoryState=old;if(s.en01?.bindings)s.en01.bindings.length=len;EN.invalidate();note(e.message);return false}}
  function openLoot(opts){session=opts;ownerWorld=s;return Meridian.openPair('contents')}
  function refresh(){if(page==='desk'&&session&&ownerWorld===s)Meridian.open('contents')}
  const valid=()=>session&&ownerWorld===s&&session.reach();
@@ -63,13 +66,13 @@ const Interaction=(()=>{
  document.addEventListener('dragstart',e=>{const el=e.target.closest?.('[data-ia-row]');if(page==='desk'&&el){e.dataTransfer.setData('application/x-maxxia-container-row',el.dataset.iaRow);e.dataTransfer.effectAllowed='move'}},true);
  document.addEventListener('drop',e=>{if(page!=='desk'||!valid())return;const t=e.dataTransfer;
   if(e.target.closest('[data-window-id=inventory]')&&t.types.includes('application/x-maxxia-container-row')){e.preventDefault();e.stopImmediatePropagation();take(t.getData('application/x-maxxia-container-row'),e.shiftKey)}
-  else if(session.deposit&&e.target.closest('[data-ia-deposit]')&&t.types.includes('application/x-maxxia-pack-item')){e.preventDefault();e.stopImmediatePropagation();try{const d=JSON.parse(t.getData('application/x-maxxia-pack-item'));if(d.ref.startsWith('u:')){if(session.bulkDeposit)session.bulkDeposit(d.ref,d.n);else session.deposit(d.ref.slice(2),d.n);}else if(d.ref.startsWith('m:')||d.ref.startsWith('p:'))session.bulkDeposit?.(d.ref,d.n);refresh()}catch{}}
+  else if(session.deposit&&e.target.closest('[data-ia-deposit]')&&(t.types.includes('application/x-maxxia-pack-item')||t.types.includes('application/x-maxxia-field-item'))){e.preventDefault();e.stopImmediatePropagation();try{const d=JSON.parse(t.getData('application/x-maxxia-pack-item')||t.getData('application/x-maxxia-field-item'));if(d.ref.startsWith('u:')){if(session.bulkDeposit)session.bulkDeposit(d.ref,d.n);else session.deposit(d.ref.slice(2),d.n);}else if(d.ref.startsWith('m:')||d.ref.startsWith('p:'))session.bulkDeposit?.(d.ref,d.n);refresh()}catch{}}
  },true);
  Meridian.register({id:'contents',label:'Contents',icon:'window',rect:[51,42,48,57],title:()=>session?.title??'Container',render,hidden:true,transient:true});
  document.addEventListener('maxxia-modechange',()=>{if(page==='play'||page==='title'||page==='death'){session=null;ownerWorld=null}});
  function indicator(){let el=document.getElementById('iaStealth');if(!el){el=document.createElement('div');el.id='iaStealth';document.body.append(el)}el.hidden=page!=='play'||!sneaking();if(el.hidden)return;const t=performance.now();if(t>=detectedAt){detectedAt=t+300;detected=iwActive()&&witnessed()}el.textContent=detected?'◉ Sneaking · noticed':'◈ Sneaking · hidden'}
  document.addEventListener('maxxia-modechange',()=>{const el=document.getElementById('iaStealth');if(el)el.hidden=true});
- function displayHint(){const a=focusDisplay();if(!a)return '';const t=CAT.templates[a.item.templateId],claim=fixtureOwner(a.r);return materialName(a.item)+'\n'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg\nE '+(t.reading||a.item.metadata?.poiDocument?'Read':claim?'Owned · Ctrl + E to steal':'Take')}
- return {displayHint,beginDisplays,observeDisplay,aimedDisplay,focusDisplay,witnessed,seesPlayer,indicator,currentId:()=>session?.id,currentTitle:()=>session?.title,sneaking,owner,fixtureOwner,looseOwner,refuse,openLoot,refresh,issue,pickpocket};
+ function displayHint(){const a=focusDisplay();if(!a)return '';const t=CAT.templates[a.item.templateId],claim=fixtureOwner(a.r);return materialName(a.item)+'\n'+t.baseValue+' gold · '+(t.weightGrams/1000).toFixed(2)+' kg\nE '+(t.reading||a.item.metadata?.cbMap||a.item.metadata?.poiDocument?'Read':claim?'Owned · Ctrl + E to steal':'Take')}
+ return {displayHint,beginDisplays,observeDisplay,aimedDisplay,focusDisplay,detachDisplay,witnessed,seesPlayer,indicator,currentId:()=>session?.id,currentTitle:()=>session?.title,sneaking,owner,fixtureOwner,looseOwner,refuse,openLoot,refresh,issue,pickpocket};
 })();
 globalThis.MaxxiaInteraction=Interaction;

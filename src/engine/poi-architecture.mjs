@@ -58,7 +58,7 @@ function maskShape(u,v,rx,rz,f){
 }
 export function compilePOIArchitecture(r,resolveName=(r,row)=>row[6]){
  const result={columns:new Map(),style:r.province,profile:'unchanged',roof:null,stair:null,facade:0,additions:0,fixtures:[],bevels:0};
- if(r.layer==='underground')return result;
+ if(r.layer==='underground'||r.category==='guild-aethercorp')return result;
  const d=r.design,[w,h,depth]=d.size,seed=hash(r.id),profile=BA_PROFILES[r.province]??BA_PROFILES.heartlands,style=adStyle(r.province),grid=new Map(),roofCells=[],roofMask=new Set(),occupied=new Set();
  const setGrid=(u,y,v,m)=>{let c=grid.get(key(u,v));if(!c)grid.set(key(u,v),c=new Map());c.set(y,m)};
  const get=(u,y,v)=>grid.get(key(u,v))?.get(y),put=(u,y,v,m)=>{if(u<0||u>=w||v<0||v>=depth||y<1||r.origin[1]+y>=r.box[4])return;const k=key(u,v);let c=result.columns.get(k);if(!c)result.columns.set(k,c=new Map());c.set(y,m);setGrid(u,y,v,m)};

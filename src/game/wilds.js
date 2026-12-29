@@ -42,7 +42,7 @@ const Wilds=(()=>{
  for(const [j,x,z,n] of [[0,2161,1202,8],[1,2157,1198,3],[2,2164,1206,8],[3,2155,1266,3]])
   spawn('lake'+j,n,x+.5,z+.5);
  for(const a of [...actors.values()])if(a.n===5&&a.site<0&&hash(a.X,a.Z)<.65)spawn('trail'+a.X+'-'+a.Z,3,a.X+6,a.Z-3);
- function reset(a){Object.assign(a,{x:a.X,y:a.Y,z:a.Z,hp:a.initialDead?0:a.maxhp,pulse:0,claimed:false,harvested:false,death:0,hurt:-100,wind:0,cool:0,angry:0,yaw:a.heading===undefined?hash(a.X,a.Z)*6.28:a.heading*Math.PI/180,turn:0,alert:false,cycle:a.cycle||0})}
+ function reset(a){delete a.phKnock;Object.assign(a,{x:a.X,y:a.Y,z:a.Z,hp:a.initialDead?0:a.maxhp,pulse:0,claimed:false,harvested:false,death:0,hurt:-100,wind:0,cool:0,angry:0,yaw:a.heading===undefined?hash(a.X,a.Z)*6.28:a.heading*Math.PI/180,turn:0,alert:false,cycle:a.cycle||0})}
  for(const [i,[name,x,z,n,count]] of sites.entries())for(let j=0;j<count;j++)spawn('s'+i+'-'+j,n,x+.5+j*2,z+.5+(j===1?3:j===2?-3:0),i);
  for(let x=1730;x<2690;x+=28)for(let z=730;z<1690;z+=28){
   const X=x+floor(hash(x,z)*22)+.5,Z=z+floor(hash(z,x)*22)+.5,h=height(X,Z);
@@ -51,12 +51,19 @@ const Wilds=(()=>{
   spawn('w'+x+'-'+z,pool[floor(hash(z+22,x)*pool.length)],X,Z);
  }
  for(const b of PP.deeps.plans)for(const p of b.spawns)spawn('d'+b.id+'-'+p.i,p.n,b.X+p.u+.5,b.Z-p.v+.5,-1,b,!!p.boss);
+ function removeSummon(a){actors.delete(a.id);const k=cell(a.X,a.Z),rows=grid.get(k);if(rows){const i=rows.indexOf(a);if(i>=0)rows.splice(i,1);if(!rows.length)grid.delete(k)}local=local.filter(x=>x!==a)}
+ function hasSummon(id){return [...actors.values()].some(a=>a.summoned&&a.summoner===id&&a.hp&&a.summonEnd>now)}
+ function addSummon(parent,n,p,duration){if(!parent?.hp||hasSummon(parent.id)||[...actors.values()].filter(a=>a.summoned).length>=8||!p)return false;
+ const t=MB01.catalogue.byId['MX-B'+String(n).padStart(3,'0')];if(!t)return false;const id='cb-summon:'+parent.id,st=t.stats,[X,Y,Z]=p,a={id,k:t.id,n,site:-1,X,Y,Z,h:Math.max(.45,st.heightM),radius:Math.max(.15,st.radiusM),name:t.name+' (summoned)',maxhp:Math.min(25,Math.round(st.healthMin)),power:Math.max(2,Math.round(st.damageMin)),speed:st.movementMps,notice:st.sightM,item:'MX-D-scrap',gold:0,poi:parent.poi??'cb-summon',summoned:true,summoner:parent.id,summonEnd:now+Math.min(20,duration),mode:t.locomotion,loot:[],bounds:parent.bounds??[X-18,Y-12,Z-18,X+18,Y+18,Z+18],leash:20,underworld:parent.underworld,boss:false,dungeon:null};reset(a);actors.set(id,a);const k=cell(X,Z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(a);local.push(a);return true}
  function scan(force=false){
   syncPOI();
+  for(const a of actors.values())if(a.summoned&&(!a.hp||a.summonEnd<=now||!actors.get(a.summoner)?.hp))removeSummon(a);
   const y=MaxxiaEngine.position()?.feet?.[1]??0;if(!force&&now<nextScan&&hypot(s.x-lastX,s.y-lastZ)<5&&Math.abs(y-lastY)<5)return;lastY=y;
   lastX=s.x;lastZ=s.y;nextScan=now+.4;local=[];syncWilderness(s.x,s.y);ecSync();darkSync();
   for(let x=floor(s.x/32)-3;x<=floor(s.x/32)+3;x++)for(let z=floor(s.y/32)-3;z<=floor(s.y/32)+3;z++)
    for(const a of grid.get(x+','+z)||[])if(hypot(a.x-s.x,a.z-s.y)<52&&(!a.underworld||Math.abs(a.y-(MaxxiaEngine.position()?.feet?.[1]??0))<20))local.push(a);
+  if(s.ph01)for(const a of actors.values())if(!a.hp&&hypot(a.x-s.x,a.z-s.y)<52&&Math.abs(a.y-y)<20&&!local.includes(a))local.push(a);
+  for(const [key,r] of Object.entries(s.ph01?.rags??{})){const pos=r.parts?.[0]?.p;if(!pos||Math.hypot(pos[0]-s.x,pos[2]-s.y)>52||Math.abs(pos[1]-y)>20)continue;const cut=key.lastIndexOf('|'),id=key.slice(0,cut),cycle=Number(key.slice(cut+1));let a=actors.get(id);if(!a&&ecArchive.has(id)){const v=ecArchive.get(id);a=ecRestore(ecActor(id,v.home.slice(1)),v.row);if(ecAdd(a))ecArchive.delete(id);else a=null}if(a&&!a.hp&&cycle===(a.cycle??0)&&!local.includes(a))local.push(a)}
   for(const [id,c] of Object.entries(s.advancement?.companions??{})){let a=actors.get(id);if(!a&&ecArchive.has(id)){const v=ecArchive.get(id);a=ecRestore(ecActor(id,v.home.slice(1)),v.row);if(ecAdd(a))ecArchive.delete(id);else a=null}if(!a)a=materializeSaved(id);if(a?.hp&&c.cycle===(a.cycle??0)){if(!local.includes(a)){if(c.p){[a.x,a.y,a.z]=c.p}local.push(a)}}else if(a&&!a.hp)delete s.advancement.companions[id]}
  }
  // IW14: the identities, spawn positions and loot are already baked into the
@@ -79,7 +86,7 @@ const Wilds=(()=>{
  function poiActor(r,m){
    const t=MB01.catalogue.byId[m.template],st=t.stats,[X,Y,Z]=m.p,n=Number(t.id.slice(4)),maxhp=Math.round((st.healthMin+st.healthMax)/2)
    const storyActor=!!r.design?.story,human=t.family==='humanoid professions';
-   const a={id:'poi:'+m.id,k:t.id,n,site:-1,X,Y,Z,storyActor,h:Math.max(storyActor&&human?1.7:.65,st.heightM),radius:st.radiusM,name:m.name||t.name,initialDead:!!m.dead,heading:m.heading,maxhp,power:m.hostile?Math.max(1,Math.round((st.damageMin+st.damageMax)/2)):0,speed:st.movementMps,notice:st.sightM,item:m.loot[0]?.[0]||'MX-D-scrap',gold:m.gold,poi:r.id,bounds:r.box,leash:m.leash,mode:t.locomotion,loot:m.loot,boss:!!m.boss,dungeon:null,wilderness:!!r.wilderness,underworld:!!r.underworld}
+   const a={id:'poi:'+m.id,k:t.id,n,site:-1,X,Y,Z,storyActor,h:Math.max(storyActor&&human?1.7:.65,st.heightM),radius:st.radiusM,name:m.name||t.name,initialDead:!!m.dead,heading:m.heading,maxhp,power:m.hostile?Math.max(1,Math.round((st.damageMin+st.damageMax)/2)):0,speed:st.movementMps,notice:st.sightM,item:m.loot[0]?.[0]||'MX-D-scrap',gold:m.gold,poi:r.id,bounds:r.layer==='surface'&&!m.boss&&!m.dead&&!r.quest?r.box.map((v,i)=>v+(i<3?-1:1)*(i%3===1?2:7)):r.box,leash:r.layer==='surface'&&!m.boss&&!m.dead&&!r.quest?Math.max(13,m.leash??10):m.leash,mode:t.locomotion,loot:m.loot,boss:!!m.boss,dungeon:null,wilderness:!!r.wilderness,underworld:!!r.underworld}
    reset(a);return a
  }
  function addWild(r,m){
@@ -338,27 +345,27 @@ const Wilds=(()=>{
  const dist=a=>hypot(a.x-s.x,a.z-s.y);
  const sees=a=>MC03.clear([a.x,a.y+a.h*.73,a.z],[s.x,cameraY()-.24,s.y]);
  function storyGear(a){
-  if(a.gear||MB01.catalogue.byId[a.k]?.family!=='humanoid professions')return a;
+  if(a.gear||MB01.catalogue.byId[a.k]?.family!=='humanoid professions')return CB.prepareGear(a);
   const t=MB01.catalogue.byId[a.k],used=new Set();a.gear=[];
   for(const e of [{itemId:'MX-I165'},{itemId:'MX-I166'},...(t.equipment||[])]){
    const def=CAT.templates[e.itemId],slot=def?.slots?.find(k=>!used.has(k));if(!slot)continue;
    try{const item=MaxxiaItemCore.makeInstance(CAT,e.itemId,'uid:pr-preview:'+a.gear.length,{...(e.materialId?{materialId:e.materialId}:{}),owner:'world'});used.add(slot);a.gear.push({item,slot,equipped:true})}catch(e){console.warn('Authored actor equipment fallback',a.k)}
-  }return a
+  }return CB.prepareGear(a)
  }
- const visible=()=>{scan();return local.filter(a=>!GQ.actorState(a.id)?.hidden&&dist(a)<42&&Math.abs(a.y-(a.poi?cameraY()-1.5:groundHeight()))<17).map(storyGear)};
+ const visible=()=>{scan();return local.filter(a=>!GQ.actorState(a.id)?.hidden&&(!Pact.val(a.id,'invisibility')||Pact.val('player','detect-animal')||dist(a)<1.3)&&dist(a)<42&&Math.abs(a.y-(a.poi?cameraY()-1.5:groundHeight()))<17).map(storyGear)};
  function bodies(x,z,r){
   if(!s||s.loc!=='island')return [];
   scan();return local.filter(a=>a.hp&&!GQ.actorState(a.id)?.hidden&&hypot(x-a.x,z-a.z)<r+.8).map(a=>({group:'beast',id:a.id,x:a.x,y:a.y,z:a.z,radius:a.radius??(a.boss?.61:.41),height:a.h*1.18}));
  }
  function wound(a,n,player=true,inventory=s.inventoryState){
-  if(!a?.hp||!Number.isFinite(n)||n<=0)return 0;if(player&&LVParley.friendly(a))LVParley.harm(a);
+  if(!a?.hp||!Number.isFinite(n)||n<=0)return 0;if(player&&LVParley.friendly(a)){LVParley.harm(a);CB.harm(a)}
   const loss=min(a.hp,Math.max(1,Math.round(n)));a.hp-=loss;a.hurt=now;
   if(player){
    a.angry=now+9;MC01.result('player',a.id,loss,!a.hp);
    for(const b of local)if(b.n===a.n&&b.hp&&hypot(b.x-a.x,b.z-a.z)<10)b.angry=now+7;
   }
-  if(!a.hp){if(player)Soul.capture(a,inventory);Pact.struck(a.id);a.death=now;a.wind=0;a.alert=false;if((a.ec||a.dark)&&['flight','spectral'].includes(a.mode)){const f=MaxxiaEngine.floorSurface?.([a.x,a.y+.15,a.z],18);if(f?.support&&!f.objectId&&f.position[1]>=a.bounds[1])a.y=f.position[1]}if(player){FieldBook.beast(a,true);cue('fall')}}
-  if(player){GQ.event('injure',{id:a.id,hp:a.hp,template:a.k});if(!a.hp)GQ.event('kill',{id:a.id,template:a.k})}
+  if(!a.hp){if(a.summoned){a.death=now;a.wind=0;a.alert=false;return loss}if(player)Soul.capture(a,inventory);Pact.struck(a.id);a.death=now;a.wind=0;a.alert=false;if((a.ec||a.dark)&&['flight','spectral'].includes(a.mode)){const f=MaxxiaEngine.floorSurface?.([a.x,a.y+.15,a.z],18);if(f?.support&&!f.objectId&&f.position[1]>=a.bounds[1])a.y=f.position[1]}if(player){FieldBook.beast(a,true);cue('fall')}globalThis.MaxxiaPhysics?.death(a,loss)}
+  if(player){if(a.hp)globalThis.MaxxiaPhysics?.knock(a,loss);GQ.event('injure',{id:a.id,hp:a.hp,template:a.k});if(!a.hp)GQ.event('kill',{id:a.id,template:a.k})}
   return loss;
  }
  function railPush(id,dx,dz){
@@ -406,7 +413,7 @@ const Wilds=(()=>{
  }
  function tick(dt){
   if(s.loc!=='island'||s.hp<=0||utFlat())return;
-  dt=min(.1,dt);now+=dt;scan();
+  dt=min(.1,dt);now+=dt;scan();CB.begin(now,dt,local,wound);
   const eye=cameraY(),refuge=eye>=-65&&safe(s.x,s.y)&&(!iwActive()||darkDepth(MaxxiaEngine,[s.x,eye-1.5,s.y])<12);
   for(const a of local){
    const quest=GQ.actorState(a.id);if(quest?.hidden||quest?.restrained){a.wind=0;a.alert=false;continue}
@@ -414,6 +421,8 @@ const Wilds=(()=>{
     if(!a.poi&&!a.boss&&!a.dungeon&&now-a.death>480&&dist(a)>24&&hypot(a.X-s.x,a.Z-s.y)>24){a.cycle++;reset(a)}
     continue;
    }
+   if(globalThis.MaxxiaPhysics?.knockStep(a,dt))continue;
+   if(a.summoned&&(!actors.get(a.summoner)?.hp||now>=a.summonEnd)){removeSummon(a);continue}
    if(LVParley.follow(a,local,dt,now,wound))continue;
    const d=dist(a);if(d>38||a.dungeon&&eye>1){a.alert=false;continue}
    let adt=dt;if(a.ec||a.dark){if(a.ecNext===undefined){a.ecNext=now+EC.unit(a.id,'turnBudget')*.10;a.ecLast=now-dt}if(now<a.ecNext)continue;adt=Math.min(.20,Math.max(dt,now-a.ecLast));a.ecLast=now;a.ecNext=now+.10;}
@@ -421,9 +430,10 @@ const Wilds=(()=>{
    const yaw=atan2(s.y-a.z,s.x-a.x),home=hypot(a.X-a.x,a.Z-a.z),back=atan2(a.Z-a.z,a.X-a.x);
    if(AL05.stop(a.id)){a.wind=0;a.alert=false;if(AL05.value(a.id,39))step(a,yaw+Math.PI,a.speed,adt);continue}
    if(Pact.wild(a,local,adt,step,yaw,now))continue
-   const reach=a.boss?2.25:1.53,aggro=!refuge&&home<26&&Math.abs(a.y-eye+1.5)<6&&d<AL05.sight(a.id)*Pact.conceal()*Math.max(.1,1-Pact.val(a.id,'blind')/100)*(a.angry>now||Pact.mind(a.id,'frenzy')?19:a.notice*Traits.stealth()*(s.quiet>0?.42:1))&&sees(a);
+   const reach=a.boss?2.25:1.53,aggro=!refuge&&home<26&&Math.abs(a.y-eye+1.5)<(a.poi&&CB.profile(a)?.smart?14:a.poi&&CB.profile(a)?.fly?13:6)&&d<AL05.sight(a.id)*Pact.conceal()*Math.max(.1,1-Pact.val(a.id,'blind')/100)*(a.angry>now||Pact.mind(a.id,'frenzy')?19:a.notice*Traits.stealth()*(s.quiet>0?.42:1))&&sees(a);
    const wildThreat=a.ec?.kind==='predator'?(a.angry>now||d<3.4||EC.night(globalThis.MaxxiaSolarClock?.time(s)??s.hours)&&d<5.5):true;
-   a.alert=!!(a.power&&aggro&&wildThreat&&!quest?.friendly);if(Pact.enemyCast(a,now,d))continue;
+   if(CB.combat(a,local,adt,aggro&&wildThreat&&!quest?.friendly,wound,refuge||!!quest?.friendly))continue;
+   a.alert=!!(a.power&&aggro&&wildThreat&&!quest?.friendly);if(a.poi&&iwActive())a.alert=false;else if(Pact.enemyCast(a,now,d))continue;
    if(a.wind){
     if(now>=a.wind){
      a.wind=0;a.cool=now+AL05.delay(a.id)*(a.boss?1.8:1.25);
@@ -467,13 +477,13 @@ const Wilds=(()=>{
      if(a.turn-now<1.6)continue;dir=a.yaw;speed=.52;
     }
    }
-   if(!step(a,dir,speed,adt)&&!step(a,dir+.78,speed,adt))step(a,dir-.78,speed,adt);
+   if(a.poi&&iwActive()){if(!step(a,dir,speed,adt)&&!step(a,dir+.78,speed,adt)){const p=[a.x+cos(dir)*3,a.y,a.z+sin(dir)*3];CB.move(a,CB.brain(a),p,speed,adt,local)}}else if(!step(a,dir,speed,adt)&&!step(a,dir+.78,speed,adt))step(a,dir-.78,speed,adt);
   }
  }
- function visual(a){if(!(a.ec||a.dark)||!a.renderFrom||!a.hp)return a;const f=Math.max(0,Math.min(1,(now-a.renderAt)/a.renderDuration));return {...a,x:a.renderFrom[0]+(a.x-a.renderFrom[0])*f,y:a.renderFrom[1]+(a.y-a.renderFrom[1])*f,z:a.renderFrom[2]+(a.z-a.renderFrom[2])*f}}
+ function visual(a){if(!(a.poi)||!a.renderFrom||!a.hp)return a;const f=Math.max(0,Math.min(1,(now-a.renderAt)/a.renderDuration));return {...a,x:a.renderFrom[0]+(a.x-a.renderFrom[0])*f,y:a.renderFrom[1]+(a.y-a.renderFrom[1])*f,z:a.renderFrom[2]+(a.z-a.renderFrom[2])*f}}
  function animation(a){
-  const f=a.wind?max(0,min(1,1-(a.wind-now)/a.duration)):0;
-  return {...(a.ec||a.dark?{walkSpeed:a.hp&&now-(a.walkAt??-100)<.18?a.walkSpeed??0:0}:{}),time:now*10,age:1000*(now-(a.hp?a.hurt:a.death)),dead:!a.hp,alt:false,beat:a.wind?{action:{key:'basic'},phase:'windup',type:a.boss?'heavy':'strike',progress:f,frame:f}:null};
+  const f=a.wind?max(0,min(1,1-(a.wind-now)/a.duration)):0,cb=a.poi?CB.animation(a):null;
+  return {...(a.poi?{walkSpeed:a.hp&&now-(a.walkAt??-100)<.18?a.walkSpeed??0:0}:{}),time:now*10,age:1000*(now-(a.hp?a.hurt:a.death)),dead:!a.hp,alt:false,guard:cb?.guard??false,beat:a.wind?{action:{key:cb?.key??'basic'},phase:'windup',type:cb?.kind??(a.boss?'heavy':'strike'),progress:f,frame:f}:null};
  }
  function corpse(includeEmpty=false){
   scan();return local.find(a=>!a.hp&&(includeEmpty||!a.claimed)&&dist(a)<2.65&&Math.abs((a.poi?cameraY()-1.5:groundHeight())-a.y)<1.9&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.25&&sees(a));
@@ -488,6 +498,7 @@ const Wilds=(()=>{
   s.inventoryState=st;a.harvested=true;GQ.event('harvest',{id:a.id,template:a.k});spatialInvalidateInventory();updateHUD();checkpoint();return true
  }
  function take(a){
+  if(a?.poi&&iwActive()&&corpse(true)===a)return loot();
   if(!a||corpse()!==a||Object.keys(s.flags).some(k=>k.startsWith('ia.corpse.'+a.id+'.'+a.cycle+'.')))return false;
   const st=MI.clone(s.inventoryState);
   try{
@@ -500,7 +511,7 @@ const Wilds=(()=>{
  }
  function parley(){scan();const a=LVParley.target(local);return a?LVParley.open(a):false}
  function loot(){
-  const a=corpse(true);if(!a)return false;
+  const a=corpse(true);if(!a||a.summoned)return false;
   if(a.claimed)return Interaction.openLoot({title:a.name+' · Remains',reach:()=>corpse(true)===a,rows:()=>[],take:()=>false});
   storyGear(a);const human=MB01.catalogue.byId[a.k]?.family==='humanoid professions',key='ia.corpse.'+a.id+'.'+a.cycle+'.',items=[];
   const add=(item,n=1,props={})=>{if(CAT.templates[item])items.push({key:'item'+items.length,item,n,props})};
@@ -509,8 +520,9 @@ const Wilds=(()=>{
   if(human){for(const {item} of a.gear??[]){const props={materialId:item.materialId,variantId:item.variantId,currentCondition:item.currentCondition,maxCondition:item.maxCondition,metadata:item.metadata,affixes:item.affixes,charges:item.charges,identified:item.identified},existing=items.find(q=>q.item===item.templateId);if(existing)existing.props=props;else add(item.templateId,item.quantity,props)}}
   if(!a.harvested)for(const d of AL12.wild(a))add(d.id,1,{metadata:['MX-CR02-hide','MX-CR03-wool'].includes(d.id)?{}:{quality:d.quality}});
   const gold=a.gold||(human?3+Math.floor(hash(a.X,a.Z)*15):0);if(gold)items.push({key:'gold',gold});
-  const reach=()=>!a.hp&&corpse(true)===a,rows=()=>items.filter(q=>!s.flags[key+q.key]);
-  function claim(q){if(!reach()||s.flags[key+q.key]||!Interaction.issue(q))return false;s.flags[key+q.key]=true;
+  const expanded=a.poi?CB.lootRows(a,items):items;
+  const reach=()=>!a.hp&&corpse(true)===a,rows=()=>expanded.filter(q=>!s.flags[key+q.key]);
+  function claim(q){if(!reach()||s.flags[key+q.key]||!CB.claim(a,q)||!Interaction.issue(q))return false;CB.claimed(q);s.flags[key+q.key]=true;if(q.item)s.flags['ph.loot.'+a.id+'|'+a.cycle+'|'+q.item]=true;if(a.poi)s.flags['cb.corpse.'+a.id+'|'+(a.cycle??0)]=true;
    if(!rows().length){a.claimed=true;a.harvested=true;GQ.event('loot',{id:a.id,template:a.k});if(!a.poi)Legacies.loot(a);FieldBook.beast(a,false,true)}
    checkpoint();return true}
   return Interaction.openLoot({title:a.name+' · Remains',reach:()=>!a.hp&&Math.hypot(a.x-s.x,a.z-s.y)<3,rows,take:claim});
@@ -519,24 +531,24 @@ const Wilds=(()=>{
   if(s.loc!=='island'||safe(s.x,s.y)&&(!iwActive()||darkDepth(MaxxiaEngine,[s.x,cameraY()-1.5,s.y])<12))return '';
   const c=corpse(true);if(c)return c.name+(c.claimed?' · Empty':' · E to search');const spoken=LVParley.target(local);if(spoken)return spoken.name+' · E speak ('+LVParley.language(spoken).join(' / ')+')';
   const a=local.filter(a=>a.hp&&(a.alert||dist(a)<8&&Math.abs(a.y-(a.poi?cameraY()-1.5:groundHeight()))<3&&cos(atan2(a.z-s.y,a.x-s.x)-s.a)>.85&&sees(a))).sort((a,b)=>(!!b.wind-!!a.wind)||dist(a)-dist(b))[0];
-  return a?a.name+' · '+a.hp+'/'+a.maxhp+' HP'+(a.wind?' · GUARD NOW':a.alert?' · '+Math.ceil(dist(a))+' m':''):'';
+  return a?a.name+' · '+a.hp+'/'+a.maxhp+' HP'+(a.wind?' · '+(a.poi?CB.status(a).toUpperCase():'GUARD NOW'):a.alert?' · '+Math.ceil(dist(a))+' m · '+(a.poi?CB.status(a):'Alerted'):''):'';
  }
  function disrupt(id){
   const a=actors.get(id);if(!a?.wind)return false;
-  a.wind=0;a.cool=now+1.1;return true;
+  CB.interrupt(a);a.wind=0;a.cool=now+1.1;return true;
  }
  function area(id,r){
   const a=actors.get(id);return local.filter(b=>b!==a&&b.hp&&hypot(a.x-b.x,a.z-b.z)<=r&&MC03.clear([a.x,a.y+.5,a.z],[b.x,b.y+.5,b.z])).map(b=>b.id);
  }
  function save(){
   syncPOI();ecEnsure();
-  const rows=Array.from(actors.values()).filter(a=>!a.ec&&!a.dark&&(LVParley.contract(a)||a.hp!==(a.initialDead?0:a.maxhp)||a.claimed||a.harvested||a.cycle||a.alert||dist(a)<45)).map(ecRow);
+  const rows=Array.from(actors.values()).filter(a=>!a.ec&&!a.dark&&!a.summoned&&(LVParley.contract(a)||a.hp!==(a.initialDead?0:a.maxhp)||a.claimed||a.harvested||a.cycle||a.alert||dist(a)<45)).map(ecRow);
   const homes=[],saved=new Map(ecArchive);for(const a of ecActive.values())saved.set(a.id,{home:ecHome(a),row:ecRow(a)});
   for(const {home,row} of saved.values()){homes.push(home);rows.push(row)}
   const darkHomes=[];for(const a of darkActive.values()){darkHomes.push(ecHome(a));rows.push(ecRow(a))}
   return {time:now,rows,...(ecSeed!==null?{ecology:{version:1,seed:ecSeed,homes}}:{}),...(darkSeed!==null?{dark:{version:1,seed:darkSeed,serial:darkSerial,homes:darkHomes,history:[...darkHistory]}}:{})};
  }
- function stage(data,worldSeed=null){
+ function stage(data,worldSeed=null,physics=null){
   syncPOI();const seen=new Set(),homes=new Map(),staged=new Map(),dh=new Map(),ds=new Map();let seed=null,dk=null;
   if(data?.dark!==undefined){const v=data.dark;
    if(v?.version!==1||!Number.isSafeInteger(v.seed)||v.seed<0||v.seed>4294967295||Number.isSafeInteger(worldSeed)&&v.seed!==worldSeed||!Number.isSafeInteger(v.serial)||v.serial<0||!Array.isArray(v.homes)||v.homes.length>DARK_CAP||!Array.isArray(v.history)||v.history.length>250000)throw Error('Invalid underground archive');
@@ -552,7 +564,8 @@ const Wilds=(()=>{
    for(const r of data.rows){
     if(!Array.isArray(r)||![9,10].includes(r.length))throw Error('Bad wilderness record');
     const [id,x,y,z,hp,death,claimed,cycle,cool,harvested=claimed]=r,h=homes.get(id),d=dh.get(id),a=d?darkActor(id,d.slice(1)):h?ecActor(id,h.slice(1)):materializeSaved(id);
-    if(!a||a.ec&&!h||a.dark&&!d||seen.has(id)||![x,y,z,hp,death,cycle,cool].every(Number.isFinite)||hypot(a.X-x,a.Z-z)>(a.leash??30)+.01||(a.poi?y<a.bounds[1]||y+a.h>a.bounds[4]||x<a.bounds[0]||x>=a.bounds[3]||z<a.bounds[2]||z>=a.bounds[5]||!a.ec&&cycle!==0:a.dungeon?y!==-6:Math.abs(height(x,z)-y)>1)||!a.underworld&&safe(x,z)||hp<0||hp>a.maxhp||death<0||death>data.time||typeof claimed!=='boolean'||typeof harvested!=='boolean'||(claimed&&!harvested)||(harvested&&hp>0)||!Number.isSafeInteger(cycle)||cycle<0||cool<0||cool>3)throw Error('Bad wilderness state');
+    const rag=hp===0&&physics?.rags?.[id+'|'+cycle],ragged=!!(hp===0&&physics?.version===1&&a&&(!rag||rag.k===a.k&&rag.parts?.[0]?.p&&Math.hypot(x-rag.parts[0].p[0],y+.18-rag.parts[0].p[1],z-rag.parts[0].p[2])<.5)&&Math.abs(x)<2**40&&Math.abs(z)<2**40&&y>=-256&&y<384);
+    if(!a||a.ec&&!h||a.dark&&!d||seen.has(id)||![x,y,z,hp,death,cycle,cool].every(Number.isFinite)||!ragged&&(hypot(a.X-x,a.Z-z)>(a.leash??30)+.01||(a.poi?y<a.bounds[1]||y+a.h>a.bounds[4]||x<a.bounds[0]||x>=a.bounds[3]||z<a.bounds[2]||z>=a.bounds[5]||!a.ec&&cycle!==0:a.dungeon?y!==-6:Math.abs(height(x,z)-y)>1)||!a.underworld&&safe(x,z))||hp<0||hp>a.maxhp||death<0||death>data.time||typeof claimed!=='boolean'||typeof harvested!=='boolean'||(claimed&&!harvested)||(harvested&&hp>0)||!Number.isSafeInteger(cycle)||cycle<0||cool<0||cool>3)throw Error('Bad wilderness state');
     if(h)staged.set(id,{home:h,row:r});if(d)ds.set(id,{home:d,row:r});seen.add(id);
    }
    if(ds.size!==dh.size)throw Error('Underground home without population record');
@@ -561,11 +574,11 @@ const Wilds=(()=>{
   return ()=>{
    now=data?.time??0;local=[];nextScan=0;darkClear();
    ecClear(globalThis.iw07Network??null,seed);for(const [id,r] of staged)ecArchive.set(id,r);ecRestored=seed!==null;
-   for(const a of actors.values()){reset(a);a.cycle=0}
+   for(const a of [...actors.values()]){if(a.summoned){removeSummon(a);continue}reset(a);a.cycle=0}
    for(const r of data?.rows||[])if(!homes.has(r[0])&&!dh.has(r[0]))ecRestore(actors.get(r[0]),r);
    if(dk){darkToken=globalThis.iw07Network??null;darkSeed=dk.seed;darkSerial=dk.serial;for(const id of dk.history)darkHistory.add(id);for(const [id,v] of ds)darkAdd(ecRestore(darkActor(id,v.home.slice(1)),v.row))}
 
   };
  }
- return {stageOrigin,syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,parley,hint,stage,save,wound};
+ return {addSummon,hasSummon,stageOrigin,syncPOI,ecStats,ecSync,darkStats,darkSync,darkParse,darkWeight,darkCheck,questActors,railPush,actors,sites,area,disrupt,bodies,tick,visible,visual,animation,corpse,harvest,take,loot,parley,hint,stage,save,wound};
 })();

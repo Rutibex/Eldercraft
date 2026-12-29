@@ -30,7 +30,7 @@ function mi20StateValid(cat,st){try{const l=st.transport20, inv=st.inventories.a
  if(l.active!==null){const a=l.assets[l.active],x=st.instances[l.active],d=mi20Def(cat,x);if(!a||!['cart','horse','boat'].includes(d?.kind)||x.currentCondition<=0)return false;}
  if(mi20Find(st,'MX-I286')&&!mi20Find(st,'MX-I097'))return false;
  for(const [k,v] of Object.entries(st.inventories))if(v.context==='cargo20'){const a=l.assets[k.slice(8)];if(!a||k!==mi20Cargo(a,st)||!mi20Def(cat,st.instances[a.uid])?.capacity)return false;}
- for(const [uid,amount] of Object.entries(l.credits)){const x=st.instances[uid];if(x?.templateId!=='MX-I275'||x.owner!=='player'||!st.inventories.bag.instanceIds.includes(uid)||!mi20Whole(amount,1)||x.metadata.credit20!==amount)return false;liability+=amount;}
+ for(const [uid,amount] of Object.entries(l.credits)){const x=st.instances[uid];if(x?.templateId!=='MX-I275'||x.owner!=='player'||(!st.inventories.bag.instanceIds.includes(uid)&&!st.piles.some(p=>st.inventories[p.inventoryId]?.instanceIds.includes(uid)))||!mi20Whole(amount,1)||x.metadata.credit20!==amount)return false;liability+=amount;}
  if(!mi20Whole(liability))return false;for(const x of ts){const d=mi20Def(cat,x),loc=mi18Locate(st,x.uid);if(d.kind==='credit'){if(!Object.hasOwn(l.credits,x.uid))return false;}else if(x.owner==='merchant'){if(loc!=='shop'||!l.stocked||seen.has(x.templateId))return false;seen.add(x.templateId);}else if(!l.assets[x.uid])return false;}
  if(l.stocked&&seen.size!==11)return false;for(const p of mi19Records(st))if(!mi20RoomAccess(st,p.mapId))return false;
  return true}catch{return false}}

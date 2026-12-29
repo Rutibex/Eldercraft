@@ -14,6 +14,16 @@ const plus=(p,d,t)=>p.map((v,i)=>v+t*d[i]);
 const rotate=(R,p)=>axes.map((_,i)=>R[0][i]*p[0]+R[1][i]*p[1]+R[2][i]*p[2]);
 const valid=v=>Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Number.isFinite(v[i]));
 export function specs(o){
+ if(o.acVehicle){const d=o.acVehicle,r=Math.min(d.h*.24,d.w*.27),ground=!d.water&&!d.flight;
+  const hullY=ground?r*1.55:Math.min(.65,d.h*.24),hullH=ground?Math.max(.18,r*.92):Math.min(1.3,d.h*.48);
+  const parts=[['box',0,hullY,0,d.l*.88,hullH,d.w*(d.flight?.30:.78)]];
+  if(ground){for(const a of [-.34,.34])for(const z of [-.38,.38])parts.push(['sphere',d.l*a,r,d.w*z,r*.92,r*1.84]);}
+  if(d.flight&&['balloon','dirigible','airPalace'].includes(d.style))parts.push(['box',0,d.h*.62,0,d.l*.81,d.h*.66,d.w*.78]);
+  else if(d.h>1.5&&!['canoe','rowboat','speedboat','wagon'].includes(d.style))parts.push(['box',0,Math.max(hullY+hullH*.5,d.h*.49),0,d.l*.59,d.h*.64,d.w*.65]);
+  if(d.flight&&!['balloon','dirigible','airPalace','hover','heli','heavyHeli','gyro'].includes(d.style))parts.push(['box',0,d.h*.40,0,d.l*.24,.12,d.w*.93]);
+  if(['dump','truck','pickup','wagon','barge'].includes(d.style)){const base=ground?r*1.5+.5:hullY+.55;for(const sign of [-1,1])parts.push(['box',-d.l*.22,base,sign*d.w*.43,d.l*.52,.52,.12]);parts.push(['box',-d.l*.46,base,0,.12,.52,d.w*.88])}
+  return parts;
+ }
  if(o.kind==='works'){
   const [w,h]=o.size;
   if(o.template==='pier')return [['box',0,h/2,0,w,h,w]];
@@ -37,6 +47,7 @@ export function specs(o){
  if(lamp&&o.kind==='prop')return [['cylinder',0,lamp.h/2,0,lamp.r,lamp.h]];
  if(furniture(o))return furniture(o).parts.map(p=>p.box);
  if(o.sceneryType)return specs({...o,kind:'prop',template:o.sceneryType,sceneryType:null});
+ if(o.kind==='item'&&(globalThis.MaxxiaPhysics?.ready()||o.phItem||globalThis.MaxxiaFieldCarryModels?.hasFieldModel(o.template))){const physical=globalThis.MaxxiaPhysics.itemSpec(o);if(physical)return physical}
  if(o.kind==='item'&&o.template?.startsWith('MX-ME45-'))return [['box',0,.13,0,.36,.26,.30]];
  if(o.kind==='item'&&['MX-I090','MX-I092'].includes(o.template))return [['box',0,.25,0,.58,.5,.44]];
  if(o.kind==='item')return o.mode==='horizontal'?[['box',0,.022,0,.48,.04,.48]]:[['sphere',0,.23,0,.22]];
@@ -55,7 +66,7 @@ export function specs(o){
 }
 export function primitives(o){
  if(!o.position||o.location!=='ground')return [];
- const solid=o.kind==='works'||o.kind==='sensor'&&o.template!=='pad'||o.kind==='witness'||!!furniture(o)||o.kind==='prop'&&['barrel','chest','table'].includes(o.template);
+ const solid=!!o.acVehicle||o.kind==='works'||o.kind==='sensor'&&o.template!=='pad'||o.kind==='witness'||!!furniture(o)||o.kind==='prop'&&['barrel','chest','table'].includes(o.template);
  const angles=o.rotation||[0,0,0],R=basis(o.mode==='directional'?[angles[0],0,0]:o.mode==='animated'?[0,0,0]:angles);
  return specs(o).map(([type,x,y,z,a,b,c],part)=>{
   const center=plus(o.position,rotate(R,[x,y,z]),1),radius=a;

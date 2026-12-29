@@ -39,12 +39,13 @@ const BookServices=(()=>{
  }
  function instance(uid,from='bag',back=play,options={}){const x=s.inventoryState.instances[uid];if(!x)return false;
   const access=()=>!!s.inventoryState.instances[uid]&&MI.ids(s.inventoryState,from).includes(uid)&&(options.access?.()??true);
+  if(x.metadata?.cbMap)return CB.readMap(uid,from,back,{...options,access});
   if(x.metadata?.poiDocument)return POI.readItem(uid,back,options.take,{...options,access});
   if(!definition(x.templateId))return false;
   return open(x.templateId,{...options,access,back,source:options.source??(from==='bag'?'Your pack':'In place')})
  }
  function loose(o){if(!o||o.kind!=='item'||!packReach(o)||!pileReach(getPile(o.holder)))return false;
-  const x=s.inventoryState.instances[o.source];if(!x||!x.metadata?.poiDocument&&!definition(x.templateId))return false;
+  const x=s.inventoryState.instances[o.source];if(!x||!x.metadata?.cbMap&&!x.metadata?.poiDocument&&!definition(x.templateId))return false;
   const uid=o.source,from=o.holder;const live=()=>{const p=getPile(from);return !!p&&pileReach(p)&&!!s.inventoryState.instances[uid]&&MI.ids(s.inventoryState,from).includes(uid)};
   return instance(uid,from,play,{access:live,source:'Read in place',stolen:!!Interaction.looseOwner(o),take:()=>{play();meIndex();const body=meObjects.list().find(v=>v.source===uid&&v.kind==='item');if(!body)return;if(titleOf(body))propertyWindow(body);else packObject(body)}})
  }

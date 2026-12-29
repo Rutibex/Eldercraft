@@ -1,0 +1,10 @@
+import {recipes,createGeometry} from '../../src/actors/fauna.mjs';
+import {makeActor,actorMesh} from '../../src/actors/equipment-runtime.mjs';
+import {dispose} from '../../src/actors/humanoids.mjs';
+import {anatomy,skin,deform,buildRag,removeRag} from '../../src/physics/ragdoll.mjs';
+import {loadJolt,JoltScene,box,identity,qmul,plus,rotate} from '../../src/physics/jolt-scene.mjs';
+const J=await loadJolt(),counts={},bad=[];let checked=0,joints=0;
+function run(k,v,kind,bones){try{const rig=anatomy(v,kind,{humanoid:!!bones?.Hips,bones}),mesh={vertices:v,...skin(v,rig.nodes)},poses=rig.nodes.map(n=>({p:n.c,q:n.q}));if(rig.nodes.length<2||rig.nodes.length>20)throw Error('rig size');const output=deform(mesh,rig.nodes,poses);let delta=0;for(let i=0;i<output.length;i+=8)for(let j=0;j<3;j++){if(!Number.isFinite(output[i+j]))throw Error('nonfinite skin');delta=Math.max(delta,Math.abs(output[i+j]-v[i+j]))}if(delta>.0001)throw Error('Rest pose differs '+delta);const scene=new JoltScene(J);scene.add('floor',[box([8,.5,8])],[0,-.5,0],identity,{static:true});const r=buildRag(scene,'rag',{nodes:rig.nodes},[0,3,0],identity,70,null,[.5,0,.5]);for(let i=0;i<45;i++)scene.step();const read=r.rows.map(b=>scene.read(b));if(read.some(p=>!p.p.every(Number.isFinite)||!p.q.every(Number.isFinite)))throw Error('nonfinite solver');joints+=scene.stats().constraints;removeRag(scene,r);scene.close();counts[rig.kind]=(counts[rig.kind]??0)+1;checked++}catch(e){bad.push({k,error:String(e)})}}
+for(const [k,r] of Object.entries(recipes)){const v=createGeometry({id:k,stats:{heightM:1.7}},k,{},0,[1,1,1],0);run(k,v.vertices,v.kind,Object.fromEntries(Object.entries(v.bones??{}).map(([k,b])=>[k,b.point])))}
+for(let n=206;n<=235;n++){const k='MX-B'+n,actor=makeActor(k,{height:1.72});try{const v=actorMesh(actor,[]),bones=Object.fromEntries(Object.entries(actor.rig.bones).map(([k,b])=>[k,Array.from(b.matrixWorld.elements.slice(12,15))]));run(k,v,'human',bones)}finally{dispose(actor)}}
+console.log(JSON.stringify({checked,counts,joints,bad},null,2));if(bad.length)process.exit(1)

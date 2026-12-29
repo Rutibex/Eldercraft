@@ -1,4 +1,4 @@
-import {WildsPlanner} from './imperial-wilds.mjs?v=BL09'
+import {WildsPlanner} from './imperial-wilds.mjs?v=AC09'
 import {PROVINCES} from './imperial-provinces.mjs?v=BL09'
 export const anchors=PROVINCES
 export function planner(seed,rich=true,landscapes=rich){

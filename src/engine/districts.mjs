@@ -1,3 +1,4 @@
+import {registerAetherSite,aetherHQ,aetherSize} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {planArchitecture} from './architect.mjs?v=BL09';
 import {fittings} from './streets.mjs?v=BL09'
@@ -6,7 +7,7 @@ import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
 import {planner,site,point,anchors} from './survey.mjs?v=BL09'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs?v=BL09'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=AC09'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}
@@ -51,6 +52,17 @@ export function districts(g,records,progress=()=>{}){
    plots.push({x,z,rank,ward:district(i,j),d:Math.abs(i+.5)+Math.abs(j+.5)})
   }
   plots.sort((a,b)=>a.d-b.d||a.rank-b.rank)
+  const reserveCorporation=()=>{
+   const [w,h,d]=aetherSize(n),size=aetherHQ(n)?2:1,available=new Set(plots.map(q=>q.x+','+q.z));
+   const choices=plots.filter(q=>{for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(!available.has((q.x+i*18)+','+(q.z+j*18)))return false;return true});
+   const target=aetherHQ(n)?48:n.kind==='capital'?32:23;
+   choices.sort((a,b)=>Math.abs(Math.hypot(a.x+9*(size-1)-n.x,a.z+9*(size-1)-n.z)-target)-Math.abs(Math.hypot(b.x+9*(size-1)-n.x,b.z+9*(size-1)-n.z)-target)||Number(b.ward==='market')-Number(a.ward==='market')||a.rank-b.rank);
+   const q=choices[0];if(!q)throw Error('No unoccupied Aether Corporation civic plot in '+n.name);
+   const r=registerAetherSite(records,n),x=q.x-9+Math.floor((18*size-w)/2),z=q.z-9+Math.floor((18*size-d)/2)+1;
+   const cells=[];for(let i=0;i<size;i++)for(let j=0;j<size;j++)cells.push([q.x+i*18,q.z+j*18]);
+   guildReservations.push({id:r.id,node:n.id,town:n.name,province:n.province,origin:[x,n.y-1,z],size:[w,h,d],plots:cells,area:[q.x-9,q.z-9,q.x-9+18*size,q.z-9+18*size]});
+   plots=plots.filter(p=>!cells.some(([x,z])=>p.x===x&&p.z===z));
+  };
   if(n.kind==='capital'){
    const size=metropolis?3:2,available=new Map(plots.map(q=>[q.x+','+q.z,q])),options=plots.filter(q=>{
     for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(!available.has((q.x+18*i)+','+(q.z+18*j)))return false;return true
@@ -60,7 +72,8 @@ export function districts(g,records,progress=()=>{}){
     lots.push({x,z,turn,type:type.id,number:++town.count,special:metropolis?'palace':'citadel',height:12});
     plots=plots.filter(q=>q.x<slot.x||q.x>=slot.x+18*size||q.z<slot.z||q.z>=slot.z+18*size);
    }
-   const halls=Object.values(records).filter(r=>r.kind==='poi'&&r.urbanHall&&r.province===n.province).sort((a,b)=>a.id.localeCompare(b.id));
+   if(aetherHQ(n))reserveCorporation();
+   const halls=Object.values(records).filter(r=>r.kind==='poi'&&r.urbanHall&&r.category!=='guild-aethercorp'&&r.province===n.province).sort((a,b)=>a.id.localeCompare(b.id));
    for(const r of halls){
     const [w,h,d]=r.design.size,available=new Set(plots.map(q=>q.x+','+q.z));
     const candidates=plots.filter(q=>[[18,0],[0,18],[18,18]].every(([dx,dz])=>available.has((q.x+dx)+','+(q.z+dz)))&&Math.max(Math.abs(q.x+9-n.x),Math.abs(q.z+9-n.z))>=36);
@@ -71,6 +84,7 @@ export function districts(g,records,progress=()=>{}){
     plots=plots.filter(p=>!(p.x>=q.x&&p.x<=q.x+18&&p.z>=q.z&&p.z<=q.z+18));
    }
   }
+  if((n.kind==='capital'||n.kind==='town')&&!aetherHQ(n))reserveCorporation();
   const officeTypes=n.kind==='capital'?types.filter(t=>t.guildOffice&&t.provinces?.includes(n.province)):[],officePlots=new Map();
   for(const office of officeTypes){let k=plots.findIndex((q,i)=>!officePlots.has(i)&&q.ward===office.district);if(k<0)k=plots.findIndex((q,i)=>!officePlots.has(i));if(k>=0)officePlots.set(k,office)}
   const eligible=types.filter(t=>!t.urbanInfill&&!t.guildOffice&&(!t.role||t.role==='ordinary')&&!t.site&&(!t.provinces||t.provinces.includes(n.province)))

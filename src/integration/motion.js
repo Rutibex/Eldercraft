@@ -77,26 +77,26 @@ function initMotion(records,saved){
 function updatePlacement(b){
  const obj=meObjects.get(b.id);
  if(!obj)return;
- const pos=b.p;
+ const pos=b.p,angles=b.phAngles,mode=angles&&obj.kind==='item'?'fixed':undefined;
  let ids=[obj.id];
  if(obj.kind==='corpse'){corpsePose(obj).p=[...pos]}
  else if(obj.kind==='plant'){garden.rows.get(obj.source).p=[...pos]}
  else if(obj.kind==='prop'){
-  meScene.transform(obj.seq,pos,obj.rotation,obj.mode);
+  meScene.transform(obj.seq,pos,angles??obj.rotation,obj.mode);
   meLastProps=meScene.revision;
  }else{
   const st=s.inventoryState,pile=st.piles.find(p=>p.inventoryId===b.key);
   if(!pile)return;
   [pile.x,pile.height,pile.z]=pos;
-  if(!Object.hasOwn(pile,'pose'))pile.pose=null;
+  if(angles){pile.pose=angles;pile.mode='fixed';b.mode='fixed'}else if(!Object.hasOwn(pile,'pose'))pile.pose=null;
   ids=st.inventories[b.key].instanceIds.map(uid=>dressing.itemId(uid));
   spatialInvalidateInventory();
  }
  for(const id of ids){
-  const moved=meObjects.reposition(id,pos);meGrid.set(moved);
+  const moved=meObjects.reposition(id,pos,angles,mode);meGrid.set(moved);
   for(const part of MEPhysics.primitives(moved))meCollisions.grid.set(part);
  }
- meWindowKey=null;motionDirty=true;
+ meWindowKey=null;if(obj.kind==='prop'||obj.kind==='corpse'||obj.kind==='plant')motionDirty=true;
 }
 function tickMotion(dt){
  if(!motionWorld||!s||!MaxxiaEngine.isVeyr())return;
@@ -123,15 +123,21 @@ function tickMotion(dt){
    }
    if(count!==dressing.hung.size)meRefresh();
   }
-  gardenTerrain(near);motionWorld.terrainChanged(region);motionTerrain=revision}
+  gardenTerrain(near);motionWorld.terrainChanged(region);globalThis.MaxxiaPhysics?.markTerrain(region);motionTerrain=revision}
  const wasActive=motionWorld.active.size;
- if(!wasActive)return;
+ if(!wasActive&&!globalThis.MaxxiaPhysics)return;
  motionDirty=false;
- const impacts=new Map(),blockHits=new Map();
- motionWorld.advance(dt,{
+ const impacts=new Map(),blockHits=new Map(),vehicleHits=new Map();
+ const motionEnv={
   water:MaxxiaEngine.waterColumn,splash:waterEntry,
-  impact:(b,speed,other,hit)=>{
-   if(hit?.kind==='voxel'&&hit.cell?.[1]>=5&&MaxxiaStructure.inside(hit.cell)){
+  impact:(b,speed,other,hit,normalSpeed=speed)=>{
+   const self=meObjects.get(b.id),target=meObjects.get(other);
+   if(self?.acVehicle||target?.acVehicle){
+    for(const [v,m] of [[self,target?.massKg??(other?1:Infinity)],[target,b.massKg]])if(v?.acVehicle){
+     const score=globalThis.MaxxiaCapsuleKernel.collisionWear(v.acVehicle,normalSpeed,m),prior=vehicleHits.get(v.source);if(score>(prior?.score??0))vehicleHits.set(v.source,{speed:normalSpeed,m,score});
+    }
+   }
+   if(!self?.acVehicle&&hit?.kind==='voxel'&&hit.cell?.[1]>=5&&MaxxiaStructure.inside(hit.cell)){
     const n=MaxxiaDemolition.impact(b.massKg,speed),key=String(hit.cell);
     if(n>(blockHits.get(key)?.n||0)&&blockHits.size<8&&MaxxiaDemolition.profile(MaxxiaEngine.blockState(hit.id)))blockHits.set(key,{hit,n});
    }
@@ -143,8 +149,9 @@ function tickMotion(dt){
   floor:(p,d,id)=>MaxxiaEngine.stackSurface(p,d,id),
   wall:(p,v,d,id)=>MaxxiaEngine.surface(p,v,d,'solid',id),
   move:updatePlacement
- });
+ };if(!globalThis.MaxxiaPhysics?.safeAdvance(dt,motionEnv)&&wasActive)motionWorld.advance(dt,motionEnv);
  if(impacts.size)processImpacts(impacts);
+ for(const [uid,q] of vehicleHits)globalThis.MaxxiaCapsules?.crash(uid,q.speed,q.m);
  for(const {hit,n} of blockHits.values()){
   if(MaxxiaEngine.structureBusy()||MaxxiaEngine.structureRead(hit.cell).id!==hit.id)continue;
   try{strikeBlock(hit,false,n)}catch(err){note(err.message)}
@@ -153,7 +160,7 @@ function tickMotion(dt){
   MaxxiaEngine.setObstacles(meCollisions);meLastWorld=MaxxiaEngine.navigationRevision();
   if(meCollisions.motion(...MaxxiaEngine.bodyBox())!==null)meResolveSpawn();
  }
- if(!motionWorld.active.size)checkpoint();
+ if(wasActive&&!motionWorld.active.size)checkpoint();
 }
 function motionOf(o){return motionWorld?.bodies.get(MaxxiaMotion.movingKey(o))}
 function trialAction(id,kind){

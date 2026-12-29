@@ -256,6 +256,7 @@ const Voices=(()=>{
    topic('Present item',()=>select('Present item'),p.d<25);if(LVServices.shop(resident)||LVServices.tavern(resident))topic('Adventurer provisions',()=>LVServices.shopWindow(resident,here),p.d<25);if(LVServices.tavern(resident)){topic('Dice game',()=>LVServices.dice(resident,here));topic('Perform music',()=>LVServices.perform(resident,here))}
    if(!a.kit)topic('Find someone',()=>select('Find someone'),p.d<25)
    if(a.store)service('Barter',()=>Field.trade(a))
+   if(a.faction==='Aether Corporation'&&a.role==='Capsule Dealer')service('Barter',()=>MaxxiaCapsules.catalogue(false,here));
    if(LVServices.training(a).length)service('Train',()=>select('Train'))
    if(is('Smith')||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
    if(a===tallis)service('Barter',()=>{mi22Selected=null;materialShop='base';inventory('shop')})

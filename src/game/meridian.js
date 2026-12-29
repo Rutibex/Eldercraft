@@ -7,12 +7,13 @@ const Meridian=(()=>{
  const near=i=>area()===2&&Math.hypot(s.x-(1624.5+i*8),s.y-1191.5)<2.1
  function travelTo(i){if(!dpDev()&&utMode()==='normal'){note('Use the Mark & Recall book or an Imperial transit post.');return false}if(utFlat())return UT.destinations();Stage03.reset();
   MS.stop()
-  if(grip||mi20ActiveKind()){note('Put down the held object or dismount first.');return}
+  if(grip||mi20ActiveKind()||globalThis.MaxxiaCapsules?.mounted()){note('Put down the held object or dismount first.');return}
   motionCourse=false;mi22Selected=null;mi18OpenId=null;selectedPileId=null;cancelArsenal(true)
   MaxxiaEngine.relocate([...pads[i]],i===0?0:-Math.PI/2,-.08);syncVoxelPlayer();meResolveSpawn();resetMovementSample();play();FieldBook.arrive();checkpoint()
   chapter(i===3?'The Meridian':gates[i>=4?i-1:i],i===3?'Test nexus':'Home · Return to nexus')
  }
  function interactGate(auto=false){
+  if(globalThis.MaxxiaCapsules?.mounted())return false;
   if(!dpDev()&&utMode()==='normal')return false;
   if(area()===3){
    for(let i=0;i<7;i++)if(Math.abs(s.x-1504.5-8*(i===6?3:i>3?2-i:i-1))<1.5&&Math.abs(s.y-1191.5)<(auto?.8:2.4)){travelTo(i>=3?i+1:i);return true}
@@ -207,8 +208,9 @@ const Meridian=(()=>{
  document.addEventListener('drop',e=>{
   if(page!=='desk'||e.target.closest('#mxbar,.urail'))return
   e.preventDefault();const k=e.dataTransfer.getData('text/plain')
-  if(!invIds('bag').includes(k))return
   const wear=e.target.closest('[data-wear]'),ground=e.target.closest('[data-ground]')||!e.target.closest('.uw,.urail')
+  if(ground&&(e.dataTransfer.types.includes('application/x-maxxia-field-item')||e.dataTransfer.types.includes('application/x-maxxia-pack-item'))){try{const q=JSON.parse(e.dataTransfer.getData('application/x-maxxia-field-item')||e.dataTransfer.getData('application/x-maxxia-pack-item'));if(q.ref?.startsWith('m:')||q.ref?.startsWith('p:')){globalThis.MaxxiaFieldCarry?.drop(q.ref,q.n);return}}catch(err){note('Invalid physical drop.');return}}
+  if(!invIds('bag').includes(k))return
   if(wear||ground)inventory(false,{key:k,op:wear?'wear':'drop',n:e.shiftKey?s.inventoryState.instances[k].quantity:k===selected?amount(s.inventoryState.instances[k]):1})
  })
  document.addEventListener('dblclick',e=>{const k=e.target.closest?.('[data-uid]')?.dataset.uid;if(page==='desk'&&k&&!e.target.closest('[data-uid]').dataset.time)inventory(false,{key:k,op:'use'})})
@@ -221,6 +223,9 @@ const Meridian=(()=>{
   else if(k==='Tab'||k==='F6'||k==='KeyI'&&(!e.shiftKey||!dpDev()))toggle()
   else if(k==='Home'&&dpDev()){if(utMode()==='normal')travelTo(3);else UT.destinations()}
   else if(page==='play'&&(!e.shiftKey||!dpDev())&&['KeyV','KeyM'].includes(k)){world=k==='KeyM';open(3)}
+  // Capture-phase legacy shortcuts must not steal E from a mounted vehicle
+  // or from an aimed deployed capsule in a testing district.
+  else if(page==='play'&&['Enter','KeyE'].includes(k)&&(!grip||globalThis.MaxxiaCapsules?.mounted())&&globalThis.MaxxiaCapsules?.aimed()){}
   else if(dpDev()&&page==='play'&&area()===6&&e.shiftKey&&k==='KeyE'&&!grip){Academy.menu()}
   else if(page==='play'&&['Enter','KeyE'].includes(k)&&!grip&&interactGate()){}
   else return

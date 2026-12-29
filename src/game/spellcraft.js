@@ -154,7 +154,7 @@ const Craft=(()=>{
   access={owner:s,label,d,live,course}
  }
  const ok=()=>access?.owner===s&&access.d>=25&&access.live()
- function available(i){const course=access?.course,school=library()[i].rows[0].def.school;return course==='all'||course===school||course==='arcane'&&['Illusion','Mysticism','Conjuration'].includes(school)||course==='field'&&['Destruction','Restoration','Alteration'].includes(school)}
+ function available(i){const course=access?.course,school=library()[i].rows[0].def.school;return Array.isArray(course)?library()[i].rows.every(r=>course.includes(r.def.id)):course==='all'||course===school||course==='arcane'&&['Illusion','Mysticism','Conjuration'].includes(school)||course==='field'&&['Destruction','Restoration','Alteration'].includes(school)}
  function commit(g,cost){
   if(!ok())throw Error('Return to the teacher.')
   if(cost>s.gold)throw Error('Not enough gold.')

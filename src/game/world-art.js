@@ -67,7 +67,12 @@ function spriteMesh(emit=null,includeFurniture=true){
    if(size&&eq.offerGarden(pose.template,pose.stage,pose.position,size[0],size[1],-(pose.rotation?.[0]??0)*Math.PI/180,pose.id))return;
   }
   if(eq&&pose?.kind==='item'&&pose.source&&s.inventoryState.instances[pose.source]){
-   const item=s.inventoryState.instances[pose.source];if(eq.offerWorld({...item,visualFilled:pose.contentsKg>0},pose.position,pose.rotation?MaxxiaSpace.basis(pose.rotation):null,pose.id,grip?.id===pose.id))return;
+   const item=s.inventoryState.instances[pose.source];if(globalThis.MaxxiaCapsules?.cameraHides(pose.source))return;if(eq.offerWorld({...item,visualFilled:pose.contentsKg>0},pose.position,pose.rotation?MaxxiaSpace.basis(pose.rotation):null,pose.id,grip?.id===pose.id))return;
+   // Known native meshes have their own high/compact geometry budgets.
+   // If even the bounded compact budget is saturated, cull rather than
+   // turn a real object into a misleading legacy placeholder.
+   if(eq.hasModel(item.templateId))return;
+   if(!meTileIndex.has(id)){if(!meTileIndex.has('item:scrap'))return;id='item:scrap';pose={...pose,sprite:id,mode:'billboard',rotation:null}}
   }
   const mode=pose?MaxxiaSpace.spriteMode(pose):'billboard';
   const wear=pose&&damage?.rows.has(pose.id)?MaxxiaDamage.profile(pose):null;
@@ -91,7 +96,7 @@ function spriteMesh(emit=null,includeFurniture=true){
    for(const part of MaxxiaSpace.spriteFaces(pose,ms,(x-s.x)**2+(z-s.y)**2>144))add(part.id,x,z,y,null,shade===1?part:{...part,tint:(part.tint??1)*shade},dye,skin,weather);
    return;
   }
-  const [w,h]=pose?.size||spriteTypes[id],i=meTileIndex.get(id);
+  const i=meTileIndex.get(id);if(!Number.isInteger(i)||!pose?.size&&!spriteTypes[id])return;const [w,h]=pose?.size||spriteTypes[id];
   const floor=face?0:pose?pose.position[1]:(s.loc==='vault'?0:s.loc==='island'?Math.round(elevation(s.loc,x,z)):0)+y+(s.loc==='vault'&&y===3.6?.4:0);
   const u=(i%atlasColumns*64+.5)/(atlasColumns*64),v=(i%atlasColumns*64+63.5)/(atlasColumns*64),t=(Math.floor(i/atlasColumns)*64+.5)/(atlasRows*64),b=(Math.floor(i/atlasColumns)*64+63.5)/(atlasRows*64);
   const tint=face?.tint??(id==='crawler'&&ms<creatureFlash?1.45:shade);
@@ -125,7 +130,7 @@ function spriteMesh(emit=null,includeFurniture=true){
  }
  if(s.loc==='island'&&!utFlat()){PP.vegetation(s,add);Borough.draw(add);iw11Draw(add);Academy.draw(add);NexusMarket.draw(add);Depths.draw(add);drawCracks(add);drawRipples(ms,add)}
  if(s.loc==='island'&&fireWorld)drawFire(ms,(id,x,y,z,w,h)=>add(id,x,z,y,{id,position:[x,y,z],size:[w,h],mode:'billboard'}));
- if(s.loc==='island'&&meScene)for(const obj of meDrawCandidates()){
+ if(s.loc==='island'&&meScene)for(const obj of meDrawCandidates().filter(o=>Math.hypot(o.position[0]-s.x,o.position[2]-s.y)<64).sort((a,b)=>{const score=o=>o.id===grip?.id?-1:(o.position[0]-s.x)**2+(o.position[2]-s.y)**2;return score(a)-score(b)})){
   if(villageCulled(obj)||!obj.sprite||MaxxiaWorkshop.Textiles.designs[obj.template])continue;
   const [x,y,z]=obj.position;
   const f=motionOf(obj)?.fluid;
@@ -140,7 +145,7 @@ function spriteMesh(emit=null,includeFurniture=true){
   if(destination||id.startsWith('furniture:')||id.startsWith('beast:')||['rat','reagent:041','reagent:043','reagent:047','reagent:048','reagent:035','reagent:036','reagent:037','reagent:042','reagent:044','reagent:046','reagent:051','reagent:052','reagent:061','reagent:050','reagent:033','reagent:034','reagent:053'].includes(id))continue;
   if(!present(id)||(id==='door'&&s.flags.open))continue;
   if(s.loc==='vault'&&(id==='intake'||id==='door')||s.loc==='island'&&id.startsWith('house:'))continue;
-  if(id.startsWith('pile:')){if(s.loc==='island')continue;const p=getPile(id),item=p&&s.inventoryState.instances[invIds(id).at(-1)];if(item&&globalThis.MaxxiaEquipment?.offerWorld(item,[x,height,z],p.pose?MaxxiaSpace.basis(p.pose):null,id))continue;if(top)add('item:'+top,x,z,s.loc==='vault'?height:height-elevation(s.loc,x,z));continue}
+  if(id.startsWith('pile:')){if(s.loc==='island')continue;const p=getPile(id),item=p&&s.inventoryState.instances[invIds(id).at(-1)];if(item&&globalThis.MaxxiaEquipment?.hasModel(item.templateId)){globalThis.MaxxiaEquipment.offerWorld(item,[x,height,z],p.pose?MaxxiaSpace.basis(p.pose):null,id);continue}if(top)add('item:'+top,x,z,s.loc==='vault'?height:height-elevation(s.loc,x,z));continue}
   if(id.startsWith('vehicle:')){const a=mi20Data(s.inventoryState).assets[id.slice(8)],item=s.inventoryState.instances[a?.uid],d=mi20Def(CAT,item);if(d&&d.kind!=='boat'){if(globalThis.MaxxiaEquipment?.offerWorld(item,[x,s.loc==='island'?Math.round(elevation(s.loc,x,z)):0,z],null,id))continue;add('item:'+top,x,z,0)}continue;}if(id.startsWith('legend:')||id.startsWith('religion:')){const templateId=CAT.aliases[top];if(templateId&&globalThis.MaxxiaEquipment?.offerWorld({templateId},[x,s.loc==='vault'?height:s.loc==='island'?Math.round(elevation(s.loc,x,z)):0,z],null,id))continue;add('item:'+top,x,z,s.loc==='vault'?height:0);continue}if(id.startsWith('plant:')||id.startsWith('reagent:')){add('item:'+top,x,z,0);continue}
   if(id.startsWith('market22:')){const h=s.loc==='island'?Math.round(elevation(s.loc,x,z)):0;
    add('trader',x,z,0,{position:[x,h,z],size:spriteTypes.trader,mode:'billboard',human:{id:s.loc+':'+id,height:1.72}});continue}if(id.startsWith('loot22:')){add('chest',x,z,0);continue}const oid=id;

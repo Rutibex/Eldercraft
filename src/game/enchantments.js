@@ -3,7 +3,7 @@ const EN=(()=>{
  const triggers=Object.freeze('use strike power critical kill block parry hurt equip remove break mine place fill pour lowHealth depleted'.split(' '))
  const mods=Object.freeze(['hardness','refine','feather','Strength','Endurance','Intelligence','Speed','Personality','Luck','Willpower','Agility','damage','mining','pace','protection','healthRate','fatigueRate','manaRate','resist-fire','resist-frost','resist-shock','resist-magicka','reflect','spell-absorption','shield','ward','sanctuary','muffle','night-eye','water-breathing','water-walking'])
  const conditions=Object.freeze(['always','day','night','injured','critical','exhausted','fullCharge','wet','moving','healthy','lowCharge','outOfMagicka','rested','still','undead','beast','stone','wood','sand','power'])
- const kit=['pickaxe','axe','shovel','hammer'],liquids=['bucket','water','lava','slime','oil','acid']
+ const kit=Object.keys(MaxxiaMiningKernel.TOOLS),liquids=['bucket','water','lava','slime','oil','acid']
  const check=(v,msg='Invalid enchantment')=>{if(!v)throw Error(msg)}
  const num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b
  const compiled=new WeakMap()

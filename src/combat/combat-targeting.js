@@ -128,11 +128,13 @@ const MC03 = (() => {
     return best??cover??(blocked?{blocked:true}:null);
   }
   function pick(reach,key){
-    return sweep([s.x,cameraY(),s.y],s.a,pitch,reach,key,bodies(s.x,s.y,reach),wall);
+    const o=[s.x,cameraY(),s.y],d=[Math.cos(s.a)*Math.cos(pitch),Math.sin(pitch),Math.sin(s.a)*Math.cos(pitch)],a=sweep(o,s.a,pitch,reach,key,bodies(s.x,s.y,reach),wall),v=globalThis.MaxxiaCapsules?.ray(o,d,reach);
+    return v&&(!a?.id||v.distance<=a.distance)?v:a;
   }
   function projectile(p,len){
     const o=[p.x,p.y,p.z],d=[p.dx,p.dy,p.dz];
-    return segment(o,d,len,bodies(p.x+p.dx*len/2,p.z+p.dz*len/2,len/2),wall);
+    const a=segment(o,d,len,bodies(p.x+p.dx*len/2,p.z+p.dz*len/2,len/2),wall),v=globalThis.MaxxiaCapsules?.ray(o,d,len);
+    return v&&(!a||v.distance<=a.distance+.015)?{...v,kind:'actor'}:a;
   }
   return Object.freeze({wall,bodies,pick,profile,projectile,clear,entry,segment,sweep});
 })();

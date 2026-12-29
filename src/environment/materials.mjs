@@ -38,6 +38,7 @@ export function measure(id,volume){
 }
 export function item(x,template,grams){
  if(!Number.isFinite(grams)||grams<0)throw RangeError('Invalid item weight');
+ if(template.carriedMaterial)return {material:resolve(template.carriedMaterial),massKg:grams/1000,inferred:false};
  if(template.debrisMaterial)return {material:resolve(template.debrisMaterial),massKg:grams/1000,inferred:false};
  const name=(template.displayName||'').toLowerCase();
  const inferred=Object.keys(materials).find(k=>name.split(/[^a-z]+/).includes(k))||({book:'paper',clothing:'cloth'})[template.family]||'mixed';

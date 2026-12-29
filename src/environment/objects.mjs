@@ -34,9 +34,9 @@ export class Registry{
   this.#marks=new Set([...this.#marks].filter(id=>next.has(id)));
   this.#objects=next;return this;
  }
- reposition(id,xyz){
+ reposition(id,xyz,angles=undefined,mode=undefined){
   const o=this.#objects.get(id);if(!o)throw Error('Unknown moving object');
-  const row=Object.freeze({...o,position:position(xyz)});this.#objects.set(id,row);return row;
+  const row=Object.freeze({...o,position:position(xyz),...(angles===undefined?{}:{rotation:rotation(angles)}),...(mode===undefined?{}:{mode})});this.#objects.set(id,row);return row;
  }
  list(){return [...this.#objects.values()]}
  get(id){return this.#objects.get(id)}

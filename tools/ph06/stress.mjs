@@ -1,0 +1,9 @@
+import {performance} from 'node:perf_hooks';
+import {loadJolt,JoltScene,box,identity} from '../../src/physics/jolt-scene.mjs';
+import {buildRag,removeRag} from '../../src/physics/ragdoll.mjs';
+const J=await loadJolt();let result=[],seed=824719;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32};
+for(const count of [80,144,250,500,1000]){const w=new JoltScene(J);w.add('floor',[box([30,.5,30])],[0,-.5,0],identity,{static:true});
+ const side=Math.ceil(Math.sqrt(count));for(let i=0;i<count;i++){const x=(i%side-side/2)*.47,z=(Math.floor(i/side)-side/2)*.47;w.add('item:'+i,[box([.19,.19,.19])],[x, .2,z],identity,{mass:1,sleep:true})}
+ const bench=n=>{const samples=[];for(let i=0;i<n;i++){const t=performance.now();w.step();samples.push(performance.now()-t)}samples.sort((a,b)=>a-b);return {mean:samples.reduce((a,b)=>a+b,0)/n,p95:samples[Math.floor(n*.95)],max:samples.at(-1),active:w.stats().active}};
+ const asleep=bench(180);for(const [k,r] of w.rows)if(r.dyn){w.bi.ActivateBody(r.id);w.velocity(r,[(rng()-.5)*2,2+rng()*2,(rng()-.5)*2])}const active=bench(180);const settled=bench(240);result.push({count,asleep,active,settled});w.close()}
+const w=new JoltScene(J);w.add('floor',[box([30,.5,30])],[0,-.5,0],identity,{static:true});const nodes=[{a:[0,0,0],b:[0,.6,0],c:[0,.3,0],q:identity,radius:.15,half:.3,parent:-1,angle:.6},{a:[0,.6,0],b:[0,1,0],c:[0,.8,0],q:identity,radius:.12,half:.2,parent:0,angle:.5},{a:[0,1,0],b:[0,1.4,0],c:[0,1.2,0],q:identity,radius:.12,half:.2,parent:1,angle:.6}];let rs=[];for(let i=0;i<20;i++)rs.push(buildRag(w,'r'+i,{nodes},[i%5*2,4,Math.floor(i/5)*2],identity,40,null,[1,0,0]));let start=performance.now();for(let i=0;i<240;i++)w.step();result.push({ragChains:20,linkedBodies:60,steps:240,mean:(performance.now()-start)/240,active:w.stats().active});rs.forEach(r=>removeRag(w,r));w.close();console.log(JSON.stringify(result,null,2))

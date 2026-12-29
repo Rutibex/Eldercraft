@@ -5,6 +5,7 @@ Maxxia: The Malicite Empire — created by Michael Robinson, Witches Mirror Game
 Original Maxxia world, authored content and game systems. GP01 includes the original 34-track Maxxia MIDI score, The Roads of the Malicite Empire. The release includes code and assets for play; no particular license is asserted here for the original project. The owner may choose a project license before publishing.
 
 Bundled open-source components retain their own notices:
+- [JoltPhysics.js 1.1.2](licenses/JOLT-MIT.txt), MIT (Jorrit Rouwe and contributors), pinned single-threaded WebAssembly.
 - [Three.js](licenses/THREE-LICENSE.txt), MIT.
 - [procedural-animals](licenses/procedural-animals-LICENSE.txt), MIT (Majid Manzarpour and contributors).
 - [ANIMA](licenses/ANIMA-LICENSE.txt), MIT (SCENA contributors).

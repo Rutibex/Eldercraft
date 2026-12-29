@@ -25,7 +25,7 @@ function mi21StateValid(cat,st){try{const l=st.religion21,all=Object.values(st.i
  const clock=mi21Clock(st);if(!Number.isFinite(l.sharedUntil)||l.sharedUntil<0||l.sharedUntil>clock+120||!l.claims||Array.isArray(l.claims)||!l.cooldowns||Array.isArray(l.cooldowns)||!Array.isArray(l.observed)||new Set(l.observed).size!==l.observed.length||!l.observed.every(i=>Number.isInteger(i)&&i>=0&&i<travelStops.length))return false;
  for(const [k,v] of Object.entries(l.cooldowns))if(!MI21Rituals[k]&&k!=='269'||!Number.isFinite(v)||v<0||v>clock+120)return false;
  if(Object.keys(l.claims).length!==all.length||new Set(Object.values(l.claims)).size!==all.length)return false;
- for(const [id,k] of Object.entries(l.claims)){const x=st.instances[k];if(!mi21Def(cat,x)?.bound||x.templateId!==id||x.owner!=='player'||!MI.ids(st,'bag').includes(k))return false;}
+ for(const [id,k] of Object.entries(l.claims)){const x=st.instances[k];if(!mi21Def(cat,x)?.bound||x.templateId!==id||x.owner!=='player'||(!MI.ids(st,'bag').includes(k)&&!st.piles.some(p=>MI.ids(st,p.inventoryId).includes(k))))return false;}
  if(!!l.claims['MX-I283']!==l.searched||l.searched&&!l.survey||l.claims['MX-I280']&&!l.searched||l.authorized&&!l.claims['MX-I280']||l.claims['MX-I282']&&!l.authorized||l.complete&&!l.claims['MX-I282'])return false;
  return !Object.values(st.instances).some(x=>mi21Def(cat,x)?.worldOnly);
  }catch{return false}}

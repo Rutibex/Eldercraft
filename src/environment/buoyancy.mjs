@@ -2,7 +2,7 @@ import {resolve} from './materials.mjs';
 const waterDensity=resolve('water').density;
 const sealed={barrel:Math.PI*.22**2*.59,chest:.69*.49*.46};
 export function displacement(o){
- const shell=o.sceneryType||o.template;
+ const shell=o.sceneryType||o.template;if(o.acVehicle)return o.acVehicle.water?(o.massKg||o.acVehicle.mass)/1000*(o.acVehicle.style==='sub'?1.01:2.1):o.acVehicle.flight?(o.massKg||o.acVehicle.mass)/1000*.2:0;
  if(!o.material)return 0;
  if(Object.hasOwn(sealed,shell))return sealed[shell];
  return Math.max(0,(o.massKg||0)-(o.contentsKg||0))/resolve(o.material).density;

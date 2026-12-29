@@ -1,3 +1,6 @@
+import {capsuleProfile,capsuleVisual,capsuleMesh,capsulePreviewMesh} from './capsule-mesh.mjs?v=AC09D';
+import {compactItemMesh} from './item-lod.mjs';
+import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs';
 // EQ01: one shared humanoid presentation path for player and professions.
 // Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
 // No inventory mutation, no new gameplay items, no separate faction/profession body.
@@ -12,9 +15,9 @@ import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs?v=IT17';
 import {growthMesh,growthDefinitions} from './growth-mesh.mjs';
 import {WorldItemStream} from './world-item-stream.mjs';
 export {definitions,slots,looseMesh,wornMesh,rigidMesh,signature,propDefinitions,propMesh,placedMesh};
-export const hasModel=id=>!!(definitions[id]||propDefinitions[id]||plantDefinitions[id]||reagentDefinitions[id]);
-export const itemVisualSignature=x=>definitions[x?.templateId]?signature(x):propDefinitions[x?.templateId]?propSignature(x):plantDefinitions[x?.templateId]?plantSignature(x):reagentSignature(x);
-export const itemMesh=x=>definitions[x?.templateId]?looseMesh(x):propDefinitions[x?.templateId]?propMesh(x):plantDefinitions[x?.templateId]?plantMesh(x):reagentMesh(x);
+export const hasModel=id=>!!(capsuleProfile(id)||hasFieldModel(id)||definitions[id]||propDefinitions[id]||plantDefinitions[id]||reagentDefinitions[id]);
+export const itemVisualSignature=x=>capsuleVisual(x)??fieldSignature(x)??(definitions[x?.templateId]?signature(x):propDefinitions[x?.templateId]?propSignature(x):plantDefinitions[x?.templateId]?plantSignature(x):reagentSignature(x));
+export const itemMesh=x=>capsuleMesh(x)??fieldMesh(x)??(definitions[x?.templateId]?looseMesh(x):propDefinitions[x?.templateId]?propMesh(x):plantDefinitions[x?.templateId]?plantMesh(x):reagentMesh(x));
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(v=>v*s),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export function playerGear(st){const rows=Object.entries(st?.equipment??{}).filter(([slot,uid])=>st.instances[uid]&&definitions[st.instances[uid].templateId]?.slots.includes(slot)).map(([slot,uid])=>({slot,item:st.instances[uid]}));const w=rows.find(q=>q.slot==='weapon')?.item,def=definitions[w?.templateId];if(def?.ammo&&!rows.some(q=>q.slot==='ammo')){const id=st.inventories?.bag?.instanceIds?.find(uid=>st.instances[uid]?.templateId===def.ammo&&st.instances[uid]?.quantity>0);if(id)rows.push({slot:'ammo',item:st.instances[id]})}return rows}
 export function npcGear(rows){return (rows??[]).filter(q=>q.equipped===true&&q.item&&definitions[q.item.templateId]?.slots.includes(q.slot)).map(q=>({slot:q.slot,item:q.item}))}
@@ -67,18 +70,26 @@ export function rasterRGBA(v,{width=96,height=96,yaw=.55,pitch=.28,pad=5}={}){
 const uri=s=>'data:image/svg+xml,'+encodeURIComponent(s),icons=new Map();let lastPlayer=null,iconBytes=0,iconCanvas=null;
 export function previewImage(v,options={}){try{if(typeof document!=='undefined'){const width=options.width??96,height=options.height??96,c=iconCanvas??(iconCanvas=document.createElement('canvas'));if(c.width!==width)c.width=width;if(c.height!==height)c.height=height;const ctx=c.getContext('2d'),img=ctx.createImageData(width,height);img.data.set(rasterRGBA(v,{...options,width,height}));ctx.putImageData(img,0,0);return c.toDataURL('image/png')}}catch{}return uri(previewSVG(v,options))}
 export function icon(x){if(!hasModel(x?.templateId))return null;const key=itemVisualSignature(x);if(icons.has(key)){const result=icons.get(key);icons.delete(key);icons.set(key,result);return result}const v=itemMesh(x);if(!v?.length)return null;const out=previewImage(v,{yaw:.64,pitch:.45}),bytes=out.length*2;while(icons.size&&(icons.size>=150||iconBytes+bytes>8*1024*1024)){const k=icons.keys().next().value;iconBytes-=icons.get(k).length*2;icons.delete(k)}if(bytes<=8*1024*1024){icons.set(key,out);iconBytes+=bytes}return out}
+const capsulePreviews=new Map();
+export function capsuleIcon(id){if(capsulePreviews.has(id))return capsulePreviews.get(id);const v=capsulePreviewMesh(id);if(!v?.length)return null;const icon=previewImage(v,{width:112,height:94,yaw:.66,pitch:.36,pad:3});capsulePreviews.set(id,icon);return icon}
 export function playerPreview(st,name,bodyRig){const rows=playerGear(st),key=[name,bodyRig,...rows.map(q=>q.slot+signature(q.item))].join('|');if(lastPlayer?.key===key)return lastPlayer.image;const actor=makeActor('player:'+name,{bodyType:bodyRig==='alternate'?'feminine':'masculine'});try{const image=previewImage(actorMesh(actor,rows),{width:180,height:300,yaw:.35,pitch:.15,pad:10});lastPlayer={key,image};return image}finally{dispose(actor)}}
 // Ground items: keep engine position/rotation, collision, pickup and ownership.
 // Render one real opaque mesh per nearby visible physical item, with budgets.
 const worldStream=new WorldItemStream();
+// Loose inventory objects cannot lose their visual identity because vegetation
+// or other detailed possessions consumed a shared triangle budget.
+const looseStream=new WorldItemStream({maxItems:128,maxTriangles:24000,recordLimit:8*1024*1024,cellLimit:6*1024*1024});
+const overflowStream=new WorldItemStream({maxItems:384,maxTriangles:74000,recordLimit:12*1024*1024,cellLimit:9*1024*1024});
 const clutterStream=new WorldItemStream({maxItems:96,maxTriangles:24000,recordLimit:8*1024*1024,cellLimit:6*1024*1024});
 // Cultivated fields have their own admission budget; otherwise an old field
 // can consume the loose-item cap before the orchard enters the view.
 const farmStream=new WorldItemStream({maxItems:512,maxTriangles:80000,recordLimit:24*1024*1024,cellLimit:12*1024*1024});
-export function beginWorld(context){worldStream.begin(context);farmStream.begin(context);clutterStream.begin(context)}
+export function beginWorld(context){worldStream.begin(context);looseStream.begin(context);overflowStream.begin(context);farmStream.begin(context);clutterStream.begin(context)}
 export function offerWorld(x,position,basis=null,id=null,forceDynamic=false){
  if(!hasModel(x?.templateId))return false;
- return worldStream.offer({id:id??x.uid,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis,forceDynamic})
+ const visual=itemVisualSignature(x),make=()=>itemMesh(x),row={id:id??x.uid,visual,make,p:position,b:basis,forceDynamic};
+ if(looseStream.offer(row))return true;
+ return overflowStream.offer({...row,visual:visual+'|compact',make:()=>compactItemMesh(visual,make)})
 }
 export function offerClutter(x,position,basis,id){if(!hasModel(x?.templateId))return false;return clutterStream.offer({id,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis})}
 export function offerGarden(id,phase,position,w,h,yaw,key=null,lod=1){return worldStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
@@ -104,10 +115,10 @@ export function offerClutterStand(items,p,yaw,id){
  const rows=standRows(items);if(!rows.length)return false;const c=Math.cos(yaw),s=Math.sin(yaw);
  return clutterStream.offer({id,visual:'stand:'+rows.map(q=>q.slot+':'+signature(q.item)).join('|'),make:()=>standMesh(items),p,b:[[c,0,s],[0,1,0],[-s,0,c]]});
 }
-export function endWorld(){return worldStream.flat()}
-export function endWorldBatches(){const extra=clutterStream.finish();const all=[worldStream.finish(),farmStream.finish(),extra],stats={},statics=[],parts=[];let size=0;
+export function endWorld(){const rows=[worldStream.flat(),looseStream.flat(),overflowStream.flat()];const out=new Float32Array(rows.reduce((n,v)=>n+v.length,0));let p=0;for(const v of rows){out.set(v,p);p+=v.length}return out}
+export function endWorldBatches(){const extra=clutterStream.finish();const all=[worldStream.finish(),looseStream.finish(),overflowStream.finish(),farmStream.finish(),extra],stats={},statics=[],parts=[];let size=0;
  for(const a of all){for(const [k,v] of Object.entries(a.stats))stats[k]=(stats[k]??0)+v;statics.push(...a.statics);if(a.dynamic.length){parts.push(a.dynamic);size+=a.dynamic.length}}let dynamic=parts[0]??new Float32Array();if(parts.length>1){dynamic=new Float32Array(size);let offset=0;for(const a of parts){dynamic.set(a,offset);offset+=a.length}}return {statics,dynamic,stats}}
-export function worldDiagnostics(){return {...worldStream.stats,farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
+export function worldDiagnostics(){return {...worldStream.stats,loose:{...looseStream.stats},compact:{...overflowStream.stats},farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
 const actors=new Map();let ctx=null,batch=[],counts={};let poseMs=0;
 export function beginProfessions(input){if(ctx?.owner!==input.owner||ctx?.loc!==input.loc){for(const a of actors.values())dispose(a.actor);actors.clear()}ctx=input;batch=[];poseMs=0;counts={rigs:0,triangles:0,created:0,updated:0,fallback:0,deferred:0,urgent:0,poseMs:0}}
 export function offerProfession({template,id,position,yaw=0,gear,options={},distance=0}){
@@ -144,4 +155,4 @@ export function heldGripPreview(x){
  const q={canvas,x:width/2-(xmin+xmax)/2*sc,y:height/2-(ymin+ymax)/2*sc,scale:sc,span:Math.max(xmax-xmin,ymax-ymin)};
  if(gripPreviews.size>=24)gripPreviews.delete(gripPreviews.keys().next().value);gripPreviews.set(key,q);return q
 }
-export const api={heldGripPreview,heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};
+export const api={capsuleIcon,heldGripPreview,heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};

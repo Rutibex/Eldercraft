@@ -65,7 +65,8 @@ function breakWorld(o,p,careful){
 }
 function damageObject(id,n,careful=false){
  const o=meObjects.get(id),p=MaxxiaDamage.profile(o);
- if(!p)return;
+ if(o?.acVehicle)return Capsule.damageVehicle(o.source,n,'Object damage');
+ if(!p||o?.kind==='item'&&(globalThis.MaxxiaCapsules?.profile(s.inventoryState.instances[o.source])||s.inventoryState.instances[o.source]?.boundQuestId||globalThis.MaxxiaFieldCarry?.desc(s.inventoryState.instances[o.source])||mi20Def(CAT,s.inventoryState.instances[o.source])?.kind==='credit'))return;
  const left=damage.left(o,p)-n;
  const [x,y,z]=o.position;
  MC10.debris([x,y+Math.min(.8,o.size[1]*.75),z],p.material==='brass'?'spark':'dust',careful?'Salvaged':left<=0?'Broken':'−'+n);

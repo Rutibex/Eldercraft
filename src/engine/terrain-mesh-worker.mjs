@@ -1,4 +1,4 @@
-import {bootVoxel} from './voxel.js?v=BL09';
+import {bootVoxel} from './voxel.js?v=AC09';
 import {createVeyrGenerator} from '../integration/veyr-terrain-functions.mjs';
 import {address,parseRegion,decodeChunk,sha256} from '../integration/region-packs.mjs';
 const {VoxelWorld,processMeshJob,meshTransfers}=bootVoxel.terrainKernel;

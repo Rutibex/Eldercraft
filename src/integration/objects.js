@@ -13,7 +13,7 @@ function* meItems(st,decor){
    const art=p?(cap?MI.alias(CAT,x)+(contentsKg?'_full':''):materialVisual(x,'world')):null;
    const link=decor.links.get(uid);
    const sprite=p&&t.debrisMaterial?t.provenance.legacyAlias:p&&link?(link.template==='lantern'?'meUnlit':link.template):p?'item:'+(art==='world'?MI.alias(CAT,x):art):null;
-   yield {scenerySource:link?.source,sceneryType:link?.template,capacityKg:cap/1000,contentsKg,mode:p?(p.mode??(p.pose?"fixed":"billboard")):null,rotation:p?.pose==null?null:MaxxiaSpace.rotation(p.pose),sprite,size:Object.freeze([...(spriteTypes[link?.template??sprite]||[.58,.58])]),source:uid,template:x.templateId,name:t.displayName,quantity:x.quantity,owner:x.owner,
+   yield {rooted:globalThis.MaxxiaCapsules?.deployed(x)&&!!MaxxiaCapsules.profile(x)?.house,acVehicle:globalThis.MaxxiaCapsules?.deployed(x)&&!MaxxiaCapsules.profile(x)?.house?MaxxiaCapsules.profile(x):null,scenerySource:link?.source,sceneryType:link?.template,capacityKg:cap/1000,contentsKg,mode:p?(p.mode??(p.pose?"fixed":"billboard")):null,rotation:p?.pose==null?null:MaxxiaSpace.rotation(p.pose),sprite,size:Object.freeze([...(globalThis.MaxxiaCapsules?.size(x)||spriteTypes[link?.template??sprite]||[.58,.58])]),source:uid,template:x.templateId,name:t.displayName,quantity:x.quantity,owner:x.owner,
     material:data.material.id,estimated:data.inferred,massKg:data.massKg,location,holder:inv.inventoryId,
     map:p?.mapId??null,position:p?[p.x,p.height,p.z]:null,
     actions:p?['inspect','take']:location==='bag'&&!x.boundQuestId?['inspect','drop']:['inspect']};
@@ -226,6 +226,7 @@ function meOverPlayer(o){
  return new MEPhysics.Collisions([{...o,id:'placement',kind:'prop'}]).motion(lo,hi)!==null;
 }
 function meResolveSpawn(){
+ if(globalThis.MaxxiaCapsules?.mounted())return;
  if(meCollisions.motion(...MaxxiaEngine.bodyBox())===null)return;
  const {feet,yaw,pitch}=MaxxiaEngine.position();
  for(let r=1;r<=12;r++)for(let k=0;k<12;k++){

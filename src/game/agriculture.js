@@ -656,7 +656,12 @@ const AG=(()=>{
   nearCache=null
   return plotsToAdd.length
  }
+ // Portable Aether homes snapshot the real native crop state, not just
+ // its marker voxels. Timers pause while compressed and resume on unfolding.
+ function portableRows(region){const inside=p=>p.every((v,i)=>v>=region.lo[i]&&v<=region.hi[i]),center=region.lo.map((v,i)=>(v+region.hi[i])/2),radius=Math.hypot(...region.hi.map((v,i)=>(v-region.lo[i])/2))+3,out=[];for(const r of plots.near(center,radius)){if(!inside(r.p))continue;const cells=[r.p,...F.cropRows(r).map(a=>a.slice(0,3))];if(cells.some(p=>!inside(p)))throw Error('A growing plant crosses the capsule plot boundary.');out.push({p:r.p.slice(),moisture:r.moisture,fertility:r.fertility,crop:r.crop,progress:r.progress,substrate:r.substrate,base:r.base,established:r.established})}return out}
+ function portableRemove(list){for(const r of list){plots.delete(r.p);active.delete(F.key(r.p));pending.delete(F.key(r.p));for(const a of F.cropRows(r))pending.delete(F.key(a.slice(0,3)))}nearCache=null}
+ function portableAdd(list){for(const r of list)plots.add(r.p,r);nearCache=null}
  function save(){if(!flush())throw Error('Farm cleanup pending');return plots.save()}
  document.addEventListener('maxxia-modechange',()=>{if(tip)tip.hidden=true;tipAt=-Infinity});
- return {estate,origin,orchardOrigin,botanicalOrigin,aquaOrigin,exoticOrigin,automationOrigin,automation:()=>plots.automation,visitAutomation,installAutomation,stockAutomation,autoPlant,autoHarvest,autoTender,autoIrrigate,exotic:()=>plots.exotic,installExotic,stockExotic,visitExotic,aqua:()=>plots.aqua,visitAqua,installAqua,stockAqua,botanical:()=>plots.botanical,visitBotanical,installBotanical,stockBotanical,lab:()=>plots.lab,orchard:()=>plots.orchard,visitOrchard,installOrchard,reset,restore,save,flush,edited,tick,tool,interact,mine,hover,render,visit,install,status:p=>plots.get(p),stats:()=>({...stats,plots:plots.rows.size,active:active.size}),info};
+ return {portableRows,portableRemove,portableAdd,estate,origin,orchardOrigin,botanicalOrigin,aquaOrigin,exoticOrigin,automationOrigin,automation:()=>plots.automation,visitAutomation,installAutomation,stockAutomation,autoPlant,autoHarvest,autoTender,autoIrrigate,exotic:()=>plots.exotic,installExotic,stockExotic,visitExotic,aqua:()=>plots.aqua,visitAqua,installAqua,stockAqua,botanical:()=>plots.botanical,visitBotanical,installBotanical,stockBotanical,lab:()=>plots.lab,orchard:()=>plots.orchard,visitOrchard,installOrchard,reset,restore,save,flush,edited,tick,tool,interact,mine,hover,render,visit,install,status:p=>plots.get(p),stats:()=>({...stats,plots:plots.rows.size,active:active.size}),info};
 })();

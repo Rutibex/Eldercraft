@@ -140,7 +140,7 @@ export class Motion{
  kick(key,v){
   const b=this.bodies.get(key);
   if(!b||!velocity(v))throw Error('Invalid impulse');
-  this.unlink(b);wake(b);b.v=[...v];this.active.add(key);this.disturb(b.id);
+  this.unlink(b);wake(b);b.v=[...v];b.phKick=(b.phKick??0)+1;b.phDormant=false;this.active.add(key);this.disturb(b.id);
  }
  advance(dt,env){
   if(!Number.isFinite(dt)||dt<0)throw Error('Invalid time');
@@ -170,7 +170,7 @@ export class Motion{
   for(const [key,b] of this.bodies)if(b.quiet)quiet.push([key,b.quiet]);
   return {version:2,accumulator:Math.max(0,this.accumulator),quiet,
    graded:this.graded,trials:this.trials.filter(k=>this.bodies.has(k)),
-   velocities:[...this.active].map(k=>[k,[...this.bodies.get(k).v]])};
+   velocities:[...new Set([...this.active,...[...this.bodies.values()].filter(b=>b.phDormant).map(b=>b.key)])].map(k=>[k,[...this.bodies.get(k).v]])};
  }
  restore(data){
   if(data===undefined)return;
