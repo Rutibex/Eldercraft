@@ -15,7 +15,7 @@ const Stage03=(()=>{
  let clock=0,owner,loc,last,layer
  function reset(){
   owner=s;loc=s?.loc;last=null;clock=0;shots.length=effects.length=0
-  for(const k of ['main','off','linked']){delete poses[k];delete sounds[k]}
+  for(const k of ['main','off','linked','lower0','lower1']){delete poses[k];delete sounds[k]}
  }
  function selected(k){
   if(k==='off'&&offhandReserved())return null;
@@ -67,7 +67,7 @@ const Stage03=(()=>{
     const a=Math.sqrt(i/rays)*r.angle*Math.PI/360,b=i*2.39996+clock*2
     const ray=cone?d.map((n,j)=>n*Math.cos(a)+(u[j]*Math.cos(b)+v[j]*Math.sin(b))*Math.sin(a)):d
     const len=MC03.wall(o,ray,r.range)??r.range
-    fx(cone?'fan':'ray',p,add(o,ray,len),sp.channel?.115:.23,{hand,i,width:r.width})
+    fx(cone?'fan':'ray',p,add(o,ray,len),sp.channel?.115:.23,{hand,i,width:r.width,worldFrom:o.slice()})
    }
   }else if(r.shape!=='self'&&r.shape!=='chain')fx('ring',p,o,.46,{radius:r.radius})
   return false
@@ -128,14 +128,14 @@ const Stage03=(()=>{
  }
  function world(c,w,h){
   if(!c.createRadialGradient||!s||owner!==s||loc!==s.loc||(!effects.length&&!shots.length))return
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch},project=p=>MC10.project(p,cam,w,h)
+  const cam=presentationCamera(),project=p=>MC10.project(p,cam,w,h)
   const small=settings.reducedFX,unit=h/216
   c.save();c.globalCompositeOperation='lighter'
   for(const q of effects){
    const b=project(q.pos),p=q.p,t=(clock-q.time)/q.life
    c.globalAlpha=(1-t*t)*(small?.62:.92)
    if(q.kind==='ring'){
-    c.strokeStyle=p[1];c.lineWidth=unit;c.beginPath();c.ellipse(w/2,h*.83,h*t,h*.31*t,0,0,7);c.stroke();continue
+    c.strokeStyle=p[1];c.lineWidth=unit;c.beginPath();if(cam.third){const radius=(q.radius??2)*t;let open=false;for(let j=0;j<=32;j++){const a=j*Math.PI/16,x=project([q.pos[0]+radius*Math.cos(a),q.pos[1]-.8,q.pos[2]+radius*Math.sin(a)]);if(!x){open=false;continue}if(open)c.lineTo(x[0],x[1]);else{c.moveTo(x[0],x[1]);open=true}}}else c.ellipse(w/2,h*.83,h*t,h*.31*t,0,0,7);c.stroke();continue
    }
    if(!b)continue
    const size=Math.min(14*unit,h*.062/b[2])
@@ -148,7 +148,7 @@ const Stage03=(()=>{
     continue
    }
    const side=q.hand==='off'?-1:1
-   const a=q.from?project(q.from):[q.hand==='linked'?w*.5:w*(.5+side*.30)-side*34*unit,h*.665]
+   const a=q.from?project(q.from):cam.third&&q.worldFrom?project(q.worldFrom):[q.hand==='linked'?w*.5:w*(.5+side*.30)-side*34*unit,h*.665]
    if(!a)continue
    const fan=q.kind==='fan',jitter=p===palettes.storm&&!small?1.8:.12
    let prev=a

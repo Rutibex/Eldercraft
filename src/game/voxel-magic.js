@@ -270,7 +270,7 @@ const Matter=(()=>{
   c.fillStyle='#0c0d13dc';c.fillRect((w-L)/2,y-15,L,22)
   c.fillStyle=f.error?'#ffb18f':'#f5daa1';c.fillText(label,w/2,y)
   if(f.rows){
-   const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch}
+   const cam=presentationCamera()
    for(const row of f.rows){
     const v=MC10.project(centre(row.slice(0,3)),cam,w,h);if(!v)continue
     c.strokeStyle=row[3]?'#94fce0c0':'#ffab68ca'

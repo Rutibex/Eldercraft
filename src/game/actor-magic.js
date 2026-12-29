@@ -24,7 +24,7 @@ const Pact=(()=>{
   }
  }
  const active=()=>s?.magic01?.active||[]
- const val=(who,k)=>MagicCore.value(active(),k,who)+(who==='player'?EN.bonus(k)+(k==='night-eye'?AL03.bonus(4):k==='detect-animal'?AL03.bonus(18):0):0)
+ const val=(who,k)=>MagicCore.value(active(),k,who)+(who==='player'?EN.bonus(k)+(k==='night-eye'?AL03.bonus(4)+(RH.value('night')?40:0):k==='detect-animal'?AL03.bonus(18):0):0)
  const npc=n=>'resident:'+n.id
  const getNPC=key=>key.startsWith('resident:')?Borough.all.find(n=>npc(n)===key):null
  const health=n=>s.magic01?.wounds?.[npc(n)]??30
@@ -228,7 +228,7 @@ const Pact=(()=>{
   if(before>s.hp)damageUntil=performance.now()+250
   return true
  }
- function defense(source,n,element){
+ function defense(source,n,element){if(element!=='physical')n=RH.defend(n,element);if(!n)return 0;
   if(element!=='physical'&&element!=='toxin'&&n>0&&Math.random()<LVPerks.cap('absorb',.5)){s.sp=Math.min(s.maxSP,s.sp+n);return 0}
   if(!active().length&&!s.en01?.bindings.length)return n
   if(stopped(source.id))return 0
@@ -320,7 +320,7 @@ const Pact=(()=>{
   if(val('player','transform')){c.fillStyle='#b830282b';c.fillRect(0,0,w,h*.04)}
   if(!s.potionState?.toxins&&!wounds&&!val('player','detect-animal')&&!active().some(e=>e.target!=='player'||e.pet)){c.restore();return}
   c.font='bold 14px Georgia';c.textAlign='center'
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch}
+  const cam=presentationCamera()
   for(const a of bodies(s.x,s.y,30)){if(a.group==='practice')continue
    const pet=isPet(a.id),n=getNPC(a.id),rows=active().filter(e=>e.target===a.id&&e.left>0)
    if(AL05.marked(a.id))rows.push({key:'Marked',left:Math.max(...Object.values(s.potionState.toxins[a.id]).map(r=>r.left))});if(!pet&&!rows.length&&!val('player','detect-animal')&&!(n&&health(n)<30))continue

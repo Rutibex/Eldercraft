@@ -133,7 +133,7 @@ const MC10=(()=>{
  }
  function paint(c,w,h,now,hud){
   check();if(!bursts.length&&!injury)return;
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch};
+  const cam=presentationCamera();
   for(let i=bursts.length-1;i>=0;i--){
    const b=bursts[i],t=(now-b.now)/(settings.reducedFX?220:b.kind==='spark'?330:460);
    if(t>=1||t<0){bursts.splice(i,1);continue}

@@ -69,7 +69,7 @@ const Inscription=(()=>{
   return uid
  }
  function fromSpell(name,trigger='use',when='always'){
-  require(Craft.names().includes(name),'Learn the spell first.')
+  require(Craft.names(false).includes(name)&&!RH.powerRecord(name),'Ancestral powers cannot be inscribed; learn a normal spell.')
   const sp=MS.baseSpell(name)||MS.lookup(name)
   require(sp?.mode&&['use','strike','critical','power','hurt','block','kill','equip','mine','fill','pour','place'].includes(trigger),'Unsupported trigger.')
   const rows=sp.rows.map(({def,cost,...r})=>({...r,effect:def.id}))
@@ -163,7 +163,7 @@ const Inscription=(()=>{
     const a='<h3>Item and soul</h3>'+(Runes.virtual(d.host)?'<small>Use activation for voxel spells. Mine, fill and pour trigger single self spells.</small>':'')+(Implements.paper(d.host)?'<small>One single-cast power. Casting consumes this scroll.</small>':S.carried(d.host)?.templateId==='MX-I131'?'<small>Use strike. The entire stack shares charge and must stay together.</small>':'')+pick('host','Host',hosts.map(x=>[x.uid,label(x)+' · '+S.capacity(x)+' capacity']))+
      pick('vessel','Vessel',souls.map(x=>[x.uid,(S.sourceName(x.metadata.soul.source)||x.metadata.soul.source)+' · '+x.metadata.soul.strength+' · '+label(x)]))+
      pick('gem','Catalyst',[['','None'],...gems.map(x=>[x.uid,S.gems[x.templateId].label])])+
-     '<hr><h3>Spell power</h3>'+pick('spell','Known spell',Craft.names())+pick('trigger','Trigger',['use','strike','critical','power','hurt','block','kill','equip','mine','fill','pour','place'])+choose()+
+     '<hr><h3>Spell power</h3>'+pick('spell','Known spell',Craft.names(false))+pick('trigger','Trigger',['use','strike','critical','power','hurt','block','kill','equip','mine','fill','pour','place'])+choose()+
      act('Add spell',()=>add(fromSpell(d.spell,d.trigger,d.when)))+
      '<hr><h3>Constant effect</h3>'+pick('mod','Modifier',EN.mods)+pick('value','Magnitude',Array.from({length:35},(_,i)=>i<25?i+1:24-i))+pick('stack','Stacking',['add','strongest','replace'])+
      act('Add constant',()=>add(passive(d.mod,d.value,d.when,d.stack)))+'<p class="msTip">Both use the selected condition. Constants require resonance 4.</p>'

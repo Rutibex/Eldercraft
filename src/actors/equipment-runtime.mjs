@@ -1,3 +1,4 @@
+import {nativeRace,body as ancestryBody} from '../engine/ancestry.mjs?v=RH07';import {anatomyMesh} from './ancestry-mesh.mjs?v=RH07';
 import {capsuleProfile,capsuleVisual,capsuleMesh,capsulePreviewMesh} from './capsule-mesh.mjs?v=AC09D';
 import {compactItemMesh} from './item-lod.mjs';
 import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs';
@@ -131,7 +132,7 @@ export function offerProfession({template,id,position,yaw=0,gear,options={},dist
  if(!record.vertices||change||motionChange||due){
   const budget=Number.isFinite(options.walkSpeed)?3:2;
   if((counts.updated<budget&&(counts.updated===0||poseMs<3.5))||urgent&&counts.urgent<1&&poseMs<6){if(urgent&&counts.updated>=budget)counts.urgent++;const started=performance.now();const poseDt=Number.isFinite(record.stamp)?Math.max(.016,Math.min(.25,(now-record.stamp)/1000)):dt;
-   record.vertices=actorMesh(record.actor,rows,{dt:poseDt,speed:options.dead?0:speed,attack:beat,dead:options.dead,age:options.age});record.key=key;record.moving=moving;record.stamp=now;counts.updated++;poseMs+=performance.now()-started;counts.poseMs=poseMs
+   if(options.race&&!options.dead)record.vertices=anatomyMesh(options.race,rows,{walk:speed>.08?1:0,time:now*.006,active:beat?[0]:[],swing:beat},itemMesh);else record.vertices=actorMesh(record.actor,rows,{dt:poseDt,speed:options.dead?0:speed,attack:beat,dead:options.dead,age:options.age});record.key=key;record.moving=moving;record.stamp=now;counts.updated++;poseMs+=performance.now()-started;counts.poseMs=poseMs
   }else if(!record.vertices){counts.fallback++;return false}else counts.deferred++
  }record.seen=now;record.last=position.slice();if(counts.triangles+record.vertices.length/24>36000){counts.fallback++;return false}
  batch.push({id,v:record.vertices,p:position,yaw});counts.rigs++;counts.triangles+=record.vertices.length/24;return true

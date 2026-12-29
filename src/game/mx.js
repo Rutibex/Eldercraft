@@ -268,12 +268,12 @@ const MX=(()=>{
   bar.hidden=false
   for(let i=0;i<10;i++)if(a.slots[i]?.startsWith('i:')&&!item(a.slots[i]))a.slots[i]=null
   const blockedOff=offhandReserved()||twoHandTemplate(CAT.templates[item(a.slots[9])?.templateId]);
-  const stamp=[page,a.index,a.manual,blockedOff,s.inventoryState.revision,a.slots.join('|'),...a.slots.map(k=>Math.ceil(EN.get(k)?.charge??a.stock[k]))].join('/')
+  const stamp=[page,a.index,a.manual,blockedOff,s.inventoryState.revision,a.slots.join('|'),...a.slots.map(k=>k?.startsWith('s:')?RH.powerStatus(k.slice(2)):''),...a.slots.map(k=>Math.ceil(EN.get(k)?.charge??a.stock[k]))].join('/')
   if(last===stamp)return
   last=stamp;bar.className=page!=='play'?'editing':''
   bar.innerHTML=a.slots.map((k,i)=>{
-   const count=k?.startsWith('e:')?Math.ceil(EN.get(k)?.charge||0):item(k)?.quantity??a.stock[k]
-   return '<button draggable="true" data-slot="'+i+'" title="'+esc(i===9&&blockedOff?'Both hands occupied · '+label(k):label(k))+'" class="'+(a.index===i?'chosen':'')+(i===9&&blockedOff?' reserved':'')+'"><b>'+(i===9?(blockedOff?'2H':'RMB'):i+1)+'</b>'+icon(k)+'<small>'+(count>1||count===0||k?.startsWith('e:')||+k?count??'':'')+'</small>'+(symbols[k]?'<i style="width:'+Math.round(90*a.stock[k]/tools[k])+'%"></i>':'')+'</button>'
+   const daily=k?.startsWith('s:')?RH.powerRecord(k.slice(2)):null,count=daily?daily.remaining?0:1:k?.startsWith('e:')?Math.ceil(EN.get(k)?.charge||0):item(k)?.quantity??a.stock[k]
+   return '<button draggable="true" data-slot="'+i+'" title="'+esc(i===9&&blockedOff?'Both hands occupied · '+label(k):label(k)+(daily?' · '+RH.powerStatus(daily.name):''))+'" class="'+(a.index===i?'chosen':'')+(i===9&&blockedOff?' reserved':'')+'"><b>'+(i===9?(blockedOff?'2H':'RMB'):i+1)+'</b>'+icon(k)+'<small>'+(count>1||count===0||k?.startsWith('e:')||+k?count??'':'')+'</small>'+(symbols[k]?'<i style="width:'+Math.round(90*a.stock[k]/tools[k])+'%"></i>':'')+'</button>'
   }).join('')
  }
  function select(i){
@@ -512,7 +512,7 @@ const MX=(()=>{
   if(id===66050||fluid(id)===66010&&around.some(d=>fluid(read(add(p,d)))===6810)){s.hp=Math.max(0,s.hp-3);damageUntil=performance.now()+200;note('Burning oil!');updateHUD();}
   // Natural fluid wakes only exposed nearby source boundaries; no full lake scan.
   if(feet[1]< -5&&Object.keys(state().queue).length<512){for(let a=-2;a<=2;a++)for(let b=-1;b<=1;b++)for(let c=-2;c<=2;c++){const q=add(p,[a,b,c]),v=read(q);if(fluid(v)&&!level(v)&&around.some(d=>!read(add(q,d))))schedule(q);}}
-  if(fluid(id)===6810&&!Runes.ward()){s.hp=Math.max(0,s.hp-4);damageUntil=performance.now()+260;note('Lava burns you.');updateHUD()}
+  if(fluid(id)===6810&&!Runes.ward()){s.hp=Math.max(0,s.hp-RH.defend(4,'fire'));damageUntil=performance.now()+260;note('Lava burns you.');updateHUD()}
   for(const light of lights()){
    const cell=light.slice(0,3).map(Math.floor)
    if(fluid(read(cell))!==6810){delete s.mx.hot[key(cell)];continue}
@@ -547,7 +547,7 @@ const MX=(()=>{
    setRpgText($('hint'),label(k)+' · '+(fluid(id)?(level(id)?'Flowing ':'Source ')+fluidNames[fluid(id)]:(b.plant||b.ba?b.name:title(id))))
   }
  }
- function paintView(c,w,h){
+ function paintView(c,w,h,geometryOnly=false){
   if(!s||!MaxxiaEngine.mxRead)return
   const a=state(),swing=toolSwing,k=job?.k||swing?.k||a.slots[a.index]
   if(grip||a.manual&&!job||!k||k.includes(':'))return
@@ -568,6 +568,7 @@ const MX=(()=>{
     }
    }
   }
+  if(geometryOnly){c.restore();return;}
   c.scale(w/320,h/180)
   if(job){
    c.strokeStyle='#291c12';c.lineWidth=1.25
@@ -599,5 +600,5 @@ const MX=(()=>{
  view.addEventListener('wheel',e=>{if(!grip&&MC02.active()&&e.deltaY){e.preventDefault();select(state().index+Math.sign(e.deltaY))}},{passive:false})
  window.addEventListener('blur',cancel)
  document.addEventListener('maxxia-modechange',()=>{if(page!=='play')cancel();drawBar()})
- return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat([...Object.keys(tools),...liquidKeys].map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>id===66050?'Burning oil':fluid(id)?fluidNames[fluid(id)]:names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job,toolAttack:()=>toolSwing?{k:toolSwing.k,started:toolSwing.started,impact:toolSwing.impact,end:toolSwing.end,done:toolSwing.done}:null}
+ return {torchHands,torchLight,paintTorches,icon,rotateShape,placementId,stockNames:()=>Object.fromEntries(Object.entries(names).filter(([id])=>+id>0).concat([...Object.keys(tools),...liquidKeys].map(k=>[k,title(k)]),[['water','Water bucket'],['lava','Lava bucket']])),free,fluid,level,facing,title:id=>id===66050?'Burning oil':fluid(id)?fluidNames[fluid(id)]:names[id]||"Protected material",bays,origin,label,transient:()=>!!change,state,validate,write,step,wake,edited,lights,bind,supply,assign,select,press,release,tick,manual,overlay,paintView,station,reset,bay,caption:()=>bays[bay()]||'Central walk',timeFor,held:()=>!!job,miningPose:()=>job?{started:performance.now()-job.t*1000,duration:350,intent:{kind:'chop'},mining:true}:null,toolAttack:()=>toolSwing?{k:toolSwing.k,started:toolSwing.started,impact:toolSwing.impact,end:toolSwing.end,done:toolSwing.done}:null}
 })();

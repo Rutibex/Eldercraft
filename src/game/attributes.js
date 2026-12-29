@@ -24,8 +24,8 @@ const Traits=(()=>{
  const roll=p=>Math.random()*100<Math.max(0,Math.min(100,p+luck()))
  const cast=()=>MS.chance(s.spell)
  const bind=()=>Math.min(100,Math.round(60+get('Intelligence')*.6+luck()))
- const hit=skill=>roll(63+AL03.bonus(16)*.4+MS.value('fortify-attack')+get('Agility')*.38+skill*.48+s.fatigue*.45)
- const damage=n=>n>0?Math.max(1,Math.round(n*(.5+get('Strength')*.01)*(1+LVTree.rule(s,'damage')+(s.hp<s.maxHP*.25?LVPerks.cap('rage',.8):0))+Pact.weapon()*.3+EN.bonus('damage')+(MS.value('transform')?4:0))):n
+ const hit=skill=>roll(63+RH.value('attack')+AL03.bonus(16)*.4+MS.value('fortify-attack')+get('Agility')*.38+skill*.48+s.fatigue*.45)
+ const damage=n=>n>0?Math.max(1,Math.round(n*RH.value('melee')*(.5+get('Strength')*.01)*(1+LVTree.rule(s,'damage')+(s.hp<s.maxHP*.25?LVPerks.cap('rage',.8):0))+Pact.weapon()*.3+EN.bonus('damage')+(MS.value('transform')?4:0))):n
  const sneak=()=>keys.has('ControlLeft')||keys.has('ControlRight')||keys.has('KeyC')
  const stealth=()=>sneak()?Math.max(.1,1-AL03.bonus(19)/100)*Math.max(.25,.92-get('Agility')*.006-LVTree.effective(s,'Sneak')*.003-luck()*.01-LVTree.rule(s,'stealth')-(LVPerks.night()?LVPerks.r('night.stealth'):0)):1
  function init(w){

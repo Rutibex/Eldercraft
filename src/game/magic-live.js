@@ -47,6 +47,7 @@ const MS=(()=>{
   return {id:'player',team:'party',pos:[s.x,cameraY(),s.y],magicka:s.sp,skills:Pact.skills(),will:Traits.get('Willpower'),luck:Traits.get('Luck'),stamina:s.fatigue/12,alive:s.hp>0,silenced:m.stunned||m.silenced,noise:value('sound')}
  }
  function chance(name){
+  const daily=RH.powerRecord(name);if(daily)return daily.remaining?0:100;
   const sp=lookup(name)
   return sp?Math.min(100,Math.round(C.chance({...sp,lvChance:Math.min(40,(LVPerks.r('cast')+LVPerks.r('magic.chance/'+sp.rows[0].def.school))*100)},{skills:Pact.skills(),will:Traits.get('Willpower'),luck:Traits.get('Luck'),stamina:s.fatigue/12,noise:value('sound')}))):0
  }
@@ -74,7 +75,7 @@ const MS=(()=>{
  function ensure(){
   if(owner!==s){
    owner=s;Stage03.reset();credit.clear();s.magic01??={version:1,active:[]}
-   engine=C.create({adjust,passive:k=>EN.bonus(k),prepare:Matter.prepare,beginPulse:(sp,ctx,dt)=>Matter.run(sp,ctx,engine,dt),accept:Pact.accept,expire:Pact.expire,status:Pact.status,cleanse:Pact.cleanse,emit:Stage03.emit,contact:Stage03.contact,apply:(e,t,c,dt,ctx,r)=>{
+   engine=C.create({adjust,passive:k=>EN.bonus(k)+RH.magicPassive(k),prepare:Matter.prepare,beginPulse:(sp,ctx,dt)=>Matter.run(sp,ctx,engine,dt),accept:Pact.accept,expire:Pact.expire,status:Pact.status,cleanse:Pact.cleanse,emit:Stage03.emit,contact:Stage03.contact,apply:(e,t,c,dt,ctx,r)=>{
     const spell=Craft.field[e.effect]
     if(!spell)return
     try{
@@ -124,8 +125,10 @@ const MS=(()=>{
   if(['single','cast','continuous','charged','ritual','sustained','reactive'].includes(result)){Stage03.start(hand,bound);if(display)Implements.cast(hand,display);Pact.reveal()}
   note(sp.name+' · '+(result==='empty'?'Item depleted':result))
  }
+ function ancestral(name,rows,hand="main"){try{const sp=C.compile({id:'rh.'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,cost:0,rows});const eng=ensure(),ctx=context(sp,hand);if(rows.some(r=>r.effect==='core.raise')&&!Wilds.corpse())return note('Face a fresh corpse.'),false;eng.pulse(sp,Object.assign(ctx,{source:'ancestry',guaranteed:true}));Stage03.start(hand,sp);return true}catch(e){note(e.message);return false}}
  function cast(name,hand='main'){
   if((hand==='off'||hand==='linked')&&offhandReserved())return offhandDenied();
+  const daily=RH.powerRecord(name);if(daily){if(MC02.active()&&!mi20ActiveKind()&&!globalThis.MaxxiaCapsules?.mounted()&&!AH.mounted())RH.use(daily.which,hand);return true}
   let sp=library.get(name)||Craft.find(name)||baseSpell(name)
   if(!sp)return false
   if(!MC02.active()||mi20ActiveKind())return true
@@ -153,6 +156,7 @@ const MS=(()=>{
  }
  function tick(dt){
   const eng=ensure()
+  if(RH.body().arms!==4){eng.cancel('lower0');eng.cancel('lower1')}else{const a=s.inventoryState.equipment;if(a.weapon2)eng.cancel('lower0');if(a.offhand2||twoHandTemplate(CAT.templates[s.inventoryState.instances[a.weapon2]?.templateId]))eng.cancel('lower1')}
   if(offhandReserved()&&(eng.hands.has('off')||eng.hands.has('linked')))stop('off');
   if(eng.hands.size&&player().silenced)eng.interrupt()
   Stage03.tick(dt,eng);eng.tick(dt);Pact.tick(dt,eng,player);Academy.tick(dt,eng,player)
@@ -162,16 +166,16 @@ const MS=(()=>{
   n=Pact.ward(n)
   n*=1-Math.min(.85,EN.bonus('protection')/100)
   if(n<=0||owner!==s)return n
-  for(const hand of ['main','off','linked'])engine.trigger('hit',hand)
+  for(const hand of ['main','off','linked','lower0','lower1'])engine.trigger('hit',hand)
   if(value('sanctuary')>0&&Math.random()*100<Math.min(80,value('sanctuary')))return 0
   return Math.max(0,n-value('ward'))*(1-Math.min(.85,(value('shield')+value('bound-shield')+Pact.armor())/100))
  }
  function stop(hand){if(owner===s&&engine){if(hand){engine.cancel(hand);engine.cancel('linked')}else engine.interrupt()}}
  function release(hand){if(owner===s&&engine)engine.release(hand)}
- function lookup(n){return library.get(n)||legacy.get(n)||Craft.find(n)}
- function costText(name){const p=library.get(name)||Craft.find(name)||baseSpell(name);if(!p)return '—';return LVPerks.cast(s,p,'main').cost+(p.channel?'/s':'')}
- function entries(){return [...library.values(),...Craft.list()].map(p=>[p.name,costText(p.name),p.description])}
- function info(name){const p=lookup(name);return p.rows[0].def.school+' · '+(p.mode||'single')+' · '+chance(name)+'%'}
+ function lookup(n){return RH.powerRecord(n)||library.get(n)||legacy.get(n)||Craft.find(n)}
+ function costText(name){if(RH.powerRecord(name))return "1/day";const p=library.get(name)||Craft.find(name)||baseSpell(name);if(!p)return '—';return LVPerks.cast(s,p,'main').cost+(p.channel?'/s':'')}
+ function entries(){return [...library.values(),...Craft.list(),...RH.powerNames().map(n=>RH.powerRecord(n))].map(p=>[p.name,costText(p.name),p.description])}
+ function info(name){const p=lookup(name);if(p?.ancestral)return (p.which==='race'?'Racial':'Planar')+' power · '+p.source+' · '+RH.powerStatus(name)+' · no Magicka cost';return p.rows[0].def.school+' · '+(p.mode||'single')+' · '+chance(name)+'%'}
  function display(c,w,h){
   if(owner!==s||!engine?.hands.size)return
   c.save()
@@ -191,7 +195,7 @@ const MS=(()=>{
  }
  document.addEventListener('maxxia-modechange',()=>{if(page!=='play')stop()})
  window.addEventListener('blur',()=>stop())
- return {baseSpell,enchantPulse,itemCast,link(){const a=Stage03.selected("main");if(!a||a!==Stage03.selected("off"))return note("Equip the same spell in both hands to link.");cast(a,"linked")},names,lookup,display,cast,tick,stop,release,validate,entries,costText,info,chance,protect,value,activeText}
+ return {ancestral,baseSpell,enchantPulse,itemCast,link(){const a=Stage03.selected("main");if(!a||a!==Stage03.selected("off"))return note("Equip the same spell in both hands to link.");cast(a,"linked")},names,lookup,display,cast,tick,stop,release,validate,entries,costText,info,chance,protect,value,activeText}
 })();
 
 // Read-only reference. A catalogue record is distinct from a learned spell.

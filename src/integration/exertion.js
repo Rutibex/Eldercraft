@@ -37,9 +37,9 @@ function physicalInput(run,jump,crouched){
  e.jumpHeld=jump;
  const flying=mi12Active(12)>0
  const levitate=flying?Traits.pace()*(crouched?-1.4:jump?1.6:0):null
- return {...limits,levitate,pace:limits.pace*Traits.pace(),run:run&&limits.run&&!e.winded&&!crouched,jump:!flying&&jump&&limits.jump&&!e.blockJump};
+ return RH.applyInput({...limits,levitate,pace:limits.pace*Traits.pace(),run:run&&limits.run&&!e.winded&&!crouched,jump:!flying&&jump&&limits.jump&&!e.blockJump},run,jump,crouched);
 }
-function physicalMotion(input,distance,jumped,dt){
+function physicalMotion(input,distance,jumped,dt){RH.motion(input,dt);
  const e=exertion();
  e.moving=distance>.0001;
  e.running=e.moving&&input.run;

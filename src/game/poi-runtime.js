@@ -35,6 +35,7 @@ const POI=(()=>{
   }
   return null
  }
+ function ancestralUnlock(){const hit=MaxxiaEngine.aimSurface('selectable',4.5),r=hit?.cell&&UT.network().get(hit.cell);if(!r||r.kind!=='storage'||!iwActive())return false;sync();const c=cacheIndex.get(key(r.p))??dynamicCache(r.p);if(!c||c.magic||hash(c.id)%4!==0||s.flags[flag('stocked',c.id)]||s.flags['lv.unlocked.'+c.id])return false;s.flags['lv.unlocked.'+c.id]=true;stock(r);return true}
  function lock(r){if(!s||!iwActive()||r.kind!=='storage'||r.p[1]>=-7||r.p[1]>=-65&&!(MaxxiaEngine.deepPOIs?.(...r.p,16,10)||[]).some(a=>a.caches.some(c=>key(c.p)===key(r.p))))return false;sync();const c=cacheIndex.get(key(r.p))??dynamicCache(r.p);if(!c||c.magic||hash(c.id)%4!==0||s.flags[flag('stocked',c.id)]||s.flags['lv.unlocked.'+c.id])return false;const has=LVPerks.r('lock.kit')>0||MI.ids(s.inventoryState,'bag').some(uid=>s.inventoryState.instances[uid].templateId==='MX-LV-lockpick');const difficulty=20+hash(c.id)%40,n=LVTree.effective(s,'Lockpick'),chance=Math.max(8,Math.min(95,45+n-difficulty+Traits.bonus('Agility')+LVPerks.r('lock')*100));windowUI('lvLock','Locked treasure chest',()=>'<p>Lock difficulty '+difficulty+' · '+chance+'% chance with your Lockpick skill.</p>'+(!has?'<p>Carry a lockpick kit, available from adventurer provisioners.</p>':button('Pick lock',()=>{if(UT.network().get(r.p)!==r||Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return play();if(!LVServices.once('Lockpick',c.id,.3*(1-LVPerks.cap('lock.cool',.75)),2)){note('The tumblers need a moment before another attempt.');return}if(Math.random()*100<chance){s.flags['lv.unlocked.'+c.id]=true;stock(r);checkpoint();UT04.open(r)}else{checkpoint();note('The lock resists. Try again after a short rest.');play()}}))+exitButton());return true}
  function stock(r){
   sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-7&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
@@ -216,5 +217,5 @@ const POI=(()=>{
    return out
   });return true
  }
- return {lock,sync,stock,seedCart,seedScenes,sceneRows,storySite,related,readyConclusion,conclude,markLead,validStoryItem,readItem,readLectern,stockDocument,tick,discovered,remembered,survey,reward,validMagic,planMagic,magicName,claimMagic,reveal,sites:()=>{sync();return graph?.sites||[]}}
+ return {ancestralUnlock,lock,sync,stock,seedCart,seedScenes,sceneRows,storySite,related,readyConclusion,conclude,markLead,validStoryItem,readItem,readLectern,stockDocument,tick,discovered,remembered,survey,reward,validMagic,planMagic,magicName,claimMagic,reveal,sites:()=>{sync();return graph?.sites||[]}}
 })();globalThis.MaxxiaPOI=POI

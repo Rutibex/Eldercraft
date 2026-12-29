@@ -56,7 +56,7 @@ const MC12=(()=>{
   const tail=[p.x-p.dx*len,p.y-p.dy*len,p.z-p.dz*len];
   const b=MC10.project(tail,cam,w,h);if(!b)return;
   // The first-person shaft emerges from the hand, then converges on the sim.
-  const near=p.player&&!p.until?Math.max(0,1-a[2]/5)**2:0;
+  const near=!cam.third&&p.player&&!p.until?Math.max(0,1-a[2]/5)**2:0;
   b[0]+=near*h*.105;b[1]+=near*h*.21;
   let dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
   const max=h*.35;if(length>max){dx*=max/length;dy*=max/length}
@@ -75,7 +75,7 @@ const MC12=(()=>{
  }
  function paint(c,w,h,now){
   sync();
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch};
+  const cam=presentationCamera();
   for(let i=landed.length-1;i>=0;i--){
    const p=landed[i];
    if(now>=p.until){landed.splice(i,1);continue}

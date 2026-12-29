@@ -179,7 +179,7 @@ const NPCSocial=(()=>{
  }
  function bubbles(c,w,h){
   if(!s||!pairs.size&&!greeting||page!=='play'||!iwActive())return;
-  const e=MaxxiaEngine,eye=e.position().eye,cam={x:eye[0],y:eye[1],z:eye[2],a:s.a,pitch},used=[];
+  const e=MaxxiaEngine,eye=e.position().eye,cam=presentationCamera(),used=[];
   c.save();const font=Math.max(11,Math.round(h/46));c.font=font+'px Georgia';c.textBaseline='middle';
   for(const q of [...(greeting?[greeting]:[]),...pairs.values()]){
    const i=Math.floor((clock-q.start)/3.8),r=records.get(q.ids[i%q.ids.length]);if(!r||!q.lines[i])continue;

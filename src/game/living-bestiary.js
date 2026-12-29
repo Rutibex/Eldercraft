@@ -27,12 +27,12 @@ const effect={
 };
 const profileCache=new Map();
 function profile(a){
- const t=tpl(a);if(!t)return null;if(profileCache.has(t.id))return profileCache.get(t.id);
+ const t=tpl(a);if(!t)return null;const racial=human(a)?RH.npcRace(a):null,cacheKey=t.id+(racial?':'+racial.id+':'+MaxxiaAncestry.hash(a.id+'|heritage')%MaxxiaAncestry.heritage.length:'');if(profileCache.has(cacheKey))return profileCache.get(cacheKey);
  const name=t.name.toLowerCase(),keys=t.abilityKeys||[],hi=human(a),smart=intelligent(a),caster=t.role==='caster'||keys.some(k=>['firebolt','frostbolt','shockbolt','beam','heal','summon','silence'].includes(k)),ranged=t.role==='ranged'||keys.some(k=>['bow','sling','throw','tailshot'].includes(k)),projectile=keys.some(k=>['bow','sling','throw'].includes(k))||hi&&t.role==='ranged', climbing=/webspin|widow|broodmother|centipede|crawler|mantis|roof runner|kobold scout/.test(name),burrow=keys.includes('burrow')||/dustbone serpent|burrower|rift termite|stonebreaker/.test(name),golem=/golem|automaton|demolition|breaker|siege frame/.test(name),jump=keys.includes('pounce')||keys.includes('charge')||/frog|werewolf|roof runner|cat|lynx|panther|beetle/.test(name),spectral=t.locomotion==='spectral';
  const list=keys.filter(k=>effect[k]&&MagicCore.effects[effect[k]]&&MagicCore.effects[effect[k]].op!=='adapter');
  const p={id:t.id,role:t.role,mode:t.locomotion,human:hi,smart,caster,ranged,projectile,climbing,burrow,golem,jump,spectral,fly:t.locomotion==='flight'||spectral,swim:['amphibious','water-only'].includes(t.locomotion),spellKeys:list,abilities:keys,level:t.stats.level,magicka:clamp(Math.max(0,t.stats.magicka??0)+(caster?7:0),0,100),flee:smart||keys.includes('flee'),reach:clamp(t.stats.reachM??1.4,.75,3.4),element:/cinder|ember|fire|ash|furnace/.test(name)?'III.014':/frost|rime|winter|pale|ice/.test(name)?'III.016':'III.015',
   terrain:/eclipse|lantern eater/.test(name)?'dark':/tide|drown|water|kelpie|fathom|mire|brine|silt/.test(name)?'water':/fire|ember|cinder|furnace|molten/.test(name)?'lava':burrow||golem?'dig':spectral?'phase':caster&&smart?'wall':null,personality:styles[hash(t.id)%styles.length]};
- profileCache.set(t.id,p);return p;
+ if(racial){const tr=racial.traits,b=MaxxiaAncestry.body(racial);p.climbing||=!!tr.climb;p.burrow||=!!tr.dig;p.fly||=!!tr.flight;p.swim||=!!tr.water;if(tr.water)p.mode='amphibious';if(tr.flight)p.mode='flight';p.reach=Math.max(.65,Math.min(3.6,p.reach*b.height/1.75));p.race=racial.id;p.heritage=MaxxiaAncestry.heritage[MaxxiaAncestry.hash(a.id+'|heritage')%MaxxiaAncestry.heritage.length].id;}if(profileCache.size>=2048)profileCache.delete(profileCache.keys().next().value);profileCache.set(cacheKey,p);return p;
 }
 function personality(a){return styles[hash(a.id+'|personality')%styles.length]}
 function person(a,create=true){
@@ -377,6 +377,8 @@ function combat(a,local,dt,canSee,wound,refuge=false){
  if(b.strike){physicalAttack(a,b,target,local,wound);return true}
  if(lift&&!p.fly&&a.y<target.p[1]+.85){b.mode='levitate to high ground';const up=[a.x,target.p[1]+1.2,a.z];if(!move(a,b,up,a.speed*1.15,dt,local))move(a,b,[target.p[0],target.p[1]+1.2,target.p[2]],a.speed,dt,local);b.wasLev=true;return true}
  if(useStock(a,b,target))return true;
+ if(p.race&&a.cool<=now&&r){const rr=MaxxiaAncestry.raceById[p.race],hh=MaxxiaAncestry.heritageById[p.heritage];b.ancestral??={};for(const [kind,source] of [['race',rr],['heritage',hh]]){if(!source?.power||(b.ancestral[kind]??-24)+24>s.hours)continue;const row=RH.spells[source.power]?.find(e=>MagicCore.effects[e.effect]&&MagicCore.effects[e.effect].op!=='adapter');if(!row)continue;const self=row.shape==='self',def=MagicCore.effects[row.effect],healing=def.op==='restore';if(healing&&ratio>.63||!self&&(!visible(a,target)||d>(row.range??5)+1)||self&&!healing&&d>12)continue;if(spellAction(a,b,row.effect,self?actorTarget(a):target,row.power,row.duration??0,0,self?'self':'beam')){b.ancestral[kind]=s.hours;count('ancestralPower');return true}}}
+
  const threshold=traits[sty][0],bravery=traits[sty][1];
  if(p.smart&&r&&ratio<.18&&target.id==='player'&&r.disposition>=12&&!a.boss&&sty!=='Defiant'&&sty!=='Vengeful'&&roll(life(a),'surrender')<.64){
   r.surrender=true;a.wind=0;a.alert=false;b.mode='surrender';note(a.name+' surrenders. Sheathe your weapon to speak.');count('surrenders');return true
@@ -599,7 +601,7 @@ function open(a,section='topics'){
  windowUI('monsterTalk',esc(a.name)+' · '+esc(p.role),()=>'<div class="uaudience voices"><section><strong>'+esc(personality(a))+' · '+esc(k)+' '+s.skills[k]+' · '+a.hp+'/'+a.maxhp+' health</strong>'+contents()+(section!=='topics'?button('Topics',()=>open(a)):'')+'</section><aside><div class="ubar" style="--ink:#324a89;--fill:'+r.disposition+'%">Disposition '+Math.round(r.disposition)+' / 100</div><small>'+esc(tpl(a).factionId)+' · '+s.gold+' gold</small>'+(friendly?'<div class="vactions" aria-label="Services">'+service()+'</div>':'')+'<div class="vgoodbye">'+button('Goodbye',play)+'</div></aside></div>');return true
 }
 function harm(a){const r=person(a,false);if(r){r.disposition=Math.max(0,r.disposition-25);r.surrender=false}interrupt(a)}
-function prepareGear(a){const p=profile(a);if(!p?.human||!p.projectile||!a.gear)return a;
+function prepareGear(a){const p=profile(a);if(p?.human&&a.gear){const r=MaxxiaAncestry.raceById[p.race];if(r){for(const g of a.gear)if(!MaxxiaAncestry.allows(r,g.slot))g.equipped=false;if(!a.rhFitted){const b=MaxxiaAncestry.body(r);if(MaxxiaEngine.clearAt([a.x,a.y,a.z],b.height)){a.h=b.height;a.radius=b.radius;}a.rhFitted=true;}}}if(!p?.human||!p.projectile||!a.gear)return a;
  const add=id=>{if(!CAT.templates[id]||a.gear.some(g=>g.item.templateId===id))return;try{a.gear.push({item:MaxxiaItemCore.makeInstance(CAT,id,'uid:cb-preview:'+a.gear.length,{owner:'world'}),slot:'weapon',equipped:false})}catch{}};
  add('MX-I129');add('MX-D-sword');const r=person(a,false),wanted=(r?.arrows??1)>0?'MX-I129':'MX-D-sword';for(const g of a.gear)if(g.slot==='weapon')g.equipped=g.item.templateId===wanted;return a
 }

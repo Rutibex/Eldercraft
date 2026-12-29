@@ -1,11 +1,19 @@
 # Maxxia: The Malicite Empire
-**Public Demo — AC09D** · Created by Michael Robinson, Witches Mirror Games.
+**Public Demo — RH07A** · Created by Michael Robinson, Witches Mirror Games.
 
 **[Play Maxxia in your browser](https://rutibex.github.io/Eldercraft/)** · Free desktop-browser demo, no installation.
 
 **[Join the Maxxia Discord](https://discord.gg/c6QQsGUF3d)** for community, feedback, and development updates.
 
 An open-world fantasy RPG set in the twelve provinces of the Malicite Empire. Explore a seeded voxel world, delve into the Underworld, join guilds, uncover original stories, learn magic, grow crops, craft equipment, and construct a home. The demo has a 34-track original MIDI score.
+
+## RH07A — Perspective and ancestral spellbook
+
+Arrows and other world-space combat effects now follow the camera actually used to render the game. Racial and Planar Heritage daily powers are regular selectable spellbook entries with ready/cooldown labels and native hotbar assignment. No separate P menu. See [RH07A notes](RH07A_FIX.md).
+
+## RH07 — The Peoples of Maxxia
+
+60 playable peoples, 72 Planar Heritages, variable anatomy and equipment, natural flight, climbing and digging, daily powers, a shared real 3D weapon and character presentation with F4 perspective toggle, and an anatomy proving ground in Developer tools. Racial and Planar Heritage powers appear at the bottom of the spellbook. See [RH07 controls and implementation](RH07_PEOPLES_OF_MAXXIA.md) and the [complete catalogue](RH07_CATALOGUE.md).
 
 ## AC09D — Vehicle integrity and safe capsule deployment
 

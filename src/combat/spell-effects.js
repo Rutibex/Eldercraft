@@ -157,7 +157,7 @@ const MC13=(()=>{
   charging.push({key:beat.action.key,p:[p.x,p.y+height*.62,p.z],stage:beat.progress});
  }
  function world(c,w,h,low){
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch},mid=w*90/h;
+  const cam=presentationCamera(),mid=w*90/h;
   for(const fx of charging){
    const a=project(fx.p,cam,w,h);if(!a)continue;
    const pal=palettes[school(fx.key)],r=Math.min(15,26/a[2])*(.3+.7*fx.stage);
@@ -172,7 +172,7 @@ const MC13=(()=>{
    if(!a)continue;
    const r=Math.max(2,Math.min(8,Math.round(16/a[2])));
    // Blend out a short cosmetic offset as the orb leaves the palm.
-   const offset=z=>p.loc&&!low?Math.max(0,1-z/3)**2:0;
+   const offset=z=>p.loc&&!low&&!cam.third?Math.max(0,1-z/3)**2:0;
    a[0]-=offset(a[2])*78;a[1]+=offset(a[2])*36;
    for(let i=low?1:6;i>0;i--){
     const u=i*.115,b=MC10.project([p.x-p.dx*u,p.y-p.dy*u,p.z-p.dz*u],cam,w,h);
@@ -185,7 +185,7 @@ const MC13=(()=>{
    const [x,y,d]=a,t=(clock-e.at)/e.duration,pal=palettes[school(e.key)];
    c.save();c.globalAlpha=Math.min(1,2*(1-t));
    if(e.kind==='bolt'){
-    if(!low)bolt(c,[mid-80,133-30*Math.min(1,t*3)],[x,y],pal,t);
+    if(!low&&!cam.third)bolt(c,[mid-80,133-30*Math.min(1,t*3)],[x,y],pal,t);
     orb(c,x,y,4,pal,t*6,low);
    }else{
     const r=Math.min(e.kind==='area'?54:28,78/d)*(.25+Math.sqrt(t));

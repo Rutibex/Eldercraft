@@ -129,7 +129,7 @@ const Craft=(()=>{
    if(!legal(r.name)||used.has(norm(r.name))||!/^user\.[1-9]\d*$/.test(r.id)||+r.id.slice(5)>g.serial||ids.has(r.id)||r.description!==undefined)throw Error('Invalid inscription')
    compile(r,g,false,allowed);used.add(norm(r.name));ids.add(r.id)
   }
-  const names=[...initial,...g.learned.map(i=>stock[i].name),...g.custom.map(x=>x.name)]
+  const names=[...initial,...g.learned.map(i=>stock[i].name),...g.custom.map(x=>x.name),...RH.powerNames(w)]
   if(g.stars.some(n=>!names.includes(n))||!names.includes(w.spell)||w.mx?.slots.some(k=>k?.startsWith('s:')&&!names.includes(k.slice(2))))throw Error('Missing spell')
  }
  let cache,compiled,byName,catalogue
@@ -146,7 +146,7 @@ const Craft=(()=>{
   return compiled
  }
  const find=n=>{list();return byName.get(n)}
- const names=()=>[...initial,...list().map(p=>p.name)]
+ const names=(includePowers=true)=>[...initial,...list().map(p=>p.name),...(includePowers?RH.powerNames():[])]
  const factor=d=>Math.max(.65,1.13-(d-40)*.004-(s.skills.Mercantile||0)*.004-(Traits.get('Personality')-40)*.002)
  const price=(p,d=50,custom=false)=>Math.max(1,Math.round((custom?3+p.cost*2+p.rows.length:4+p.cost*3)*factor(d)))
  let access=null
@@ -175,7 +175,7 @@ const Craft=(()=>{
  function make(draft){
   const g=data(),name=draft.name.trim()
   if(!legal(name))throw Error('Use a name of 1–40 letters, digits or simple punctuation.')
-  if([...names(),...stock.map(x=>x.name)].some(n=>norm(n)===norm(name)))throw Error('That name is already in use.')
+  if([...names(),...MaxxiaAncestry.ancestry.map(r=>r.power).filter(Boolean),...MaxxiaAncestry.heritage.map(h=>h.power).filter(Boolean),...stock.map(x=>x.name)].some(n=>norm(n)===norm(name)))throw Error('That name is already in use.')
   if(g.custom.length>=128)throw Error('Your 128 inscriptions are full.')
   const r={id:'user.'+(g.serial+1),name,mode:draft.mode,rows:draft.rows.map(x=>({...x}))}
   const sp=compile(r,g),fee=price(sp,access?.d,true)
@@ -313,10 +313,10 @@ const Craft=(()=>{
    const tail=powers.length?'<h3 id="ms2PowerTitle">Item powers · Charge / Cost</h3>'+powers.map(a=>'<div class="uspell '+(a===power?'current02':'')+'" data-mx="'+esc(a.key)+'" title="'+esc(a.label+' · '+a.uid)+'">'+action('✦ '+esc(a.label)+' <b>'+Math.floor(a.charge)+' / '+a.cost+(a.sp?.channel?'/s':'')+'</b>',()=>choose(a.key))+'</div>').join(''):''
    const details=power?'<h3>'+esc(power.name)+'</h3><p>'+esc(power.host)+' · '+esc(power.uid)+'</p><p>'+Math.floor(power.charge)+' charge available · '+power.cost+(power.sp?.channel?' per second':' per use')+'</p>'+(power.sp?'<p>'+esc(power.sp.mode)+'</p>'+power.sp.rows.map(r=>'<p>'+esc(describe(r))+'</p>').join(''):''):''
    const rows=all.map(([n,c,d])=>{
-    const sp=MS.lookup(n),sch=sp.rows[0].def.school,starred=g.stars.includes(n)
-    return '<div class="uspell ' +(!power&&name===n?'current02':'')+'" data-spell="'+esc(n)+'" title="'+esc(MS.info(n)+' · '+d)+'">'+action(icon(sch)+(starred?'★ ':'')+esc(n)+' <b>'+MS.chance(n)+'% / '+MS.costText(n)+'</b>',()=>choose(n))+'</div>'
+    const sp=MS.lookup(n),sch=sp.rows[0].def.school,starred=g.stars.includes(n),isDaily=!!sp.ancestral
+    return (isDaily&&RH.powerNames()[0]===n?'<h3 id="ms2AncestryTitle">Ancestral powers · Once per day</h3>':'')+'<div class="uspell ' +(!power&&name===n?'current02':'')+'" data-spell="'+esc(n)+'" title="'+esc(MS.info(n)+' · '+d)+'">'+action(icon(sch)+(starred?'★ ':'')+esc(n)+' <b>'+(isDaily?esc(RH.powerStatus(n))+' / 1/day':MS.chance(n)+'% / '+MS.costText(n))+'</b>',()=>choose(n))+'</div>'
    }).join('')
-   return '<div class="ms02"><div class="msTop"><input id="ms2Search" value="'+esc(query)+'" placeholder="Find a spell or effect" aria-label="Search spells">'+pick('School',['All',...C.schools],school)+pick('Group',['All','Voxel','Favourites','Custom','Learned','Item powers'],sort)+'</div><div class="msPair"><section><h3>Spell · Chance / Cost</h3><div class="msScroll">'+rows+tail+'<p id="ms2Empty" hidden>No matching spells.</p></div></section><section>'+(power?details:p.id?info(p):'<h3>'+icon(p.rows[0].def.school)+esc(name)+'</h3><p>'+esc(row[2])+'</p><p>'+esc(MS.info(name))+' · '+MS.costText(name)+' Magicka</p>')+'<p>'+(power?'':action(fav?'★ Favourite':'☆ Favourite',star))+action('Ready',ready)+(!power&&custom?action(confirm?'Confirm deletion':'Delete',remove):'')+'</p><hr><small>Assign shortcut</small><div class="msSlots">'+Array.from({length:10},(_,i)=>action(i===9?'RMB':i+1,()=>{if(MX.assign(i,power?power.key:'s:'+name)){checkpoint();feedback((power?power.name:name)+' → '+(i===9?'Off hand':'Slot '+(i+1)))}})).join('')+'</div></section></div>'+message+'<footer>'+action('Catalogue',()=>Armory.open())+action('Legacies',()=>Legacies.open())+action('Runework',()=>Runes.open())+action('Enchanting',()=>Inscription.open())+action('Soul workshop',()=>Soul.open())+action('Arcane register',magicIndex)+action('Close',closeWindow)+'</footer></div>'
+   return '<div class="ms02"><div class="msTop"><input id="ms2Search" value="'+esc(query)+'" placeholder="Find a spell or effect" aria-label="Search spells">'+pick('School',['All',...C.schools],school)+pick('Group',['All','Voxel','Favourites','Custom','Learned','Item powers','Ancestral powers'],sort)+'</div><div class="msPair"><section><h3>Spell · Chance / Cost</h3><div class="msScroll">'+rows+tail+'<p id="ms2Empty" hidden>No matching spells.</p></div></section><section>'+(power?details:p.ancestral?'<h3>'+esc(name)+'</h3><p>'+esc(MS.info(name))+'</p><p>'+esc(p.description)+'</p><p>Guaranteed activation · 24 world hours between uses.</p>':p.id?info(p):'<h3>'+icon(p.rows[0].def.school)+esc(name)+'</h3><p>'+esc(row[2])+'</p><p>'+esc(MS.info(name))+' · '+MS.costText(name)+' Magicka</p>')+'<p>'+(power?'':action(fav?'★ Favourite':'☆ Favourite',star))+action('Ready',ready)+(!power&&custom?action(confirm?'Confirm deletion':'Delete',remove):'')+'</p><hr><small>Assign shortcut</small><div class="msSlots">'+Array.from({length:10},(_,i)=>action(i===9?'RMB':i+1,()=>{if(MX.assign(i,power?power.key:'s:'+name)){checkpoint();feedback((power?power.name:name)+' → '+(i===9?'Off hand':'Slot '+(i+1)))}})).join('')+'</div></section></div>'+message+'<footer>'+action('Catalogue',()=>Armory.open())+action('Legacies',()=>Legacies.open())+action('Runework',()=>Runes.open())+action('Enchanting',()=>Inscription.open())+action('Soul workshop',()=>Soul.open())+action('Arcane register',magicIndex)+(RH.body().arms===4?action('Assign lower hand spells',RH.lowerMagic):'')+action('Close',closeWindow)+'</footer></div>'
   })
   MX.bind();feedback(msg)
   const search=get('Search');if(!search)return
@@ -332,12 +332,12 @@ const Craft=(()=>{
      return
     }
     const n=el.dataset.spell,sp=MS.lookup(n)
-    el.hidden=sort==='Item powers'||!(school==='All'||sp.rows.some(r=>r.def.school===school))||
+    el.hidden=sort==='Item powers'||sort==='Ancestral powers'&&!sp.ancestral||!(school==='All'||sp.rows.some(r=>r.def.school===school))||
      sort==='Voxel'&&!sp.rows.some(r=>Matter.spec(r.def.id))||sort==='Favourites'&&!g.stars.includes(n)||sort==='Custom'&&!g.custom.some(r=>r.name===n)||sort==='Learned'&&!g.learned.some(i=>stock[i].name===n)||
      ![n,sp.description,sp.mode,...sp.rows.map(r=>r.def.name)].join(' ').toLowerCase().includes(q)
     if(!el.hidden)count++
    })
-   if(get('PowerTitle'))get('PowerTitle').hidden=!matches
+   if(get('PowerTitle'))get('PowerTitle').hidden=!matches;const h=panel.querySelector('#ms2AncestryTitle');if(h)h.hidden=RH.powerNames().every(n=>[...panel.querySelectorAll('[data-spell]')].find(e=>e.dataset.spell===n)?.hidden)
    get('Empty').hidden=!!count
   }
   search.oninput=get('School').onchange=get('Group').onchange=filter;filter()

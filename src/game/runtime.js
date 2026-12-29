@@ -1,13 +1,17 @@
 
 
+let rpgPresentation=null;
+function presentationCamera(){return rpgPresentation?.owner===s&&rpgPresentation.loc===s.loc?rpgPresentation.cam:{x:s.x,y:cameraY(),z:s.y,a:s.a,pitch,third:false}}
 function renderVoxelSprites(camera,range,environment){
  if(!s||!drawing||!gl)return;
  const w=view.width,h=view.height,{uniform,attrs,texture,spriteBuffer}=drawing,loc=s.loc;
  const fog=environment?.fog??[.49,.62,.69];
  gl.useProgram(drawing.program);gl.bindVertexArray(drawing.vao);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
  const lens=1/Math.tan(Math.PI/6),near=.06,far=(camera.projectionRange??range)+28;
- const chase=!!camera.vehicleChase,renderYaw=chase?camera.yaw:s.a,renderPitch=chase?camera.pitch:pitch;
- gl.uniform3f(uniform.eye,...(chase?camera.eye:[s.x,cameraY(),s.y]));
+ const chase=!!(camera.vehicleChase||camera.playerChase),renderYaw=chase?camera.yaw:s.a,renderPitch=chase?camera.pitch:pitch;
+ const eye=chase?camera.eye.map((v,i)=>v-voxelOrigin(loc)[i]):[s.x,cameraY(),s.y];
+ rpgPresentation={owner:s,loc,cam:{x:eye[0],y:eye[1],z:eye[2],a:renderYaw,pitch:renderPitch,third:chase}};
+ gl.uniform3f(uniform.eye,...eye);
  gl.uniform4f(uniform.basis,Math.cos(renderYaw),Math.sin(renderYaw),Math.cos(renderPitch),Math.sin(renderPitch));
  gl.uniform2f(uniform.lens,lens*h/w,lens);gl.uniform2f(uniform.depthTerms,(far+near)/(far-near),-2*far*near/(far-near));
  gl.uniform3f(uniform.fog,...fog);gl.uniform1f(uniform.nightDarkness,environment?.solar===undefined?0:1-environment.solar);gl.uniform1i(uniform.uLightEnabled,0);environment?.lightAtlas?.bind(uniform,camera.eye,environment.solar);gl.uniform1f(uniform.haze,1/Math.max(range*3,1));
@@ -34,7 +38,7 @@ function renderVoxelSprites(camera,range,environment){
   else{const v=eq.endProfessions();if(v.length){bindRpgLegacy(gl,drawing,drawing.spriteBuffer);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.uniform1i(drawing.uniform.textured,0);gl.disable(gl.BLEND);gl.depthMask(true);gl.drawArrays(gl.TRIANGLES,0,v.length/8)}}
   iwPoseFrame=false
  }
- AH.render(drawing);MB05.render(drawing);globalThis.MaxxiaPhysics?.renderRags(drawing);if(StartScenario.active()&&canRpgActorPoses(gl,drawing))drawRpgActorPoses(gl,drawing,StartScenario.models());gl.bindVertexArray(null);
+ AH.render(drawing);MB05.render(drawing);globalThis.MaxxiaPhysics?.renderRags(drawing);if(StartScenario.active()&&canRpgActorPoses(gl,drawing))drawRpgActorPoses(gl,drawing,StartScenario.models());RH.render(gl,drawing,camera);gl.bindVertexArray(null);
 }
 function renderPlayerOverlay(){
  const w=$('overlay').width,h=$('overlay').height;ink.clearRect(0,0,w,h);if(!s||page!=='play')return;
@@ -48,9 +52,9 @@ function renderPlayerOverlay(){
   }
  }else if(!inCapsule){ink.fillStyle='#e8d8a4';ink.fillRect(w/2-4,h/2,9,1);ink.fillRect(w/2,h/2-4,1,9)}
  MC13.paint(ink,w,h,false);MC12.paint(ink,w,h,now);MC10.paint(ink,w,h,now,false);
- Stage03.world(ink,w,h);Matter.preview(ink,w,h);Pact.hud(ink,w,h);Academy.hud(ink,w,h);Runes.hud(ink,w,h);if(!inCapsule&&!EN.current("main")&&!Stage03.selected("main")&&!MX.held()&&!motionCourse&&!mi20ActiveKind())firstPersonView.render(ink,w,h,now);else firstPersonView.reset();
+ Stage03.world(ink,w,h);Matter.preview(ink,w,h);Pact.hud(ink,w,h);Academy.hud(ink,w,h);Runes.hud(ink,w,h);firstPersonView.reset();
 
- if(!inCapsule&&!AH.mounted()){MX.paintView(ink,w,h);MX.paintTorches(ink,w,h);Stage03.paint(ink,w,h);EN.paint(ink,w,h);MS.display(ink,w,h)}mi20MountView(ink,w,h);MC13.paint(ink,w,h,true);MC10.paint(ink,w,h,now,true);const caption=MC16.prefs.captions?MC08.caption(w,h):'';
+ if(!inCapsule&&!AH.mounted()&&!RH.isThird()){MX.paintView(ink,w,h,true);MS.display(ink,w,h)}mi20MountView(ink,w,h);MC13.paint(ink,w,h,true);MC10.paint(ink,w,h,now,true);const caption=MC16.prefs.captions?MC08.caption(w,h):'';
  MC08.paint(ink,w,h);MC16.paint(ink,w,h,now,caption);GQ.paint(ink,w,h);NPCSocial.bubbles(ink,w,h);
 }
 function move(dt,time){
@@ -100,7 +104,7 @@ function resetMovementSample(){sampledPlayer=s?{owner:s,loc:s.loc,x:s.x,z:s.y}:n
 function rpgStep(dt,time){
  if(page!=='play'||!$('vxDev').hidden||$('workDialog').open||StartScenario.active())return;
  if(Meridian.area()===3&&Meridian.interactGate(true))return;
- globalThis.MaxxiaSolarClock?.advance(s,dt);
+ globalThis.MaxxiaSolarClock?.advance(s,dt);RH.tick(dt);
  MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);MN.tick(dt);UGServices.tick(dt);BuriedPOI.tick(dt);StartScenario.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);globalThis.MaxxiaCapsules?.tick();UT.tick(dt);NPCSocial.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
  if(page==='play'){iwPatrolTime+=dt;move(dt,time);mi12Water(dt);tickArsenal(dt,time);MC02.tick();tickExertion(dt,time);MB02.frame(dt);MB04Journal.frame(dt);if(!MB05.frame(dt))MB04Player.frame(s,dt);if(s.hp<=0&&page==='play')death()}
 }
@@ -143,13 +147,14 @@ document.addEventListener('keydown',e=>{
  if(!$('vxDev').hidden||$('workDialog').open||$('rpgDialog').open||e.target?.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
  if(e.code==='Escape'&&s&&page!=='death'){e.preventDefault();if(page==='play')pause();else closeWindow();return}
  if(page!=='play')return;
+ if(e.altKey&&['Digit1','Digit2'].includes(e.code)&&RH.body().arms===4){e.preventDefault();if(!e.repeat)RH.lowerCast(e.code==='Digit1'?0:1);return;}
  if(!dpDev()&&(['BracketLeft','BracketRight','Backslash','Comma','Period','Equal','Minus','F7','F8'].includes(e.code))){e.preventDefault();return}
  if(!dpDev()&&(e.shiftKey||e.altKey)&&['KeyJ','KeyL','KeyN'].includes(e.code)){e.preventDefault();if(!e.repeat)(e.code==='KeyN'?FieldBook.newNote():journal());return}
  if(!dpDev()&&e.shiftKey&&e.code==='KeyK'){e.preventDefault();if(!e.repeat)packAimed();return}
  if(Object.hasOwn(hotkeys,e.code)||e.code.startsWith('Arrow')||e.code==='AltLeft')e.preventDefault();
- keys.add(e.code);if(!e.repeat){if(e.code==='KeyX')MX.press(false,'keyboard',e.timeStamp);else hotkeys[e.code]?.()}
+ keys.add(e.code);if(!e.repeat){if(e.code==='KeyX'&&e.shiftKey&&RH.value('dig')){RH.dig();return}else if(e.code==='KeyX')MX.press(false,'keyboard',e.timeStamp);else hotkeys[e.code]?.()}
 });
-document.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyX')MX.release(false,'keyboard',e.timeStamp);if(e.code==='KeyB')MC02.defend(false,false)});
+document.addEventListener('keyup',e=>{keys.delete(e.code);if(s&&['Digit1','Digit2'].includes(e.code)&&RH.body().arms===4)RH.lowerCast(e.code==='Digit1'?0:1,true);if(e.code==='KeyX')MX.release(false,'keyboard',e.timeStamp);if(e.code==='KeyB')MC02.defend(false,false)});
 window.addEventListener('blur',()=>{MC02.interrupt();keys.clear();if(StartScenario.active())StartScenario.finish();else if(page==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){MC02.interrupt();if(StartScenario.active())StartScenario.finish();else if(page==='play')pause()}});
 function lockLook(){try{const req=view.requestPointerLock?.();req?.catch(()=>note('Use arrow keys to turn or Enter to interact.'))}catch{note('Use arrow keys to turn or Enter to interact.')}}

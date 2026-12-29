@@ -203,3 +203,11 @@ body #panel .dp-community-link:hover,body #panel .dp-community-link:focus-visibl
 body #panel .ac-catalogue-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
 body #panel .ac-catalogue-actions button{white-space:nowrap;min-width:0;word-break:normal;overflow-wrap:normal;padding:7px 10px}
 @media(max-width:550px){body #panel .ac-catalogue-actions{grid-column:2/-1;justify-content:flex-start}}
+
+/* RH07: compact character ancestry and planar heritage panel. */
+body #panel .rh-creation{margin:10px 0;padding:10px;border:1px solid #a0824e;background:#171915;display:grid;gap:7px}
+body #panel .rh-creation label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0}
+body #panel .rh-creation select{width:68%;min-width:0}
+.rh-creation-row{display:flex;gap:14px;align-items:center;font-size:.9em;text-align:left}
+.rh-creation-row img{object-fit:contain;width:126px;height:165px;background:#252822;border:1px solid #685739;flex-shrink:0}
+.rh-creation-row div{flex:1;min-width:0}.rh-creation hr{border:0;border-top:1px solid #685739;margin:8px 0}

@@ -121,7 +121,7 @@ const Academy=(()=>{
  }
  function hud(c,w,h){
   if(!inside()||!c.fillText)return
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch}
+  const cam=presentationCamera()
   c.save();c.font='bold '+Math.max(12,Math.round(h/58))+'px Georgia';c.textAlign='center'
   function tag(text,x,y,color){
    const l=c.measureText(text).width+14

@@ -239,7 +239,7 @@ const Runes=(()=>{
  }
  function hud(c,w,h){
   if(!sites().length||!c.fillText||s.loc!=='island'||page!=='play')return
-  const cam={x:s.x,y:cameraY(),z:s.y,a:s.a,pitch}
+  const cam=presentationCamera()
   c.save();c.textAlign='center';c.font='bold '+Math.max(12,Math.round(h/56))+'px Georgia'
   for(const r of sites()){
    const p=point(r)

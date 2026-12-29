@@ -4,7 +4,7 @@ const Field=(()=>{
  let pair=null,held=null,chosen={kind:'chop',variant:0,power:1},config={best:false,keys:{},quick:{}}
  try{Object.assign(config,JSON.parse(localStorage.getItem('maxxia.controls.4')||'{}'))}catch{}
  function persist(){try{localStorage.setItem('maxxia.controls.4',JSON.stringify(config))}catch{}}
- const opts=x=>CAT.templates[x?.templateId]?.slots||[]
+ const opts=x=>RH.slotsFor(x)
  function equip(uid,wear=false){
   const st=s.inventoryState,x=st.instances[uid],slots=opts(x)
   if(!x||!invIds('bag').includes(uid))return
@@ -19,7 +19,7 @@ const Field=(()=>{
   }
  }
  function worn(){
-  const layout=['clothingChest','clothingLegs','skirt','amulet1','ring1','ring2','chest','legs','shoulderLeft','shoulderRight','handLeft','hands','feet','head','sash','robe','weapon','offhand','ammo'];
+  const layout=Object.keys(wearNames).filter(k=>RH.allowed(k));
   windowUI('worn','Worn equipment',()=>back()+'<p>Choose any slot to equip or replace an item. Left and right gloves, rings and pauldrons are independent. Boots are paired.</p>'+layout.map(slot=>{
    const x=materialItem(slot),main=CAT.templates[materialItem('weapon')?.templateId],locked=slot==='offhand'&&(main?.hands===2||main?.provenance?.legacyAlias==='staff');
    return '<div>'+btn(wearNames[slot]+' · '+(locked?'Two-handed weapon occupies this hand':x?materialName(x):'Empty'),()=>chooseSlot(slot))+ (x?btn('Remove',()=>{if(commitItem({type:'unequip',slot,uid:x.uid,expectedRevision:s.inventoryState.revision}))worn()}):'')+'</div>'
@@ -255,7 +255,7 @@ const Field=(()=>{
  function controls(i=null){
   const slot=i??1;
   const assign=val=>{const uid=invIds('bag').find(k=>s.inventoryState.instances[k].templateId===val);MX.assign(slot-1,!val?null:uid?'i:'+uid:'s:'+val);config.quick[slot]=val;persist();controls(slot)};
-  const rows=[['Explore',[['W A S D','Move'],['Mouse / arrows','Look around'],['Shift','Run'],['Space','Jump / swim up'],['Ctrl (or C)','Sneak / crouch; hold while interacting to steal or pickpocket'],['E','Talk, open, harvest or use'],['G / Shift+G','Grab or drag an object'],['T','Rest']]],['Fight & build',[['F','Ready / sheath hands'],['R','Ready selected spell'],['Left mouse','Use main hand / hold to charge attack, release to strike'],['Still / diagonal','Chop'],['A / D','Slash when starting a swing'],['W / S','Thrust when starting a swing'],['Right mouse','Use off hand'],['B','Guard'],['1–9 / wheel','Choose belt slot'],['F2 / F3','Configure / rotate device'],['Q','Autorun']]],['Adventure',[['Tab / I','Open character windows'],['V / M','Local / world map'],['J','Journal'],['N','Personal note'],['F1','This controls guide'],['H','Toggle beginner hints'],['F9 / F11','Quick save / load'],['Esc','Back / pause']]]];
+  const rows=[['Explore',[['W A S D','Move'],['Mouse / arrows','Look around'],['F4','First / third person'],['Spellbook / Backspace','Ancestral powers at bottom of spells'],['H','Natural flight (winged peoples)'],['O','Swap upper and lower hand pairs'],['Shift+X','Delver claws'],['Shift','Run'],['Space','Jump / swim up'],['Ctrl (or C)','Sneak / crouch; hold while interacting to steal or pickpocket'],['E','Talk, open, harvest or use'],['G / Shift+G','Grab or drag an object'],['T','Rest']]],['Fight & build',[['F','Ready / sheath hands'],['R','Ready selected spell'],['Left mouse','Use main hand / hold to charge attack, release to strike'],['Still / diagonal','Chop'],['A / D','Slash when starting a swing'],['W / S','Thrust when starting a swing'],['Right mouse','Use off hand'],['B','Guard'],['1–9 / wheel','Choose belt slot'],['F2 / F3','Configure / rotate device'],['Q','Autorun']]],['Adventure',[['Tab / I','Open character windows'],['V / M','Local / world map'],['J','Journal'],['N','Personal note'],['F1','This controls guide'],['H','Toggle beginner hints'],['F9 / F11','Quick save / load'],['Esc','Back / pause']]]];
   windowUI('controls','Controls & help',()=>'<p class="dp-subtitle">Look at an object and press E. Most activities happen directly in the world.</p><div class="dp-control-grid">'+rows.map(([title,pairs])=>'<section><h3>'+title+'</h3>'+pairs.map(([key,desc])=>'<div><kbd>'+esc(key)+'</kbd><span>'+esc(desc)+'</span></div>').join('')+'</section>').join('')+'</div><div class="dp-actions">'+button('Beginner hints: '+(MaxxiaDemo.settings().hints?'On':'Off'),()=>{MaxxiaDemo.set({hints:!MaxxiaDemo.settings().hints});controls(i)})+btn('Auto-select best attack: '+(config.best?'On':'Off'),()=>{config.best=!config.best;persist();controls(i)})+button('Back',closeWindow)+'</div><details class="dp-disclosure" '+(i!==null?'open':'')+'><summary>Assign belt slots manually</summary><p>Or drag an item or spell onto the belt from your pack.</p><div class="row">'+Array.from({length:9},(_,j)=>btn(j+1,()=>controls(j+1),slot===j+1)).join('')+'</div><p>Slot '+slot+' · '+esc(MX.label(MX.state().slots[slot-1]))+'</p><div class="dp-belt-assign">'+btn('Clear slot',()=>assign(''))+Craft.names().map(n=>btn(esc(n),()=>assign(n))).join('')+invIds('bag').map(k=>s.inventoryState.instances[k]).map(x=>btn(materialName(x),()=>assign(x.templateId))).join('')+'</div></details>');
  }
  const dev={...hotkeys}
