@@ -1,0 +1,31 @@
+{
+  "games": 45,
+  "table": 21,
+  "arcade": 16,
+  "race": 8,
+  "rounds": 735,
+  "coverage": {
+    "blackjack": 35,
+    "poker": 35,
+    "baccarat": 35,
+    "roulette": 35,
+    "dice": 35,
+    "slots": 35,
+    "highlow": 35,
+    "war": 35,
+    "liar": 35,
+    "keno": 35,
+    "nim": 35,
+    "ttt": 35,
+    "connect": 35,
+    "reversi": 35,
+    "memory": 35,
+    "code": 35,
+    "chess": 35,
+    "hexmaster": 35,
+    "draughts": 35,
+    "backgammon": 35,
+    "mahjong": 35
+  },
+  "contracts": 16
+}

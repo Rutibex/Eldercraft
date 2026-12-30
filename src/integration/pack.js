@@ -25,7 +25,7 @@ function packAimed(){
 }
 function inspectAimed(details=false){
  if(!MaxxiaEngine.isVeyr())return false;
- meIndex();
+ meIndex();if(GA.aimed(details))return true;
  const o=meObjects.get(MaxxiaEngine.aimSurface('selectable',2.75)?.objectId);
  if(o?.kind==='item'&&globalThis.MaxxiaCapsules?.deployed(s.inventoryState.instances[o.source])){MaxxiaCapsules.itemMenu(o.source);return true}if(o?.kind==='works'){useWorks(o);return true}
  if(o?.kind==='sensor'){useControl(o);return true}

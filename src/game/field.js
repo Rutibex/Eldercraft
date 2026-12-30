@@ -239,6 +239,7 @@ const Field=(()=>{
   if(person)return 'E · Talk to '+person.name
   const hit=window.MaxxiaEngine?.aimSurface?.('selectable',2.75),o=hit?.objectId&&meObjects.get(hit.objectId)
   if(o&&o.kind!=='item')return 'E · '+(o.name||'Use')+'　Alt · Details'
+  if(o?.kind==='item'){const gameHint=GA.hint();if(gameHint)return gameHint;}
   if(o?.kind==='item')return 'E · '+(BookServices.definition(s.inventoryState.instances[o.source]?.templateId)?'Read ':titleOf(o)?'Inspect ':'Take ')+o.name+'　G · Grab'
   if(currentTarget)return currentTarget[0].startsWith?.('pile:')?'E · Take item':'E · '+currentTarget[3]
   return ''

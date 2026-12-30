@@ -55,7 +55,7 @@ function renderPlayerOverlay(){
  Stage03.world(ink,w,h);Matter.preview(ink,w,h);Pact.hud(ink,w,h);Academy.hud(ink,w,h);Runes.hud(ink,w,h);firstPersonView.reset();
 
  if(!inCapsule&&!AH.mounted()&&!RH.isThird()){MX.paintView(ink,w,h,true);MS.display(ink,w,h)}mi20MountView(ink,w,h);MC13.paint(ink,w,h,true);MC10.paint(ink,w,h,now,true);const caption=MC16.prefs.captions?MC08.caption(w,h):'';
- MC08.paint(ink,w,h);MC16.paint(ink,w,h,now,caption);GQ.paint(ink,w,h);NPCSocial.bubbles(ink,w,h);
+ MC08.paint(ink,w,h);MC16.paint(ink,w,h,now,caption);GQ.paint(ink,w,h);GA.paint(ink,w,h);NPCSocial.bubbles(ink,w,h);
 }
 function move(dt,time){
  if(!window.MaxxiaEngine?.isVeyr())return;
@@ -105,7 +105,7 @@ function rpgStep(dt,time){
  if(page!=='play'||!$('vxDev').hidden||$('workDialog').open||StartScenario.active())return;
  if(Meridian.area()===3&&Meridian.interactGate(true))return;
  globalThis.MaxxiaSolarClock?.advance(s,dt);RH.tick(dt);
- MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);MN.tick(dt);UGServices.tick(dt);BuriedPOI.tick(dt);StartScenario.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);globalThis.MaxxiaCapsules?.tick();UT.tick(dt);NPCSocial.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
+ MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);MN.tick(dt);UGServices.tick(dt);BuriedPOI.tick(dt);StartScenario.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);globalThis.MaxxiaCapsules?.tick();GA.tick(dt);UT.tick(dt);NPCSocial.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
  if(page==='play'){iwPatrolTime+=dt;move(dt,time);mi12Water(dt);tickArsenal(dt,time);MC02.tick();tickExertion(dt,time);MB02.frame(dt);MB04Journal.frame(dt);if(!MB05.frame(dt))MB04Player.frame(s,dt);if(s.hp<=0&&page==='play')death()}
 }
 function setRpgText(node,value){if(node.textContent!==value)node.textContent=value;}

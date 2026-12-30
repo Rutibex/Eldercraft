@@ -1,3 +1,4 @@
+import {augmentCensus} from './amusements.mjs?v=GA07';
 import {augmentAetherCensus} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {baType} from './architect.mjs?v=BL09';
@@ -26,7 +27,7 @@ export async function chooseVariants(records,seed){
  }));return out;
 }
 export async function bakeCensus(records,seed,g){
- augmentMiningRecords(records);augmentAetherCensus(records,g);
+ augmentMiningRecords(records);augmentAetherCensus(records,g);augmentCensus(records,g);
  const rules=records['empire.census'], d=g.districts, choices=await chooseVariants(records,seed);
  const people={},houses={},sites={},rosters={},pending=[],poi={},pools={};
  const roll=(key,tag,n)=>roll8(seed+'|'+key+'|'+tag,n),part=(key,field)=>rules[field][roll(key,field,rules[field].length)];

@@ -1,0 +1,70 @@
+placement initial
+Planning irregular streets and imperial quarters
+districts complete []
+venues [
+  [ 'Imperial Grand Casino — Malidor', [ 49, 12, 49 ], [ -88, 9, 75 ] ],
+  [
+    'Carnival Gardens — Crowncap',
+    [ 31, 12, 31 ],
+    [ -4566, 11, 2739 ]
+  ],
+  [
+    'Royal Games Pavilion — Silverveil',
+    [ 31, 12, 31 ],
+    [ -5020, 13, -465 ]
+  ],
+  [
+    'Neon Palace Arcade — Wheelhold',
+    [ 31, 12, 31 ],
+    [ 4798, 14, -551 ]
+  ],
+  [
+    'Royal Games Pavilion — Anvilgate',
+    [ 31, 12, 31 ],
+    [ -420, 31, -3015 ]
+  ],
+  [
+    'Grand Champions Stadium — Sunscale',
+    [ 31, 12, 31 ],
+    [ -1602, 8, 3219 ]
+  ],
+  [
+    'Carnival Gardens — Resinheart',
+    [ 31, 12, 31 ],
+    [ 4568, 13, 2611 ]
+  ],
+  [
+    'Imperial Grand Casino — Lastlight',
+    [ 31, 12, 31 ],
+    [ -3710, 10, -3309 ]
+  ],
+  [
+    'Crown Hippodrome — Hearthspire',
+    [ 31, 12, 31 ],
+    [ -810, 25, -5791 ]
+  ],
+  [
+    'Pearl Regatta Gardens — Concordhaven',
+    [ 31, 12, 31 ],
+    [ 1340, 7, 5951 ]
+  ],
+  [
+    'Cloudwheel Raceway — Violet Bastion',
+    [ 31, 12, 31 ],
+    [ 1888, 18, 3265 ]
+  ],
+  [
+    'Cloudwheel Raceway — Aeriehold',
+    [ 31, 12, 31 ],
+    [ 4046, 38, -3641 ]
+  ]
+]
+{
+  "seed": 824719,
+  "venues": 12,
+  "factions": 8,
+  "staff": 24,
+  "allNPCs": 4772,
+  "allPOIs": 2355,
+  "issues": []
+}

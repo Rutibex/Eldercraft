@@ -189,8 +189,8 @@ const GF=(()=>{
  // Office data comes from the immutable saved census, so old GF02 archives
  // get the same directions and map markers without rebuilding their cities.
  function officeRows(id){const c=globalThis.iw07Network?.census,aff=by.get(id)?.name;return Object.entries(c?.sites||{}).filter(([k,a])=>/^-?\d+,-?\d+$/.test(k)&&a.staff.some(n=>c.people[n]?.faction===aff)).map(([k,a])=>({id:'office:'+k,name:a.name+' · '+a.town,front:a.name,town:a.town,faction:id,entry:[a.x+.5,a.y,a.z+.5],office:true}))}
- const officeTitle=r=>r.urbanHall?(r.faction==='academy'?'Grand Academy':r.faction==='mineralogy'?'Mineralogical Society':r.faction==='aethercorp'?'Aether Corporation':'Grand Arms Hall'):r.faction==='academy'?"Witches' Academy":r.faction==='arms'?'Arms Company':r.front;
- function publicOffices(){return [...officeRows('academy'),...officeRows('arms'),...officeRows('mineralogy'),...['academy','arms','mineralogy','aethercorp'].flatMap(f=>chapterRows(f).filter(r=>r.urbanHall).map(r=>({...r,town:r.townName,faction:f,front:r.name})))]}
+ const officeTitle=r=>r.urbanHall?(r.faction==='academy'?'Grand Academy':r.faction==='mineralogy'?'Mineralogical Society':r.faction==='aethercorp'?'Aether Corporation':MaxxiaAmusements.BY_FACTION[r.faction]?.name??'Grand Arms Hall'):r.faction==='academy'?"Witches' Academy":r.faction==='arms'?'Arms Company':r.front;
+ function publicOffices(){return [...officeRows('academy'),...officeRows('arms'),...officeRows('mineralogy'),...['academy','arms','mineralogy','aethercorp',...MaxxiaAmusements.FACTIONS.map(f=>f.id)].flatMap(f=>chapterRows(f).filter(r=>r.urbanHall).map(r=>({...r,town:r.townName,faction:f,front:r.name})))]}
  function localOfficeDirections(){const rows=publicOffices();if(!rows.length)return [];const dist=r=>Math.hypot(r.entry[0]-s.x,r.entry[2]-s.y);rows.sort((a,b)=>dist(a)-dist(b));return rows.filter(r=>r.town===rows[0].town)}
  function markChapter(id,open=false){const target=chapterTarget(id);if(!target)return false;GQ.get().track(null);s.gq.flags.chapter=id;checkpoint();if(open)Meridian.map(false);return true}
  function mapOffices(g,span){if(!iwActive()||span>1024)return;const rows=publicOffices();for(const id of ['unseen','veiled'])if(member(id))rows.push(...officeRows(id));g.save();g.font='bold 10px Georgia';g.lineJoin='round';const used=[];
@@ -204,7 +204,7 @@ const GF=(()=>{
  }
  function chapterTarget(id){if(!id)return null;if(id.startsWith('office:')){const a=globalThis.iw07Network?.census?.sites[id.slice(7)];return a&&{id,name:a.name+' · '+a.town,entry:[a.x+.5,a.y,a.z+.5]}}return (globalThis.iw07Network?.pois?.sites||[]).find(r=>r.id===id)}
  function chapterRows(id){return (globalThis.iw07Network?.pois?.sites||[]).filter(r=>r.category==='guild-'+id)}
- function chapterList(id){const publicHall=['academy','arms','mineralogy','aethercorp'].includes(id),visible=r=>publicHall||get().member(id)||!r.office&&POI.discovered(r),distance=r=>Math.hypot(r.entry[0]-s.x,r.entry[2]-s.y);
+ function chapterList(id){const publicHall=['academy','arms','mineralogy','aethercorp',...MaxxiaAmusements.FACTIONS.map(f=>f.id)].includes(id),visible=r=>publicHall||get().member(id)||!r.office&&POI.discovered(r),distance=r=>Math.hypot(r.entry[0]-s.x,r.entry[2]-s.y);
   const rows=rs=>rs.filter(visible).sort((a,b)=>distance(a)-distance(b)).map(r=>'<div style="margin:5px 0;padding:5px;border-bottom:1px solid #66552e"><b>'+esc(r.name)+'</b> · '+Math.round(distance(r))+' m<br><small>X '+Math.round(r.entry[0])+'　Z '+Math.round(r.entry[2])+'</small> '+button('Mark on map',()=>markChapter(r.id,true))+'</div>').join('');
   const offices=rows(officeRows(id)),grand=rows(chapterRows(id).filter(r=>r.urbanHall)),halls=rows(chapterRows(id).filter(r=>!r.urbanHall));
   return (grand?'<h3>'+(id==='aethercorp'?'City showrooms and headquarters':'Grand city halls')+'</h3>'+grand:'')+(offices?'<h3>Admissions and recruiting offices</h3>'+offices:'')+(halls?'<h3>Country halls and sanctuaries</h3>'+halls:'')||'<p>No revealed chapters. Ask local contacts in a Normal world containing the guilds.</p>'
@@ -226,6 +226,7 @@ const GF=(()=>{
    ['Bloodlines and night societies','chalcedon-line twin-tempest-line stillfang-line veilwraith-line wayfarer-revenants cinderfrost-line mercy-of-night swiftvein-line'],
    ['Esoteric circles','sable-lexicon quiet-dead returning-witness']]],
   ['Independent associations',[
+   ['Games, competition and leisure',MaxxiaAmusements.FACTIONS.map(f=>f.id).join(' ')],
    ['Political and civic leagues','uncrowned open-road soldiers-oath provincial-banner veiled-gate remnant-crown aerie-concord forge-tide frontier-mutual provincial-advocate'],
    ['Adventurers and antiquarians','delvers antiquarians']]]
  ];

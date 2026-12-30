@@ -1,0 +1,65 @@
+WORKSHOP {
+  rows: 45,
+  title: 'Grand Amusements · developer workshop',
+  defs: 8,
+  valid: true
+}
+POKER Round over
+
+High card versus High card
+
+Developer practice · no gold or progression
+BLACKJACK { gold: 995, serial: 1, progress: 0 } {
+  gold: 995,
+  ledger: {
+    version: 1,
+    serial: 1,
+    wins: 0,
+    played: 1,
+    earned: 0,
+    tickets: 0,
+    records: { blackjack: [Object] },
+    fateDay: -1,
+    champions: {},
+    bans: {}
+  },
+  progress: 3,
+  valid: true
+}
+SAVE {
+  loaded: true,
+  valid: true,
+  ledger: {
+    version: 1,
+    serial: 1,
+    wins: 0,
+    played: 1,
+    earned: 0,
+    tickets: 0,
+    records: { blackjack: [Object] },
+    fateDay: -1,
+    champions: {},
+    bans: {}
+  }
+}
+ARCADE { page: 'gaMenu', active: false }
+RACE {
+  page: 'play',
+  vehicle: { type: 'land', uid: 'uid:78ce280a:2v' },
+  race: { points: [ [Array], [Array], [Array], [Array], [Array] ], index: 0 },
+  pos: {
+    eye: [ 80.50001574418336, 18.5619802069664, 84.75 ],
+    submerged: false,
+    feet: [ 80.50001574418336, 16.9694802069664, 84.75 ],
+    yaw: 1.5707963267948966,
+    pitch: 0,
+    grounded: true,
+    crouched: false,
+    climbing: false
+  },
+  notice: 'Find the first golden gate. Ride a land capsule round the checkpoint circuit. Mount the required vehicle first.'
+}
+DRIVE {"vehicle":{"type":"land","uid":"uid:78ce280a:2v"},"race":{"started":true,"index":1,"points":[[80.5,16.3,88.5],[114.5,16.3,88.5],[114.5,16.3,114.5],[80.5,16.3,114.5],[80.5,16.3,88.5]]},"pos":[80.47928520732135,17.115066757202147,86.0093722804988],"notice":"GO! 3 laps."}
+BOAT {"vehicle":{"type":"water","uid":"uid:78ce280a:2w"},"race":{"started":true,"index":1,"points":[[158.5,21.2,229.5],[192.5,21.2,229.5],[192.5,21.2,255.5],[158.5,21.2,255.5],[158.5,21.2,229.5]]},"pos":[158.500000016772,22.292466464996338,230.99],"water":{"bed":20,"surface":22},"notice":"GO! 3 laps."}
+CABINET { title: 'Private games cabinet', games: 16 }
+ERRORS []

@@ -261,7 +261,7 @@ const Voices=(()=>{
    if(is('Smith')||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
    if(a===tallis)service('Barter',()=>{mi22Selected=null;materialShop='base';inventory('shop')})
    for(const k of v.known.filter(knows))topic(names[k],()=>ask(k),false,k)
-   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui);if(MN.onGuildContact(a)||MN.onGuildContact(resident))topic('Mineralogical Society',()=>MN.society(live))
+   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui);if(GA.club(a))topic('Games, tournaments and prizes',()=>GA.host(a,here),p.d<25);if(MN.onGuildContact(a)||MN.onGuildContact(resident))topic('Mineralogical Society',()=>MN.society(live))
    if(a.name==='Iris Venn'&&!s.flags.archiveCopies)topic('Study copies',()=>{
     if(!here()||s.flags.archiveCopies)return;
     if(commitItem({type:'archiveCopies',expectedRevision:s.inventoryState.revision},d=>{d.flags.archiveCopies=true})){

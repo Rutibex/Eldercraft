@@ -1,3 +1,4 @@
+import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=GA07';
 import {registerAetherSite,aetherHQ,aetherSize} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {planArchitecture} from './architect.mjs?v=BL09';
@@ -5,9 +6,9 @@ import {fittings} from './streets.mjs?v=BL09'
 import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=BL09'
+import {planner,site,point,anchors} from './survey.mjs?v=GA07'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs?v=AC09'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=GA07'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}
@@ -85,6 +86,21 @@ export function districts(g,records,progress=()=>{}){
    }
   }
   if((n.kind==='capital'||n.kind==='town')&&!aetherHQ(n))reserveCorporation();
+  if(n.kind==='capital'&&clubFor(n)){
+   let slot=null,span=metropolis?3:2;
+   for(;span>=2&&!slot;span--){
+    const available=new Set(plots.map(q=>q.x+','+q.z));
+    const options=plots.filter(q=>{for(let i=0;i<span;i++)for(let j=0;j<span;j++)if(!available.has((q.x+i*18)+','+(q.z+j*18)))return false;return true});
+    options.sort((a,b)=>Math.abs(Math.hypot(a.x+9*(span-1)-n.x,a.z+9*(span-1)-n.z)-(metropolis?118:52))-Math.abs(Math.hypot(b.x+9*(span-1)-n.x,b.z+9*(span-1)-n.z)-(metropolis?118:52))||a.rank-b.rank);
+    if(options.length)slot={q:options[0],span};
+   }
+   if(slot){const {q,span}=slot,[w,h,d]=venueSize(n,span),r=registerVenue(records,n,span),cells=[];
+    for(let i=0;i<span;i++)for(let j=0;j<span;j++)cells.push([q.x+i*18,q.z+j*18]);
+    guildReservations.push({id:r.id,node:n.id,town:n.name,province:n.province,origin:[q.x-7,n.y-1,q.z-6],size:[w,h,d],plots:cells,area:[q.x-9,q.z-9,q.x-9+18*span,q.z-9+18*span]});
+    plots=plots.filter(p=>!cells.some(([x,z])=>p.x===x&&p.z===z));
+   }
+  }
+
   const officeTypes=n.kind==='capital'?types.filter(t=>t.guildOffice&&t.provinces?.includes(n.province)):[],officePlots=new Map();
   for(const office of officeTypes){let k=plots.findIndex((q,i)=>!officePlots.has(i)&&q.ward===office.district);if(k<0)k=plots.findIndex((q,i)=>!officePlots.has(i));if(k>=0)officePlots.set(k,office)}
   const eligible=types.filter(t=>!t.urbanInfill&&!t.guildOffice&&(!t.role||t.role==='ordinary')&&!t.site&&(!t.provinces||t.provinces.includes(n.province)))
