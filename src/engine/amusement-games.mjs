@@ -1,4 +1,4 @@
-import {advancedBoard} from './amusement-boards.mjs?v=GA07';export {symbols as boardSymbols} from './amusement-boards.mjs?v=GA07';
+import {advancedBoard} from './amusement-boards.mjs?v=QA01';export {symbols as boardSymbols} from './amusement-boards.mjs?v=QA01';
 // Pure games; no wallet access, player state or DOM. All scores settle once.
 export const random=seed=>{let s=seed>>>0||1;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296}};
 export const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

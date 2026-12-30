@@ -50,7 +50,7 @@ const Traits=(()=>{
  function spend(k){return false}
  function rows(row){
   const v=s.advancement,f=LV.forecast(v);
-  return row('Level',v.level,'Ten Major or Minor skill increases; sleep to level up')+row('Progress',v.progress+'/10')+row('Passive points',v.points)+row('Next level',f.points+' points · '+f.misc+' misc. gains, '+f.distinct+' skills')+(v.progress>=10?'<strong class="lvReady">Ready to level up — rest safely.</strong>':'')+button('Imperial Constellations',()=>LVTree.open())+button('Companions',()=>LVParley.book())+(v.legacy&&!v.reclassed?button('Choose migrated class skills',LV.revise):'')+names.map(k=>'<div class="attribute5">'+row(k,get(k),tips[k])+'</div>').join('')
+  return row('Level',v.level,'Ten Major or Minor skill increases; sleep to level up')+row('Progress',v.progress+'/10','Ten Major or Minor skill increases; sleep to level up')+row('Passive points',v.points)+row('Next level',f.points+' points · '+f.misc+' misc. gains, '+f.distinct+' skills')+(v.progress>=10?'<strong class="lvReady">Ready to level up — rest safely.</strong>':'')+button('Imperial Constellations',()=>LVTree.open())+button('Companions',()=>LVParley.book())+(v.legacy&&!v.reclassed?button('Choose migrated class skills',LV.revise):'')+names.map(k=>'<div class="attribute5">'+row(k,get(k),tips[k])+'</div>').join('')
  }
  function danger(){
   const near=(x,z,y=s.feet)=>Math.hypot(x-s.x,z-s.y,(y??0)-(s.feet??0))<=15

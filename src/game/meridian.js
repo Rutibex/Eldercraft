@@ -92,8 +92,15 @@ const Meridian=(()=>{
   return '<strong>Spells <small> · chance / cost</small></strong>'+button('Spellbook',()=>Craft.book())+(RH.body().arms===4?button('Assign lower hand spells',RH.lowerMagic):'')+(dpDev()?button('Arcane register',magicIndex):'')+list.map(([n,c,d])=>(RH.powerNames()[0]===n?'<strong>Ancestral powers · Once per day</strong>':'')+'<div title="'+esc(MS.info(n)+' · '+d)+'" data-spell="'+esc(n)+'" class="uspell '+(s.spell===n?'uselected':'')+'">'+button(esc(n)+' <b>'+(RH.powerRecord(n)?esc(RH.powerStatus(n))+' / 1/day':MS.chance(n)+'% / '+MS.costText(n))+'</b>',()=>{s.spell=n;MX.manual();open(2)})+'</div>').join('')+EN.section()+'<strong>Active effects</strong>'+(MS.activeText()+mi13StatusText()+mi15Status()||'None')+'<p>Backspace · Spellbook · Drag to belt · R ready</p>'
  }
  function tip(x){
-  const d=materialStats(x)
-  return [materialName(x),Field.describe(x),EN.describe(x.uid),mi23Category(x)+' · '+(d.weightGrams/1000)+' kg · '+d.baseValue+' gold',d.maxCondition?'Condition '+d.condition+'/'+d.maxCondition:'',d.armor?'Armour '+d.armor:physicalMelee(x)?MeleeRules.summary(physicalMelee(x)):d.damageMax?'Damage '+d.damageMin+'–'+d.damageMax:'',materialDescription(x)].filter(Boolean).join('\n')
+  if(!x)return '';
+  const d=materialStats(x),t=CAT.templates[x.templateId],raw=AL01.ingredients[x.templateId],name=materialName(x),qty=x.quantity||1;
+  const stock=t.tags.includes('craftMaterial')&&MaxxiaAgriculture.PROFILES.find(p=>p.seed===x.templateId);
+  const category=raw?'Alchemy ingredient':stock?'Propagation stock':t.tags.includes('craftMaterial')?'Crafting material':mi23Category(x),quality=raw&&x.metadata.quality?'Grade: '+mi12Quality(x.metadata.quality):'';
+  const slots=raw?'':Field.describe(x),description=(stock?'Cultivate '+stock.name+' · '+(stock.fish?'Use at a breeding pond.':stock.kind==='hive'?'Use with an apiary.':stock.exotic?'Use in its cultivation apparatus.':stock.kind==='aquatic'?'Use at a water garden.':'Use with a suitable growing bed.') :MaxxiaTip.flatten(materialDescription(x))).replace(/ \(reserved\)| \(future social use\)/g,''),enchantment=MaxxiaTip.flatten(EN.describe(x.uid));
+  const rows=[name,category+' · '+(d.weightGrams/1000).toLocaleString('en-US',{maximumFractionDigits:3})+' kg · Base value: '+d.baseValue+' gold',qty>1?'Quantity: '+qty+' · Total '+(d.weightGrams*qty/1000).toLocaleString('en-US',{maximumFractionDigits:3})+' kg':'',quality,
+   d.maxCondition!==null&&d.maxCondition!==undefined?'Condition '+d.condition+'/'+d.maxCondition:'',d.armor?'Armour '+d.armor:'',raw?'Known effects: '+AL01.visible(s,x.templateId).map(e=>e?.name||'???').join(' · '):'',
+   slots&&!description.includes(MaxxiaTip.flatten(slots))?slots:'',enchantment,description];
+  return MaxxiaTip.lines(rows.join('\n')).join('\n')
  }
  function bag(){
   const st=s.inventoryState,items=invIds('bag').map(k=>st.instances[k]),tabs=[...Field.tabs,"Kit"]

@@ -1,4 +1,4 @@
-import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=GA07';
+import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=QA01';
 import {registerAetherSite,aetherHQ,aetherSize} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {planArchitecture} from './architect.mjs?v=BL09';
@@ -6,9 +6,9 @@ import {fittings} from './streets.mjs?v=BL09'
 import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=GA07'
+import {planner,site,point,anchors} from './survey.mjs?v=QA01'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs?v=GA07'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=QA01'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}

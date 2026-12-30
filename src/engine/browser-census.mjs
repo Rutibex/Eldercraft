@@ -1,4 +1,4 @@
-import {augmentCensus} from './amusements.mjs?v=GA07';
+import {augmentCensus} from './amusements.mjs?v=QA01';
 import {augmentAetherCensus} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
 import {baType} from './architect.mjs?v=BL09';

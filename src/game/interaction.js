@@ -38,7 +38,7 @@ const Interaction=(()=>{
   note(name+': “Hands off! That isn’t yours.” Hold Ctrl to sneak.');checkpoint();return false}
  function issue(row,stolen=false){const old=s.inventoryState,st=MI.clone(old);let uid=null,len=s.en01?.bindings?.length??0;try{if(row.cost){if(!Number.isSafeInteger(row.cost)||row.cost<0||st.gold<row.cost)return false;st.gold-=row.cost}if(row.gold)st.gold+=row.gold;
    else {const t=CAT.templates[row.item];if(!t)return false;const props={owner:'player',stolen,...row.props};if(t.stackPolicy==='compatible')uid=MaxxiaItemCore.issue(CAT,st,'bag',row.item,{...props,quantity:row.n||1});else for(let i=0;i<(row.n||1);i++)uid=MaxxiaItemCore.issue(CAT,st,'bag',row.item,props)}
-   st.revision++;st.inventories.bag.revision++;MI.validate(CAT,st);if(!MN.fits(st,s.mx?.stock??{},s.mn?.parts??{},old))return false;
+   const fixed=MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),old);if(fixed.remap.has(uid))uid=fixed.remap.get(uid);st.revision++;st.inventories.bag.revision++;MI.validate(CAT,st);if(!MN.fits(st,s.mx?.stock??{},s.mn?.parts??{},old))return false;
    EN.reconcile(old,st);s.inventoryState=st;if(row.relic){if(!uid)throw Error('No relic host');CB.bindRelic(uid,row.relic);EN.validate(s)}try{spatialInvalidateInventory();GQ.inventoryCommitted(old,{type:'interactionLoot'},{state:st});FieldBook.items();updateHUD()}catch(e){console.warn('Loot presentation refresh',e)}return true
   }catch(e){s.inventoryState=old;if(s.en01?.bindings)s.en01.bindings.length=len;EN.invalidate();note(e.message);return false}}
  function openLoot(opts){session=opts;ownerWorld=s;return Meridian.openPair('contents')}

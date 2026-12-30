@@ -24,7 +24,7 @@ const AL03=(()=>{
   check(Array.isArray(uids)&&uids.length>=2&&uids.length<=4,'Choose two to four portions.')
   const parts=uids.map(k=>{
    const x=st.instances[k]
-   check(st.inventories.bag.instanceIds.includes(k)&&x?.owner==='player'&&!x.boundQuestId&&x.quantity===1&&AL01.ingredients[x.templateId],'A portion is no longer available.')
+   check(st.inventories.bag.instanceIds.includes(k)&&x?.owner==='player'&&!x.boundQuestId&&x.quantity>=1&&AL01.ingredients[x.templateId],'A portion is no longer available.')
    return x
   })
   const ids=parts.map(x=>x.templateId)
@@ -57,7 +57,7 @@ const AL03=(()=>{
   const bad=plan.rows.filter(r=>effect(r.id).polarity==='harmful')
   const harmful=bad.length&&(!good.length||cmd.mode==='extract')
   const rows=harmful?bad:good
-  for(const uid of cmd.portions)remove(uid,'bag')
+  for(const uid of cmd.portions){const x=st.instances[uid];check(x&&x.quantity>=1,'A portion is no longer available.');if(--x.quantity===0)remove(uid,'bag')}
   const a=st.alchemy??={learned:[],attempts:0,successes:0,skill:0}
   a.attempts++
   if(!rows.length)return null

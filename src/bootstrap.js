@@ -1,6 +1,6 @@
-import {arcade} from './engine/amusement-arcade.mjs?v=GA07';globalThis.MaxxiaArcade=arcade;
-import * as Amusements from './engine/amusements.mjs?v=GA07';globalThis.MaxxiaAmusements=Amusements;
-import * as AmusementGames from './engine/amusement-games.mjs?v=GA07';globalThis.MaxxiaAmusementGames=AmusementGames;
+import {arcade} from './engine/amusement-arcade.mjs?v=QA01';globalThis.MaxxiaArcade=arcade;
+import * as Amusements from './engine/amusements.mjs?v=QA01';globalThis.MaxxiaAmusements=Amusements;
+import * as AmusementGames from './engine/amusement-games.mjs?v=QA01';globalThis.MaxxiaAmusementGames=AmusementGames;
 import * as Ancestry from './engine/ancestry.mjs?v=RH07';globalThis.MaxxiaAncestry=Ancestry;
 import {anatomyMesh} from './actors/ancestry-mesh.mjs?v=RH07';globalThis.MaxxiaAnatomyMesh=anatomyMesh;
 import {AETHER_FACTION,AETHER_CONTRACTS} from './engine/aether-corporation.mjs';
@@ -9,18 +9,19 @@ import * as PHKernel from './physics/jolt-scene.mjs?v=AC09D';import * as PHRag f
 import {MINERAL_FACTION} from './engine/mining-guild.mjs?v=BL09';
 import * as MiningModels from './engine/mining-models.mjs?v=BL09';globalThis.MaxxiaMiningModels=MiningModels;
 import * as MiningKernel from './engine/mining.mjs?v=BL09';globalThis.MaxxiaMiningKernel=MiningKernel;
+import {shelfFacing} from './engine/poi-orientation.mjs';globalThis.MaxxiaShelfFacing=shelfFacing;
 import * as Architect from './engine/architect.mjs?v=BL09';globalThis.MaxxiaArchitect=Architect;
 import * as StartCatalogue from './engine/origin-catalogue.mjs';globalThis.MaxxiaOriginCatalogue=StartCatalogue;
 import * as StartSites from './engine/origin-sites.mjs';globalThis.MaxxiaOriginSites=StartSites;
 import {upDiscoveryAnchor} from './engine/buried-sites.mjs';globalThis.MaxxiaUPDiscoveryAnchor=upDiscoveryAnchor;
 import * as Depths from './engine/living-depths.mjs?v=BL09';globalThis.MaxxiaDepths=Depths;
-import {createBrowserArchive} from './browser-archive.mjs?v=GA07';
+import {createBrowserArchive} from './browser-archive.mjs?v=QA01';
 globalThis.MaxxiaArchive=createBrowserArchive();
 import * as FactionKernel from './engine/faction-engine.mjs';globalThis.MaxxiaFactionKernel=FactionKernel;
 import * as QuestKernel from './engine/quest-machine.mjs';globalThis.MaxxiaQuestKernel=QuestKernel;
 import {localLot} from './engine/streets.mjs?v=BL09';globalThis.iw08Lot=localLot;
 import {itinerary} from './engine/routes.mjs?v=BL09';globalThis.iw07Path=itinerary;
-import {review} from './iw06.mjs?v=GA07';globalThis.iw06Review=review;
+import {review} from './iw06.mjs?v=QA01';globalThis.iw06Review=review;
 globalThis.iw04CallEnabled=true;
 import './environment/kestrel.mjs';
 import {livestockPose} from './actors/livestock-mesh.mjs';globalThis.MaxxiaLivestockPose=livestockPose;
@@ -81,7 +82,7 @@ import {createResourceRuntime} from './resource-residency.mjs';
 import {loadResponse,checkedBytes,parseBytes,validateCompiledManifest,decodeAtlasImage,createAtlasLibrary} from './compiled-assets.mjs';
 import {createStartupPolicy} from './startup-policy.mjs';
 const $=id=>document.getElementById(id),panel=$('panel'),status=$('bootStatus'),titleHTML=panel.innerHTML,dev=$('devToggle');
-const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=GA07'),base='assets/compiled/';
+const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=QA01'),base='assets/compiled/';
 const stats={titleMs:performance.now(),creationMs:null,coreMs:null,coreStages:[]};
 const mark=(stage,t)=>stats.coreStages.push({stage,ms:performance.now()-t});
 window.MaxxiaStartupStats=()=>structuredClone(stats);
@@ -93,7 +94,7 @@ const shell=()=>shellPromise??=manifest().then(m=>compiled(m,'creation-shell.jso
 function slotExists(){try{return ['market',...Array.from({length:16},(_,i)=>'al'+String(i+1).padStart(2,'0')),'en07','en06','en05','en04','en03','en02','en01','ms06','ms05','ms04','ms03','ms02','ms01','mx01','ui05','ui04','ui03'].some(v=>['demo','recovery'].some(k=>MaxxiaArchive.read('maxxia-'+v+'-'+k+'-v2')))}catch{return false}}
 function iwSlotExists(version=4){try{const prefix=version===4?'maxxia-iw05':'maxxia-iw0'+version;return !!(MaxxiaArchive.read(prefix+'-demo-v2')||MaxxiaArchive.read(prefix+'-recovery-v2'))}catch{return false}}
 function flatSlotExists(){try{return !!(MaxxiaArchive.read('maxxia-ut01-flat-demo-v2')||MaxxiaArchive.read('maxxia-ut01-flat-recovery-v2'))}catch{return false}}
-function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build GA07 · The Grand Amusements</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
+function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build QA01 · World polish</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
 function chooseWorld(load=false){if(!policy.show(load?'continue':'worlds'))return;panel.dataset.screen=load?'continue':'worlds';
  const button=(id,label,body,disabled=false)=>'<button class="worldChoice" type="button" data-action="'+id+'" '+(disabled?'disabled':'')+'><span>'+label+'</span><small>'+body+'</small></button>';
  const devMode=MaxxiaDemo.developer();
@@ -124,7 +125,7 @@ async function core(){
   }
   return (await load(url)).json()
  }
- const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=GA07')]);
+ const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=QA01')]);
  mark('manifest and engine',t);const t2=performance.now();
  const [entries,source,meta,frames,imageBytes]=await Promise.all([
   Promise.all(names.filter(n=>n!=='MB05AtlasData').map(async n=>[n,await catalogue(n)])),
@@ -144,7 +145,7 @@ async function core(){
  globalThis.MaxxiaCompiled=Object.freeze({staticAtlas:Object.freeze({...m.static,image}),atlasLibrary:validator=>createAtlasLibrary(meta,frames,validator,MaxxiaResources.limits)});
  mark('atlas decode',t3);const t4=performance.now();
  let scriptError=null;const onError=e=>{scriptError=e.error??Error(e.message)};window.addEventListener('error',onError);try{const gameScript=document.createElement('script');gameScript.textContent=source+'\n//# sourceURL=maxxia-rpg-combined.js';document.head.append(gameScript);}finally{window.removeEventListener('error',onError)}if(scriptError)throw scriptError;
- await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=GA07';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=QA01';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
  paintStatus('Initializing native voxel world…');const t5=performance.now();
  const d=$('vxDev'),toggle=()=>{if(!MaxxiaDemo.developer())return;d.hidden=!d.hidden;dev.textContent=d.hidden?'DEV':'CLOSE DEV';document.exitPointerLock?.();document.dispatchEvent(new Event('maxxia-modechange'))};dev.onclick=toggle;document.addEventListener('keydown',e=>{if(e.code==='Backquote'&&MaxxiaDemo.developer()&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!e.target?.isContentEditable){e.preventDefault();toggle()}});
  const editor=document.createElement('button');editor.type='button';editor.textContent='Environment editor';

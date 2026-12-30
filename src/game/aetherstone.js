@@ -210,7 +210,7 @@ const UT=(()=>{
   else note(DEVICES[r.kind].name+' · '+r.value+'/15 · F2 configure, F3 rotate');
   return true;
  }
- function rotate(){const r=aimed();if(!r&&MX.rotateShape())return;if(r){if(A.HOME_BEDS.has(r.kind)){note('Recover and replace the bed to turn it.');return}if(A.PHYSICAL_KINDS.has(r.kind)){note('Place on the floor or ceiling to orient physical materials.');return}if(!A.directed.has(r.kind)&&r.kind!=='lever'&&!A.UTILITY.has(r.kind)){note('This device accepts all directions.');return}if(A.PLATFORMS.has(r.kind)){note('Recover and replace to change the reserved route.');return}if(A.PISTONS.has(r.kind)&&r.value){note('Retract the piston before rotating.');return}const dir=(r.dir+1)%(A.FARM_MACHINES.has(r.kind)||r.kind==='tripwire'||A.UTILITY.has(r.kind)&&!A.PISTONS.has(r.kind)&&!A.ITEM_MACHINES.has(r.kind)?4:6);if(A.UTILITY.has(r.kind)&&DEVICES[r.kind].solid&&!clearMechanism({...r,dir})){note('Mechanism rotation obstructed.');return}net.edit(r.p,{dir},read);note('Output faces '+DIR_NAMES[r.dir]);checkpoint()}else{buildDir=((buildDir??-1)+1)%6;note('New device output: '+DIR_NAMES[buildDir])}}
+ function rotate(){const r=aimed();if(!r&&MX.rotateShape())return;if(r){if(A.HOME_BEDS.has(r.kind)){note('Recover and replace the bed to turn it.');return}if(A.PHYSICAL_KINDS.has(r.kind)){note('Place on the floor or ceiling to orient physical materials.');return}if(!A.directed.has(r.kind)&&r.kind!=='lever'&&!A.UTILITY.has(r.kind)){note('This device accepts all directions.');return}if(A.PLATFORMS.has(r.kind)){note('Recover and replace to change the reserved route.');return}if(A.PISTONS.has(r.kind)&&r.value){note('Retract the piston before rotating.');return}const dir=(r.dir+1)%(A.FARM_MACHINES.has(r.kind)||r.kind==='tripwire'||A.UTILITY.has(r.kind)&&!A.PISTONS.has(r.kind)&&!A.ITEM_MACHINES.has(r.kind)?4:6);if(A.UTILITY.has(r.kind)&&DEVICES[r.kind].solid&&!clearMechanism({...r,dir})){note('Mechanism rotation obstructed.');return}net.edit(r.p,{dir},read);if(r.kind==='bookcase'){s.flags[manualShelf(r.p)]=true;shelfChecked.add(r)}note('Output faces '+DIR_NAMES[r.dir]);checkpoint()}else{buildDir=((buildDir??-1)+1)%6;note('New device output: '+DIR_NAMES[buildDir])}}
  function flushOrphans(){const writes=[];for(const [k,id] of orphanCleanup){const p=k.split(',').map(Number);if(!net.get(p)&&read(p)===id)writes.push([...p,0])}if(writes.length&&!commit(writes))return false;orphanCleanup.clear();return true}
  function edited(rows){AG.edited(rows);
   if(!net.rows.size)return;
@@ -284,7 +284,12 @@ const UT=(()=>{
  function cropHarvest(r){const c=cropSync(r),p=c&&MaxxiaHearthHome.CROP_PROFILES[c.template];if(!c||c.progress<p.hours)return false;const old=c.progress;c.progress=0;if(!UT04.harvestCrop(r,c.uid)){c.progress=old;return false}note('Harvested '+p.name+' · starter remains planted');checkpoint();return true}
  // World fixtures are generated marker cells. Only materialize their native
  // circuit records in the vicinity of the player. Never restore mined blocks.
- const furnished=new WeakMap()
+ const furnished=new WeakMap(),shelfChecked=new WeakSet();
+ const manualShelf=p=>'qa01.shelf.manual.'+p.join('.');
+ function facingShelf(p,dir){
+  const solid=q=>{const b=MaxxiaEngine.structureRead(q);return !!b?.solid&&!b.utility&&!b.liquid};
+  return globalThis.MaxxiaShelfFacing(p,dir,solid)
+ }
  let lastNetwork,lastTile,fixtureIndex,fixtureRows,fixturePending=[],fixtureFrame=-1
  function townFixtures(){
   const rows=globalThis.iw07Network?.districts?.fixtures
@@ -317,11 +322,21 @@ const UT=(()=>{
   for(let i=0;i<count;i++){
     if(paced&&(i>=24||processed>=8||i>0&&performance.now()-started>=3))break;
     const entry=fixturePending.shift(),[X,Y,Z,kind,dir,config,lit]=entry,p=[X,Y,Z],existing=net.get(p)
-    if(existing){Clutter.admit(existing);if(['bookcase','lectern'].includes(kind)&&Clutter.shelfNative(existing))shelves.push(existing);if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);processed++;continue}
+    if(existing){
+     if(kind==='bookcase'&&!shelfChecked.has(existing)&&paced&&Math.hypot(X-x,Y-y,Z-z)>7&&!MaxxiaEngine.backgroundTerrainReady([X-2,Y,Z-2],[X+2,Y+1,Z+2])){fixturePending.push(entry);continue}
+     if(kind==='bookcase'&&existing.kind===kind&&!shelfChecked.has(existing)&&(!paced||Math.hypot(X-x,Y-y,Z-z)<=7||MaxxiaEngine.backgroundTerrainReady([X-2,Y,Z-2],[X+2,Y+1,Z+2]))){
+      shelfChecked.add(existing);
+      if(existing.dir===dir&&!s.flags[manualShelf(p)]&&!MaxxiaEngine.mxEdited(p)&&read(p)===markerId(kind,lit?15:0)){
+       const fixed=facingShelf(p,dir);if(fixed!==dir){net.edit(p,{dir:fixed},read);furnished.set(existing,JSON.stringify(existing))}
+      }
+     }
+     Clutter.admit(existing);if(['bookcase','lectern'].includes(kind)&&Clutter.shelfNative(existing))shelves.push(existing);if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(existing);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(existing);processed++;continue}
     if(paced&&Math.hypot(X-x,Y-y,Z-z)>7&&!MaxxiaEngine.backgroundTerrainReady([X-1,Y-1,Z-1],[X+1,Y+(kind==='wooddoor'?2:1),Z+1])){fixturePending.push(entry);continue}
     processed++;if(read(p)!==markerId(kind,lit?15:0)||net.rows.size>=4096)continue
     if(kind==='wooddoor'&&read([X,Y+1,Z])!==markerId(kind,0,1))continue
-    const row=net.place(p,kind,{dir,mount:5,...config},read)
+    const oriented=kind==='bookcase'&&!MaxxiaEngine.mxEdited(p)?facingShelf(p,dir):dir;
+    const row=net.place(p,kind,{dir,mount:5,...config,...(kind==='bookcase'?{dir:oriented}:{})},read);
+    if(kind==='bookcase')shelfChecked.add(row)
     if(lit){row.toggle=true;row.value=15;}
     furnished.set(row,JSON.stringify(row));Clutter.admit(row);if(['bookcase','lectern'].includes(kind)&&Clutter.shelfNative(row))shelves.push(row);if((kind==='storage'||kind==='cropBed')&&typeof POI!=='undefined')POI.stock(row);if(A.RAILS.has(kind)&&typeof POI!=='undefined')POI.seedCart(row)
    }

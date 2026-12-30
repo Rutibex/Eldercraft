@@ -1,0 +1,76 @@
+START {
+  built: 'Maxxia: The Malicite Empire',
+  page: 'play',
+  templates: 7822,
+  ingredientTotal: 1322,
+  raw: { compatible: 1322 },
+  spat: {
+    id: 'MX-UT07C4-al-f10-39-stock',
+    displayName: 'Foam limpet spat',
+    family: 'misc',
+    tags: [ 'UT07C4', 'craftMaterial' ],
+    slots: [],
+    allowedMaterials: [],
+    weightGrams: 12,
+    baseValue: 2,
+    durability: null,
+    rarity: null,
+    enchantCapacity: null,
+    stackPolicy: 'compatible',
+    useHandler: null,
+    iconId: 'MX-ART-me45_wood',
+    worldSpriteId: 'MX-ART-me45_wood',
+    wornLayerIds: [],
+    availability: 'active',
+    armor: 0,
+    damage: null,
+    boundQuestId: null,
+    provenance: {
+      source: 'Workshop crafting material',
+      legacyAlias: 'MX-UT07C4-al-f10-39-stock'
+    }
+  },
+  kit: [
+    undefined, undefined,
+    undefined, undefined,
+    undefined, undefined,
+    undefined, undefined
+  ]
+}
+PREDECESSOR-STYLE {
+  a: 'AL-F01-01',
+  b: 'AL-F01-02',
+  spat: 'MX-UT07C4-al-f10-39-stock',
+  valid: true,
+  n: 33
+}
+MIGRATION {"ok":true,"items":[["AL-F01-01",7,2,false],["AL-F01-02",7,2,false],["AL-F01-01",1,1,false],["AL-F01-01",1,2,true],["MX-UT07C4-al-f10-39-stock",10,null,false]],"mass":23720,"before":23720,"valid":true}
+TRANSFER {"ok":true,"stacks":[[10,2,false],[1,1,false],[1,2,true]],"uid":"uid:116ba4db:2u","notice":"Game loaded."}
+BREW {"ok":true,"rows":[{"id":"AL-E001","count":2,"power":89,"amount":11,"seconds":0},{"id":"AL-E014","count":2,"power":89,"amount":27,"seconds":27}],"remaining":[7,4],"result":"MX-AL03-draught","valid":true}
+INGREDIENT TIP Crown Wheat
+Alchemy ingredient · 0.025 kg · Base value: 6 gold
+Quantity: 7 · Total 0.175 kg
+Grade: Standard
+Known effects: Mend · ??? · ??? · Veil
+Cooking ingredient · Use in recipes at the cooking hearth.
+WEAPON TIP Iron sword
+Weapons · 1.8 kg · Base value: 12 gold
+Condition 60/60
+Weapon
+A practical iron blade. Heavier damage than a dock knife.
+Enchant capacity: 20 · Tier 1
+Base directional damage & reach
+Chop 2–4 (1.62 m) · Slash 2–5 (1.69 m) · Thrust 2–5 (1.72 m)
+Full charge: 469 ms · Best: Thrust
+Long Blade 30 · 102% power · 11% armor bypass · 5.9% critical at full fatigue
+652 ms recovery · 0.99 fatigue
+TOOL TIP Iron pickaxe
+Durability: 240
+ROW TIP Ten Major or Minor skill increases; sleep to level up
+LIVE ORIENTATION { dir: 1, old: 0, wall: [ 11, 11, 10 ], solid: true }
+RELOAD {
+  ok: true,
+  valid: true,
+  grades: [ [ 7, 2, false ], [ 1, 1, false ], [ 1, 2, true ] ]
+}
+ERRORS []

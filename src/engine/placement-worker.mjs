@@ -1,4 +1,4 @@
-import {districts} from './districts.mjs?v=GA07'
+import {districts} from './districts.mjs?v=QA01'
 import {routes} from './routes.mjs?v=BL09'
 import {planWorld} from './placement.mjs?v=BL09'
 self.onmessage=({data})=>{

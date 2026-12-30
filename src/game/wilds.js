@@ -492,7 +492,7 @@ const Wilds=(()=>{
   if(!a||a.harvested||corpse()!==a||Object.keys(s.flags).some(k=>k.startsWith('ia.corpse.'+a.id+'.'+a.cycle+'.')))return false
   const st=MI.clone(s.inventoryState)
   try{
-   AL12.give(st,AL12.wild(a,st));st.revision++;st.inventories.bag.revision++
+   AL12.give(st,AL12.wild(a,st));MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),s.inventoryState);st.revision++;st.inventories.bag.revision++
    MI.validate(CAT,st)
   }catch(e){note('Make room for the specimens.');return false}
   s.inventoryState=st;a.harvested=true;GQ.event('harvest',{id:a.id,template:a.k});spatialInvalidateInventory();updateHUD();checkpoint();return true
@@ -503,7 +503,7 @@ const Wilds=(()=>{
   const st=MI.clone(s.inventoryState);
   try{
    if(a.poi){for(const [id,n] of a.loot){const t=CAT.templates[id];if(t.stackPolicy==='compatible')MaxxiaItemCore.issue(CAT,st,'bag',id,{owner:'player',quantity:n});else for(let i=0;i<n;i++)MaxxiaItemCore.issue(CAT,st,'bag',id,{owner:'player'})}}
-   else {MaxxiaItemCore.issue(CAT,st,'bag',a.item,{owner:'player'});const tool=AL02.spoils(a);if(tool)MaxxiaItemCore.issue(CAT,st,'bag',tool.id,{owner:'player'})}if(!a.harvested)AL12.give(st,AL12.wild(a,st));st.gold+=a.gold;st.revision++;st.inventories.bag.revision++;
+   else {MaxxiaItemCore.issue(CAT,st,'bag',a.item,{owner:'player'});const tool=AL02.spoils(a);if(tool)MaxxiaItemCore.issue(CAT,st,'bag',tool.id,{owner:'player'})}if(!a.harvested)AL12.give(st,AL12.wild(a,st));MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),s.inventoryState);st.gold+=a.gold;st.revision++;st.inventories.bag.revision++;
    MI.validate(CAT,st);
   }catch(e){note('Make room in your pack before collecting the spoils.');return false}
   s.inventoryState=st;a.claimed=true;a.harvested=true;GQ.event('loot',{id:a.id,template:a.k});const relic=a.poi?null:Legacies.loot(a);FieldBook.beast(a,false,true);spatialInvalidateInventory();updateHUD();checkpoint();

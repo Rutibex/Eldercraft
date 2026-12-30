@@ -9,7 +9,7 @@ const AH=(()=>{
  function reset(){herd=new H.Herd();active.clear();elapsed=cursor=wildAt=wildCursor=0;wildAttempts.clear();led=null;rideSpeed=rideVy=0;rideAir=rideJumpHeld=false;stats={moves:0,births:0,active:0,rendered:0,triangles:0};if(tip)tip.hidden=true;tipAt=0}
  function restore(v){reset();if(v)herd=v}
  function stage(cmd){const r=MI.transact(CAT,s.inventoryState,{...cmd,expectedRevision:s.inventoryState.revision});if(!r.ok){note(r.error);return null}return r}
- function publish(r){EN.reconcile(s.inventoryState,r.state);s.inventoryState=r.state;if(r.crStock){MX.state().stock=r.crStock;EN.sync()}FieldBook.items();EN.invalidate()}
+ function publish(r){MI.consolidateResources(CAT,r.state,['bag'],resourcePinned(s),s.inventoryState);EN.reconcile(s.inventoryState,r.state);s.inventoryState=r.state;if(r.crStock){MX.state().stock=r.crStock;EN.sync()}FieldBook.items();EN.invalidate()}
  function done(msg){cue('confirm');note(msg);updateHUD();checkpoint();return true}
  function collides(p,r,except=null,player=true){
   if(player&&distance(p,feet())<r+.43)return true;

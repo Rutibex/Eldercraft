@@ -236,7 +236,7 @@ const MX=(()=>{
  }
  function supply(){
   const a=state()
-  return Object.keys(a.stock).filter(k=>a.stock[k]>0||globalThis.MaxxiaFieldCarry?.count('m:'+k)>0).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+' · '+a.stock[k]+(symbols[k]?' durability':' carried')+(+k>0?' · '+MN.kg(MN.weightFor(k,1,MN.factor()))+' effective / '+MN.kg(MN.rawMass(k))+' physical':''))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')+(globalThis.MaxxiaMining?.packPanel()??'')
+  return Object.keys(a.stock).filter(k=>a.stock[k]>0||globalThis.MaxxiaFieldCarry?.count('m:'+k)>0).map(k=>'<button draggable="true" data-mx="'+k+'" title="'+esc(title(k)+'\n'+(symbols[k]?'Durability: ':'Carried: ')+a.stock[k]+(+k>0?'\n'+MN.kg(MN.weightFor(k,1,MN.factor()))+' effective / '+MN.kg(MN.rawMass(k))+' physical':''))+'">'+icon(k)+'<small>'+a.stock[k]+'</small></button>').join('')+(globalThis.MaxxiaMining?.packPanel()??'')
  }
  function bind(){
   panel.querySelectorAll('[data-mx],.uspell').forEach((el,i)=>{

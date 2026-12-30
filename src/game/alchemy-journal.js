@@ -65,21 +65,24 @@ const AL04=(()=>{
  function groups(st){
   const out=new Map()
   for(const x of AL01.held({inventoryState:st})){
-   if(x.owner!=='player'||x.boundQuestId||x.quantity!==1)continue
+   if(x.owner!=='player'||x.boundQuestId||x.quantity<1)continue
    const key=x.templateId+'/'+x.metadata.quality
    if(!out.has(key))out.set(key,[])
    out.get(key).push(x)
   }
   return out
  }
+ const portionsCount=v=>(v??[]).reduce((n,x)=>n+x.quantity,0);
  function portions(st,picks,count){
   assert(Number.isInteger(count)&&count>=1&&count<=limit,'Invalid batch size.')
   assert(Array.isArray(picks)&&picks.length>=2&&picks.length<=4,'Select two to four materials.')
   const g=groups(st)
   const sets=picks.map(k=>{
    const x=st.instances[k],arr=x&&g.get(x.templateId+'/'+x.metadata.quality)
-   assert(arr?.some(y=>y.uid===k)&&arr.length>=count,'Selected grade is no longer available.')
-   return [k,...arr.filter(y=>y.uid!==k).map(y=>y.uid)]
+   assert(arr?.some(y=>y.uid===k)&&portionsCount(arr)>=count,'Selected grade is no longer available.')
+   const ordered=[x,...arr.filter(y=>y.uid!==k)],out=[];
+   for(const q of ordered){const take=Math.min(q.quantity,count-out.length);for(let j=0;j<take;j++)out.push(q.uid);if(out.length===count)break}
+   return out
   })
   return Array.from({length:count},(_,i)=>sets.map(v=>v[i]))
  }
@@ -106,7 +109,7 @@ const AL04=(()=>{
   const bag=[...g.values()].sort(([a],[b])=>ingredient(a.templateId).localeCompare(ingredient(b.templateId))||b.metadata.quality-a.metadata.quality)
   const chosen=picks.map(k=>st.instances[k]).filter(x=>x&&st.inventories.bag.instanceIds.includes(x.uid))
   const ids=chosen.map(x=>x.templateId),uids=chosen.map(x=>x.uid)
-  const cap=chosen.length>=2?Math.min(limit,...chosen.map(x=>g.get(x.templateId+'/'+x.metadata.quality)?.length||0)):0
+  const cap=chosen.length>=2?Math.min(limit,...chosen.map(x=>portionsCount(g.get(x.templateId+'/'+x.metadata.quality)))):0
   const count=Math.min(opts.count||1,cap)||1
   const preview=cap&&AL02.kit(st)[0]?AL03.evaluate(st,uids,true):null
   const tab=opts.tab||'Mix',filter=opts.filter||'All',q=opts.q||''
@@ -173,7 +176,7 @@ const AL04=(()=>{
   function row(v){
    if(tab==='Journal')return '<div class="a4line">'+btn((v.star?'★ ':'')+title(v),()=>open(uids,start,mode,{...opts,key:v.key,report:''}))+'<small>'+v.count+'×</small></div>'
    const x=v[0],id=x.templateId
-   return '<div class="a4line">'+uiImage(CAT.templates[id].provenance.legacyAlias)+'<div>'+btn(ingredient(id)+' ×'+v.length,()=>redraw({count:1},[...uids,x.uid]),ids.includes(id)||ids.length>=4)+' · '+mi12Quality(x.metadata.quality)+'<br><small>'+esc(known(id).join(' · '))+'</small></div></div>'
+   return '<div class="a4line">'+uiImage(CAT.templates[id].provenance.legacyAlias)+'<div>'+btn(ingredient(id)+' ×'+portionsCount(v),()=>redraw({count:1},[...uids,x.uid]),ids.includes(id)||ids.length>=4)+' · '+mi12Quality(x.metadata.quality)+'<br><small>'+esc(known(id).join(' · '))+'</small></div></div>'
   }
   windowUI('freeBrew','Alchemy · '+mi12Study().skill+' / 100',()=>{
    const nav=dpAlchemyNav(tab==='Mix'?'Mix':'Recipe journal',{'Mix':()=>redraw({tab:'Mix',q:'',filter:'All',key:null}),'Recipe journal':()=>redraw({tab:'Journal',q:'',filter:'All',key:null})})

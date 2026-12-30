@@ -32,8 +32,8 @@ import {VisibilityIndex,StableOcclusion,TerrainLodController,boundsVisible,opaqu
 import {GameScheduler} from './game-scheduler.mjs';
 import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs?v=BL09';
 import {slopeKey,exactSlopeProfile,slopeHalo,maybeClampedSlope} from './imperial-slopes.mjs';
-import {poiFixtures} from './poi-system.mjs?v=GA07';
-import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=GA07';
+import {poiFixtures} from './poi-system.mjs?v=QA01';
+import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=QA01';
 import {vegetationState,isVegetation,isUnderstory,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs';
 import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=BL09';
 import {IMPERIAL_02_GENERATOR,ImperialProvinceTerrain,PROVINCES,provinceTintCorners,isProvinceHeritage} from './imperial-provinces.mjs?v=BL09';
@@ -41,7 +41,7 @@ import {ImperialTerrain,IMPERIAL_GENERATOR,IMPERIAL_SPAWN,HORIZONTAL_LIMIT,conta
 import {SkyRenderer,skyState} from './sky.mjs';
 import {GpuTimer,viewportSize,horizonBudget} from './graphics-budget.mjs';
 import {FrameUploadBudget} from './upload-budget.mjs';
-import {ProceduralHorizon} from './procedural-horizon.mjs?v=GA07';
+import {ProceduralHorizon} from './procedural-horizon.mjs?v=QA01';
 import {ExecutionPolicy,executionMode,writeText,writeProp} from './execution-policy.mjs';
 // VX01: deterministic, renderer-independent world kernel. No dependencies.
 const SIZE=16, CELLS=4096, SCHEMA=1, GENERATOR='vx01-fixture-1';
@@ -992,7 +992,7 @@ class MeshPool{
 function browserPoolOptions(source,concurrency){
  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return {concurrency};
  // Capture only authored terrain inputs, once per pool; structured-clone to each slot.
- try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=GA07',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
+ try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=QA01',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
  return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js',import.meta.url),{type:'module'})};
 }
 // Copy only resident compressed packs relevant to the seven chunk snapshots. A hard
@@ -2420,6 +2420,7 @@ Collision cache ${stats.physics.cached}/12 · ${kb(stats.physics.bytes)} KiB`);w
  structureRead(p){const id=world.getBlock(...p),b=state(id),profile=world.slopeProfile(locate(...p),id),shape=b.utility?globalThis.MaxxiaRPG?.utGeometry?.(p):null;return profile?{...b,profile,corners:profile}:shape?{...b,solid:b.solid&&shape.parts.length>0,dynamicShape:shape}:b},
  mxOriginalAt:p=>world.ugBaseBlock(...p),
  mxRead(p){return world.contains(...p)?world.getBlock(...p):6823},
+ mxEdited(p){return world.hasPatchAt(...p)},
  mxWrite(rows){
   if(this.structureBusy())return false;
   const before=world.revision,result=world.applyEdits(rows);

@@ -604,7 +604,7 @@ function authorWindow(){
    b.title=p.join(', ')+' · '+(row?row.slice(4).join(' '):old?.id?old.name:'Empty');
    b.onclick=()=>safe(()=>{
     const mode=val('Mode');
-    if(mode==='Inspect'){status(b.title+' · World '+(old?.id?geometryInfo(old):'empty'));return}
+    if(mode==='Inspect'){status((b.title||b.dataset.mxTip||'')+' · World '+(old?.id?geometryInfo(old):'empty'));return}
     const rows=draft.cells.filter(q=>q!==row);
     if(mode==='Block')rows.push([...loc,'block',val('Mat'),val('Shape'),+val('Rot')]);
     if(mode==='Prop')rows.push([...loc,'prop',val('Type'),num('DX'),num('DZ'),num('Yaw')]);

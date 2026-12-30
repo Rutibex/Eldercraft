@@ -1,4 +1,5 @@
-import {compilePOIArchitecture} from './poi-architecture.mjs?v=GA07';
+import {alignPOIPanel} from './poi-orientation.mjs';
+import {compilePOIArchitecture} from './poi-architecture.mjs?v=QA01';
 // IW14. Compact, seed-baked, individually authored points of interest.
 // Coordinates are selected at world creation. Streaming only stamps the baked design.
 import {coordinateHash} from './imperial-terrain.mjs'
@@ -252,11 +253,13 @@ export function localPoint(r,p){return p.map((v,i)=>v+r.origin[i])}
 // run, without changing the authored site, coordinates, loot or residents.
 export function guildPanelName(r,row){
  const [x,y,z,w,h,d,name]=row,size=r.design?.size;
- if(!size||size[0]<23||size[2]<23||!r.id.includes('.guild.')||!r.category?.startsWith('guild-')||!/_panel_[45]$/.test(name))return name;
- const rear=size[2]-(['guild-academy','guild-arms'].includes(r.category)?8:7);
- if(z===rear&&w===1&&d===1)return name.replace(/_panel_[45]$/,'_panel_5');
- if(z===rear+2&&w===1&&d>1)return name.replace(/_panel_[45]$/,'_panel_4');
- return name;
+ if(!size||typeof name!=='string'||!/_panel_[45]$/.test(name))return name;
+ if(size[0]>=23&&size[2]>=23&&r.id.includes('.guild.')&&r.category?.startsWith('guild-')){
+  const rear=size[2]-(['guild-academy','guild-arms'].includes(r.category)?8:7);
+  if(z===rear&&w===1&&d===1)return name.replace(/_panel_[45]$/,'_panel_5');
+  if(z===rear+2&&w===1&&d>1)return name.replace(/_panel_[45]$/,'_panel_4');
+ }
+ return alignPOIPanel(r.design,row,name);
 }
 export class POIStamp{
  constructor(pois,planner=null){
@@ -282,9 +285,9 @@ export class POIStamp{
   return false
  }
  panelMigration(x,y,z,I){
-  const rows=this.tiles.get(key(Math.floor(x/16),Math.floor(z/16)))||[];
+  const rows=this.chunk(Math.floor(x/16),Math.floor(z/16));
   for(const r of rows){
-   if(!r.category?.startsWith('guild-'))continue;
+   if(!r.design||!r.box||x<r.box[0]||x>=r.box[3]||z<r.box[2]||z>=r.box[5]||y<r.box[1]||y>=r.box[4])continue;
    const p=[x-r.origin[0],y-r.origin[1],z-r.origin[2]];
    for(let i=r.design.blocks.length-1;i>=0;i--){
     const row=r.design.blocks[i];if(!p.every((v,j)=>v>=row[j]&&v<row[j]+row[j+3]))continue;

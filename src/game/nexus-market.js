@@ -129,7 +129,7 @@ const NexusMarket=(()=>{
   let st=issue(MI.clone(old),r,n)
   if(st.nexusMarket?.day!==date)st.nexusMarket={day:date,sold:{}}
   const sold=st.nexusMarket.sold;sold[key]=(sold[key]||0)+n
-  st.revision++
+  MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),old);st.revision++
   MI.validate(CAT,st)
   const start=s.en01.bindings.length
   try{
@@ -223,7 +223,7 @@ const NexusMarket=(()=>{
    check(st.gold===old.gold-due,'Price changed.')
    if(st.nexusMarket?.day!==date)st.nexusMarket={day:date,sold:{}}
    ;(st.nexusMarket.tills??={})[i]=till+due
-   MI.validate(CAT,st);EN.validate(s)
+   MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),old);MI.validate(CAT,st);EN.validate(s)
   }catch(e){
    s.inventoryState=old;s.en01.bindings.length=start;EN.invalidate();spatialInvalidateInventory();throw e
   }
@@ -280,7 +280,7 @@ const NexusMarket=(()=>{
    }
    next.till+=due;st.gold=old.gold-due;st.revision++
    check(MN.fits(st,s.mx?.stock??{}),'Make room in your pack.')
-   MI.validate(CAT,st)
+   MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),old);MI.validate(CAT,st)
    try{s.inventoryState=st;EN.validate(s)}catch(e){s.inventoryState=old;throw e}
    for(const move of moves)itemPoses.transfer(...move)
    s.voices.people[a.id].shop=next;mark('Mercantile');cancelArsenal(false);spatialInvalidateInventory();updateHUD();checkpoint()

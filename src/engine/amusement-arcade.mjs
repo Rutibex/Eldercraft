@@ -1,6 +1,6 @@
 // A self-contained, bounded canvas arcade. Fixed-size logical coordinates
 // make keyboard, mouse and touch equally usable. No external assets.
-import {random} from './amusement-games.mjs?v=GA07';
+import {random} from './amusement-games.mjs?v=QA01';
 const W=640,H=360,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function arcade(canvas,game,seed,edge,complete,slow=false){
  const ctx=canvas.getContext('2d'),r=random(seed),held=new Set(),mode=game.mode;

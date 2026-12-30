@@ -49,7 +49,7 @@ const AG=(()=>{
  }
  function getItem(k){const uid=k?.startsWith('i:')?k.slice(2):null;return uid&&invIds('bag').includes(uid)?s.inventoryState.instances[uid]:null}
  function stageInventory(cmd){const result=MI.transact(CAT,s.inventoryState,{...cmd,expectedRevision:s.inventoryState.revision});if(!result.ok){note(result.error);return null}return result}
- function publish(result){if(!result)return;EN.reconcile(s.inventoryState,result.state);s.inventoryState=result.state;FieldBook.items();EN.invalidate()}
+ function publish(result){if(!result)return;MI.consolidateResources(CAT,result.state,['bag'],resourcePinned(s),s.inventoryState);EN.reconcile(s.inventoryState,result.state);s.inventoryState=result.state;FieldBook.items();EN.invalidate()}
  function finish(message){cue('confirm');note(message);updateHUD();checkpoint();return true}
  function till(p){
   if(!ready()||!reach(p))return false;const a=MX.state(),b=MaxxiaEngine.structureRead(p),base=b.baseId??b.id;

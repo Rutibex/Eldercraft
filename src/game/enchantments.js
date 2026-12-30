@@ -207,7 +207,7 @@ const EN=(()=>{
   if(!b)return ''
   if(b.sealed)return 'Unidentified enchantment · Appraise in Enchanting'
   if(Implements.paper(uid))return 'Single use · '+(b.title||b.properties[0].name)+' · Assign from the spellbook'
-  return [...(b.title?[b.title]:[]),...Legacies.lines(b),'Charge '+Math.floor(b.charge)+' / '+b.capacity,...b.properties.map(p=>(p.trigger==='wear'?p.mod+' '+(p.value>0?'+':'')+p.value:p.name+' · '+p.trigger)+(p.when?' · '+p.when:''))].join('\n')
+  return [...(b.title?[b.title]:[]),...Legacies.lines(b),'Charge '+Math.floor(b.charge)+' / '+b.capacity,...b.properties.map(p=>(p.trigger==='wear'?String(p.mod).replace(/[-_]/g,' ').replace(/^./,v=>v.toUpperCase())+' '+(p.value>0?'+':'')+p.value:p.name+' · '+({use:'On use',hit:'On hit',strike:'On strike',wear:'When worn'}[p.trigger]??p.trigger))+(p.when?' · '+p.when:''))].join('\n')
  }
  function react(event,id){
   if(!s.en01?.bindings.length)return

@@ -118,6 +118,7 @@ const Field=(()=>{
   }
   MI.validate(CAT,st)
   for(const args of changes)itemPoses.transfer(...args)
+  MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),s.inventoryState);
   cancelArsenal(false);s.inventoryState=st;if(!pair.region)(s.purses??={})[pair.id]=merchant+due
   mark('Mercantile');spatialInvalidateInventory();meRefresh();updateHUD();FieldBook.items()
   pair.rev=st.revision;pair.cart.clear();pair.adjust=0;pair.message='Trade complete · '+Math.abs(due)+(due>0?' paid':' received')
@@ -267,28 +268,36 @@ const Field=(()=>{
  return {apparatusDealer:()=>pair?.shop&&pair.owner===s&&pair.reach()&&!pair.cart.size?pair.title:null,inventory:stock,equip,worn,container,trade,redraw,transfer,offer,takeAll,take,describe,damage,press,release,windup,select,ready,prompt,tabs,group,controls,clear:()=>{held=null},get holding(){return !!held},get strike(){return chosen}}
 })()
 
-// One viewport-clamped tooltip for both sides of an exchange and the desk.
-;(()=>{
- let tip,anchor
- const hide=()=>{if(tip)tip.hidden=true;anchor=null}
- document.addEventListener('pointermove',e=>{
-  if(!['desk','exchange'].includes(page)||e.buttons)return hide()
-  const item=e.target.closest?.('#panel [data-lot],#panel [data-uid]')
-  if(!item)return hide()
-  if(!tip){
-   tip=document.createElement('div');tip.id='fieldTip';tip.setAttribute('role','tooltip')
-   document.body.append(tip)
-  }
-  if(item!==anchor){
-   anchor=item
-   if(item.title){item.dataset.description=item.title;item.setAttribute('aria-label',item.title);item.removeAttribute('title')}
-   tip.textContent=item.dataset.description||'';tip.hidden=!tip.textContent
-  }
-  tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-6,e.clientX+16))+'px'
-  tip.style.top=Math.max(5,e.clientY+tip.offsetHeight+20>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px'
- })
- for(const event of ['maxxia-modechange','pointerdown','dragstart','scroll'])document.addEventListener(event,hide,true)
- window.addEventListener('blur',hide)
-})()
+// QA01: one themed, text-only tooltip for every UI surface, including HUD,
+// character rows, crafting, belt, spellbook, developer tools and exchanges.
+// Titles are copied without ever interpreting markup as live HTML.
+const MaxxiaTip=(()=>{
+ const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+ function flatten(value){return String(value??'').replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(all,key)=>{
+  if(key[0]!=='#')return entities[key.toLowerCase()]??all;
+  const n=key[1].toLowerCase()==='x'?parseInt(key.slice(2),16):Number(key.slice(1));return n>0&&n<=0x10ffff?String.fromCodePoint(n):'';
+ }).replace(/<br\s*\/?\s*>|<\/(?:p|div|li|tr|h[1-6])>/gi,'\n').replace(/<\/?(?:strong|b|em|i|small|span|p|div|ul|ol|li|tr|td|h[1-6])(?:\s+[^<>]*)?>/gi,'').replace(/\r\n?/g,'\n')}
+ function lines(value){const seen=new Set();return flatten(value).split('\n').map(x=>x.trim().replace(/[ \t]+/g,' ')).filter(x=>x&&!seen.has(x)&&(seen.add(x),true))}
+ let tip,anchor,x=0,y=0,keyboard=false;
+ const selector='[title],[data-mx-tip]';
+ function hide(){if(tip)tip.hidden=true;anchor=null;watch.disconnect()}
+ function collect(el){const raw=el.getAttribute('title');if(raw!==null){el.dataset.mxTip=raw;el.removeAttribute('title')}return el.dataset.mxTip||''}
+ const watch=new MutationObserver(()=>{if(!anchor||!anchor.isConnected)return hide();render(anchor)});
+ function render(el){
+  const value=lines(collect(el));if(!value.length)return hide();
+  if(!tip){tip=document.createElement('div');tip.id='fieldTip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.append(tip)}
+  if(tip.dataset.text!==value.join('\n')){tip.dataset.text=value.join('\n');tip.textContent='';const head=document.createElement('strong');head.textContent=value[0];tip.append(head);for(const line of value.slice(1)){const row=document.createElement('div');row.textContent=line;tip.append(row)}}
+  tip.hidden=false;const box=el.getBoundingClientRect(),px=keyboard?box.left:x,py=keyboard?box.bottom:y;
+  tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,px+13))+'px';
+  tip.style.top=Math.max(6,Math.min(innerHeight-tip.offsetHeight-6,py+tip.offsetHeight+20>innerHeight?py-tip.offsetHeight-10:py+13))+'px';
+ }
+ function select(el){if(!el||el.tagName==='IFRAME'||el.closest('#fieldTip'))return hide();if(el!==anchor){watch.disconnect();anchor=el;watch.observe(el,{attributes:true,attributeFilter:['title']})}render(el)}
+ document.addEventListener('pointermove',e=>{keyboard=false;x=e.clientX;y=e.clientY;if(e.buttons)return hide();select(e.target.closest?.(selector))},true);
+ document.addEventListener('focusin',e=>{if(!e.target.matches?.(':focus-visible'))return;keyboard=true;select(e.target.closest?.(selector))},true)
+ for(const event of ['maxxia-modechange','pointerdown','dragstart','scroll','focusout'])document.addEventListener(event,hide,true)
+ document.addEventListener('pointerleave',hide);window.addEventListener('blur',hide);window.addEventListener('resize',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()},true);
+ return Object.freeze({flatten,lines,hide})
+})();globalThis.MaxxiaTip=MaxxiaTip;
 
 const utOriginalWorkshop=hotkeys.F2;hotkeys.F2=()=>UT.configureAimed();hotkeys.F3=()=>UT.rotate();

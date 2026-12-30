@@ -1,0 +1,175 @@
+{
+  "designs": 2787,
+  "wallRows": 1009,
+  "correctedRows": 674,
+  "correctedVoxels": 1978,
+  "spanningRows": 686,
+  "shelves": 711,
+  "orientedShelves": 288,
+  "backedShelves": 356,
+  "correctedExamples": [
+    {
+      "site": "aether.atlas.industry-002",
+      "row": [
+        2,
+        1,
+        6,
+        3,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-002",
+      "row": [
+        2,
+        2,
+        6,
+        3,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-004",
+      "row": [
+        2,
+        1,
+        8,
+        3,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-004",
+      "row": [
+        2,
+        2,
+        8,
+        3,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-005",
+      "row": [
+        9,
+        1,
+        7,
+        2,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-005",
+      "row": [
+        9,
+        2,
+        7,
+        2,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    },
+    {
+      "site": "aether.atlas.industry-006",
+      "row": [
+        9,
+        1,
+        5,
+        2,
+        1,
+        1,
+        "wardstone_panel_4"
+      ],
+      "fixed": "wardstone_panel_5"
+    }
+  ],
+  "shelfExamples": [
+    {
+      "site": "aether.atlas.ruin-000",
+      "at": [
+        17,
+        1,
+        11
+      ],
+      "old": 0,
+      "fixed": 1
+    },
+    {
+      "site": "aether.atlas.ruin-002",
+      "at": [
+        8,
+        1,
+        2
+      ],
+      "old": 0,
+      "fixed": 1
+    },
+    {
+      "site": "aether.atlas.ruin-003",
+      "at": [
+        6,
+        1,
+        6
+      ],
+      "old": 0,
+      "fixed": 3
+    },
+    {
+      "site": "aether.atlas.ruin-006",
+      "at": [
+        12,
+        1,
+        5
+      ],
+      "old": 0,
+      "fixed": 3
+    },
+    {
+      "site": "aether.atlas.ruin-009",
+      "at": [
+        12,
+        1,
+        6
+      ],
+      "old": 0,
+      "fixed": 3
+    },
+    {
+      "site": "aether.atlas.ruin-016",
+      "at": [
+        8,
+        1,
+        8
+      ],
+      "old": 0,
+      "fixed": 2
+    },
+    {
+      "site": "aether.atlas.ruin-017",
+      "at": [
+        5,
+        1,
+        5
+      ],
+      "old": 0,
+      "fixed": 3
+    }
+  ]
+}
