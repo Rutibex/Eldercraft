@@ -234,17 +234,17 @@ const NexusMarket=(()=>{
  // The imperial counter uses the same item transactions and barter panel,
  // with a separate daily till and stock ledger for each shopkeeper.
  function counter(a,d,live){
-  const rows=new Map(),factor=Math.max(.88,1.24-d*.0025-LVTree.effective(s,'Mercantile')*.001)
+  const civic=globalThis.MaxxiaRadiant?.merchant(a),rows=new Map(),factor=Math.max(.88,1.24-d*.0025-LVTree.effective(s,'Mercantile')*.001)
   const alchemist=a.service==='alchemy'||/alchemist|apothecary|herbalist/i.test(a.role||'');
-  const goods=new Set([...a.kit.goods,...(alchemist?AL02.tools.filter(t=>t.tier<=3).map(t=>t.id):[])]);
+  const goods=new Set([...a.kit.goods,...Object.keys(civic?.row.stock??{}),...(alchemist?AL02.tools.filter(t=>t.tier<=3).map(t=>t.id):[])]);
   for(const id of goods){
    const t=CAT.templates[id]
    if(!t||t.artifact||t.transport)continue
    const price=MI.price(CAT,iwThing(id),true,0)
-   rows.set(id,{t,key:id,label:t.displayName,opts:{},limit:6,price:Math.max(1,Math.ceil(price*factor))})
+   rows.set(id,{t,key:id,label:t.displayName,opts:{},limit:6,price:Math.max(1,Math.ceil(price*factor*(civic?(civic.row.stock[id]??0)<3?1.3:1:1)))})
   }
-  const ledger=()=>s.voices.people[a.id].shop?.date===day()?s.voices.people[a.id].shop:{date:day(),till:300,sold:{}}
-  const left=(_,r)=>r.limit-(ledger().sold[r.key]||0)
+  const ledger=()=>civic?{date:day(),till:civic.row.gold,sold:{}}:s.voices.people[a.id].shop?.date===day()?s.voices.people[a.id].shop:{date:day(),till:300,sold:{}}
+  const left=(_,r)=>civic?civic.row.stock[r.key]??0:r.limit-(ledger().sold[r.key]||0)
   const price=x=>Math.floor(sale(x)*(.65+d*.003))
   function quote(_,buy,sell){
    let cost=0,credit=0
@@ -275,15 +275,15 @@ const NexusMarket=(()=>{
     moves.push([st,result.state,cmd,result]);st=result.state
    }
    for(const [id,n] of buy){
-    issue(st,rows.get(id),n)
+    if(!civic?.row.materialized)issue(st,rows.get(id),n)
     next.sold[id]=(next.sold[id]||0)+n
    }
-   next.till+=due;st.gold=old.gold-due;st.revision++
+   const commitCivic=civic?MaxxiaRadiant.tradeCommit(civic,buy,due,st):null;check(!civic||commitCivic,'Civic inventory changed.');next.till+=due;st.gold=old.gold-due;st.revision++
    check(MN.fits(st,s.mx?.stock??{}),'Make room in your pack.')
    MI.consolidateResources(CAT,st,['bag'],resourcePinned(s),old);MI.validate(CAT,st)
    try{s.inventoryState=st;EN.validate(s)}catch(e){s.inventoryState=old;throw e}
    for(const move of moves)itemPoses.transfer(...move)
-   s.voices.people[a.id].shop=next;mark('Mercantile');cancelArsenal(false);spatialInvalidateInventory();updateHUD();checkpoint()
+   if(civic)commitCivic();else s.voices.people[a.id].shop=next;mark('Mercantile');cancelArsenal(false);spatialInvalidateInventory();updateHUD();checkpoint()
    return due
   }
   return {rows,left,quote,offer,sale:price,purse:()=>ledger().till}

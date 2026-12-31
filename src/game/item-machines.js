@@ -423,6 +423,7 @@ const UT04=(()=>{
    if(!H.homeAccept(r.kind,x,ref.startsWith('m:')?ref.slice(2):null,CAT)){note('This display does not accept that item.');return false}
   }
   if(!take){n=Math.min(n,capacity(active(),r,side));if(n<1){note('Machine storage is full.');return false}}
+  const loBefore=take&&ref.startsWith('u:')?active():null,loTemplate=loBefore?.instances[ref.slice(2)]?.templateId;
   const ok=change((st,pack)=>{const d=record(st,r,true),inv=id(r.p,side);
    if(ref.startsWith('m:')){const k=ref.slice(2);if(!outputKey(k))return false;
     if(take&&Object.hasOwn(toolCaps,k)){if(n!==1||pack[k]>0||!d[side][k])return false;if(--d[side][k]===0)delete d[side][k];pack[k]=toolCaps[k];return true}
@@ -430,7 +431,8 @@ const UT04=(()=>{
    }
    const uid=ref.slice(2),before=new Set(own(st,'bag')),ok=move(st,take?inv:'bag',take?'bag':inv,uid,n);
    if(ok&&take&&privateAccess===key(r.p)){for(const k of own(st,'bag'))if(!before.has(k))st.instances[k].stolen=true}return ok
-  },{manual:true});if(ok){UT.network().touch(r.p);if(r.kind==='cropBed')UT.cropReset(r);if(take&&privateAccess===key(r.p)){LV.used('Sneak');if(ref.startsWith('m:'))GQ.law('theft',5,key(r.p))}}return ok
+  },{manual:true});if(ok){if(loTemplate&&loBefore){const st=s.inventoryState,u=st.inventories.bag.instanceIds.find(k=>st.instances[k].templateId===loTemplate&&st.instances[k].stolen&&st.instances[k].quantity>(loBefore.inventories.bag.instanceIds.includes(k)?loBefore.instances[k]?.quantity??0:0));if(u)globalThis.LivingOrders?.warehouseTake(r,loTemplate,u);}
+   UT.network().touch(r.p);if(r.kind==='cropBed')UT.cropReset(r);if(take&&privateAccess===key(r.p)){LV.used('Sneak');if(ref.startsWith('m:'))GQ.law('theft',5,key(r.p))}}return ok
  }
  // Mining bulk freight can feed native station recipes without first
  // putting a cubic metre of stone in the player's backpack.
@@ -499,7 +501,7 @@ const UT04=(()=>{
   (station(r)?'<div class="ut05thinprogress" title="Powered production progress"><i style="width:'+Math.floor(100*(d?.work.progress??0)/C.UT05_STATIONS[r.kind].ticks)+'%"></i></div>':'')+
   '<small>'+esc(shown?label(shown.key):'Arrange ingredients')+(heated(r)?' · Heat '+(d?.work.heat??0):'')+'</small><small>R recipes · U uses · F2 settings</small></div>';
  }
-  function open(r){if(!near(r))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return false}if(processor(r)&&!ensureCells(r))return false;privateAccess=claim?key(r.p):null;selected=key(r.p);settingsMode=false;Meridian.openPair('machines');return true}
+  function open(r){if(!near(r))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return false}if(processor(r)&&!ensureCells(r))return false;globalThis.MaxxiaRadiant?.materialize(r);privateAccess=claim?key(r.p):null;selected=key(r.p);settingsMode=false;Meridian.openPair('machines');return true}
  function refresh(){if(page==='desk')Meridian.open('machines')}
  function configureWindow(r){if(!open(r))return false;settingsMode=true;refresh();return true}
  document.addEventListener('maxxia-modechange',()=>{if(page==='play'||page==='title'||page==='death')privateAccess=null});

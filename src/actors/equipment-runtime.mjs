@@ -1,7 +1,7 @@
 import {nativeRace,body as ancestryBody} from '../engine/ancestry.mjs?v=RH07';import {anatomyMesh} from './ancestry-mesh.mjs?v=RH07';
 import {capsuleProfile,capsuleVisual,capsuleMesh,capsulePreviewMesh} from './capsule-mesh.mjs?v=AC09D';
 import {compactItemMesh} from './item-lod.mjs';
-import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs';
+import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs?v=OC06';
 // EQ01: one shared humanoid presentation path for player and professions.
 // Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
 // No inventory mutation, no new gameplay items, no separate faction/profession body.
@@ -14,7 +14,7 @@ import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mj
 export {reagentDefinitions,reagentMesh};
 import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs?v=IT17';
 import {growthMesh,growthDefinitions} from './growth-mesh.mjs';
-import {WorldItemStream} from './world-item-stream.mjs';
+import {WorldItemStream} from './world-item-stream.mjs?v=QA02';
 export {definitions,slots,looseMesh,wornMesh,rigidMesh,signature,propDefinitions,propMesh,placedMesh};
 export const hasModel=id=>!!(capsuleProfile(id)||hasFieldModel(id)||definitions[id]||propDefinitions[id]||plantDefinitions[id]||reagentDefinitions[id]);
 export const itemVisualSignature=x=>capsuleVisual(x)??fieldSignature(x)??(definitions[x?.templateId]?signature(x):propDefinitions[x?.templateId]?propSignature(x):plantDefinitions[x?.templateId]?plantSignature(x):reagentSignature(x));
@@ -81,16 +81,27 @@ const worldStream=new WorldItemStream();
 // or other detailed possessions consumed a shared triangle budget.
 const looseStream=new WorldItemStream({maxItems:128,maxTriangles:24000,recordLimit:8*1024*1024,cellLimit:6*1024*1024});
 const overflowStream=new WorldItemStream({maxItems:384,maxTriangles:74000,recordLimit:12*1024*1024,cellLimit:9*1024*1024});
+// QA02: dense repeated loose models share one compact local mesh, and a
+// separate bounded stream admits the full developer 1,000-object field.
+const denseStream=new WorldItemStream({maxItems:1024,maxTriangles:196608,recordLimit:24*1024*1024,cellLimit:12*1024*1024});
+const looseVisualCounts=new Map();
+const marineStream=new WorldItemStream({maxItems:256,maxTriangles:160000,recordLimit:12*1024*1024,cellLimit:8*1024*1024});
+export function offerMarine(id,visual,make,p,b,forceDynamic=true){return marineStream.offer({id,visual,make,p,b,forceDynamic})}
 const clutterStream=new WorldItemStream({maxItems:96,maxTriangles:24000,recordLimit:8*1024*1024,cellLimit:6*1024*1024});
 // Cultivated fields have their own admission budget; otherwise an old field
 // can consume the loose-item cap before the orchard enters the view.
 const farmStream=new WorldItemStream({maxItems:512,maxTriangles:80000,recordLimit:24*1024*1024,cellLimit:12*1024*1024});
-export function beginWorld(context){worldStream.begin(context);looseStream.begin(context);overflowStream.begin(context);farmStream.begin(context);clutterStream.begin(context)}
+export function beginWorld(context){looseVisualCounts.clear();marineStream.begin(context);worldStream.begin(context);looseStream.begin(context);overflowStream.begin(context);denseStream.begin(context);farmStream.begin(context);clutterStream.begin(context)}
 export function offerWorld(x,position,basis=null,id=null,forceDynamic=false){
  if(!hasModel(x?.templateId))return false;
  const visual=itemVisualSignature(x),make=()=>itemMesh(x),row={id:id??x.uid,visual,make,p:position,b:basis,forceDynamic};
- if(looseStream.offer(row))return true;
- return overflowStream.offer({...row,visual:visual+'|compact',make:()=>compactItemMesh(visual,make)})
+ const seen=looseVisualCounts.get(visual)??0;
+ if(looseStream.offer(row)){looseVisualCounts.set(visual,seen+1);return true}
+ const compact={...row,visual:visual+'|compact',make:()=>compactItemMesh(visual,make)};
+ if(overflowStream.offer(compact)){looseVisualCounts.set(visual,seen+1);return true}
+ // Preserve the old unique-item admission budget. Only repeated models may
+ // use the extra densely instanced field capacity.
+ return seen>=3&&denseStream.offer(compact)
 }
 export function offerClutter(x,position,basis,id){if(!hasModel(x?.templateId))return false;return clutterStream.offer({id,visual:itemVisualSignature(x),make:()=>itemMesh(x),p:position,b:basis})}
 export function offerGarden(id,phase,position,w,h,yaw,key=null,lod=1){return worldStream.offer({id:key,visual:'growth:'+id+':'+phase+':'+lod,make:()=>growthMesh(id,phase,lod),p:position,kind:'garden',w,h,yaw})}
@@ -116,10 +127,10 @@ export function offerClutterStand(items,p,yaw,id){
  const rows=standRows(items);if(!rows.length)return false;const c=Math.cos(yaw),s=Math.sin(yaw);
  return clutterStream.offer({id,visual:'stand:'+rows.map(q=>q.slot+':'+signature(q.item)).join('|'),make:()=>standMesh(items),p,b:[[c,0,s],[0,1,0],[-s,0,c]]});
 }
-export function endWorld(){const rows=[worldStream.flat(),looseStream.flat(),overflowStream.flat()];const out=new Float32Array(rows.reduce((n,v)=>n+v.length,0));let p=0;for(const v of rows){out.set(v,p);p+=v.length}return out}
-export function endWorldBatches(){const extra=clutterStream.finish();const all=[worldStream.finish(),looseStream.finish(),overflowStream.finish(),farmStream.finish(),extra],stats={},statics=[],parts=[];let size=0;
- for(const a of all){for(const [k,v] of Object.entries(a.stats))stats[k]=(stats[k]??0)+v;statics.push(...a.statics);if(a.dynamic.length){parts.push(a.dynamic);size+=a.dynamic.length}}let dynamic=parts[0]??new Float32Array();if(parts.length>1){dynamic=new Float32Array(size);let offset=0;for(const a of parts){dynamic.set(a,offset);offset+=a.length}}return {statics,dynamic,stats}}
-export function worldDiagnostics(){return {...worldStream.stats,loose:{...looseStream.stats},compact:{...overflowStream.stats},farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
+export function endWorld(){const rows=[worldStream.flat(),looseStream.flat(),overflowStream.flat(),denseStream.flat()];const out=new Float32Array(rows.reduce((n,v)=>n+v.length,0));let p=0;for(const v of rows){out.set(v,p);p+=v.length}return out}
+export function endWorldBatches(instance=false){const extra=clutterStream.finish();const all=[worldStream.finish(),looseStream.finish({instance}),overflowStream.finish({instance}),denseStream.finish({instance}),farmStream.finish(),marineStream.finish({instance}),extra],stats={},statics=[],parts=[],instanced=[];let size=0;
+ for(const a of all){for(const [k,v] of Object.entries(a.stats))stats[k]=(stats[k]??0)+v;statics.push(...a.statics);instanced.push(...a.instanced);if(a.dynamic.length){parts.push(a.dynamic);size+=a.dynamic.length}}let dynamic=parts[0]??new Float32Array();if(parts.length>1){dynamic=new Float32Array(size);let offset=0;for(const a of parts){dynamic.set(a,offset);offset+=a.length}}return {statics,dynamic,instanced,stats}}
+export function worldDiagnostics(){return {...worldStream.stats,loose:{...looseStream.stats},compact:{...overflowStream.stats},dense:{...denseStream.stats},farm:{...farmStream.stats},iconEntries:icons.size,iconBytes}}
 const actors=new Map();let ctx=null,batch=[],counts={};let poseMs=0;
 export function beginProfessions(input){if(ctx?.owner!==input.owner||ctx?.loc!==input.loc){for(const a of actors.values())dispose(a.actor);actors.clear()}ctx=input;batch=[];poseMs=0;counts={rigs:0,triangles:0,created:0,updated:0,fallback:0,deferred:0,urgent:0,poseMs:0}}
 export function offerProfession({template,id,position,yaw=0,gear,options={},distance=0}){
@@ -156,4 +167,4 @@ export function heldGripPreview(x){
  const q={canvas,x:width/2-(xmin+xmax)/2*sc,y:height/2-(ymin+ymax)/2*sc,scale:sc,span:Math.max(xmax-xmin,ymax-ymin)};
  if(gripPreviews.size>=24)gripPreviews.delete(gripPreviews.keys().next().value);gripPreviews.set(key,q);return q
 }
-export const api={capsuleIcon,heldGripPreview,heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};
+export const api={capsuleIcon,heldGripPreview,heldPreview,definitions,propDefinitions,plantDefinitions,growthDefinitions,reagentDefinitions,hasModel,itemMesh,placedMesh,standRows,standMesh,offerStand,propSignature,itemVisualSignature,slots,icon,playerPreview,playerGear,npcGear,corpseGear,beginWorld,offerMarine,offerWorld,offerClutter,offerClutterStand,offerGarden,offerFarmLegacy,offerFarm,offerFarmCreature,endWorld,endWorldBatches,worldDiagnostics,beginProfessions,offerProfession,endProfessions,endProfessionModels,diagnostics};

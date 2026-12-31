@@ -1,7 +1,9 @@
+import {augmentOrders,profile as loProfile} from './living-orders.mjs?v=LO07';
+import {augmentRadiant} from './radiant.mjs?v=RA08';
 import {augmentCensus} from './amusements.mjs?v=QA01';
 import {augmentAetherCensus} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
-import {baType} from './architect.mjs?v=BL09';
+import {baType} from './architect.mjs?v=LO07';
 // Browser port of tools/people.py and interiors.py. Same seed, same cast.
 const IV=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
 const SIG=['0123456789abcdef','ea489fd61c02b753','b8c052fdae367194','7931dcbe265a40f8','905724afe1bc683d','2c6a0b834d75fe19','c51fed4a0763928b','db7ec13950f4862a','6fe9b308c2d714a5','a2847615fb9e3cd0'].map(s=>[...s].map(c=>parseInt(c,16)));
@@ -27,7 +29,7 @@ export async function chooseVariants(records,seed){
  }));return out;
 }
 export async function bakeCensus(records,seed,g){
- augmentMiningRecords(records);augmentAetherCensus(records,g);augmentCensus(records,g);
+ augmentRadiant(records);augmentOrders(records);augmentMiningRecords(records);augmentAetherCensus(records,g);augmentCensus(records,g);
  const rules=records['empire.census'], d=g.districts, choices=await chooseVariants(records,seed);
  const people={},houses={},sites={},rosters={},pending=[],poi={},pools={};
  const roll=(key,tag,n)=>roll8(seed+'|'+key+'|'+tag,n),part=(key,field)=>rules[field][roll(key,field,rules[field].length)];
@@ -61,9 +63,10 @@ export async function bakeCensus(records,seed,g){
  const counts={};for(const town of d.towns){const n=g.nodes[town.index];for(const l of lots(town)){const key=l.x+','+l.z,a=sites[key];if(!a)continue;const b=baType(l,records[l.type]??d.types[l.type]),plan=b.plan,{vx,vz}=a,world=(i,j)=>{const u=i-Math.floor(plan[0].length/2),v=j+1-Math.floor((plan.length+1)/2);return [l.x+u*vz+v*vx,l.z-u*vx+v*vz]};
   const slots=b.stations?.length?b.stations:plan.flatMap((row,j)=>[...row].flatMap((c,i)=>c==='.'&&i!==Math.floor(row.length/2)?[[i,j]]:[]));for(const [i,j] of slots)check(plan[j]?.[i]==='.',b.id+' blocked station');
   a.staff.forEach((k,i)=>{const p=people[k];if(p.role==='Guard'){const ix=counts[n.id]??0;counts[n.id]=ix+1;p.patrol=[n.x+(ix%2?-18:0),n.z+(ix%4>=2?-18:0),ix*13]}else if(i<slots.length)p.station=world(...slots[i])});
-  const keeper=a.staff[0]??houses[key]?.members[0];if(!keeper)continue;a.keeper=keeper;const items=rules.roles[people[keeper].role].goods;a.decor=[];for(const [i,j] of b.display??[]){check(plan[j]?.[i]==='t',b.id+' missing table');a.decor.push([...world(i,j),items[(a.decor.length+people[keeper].look)%items.length]])}
+  const keeper=a.staff[0]??houses[key]?.members[0];if(!keeper)continue;a.keeper=keeper;const items=rules.roles[people[keeper].role].goods;a.decor=[];for(const [i,j] of b.display??[]){check(plan[j]?.[i]==='t',b.id+' missing table');a.decor.push([...world(i,j),b.loFaith?'MX-I265':items[(a.decor.length+people[keeper].look)%items.length]])}
  }}
  for(const r of g.pois?.sites??[])for(const q of r.npcs){const p=people[q.id],[x,y,z]=q.p;p.station=[x,z];p.stationY=y}
  for(const [k,p] of Object.entries(people))for(const [o,t] of Object.entries(p.ties))check(people[o].ties[k]===t,k+' asymmetric tie');
+ for(const [id,p] of Object.entries(people))p.loProfile=loProfile(id,p,sites[p.home]?.province??sites[p.work]?.province);
  return {kits:rules.roles,people,households:houses,sites,factions:rosters};
 }

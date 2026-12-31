@@ -201,7 +201,7 @@ function iw11Nearby(visit,decorate,raw=false){
  if(py>=-65)for(let i=(px-46)>>5;i<=(px+46)>>5;i++)for(let j=(pz-46)>>5;j<=(pz+46)>>5;j++){
   for(const {a,id,x,z,p} of tiles.get(i+','+j)||[]){
    if(!p){if(decorate&&Math.hypot(px-a.x,py-a.y,pz-a.z)<26)decorate(a);continue}
-   if(street.ids.has(id))continue;
+   if(street.ids.has(id)||globalThis.MaxxiaRadiant?.managed(id))continue;
    const [X,Z,yaw]=p.patrol?iwPatrol(p,id):[x+.5,z+.5,Math.atan2(px-x-.5,pz-z-.5)]
    const Y=p.stationY??a.y,dist=Math.hypot(px-X,py-Y,pz-Z)
    if(dist<30&&!GQ.overlay(id)){const a=raw?[X,Y,Z,yaw]:NPCSocial.resolve(id,X,Y,Z,yaw);visit(id,p,...a,Math.hypot(px-a[0],py-a[1],pz-a[2]))}
@@ -210,7 +210,7 @@ function iw11Nearby(visit,decorate,raw=false){
  // These are existing household residents; while walking outside they
  // appear only at their actual street position, never at a second indoor copy.
  for(const r of street.routes){
-  if(GQ.overlay(r.id))continue;
+  if(GQ.overlay(r.id)||globalThis.MaxxiaRadiant?.managed(r.id))continue;
   const sample=StreetLife.sample(r,iwPatrolTime),live=NPCSocial.streetPose(r.id);
   // Rendering only offers collision-certified active walkers. The raw
   // simulation activates an unobserved route sample before it is visible.
@@ -218,6 +218,7 @@ function iw11Nearby(visit,decorate,raw=false){
   const p=live?.p??sample.p,yaw=live?.yaw??sample.yaw,d=Math.hypot(px-p[0],py-p[1],pz-p[2]);
   if(d<40)visit(r.id,{...r.p,streetRoute:r,streetSample:sample},...p,yaw,d)
  }
+ globalThis.MaxxiaRadiant?.nearby(visit,raw,[px,py,pz]);
  // Local resident identities at repeat sites are deterministic; the authored
  // census stays immutable and unvisited residents never occupy save space.
  if(!raw)for(const r of [...StartScenario.siteRows(px,py,pz,42),...(py<0?(MaxxiaEngine.deepPOIs?.(px,py,pz,42,16)||[]):[]),...(py<-65?(MaxxiaEngine.underworldSites?.(px,py,pz,42)||[]):(MaxxiaEngine.imperialPOIs?.(px,pz,42)||[]))]){
@@ -241,13 +242,13 @@ function iw11Draw(add){
   }
  })
  for(const [id,p,x,y,z,yaw,distance] of actors.sort((a,b)=>a[6]-b[6])){
-  const v=NPCSocial.visual(id),position=v?.p??[x,y,z],face=v?.yaw??yaw,speed=v?.speed??(p.patrol?1.35:0);
-  if(iwPoseFrame&&p.wear&&eq.offerProfession({template:{id:'NPC-206',stats:{heightM:1.72}},id:'imperial:'+id,position,yaw:face,distance,options:{walkSpeed:speed,race:RH.npcRace({id,x,z})},gear:eq.standRows(ITExpansion.wear(p,id).map(iwThing))}))continue
-  add('villager'+p.look+'_0',x,z,0,{position,size:[1.62,1.72],mode:'billboard',human:{id:'imperial:'+id,alive:true,height:1.72,walking:speed>.05,yaw:face,outfit:{top:p.role==='Guard'?'jacket':p.role==='Smith'?'apron':'tunic',belt:true}}})
+  const v=p.radiantCorpse?null:NPCSocial.visual(id),position=v?.p??[x,y,z],face=v?.yaw??yaw,speed=p.radiantCorpse?0:v?.speed??(p.patrol?1.35:0);
+  if(iwPoseFrame&&p.wear&&eq.offerProfession({template:{id:'NPC-206',stats:{heightM:1.72}},id:'imperial:'+id,position,yaw:face,distance,options:{walkSpeed:speed,race:RH.npcRace({id,x,z}),dead:!!p.radiantCorpse,age:1000},gear:eq.standRows(ITExpansion.wear(p,id).map(iwThing))}))continue
+  add('villager'+p.look+'_0',x,z,0,{position,size:[1.62,1.72],mode:'billboard',human:{id:'imperial:'+id,alive:!p.radiantCorpse,height:1.72,walking:speed>.05,yaw:face,outfit:{top:p.role==='Guard'?'jacket':p.role==='Smith'?'apron':'tunic',belt:true}}})
  }
 }
 function iwContact(id){
- const c=globalThis.iw07Network.census,p=c.people[id],a=c.sites[p.work],home=c.sites[p.home],kit=c.kits[p.role]
+ const c=globalThis.iw07Network.census,p=globalThis.MaxxiaRadiant?.identity(id)??c.people[id],a=c.sites[p.work],home=c.sites[p.home],kit=c.kits[p.role]
  const nearby=()=>{
   if(globalThis.iw07Network?.census!==c)return false
   let ok=false
@@ -276,6 +277,7 @@ function iwContact(id){
   departures:departures.length?'Press T beside the transit post at X '+g.nodes[stop].x+', Z '+g.nodes[stop].z+'. Direct connections include '+departures.slice(0,5).join('. ')+'.':'We have no direct transit service.',
   advice:['Carry a pick when exploring the ruins. Brickwork can hide a second way through.','A merchant who likes you will usually quote a better price.','Opening a door is one thing. Taking a household’s possessions is theft.','A healer can teach you a spell that will save a long trip home.','A guard can train you with a blade if you catch them on their rounds.'][p.voice],
   work:kit.work+' Ask about [localgroup].',
+  routine:(()=>{const r=globalThis.MaxxiaRadiant?.describe(id);return r?'I am '+r.activity+' at '+r.place+'. '+(r.hunger>65?'I could do with some food. ':r.energy<35?'I need some rest. ':'')+(r.events.length?'Recently: '+r.events.map(e=>e.kind).join(', ')+'.':''):'I have my usual duties.'})(),
   place:'This is '+where(a)+'. '+(home===a?'I live here too.':'I live at '+where(home)+'.')+' Ask about [neighbors], [lodging], [supplies], [lessons] or [departures].',
   news:news+' Ask me about [oldstones] or [advice].',
   localgroup:p.faction==='Unaffiliated'?'I answer to my household.':p.faction+' has '+c.factions[p.faction].length+' members on the rolls. '+kit.work,
@@ -289,13 +291,14 @@ function iw11Talk(){
  if(grip)return false
  let who=null,person=null,best=4
  iw11Nearby((id,p,x,y,z)=>{
-  const {eye,yaw}=MaxxiaEngine.position(),dx=x-eye[0],dz=z-eye[2],dist=Math.hypot(dx,dz,y+1.35-eye[1])
+  const {eye,yaw}=MaxxiaEngine.position(),dx=x-eye[0],dz=z-eye[2],height=p.radiantCorpse?.3:1.35,dist=Math.hypot(dx,dz,y+height-eye[1])
   if(dist>3.25)return
   const dot=(dx*Math.cos(yaw)+dz*Math.sin(yaw))/(Math.hypot(dx,dz)||1)
   const score=dist+4*(1-dot)
-  if(dot>.88&&score<best&&MaxxiaEngine.ray(eye,[x,y+1.35,z])){best=score;who=id;person=p}
+  if(dot>.88&&score<best&&MaxxiaEngine.ray(eye,[x,y+height,z])){best=score;who=id;person=p}
  })
  if(!who)return false
+ if(person?.radiantCorpse)return globalThis.MaxxiaRadiant?.corpse(who)??false;
  if(Interaction.sneaking()){Interaction.pickpocket(who,person);return true}
  if(GQ.overlay(who)?.muted){note('They will not speak right now.');return true}
  s.flags['met_'+who]=true
@@ -732,7 +735,7 @@ function travelQuote(i){
  },!allowed)+button('Back to map',closeWindow)+'</div>');
 }
 
-function developerOptions(){const enabled=dpDev();windowUI('developerOptions','Developer tools',()=>'<p class="dp-subtitle">Optional tools for building and testing. Normal play does not need them.</p><div class="dp-menu">'+button(enabled?'Disable developer mode':'Enable developer mode',()=>{MaxxiaDemo.set({developer:!enabled});developerOptions()})+(s?button('Physical world / stress workshop',()=>globalThis.MaxxiaPhysics?.menu()):'')+(enabled&&s?button('Engine diagnostics (backquote)',()=>{$('devToggle').click()})+button('Grand Amusements · all games',()=>GA.workshop())+button('Anatomy proving ground',RH.workshop)+button('Legacy command centre',dpLegacyPause)+button('Aether Corporation · all 62 capsules',()=>MaxxiaCapsules.catalogue(true))+button('Aetherstone test workshop',()=>UT.menu())+button('Original workshop',utOriginalWorkshop)+button('World work / utility tests',openPlayerWork)+button('Test destinations',()=>UT.destinations())+button('Issue testing ring',()=>{s.flags.renewalIssued=false;grantRenewal(s);note('Testing ring issued.')})+button('Return to Heartlands origin',iwReturn):'')+button('Back',closeWindow)+'</div>')}
+function developerOptions(){const enabled=dpDev();windowUI('developerOptions','Developer tools',()=>'<p class="dp-subtitle">Optional tools for building and testing. Normal play does not need them.</p><div class="dp-menu">'+button(enabled?'Disable developer mode':'Enable developer mode',()=>{MaxxiaDemo.set({developer:!enabled});developerOptions()})+(s?button('Physical world / stress workshop',()=>globalThis.MaxxiaPhysics?.menu()):'')+(enabled&&s?button('Engine diagnostics (backquote)',()=>{$('devToggle').click()})+button('Living Orders · observer',()=>LivingOrders.menu())+button('Living towns · observer',()=>MaxxiaRadiant.menu())+button('Maritime · proving sea',()=>MaxxiaMaritime.proving())+button('Grand Amusements · all games',()=>GA.workshop())+button('Anatomy proving ground',RH.workshop)+button('Legacy command centre',dpLegacyPause)+button('Aether Corporation · all 62 capsules',()=>MaxxiaCapsules.catalogue(true))+button('Aetherstone test workshop',()=>UT.menu())+button('Original workshop',utOriginalWorkshop)+button('World work / utility tests',openPlayerWork)+button('Test destinations',()=>UT.destinations())+button('Issue testing ring',()=>{s.flags.renewalIssued=false;grantRenewal(s);note('Testing ring issued.')})+button('Return to Heartlands origin',iwReturn):'')+button('Back',closeWindow)+'</div>')}
 function options(){windowUI('options','Options',()=>(globalThis.MaxxiaGraphics?button('Graphics & performance',graphicsOptions):'')+(s?button('Combat display',MC16.options):'')+'<dl class="keys"><dt><label for="fov">Field of view</label></dt><dd><input id="fov" type="range" min="65" max="100" value="'+settings.fov+'"></dd><dt><label for="look">Mouse sensitivity</label></dt><dd><input id="look" type="range" min="1" max="8" value="'+settings.sensitivity+'"></dd><dt><label for="sound">Sound effects</label></dt><dd><input id="sound" type="checkbox" '+(settings.sound?'checked':'')+'></dd><dt><label for="combatVolume">Combat volume</label></dt><dd><input id="combatVolume" type="range" min="0" max="100" value="'+settings.combatVolume+'"></dd><dt><label for="stereo">Positional stereo</label></dt><dd><input id="stereo" type="checkbox" '+(settings.stereo?'checked':'')+'></dd><dt><label for="blood">Blood and ichor</label></dt><dd><input id="blood" type="checkbox" '+(settings.blood!==false?'checked':'')+'></dd><dt><label for="reducedFX">Reduced combat effects</label></dt><dd><input id="reducedFX" type="checkbox" '+(settings.reducedFX?'checked':'')+'></dd><dt><label for="invert">Invert vertical look</label></dt><dd><input id="invert" type="checkbox" '+(settings.invert?'checked':'')+'></dd></dl>'+button('Apply',()=>{settings.fov=Number($('fov').value);settings.sensitivity=Number($('look').value);settings.invert=$('invert').checked;settings.sound=$('sound').checked;settings.combatVolume=Number($('combatVolume').value);settings.stereo=$('stereo').checked;MC11.silence();settings.blood=$('blood').checked;settings.reducedFX=$('reducedFX').checked;MC10.reset();try{localStorage.setItem('maxxia-veyr-options',JSON.stringify(settings))}catch{}closeWindow()})+' '+' '+(globalThis.MaxxiaMusic?button('Music & soundtrack',musicOptions):'')+' '+button('Interface & accessibility',dpUIOptions)+' '+button('Developer tools',developerOptions)+' '+button('Back',closeWindow))}
 function musicOptions(){const music=globalThis.MaxxiaMusic,p=music.settings(),state=music.state();windowUI('musicOptions','Music & soundtrack',()=>'<p class="dp-subtitle">The Roads of the Malicite Empire · 34 original MIDI compositions</p><dl class="keys"><dt><label for="musicEnabled">Music enabled</label></dt><dd><input id="musicEnabled" type="checkbox" '+(p.enabled?'checked':'')+'></dd><dt><label for="musicVolume">Music volume</label></dt><dd><input type="range" min="0" max="100" id="musicVolume" value="'+p.volume+'"></dd></dl><p class="dp-inset">Now playing: '+esc(state.track||state.status)+'</p>'+ (state.error?'<p class="muted">'+esc(state.error)+'</p>':'')+'<div class="dp-actions">'+button('Next track',()=>{music.skip();musicOptions()},!p.enabled)+button('Apply',()=>{music.configure({enabled:$('musicEnabled').checked,volume:Number($('musicVolume').value)});closeWindow()})+button('Back',closeWindow)+'</div>')}
 function dpUIOptions(){const cfg=MaxxiaDemo.settings();windowUI('uiOptions','Interface & accessibility',()=>'<dl class="keys"><dt><label for="dpScale">Interface size</label></dt><dd><select id="dpScale">'+[85,100,115,130].map(n=>'<option value="'+n+'" '+(cfg.scale===n?'selected':'')+'>'+n+'%</option>').join('')+'</select></dd><dt><label for="dpHints">Beginner hints</label></dt><dd><input id="dpHints" type="checkbox" '+(cfg.hints?'checked':'')+'></dd><dt><label for="dpDesk">Window layout</label></dt><dd><select id="dpDesk"><option value="classic" '+(cfg.desk==='classic'?'selected':'')+'>Classic movable windows</option><option value="compact" '+(cfg.desk==='compact'?'selected':'')+'>One window at a time</option></select></dd></dl><div class="dp-actions">'+button('Apply',()=>{MaxxiaDemo.set({scale:Number($('dpScale').value),hints:$('dpHints').checked,desk:$('dpDesk').value});closeWindow()})+button('Back',closeWindow)+'</div>')}
@@ -946,7 +949,8 @@ function legacyAttack(spell=false,intent=null,swingStarted=null,weaponTiming=nul
   if(spell||swingStarted===null)cue(spell?'spark':'swing');
   if(spell)MC13.cast('Spark',contact?.id?[contact.id]:[],contact?.blocked?'BLOCKED':contact?.id?'SPARK':'DISSIPATED',contact);
   MC01.aim(contact);if(contact?.id)MC01.quality(quality);
-  if(contact?.group==='vehicle'){Capsule.damageVehicle(contact.id,damage,spell?'Spell impact':'Weapon strike',false,spell?'arcane':'physical');mark(k);cue('hit');
+  if(contact?.group==='radiant'){const n=MaxxiaRadiant.hurt(contact.id,damage);if(n){mark(k);cue('hit');MC01.result('player',contact.id,n,false)}checkpoint();
+  }else if(contact?.group==='vehicle'){Capsule.damageVehicle(contact.id,damage,spell?'Spell impact':'Weapon strike',false,spell?'arcane':'physical');mark(k);cue('hit');
   }else if(contact?.group==='beast'){
    const dealt=MB03.damage(contact.id,damage,spell?'arcane':'physical',material,null,!spell,pierce);
    mark(k);if(dealt){cue('hit');LVPerks.finishMelee(timing,k,contact.id,dealt,quality,direction)}note((!spell&&AL05.melee(uid,contact.id,dealt))||MC04.label(quality,dealt));

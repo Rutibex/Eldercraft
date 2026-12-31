@@ -167,7 +167,7 @@ const Wilds=(()=>{
   const d=Math.hypot(x-feet[0],z-feet[2]);if(d<17||d>106||ecProtected(x,z,slot.kind))return null;
   const info=E.imperialInfo(x,z);
   if(slot.kind==='aquatic'){if(info?.fluid!==21||info.water-info.height<2.6)return null;
-   const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],body={radius:Math.max(.12,t.stats.radiusM),height:Math.max(.25,t.stats.heightM),mode:'water-only'},y=Math.max(info.height+.6,info.water-1.7-body.height-EC.unit(slot.id,'depth')*2.4),p=[x,y,z],m=body.radius+.4;
+   const t=MB01.catalogue.byId['MX-B'+String(slot.n).padStart(3,'0')],body={radius:Math.max(.12,t.stats.radiusM),height:Math.max(.25,t.stats.heightM),mode:'water-only'},y=Math.max(info.height+.6,Math.min(info.water-1.7-body.height,info.ocean?feet[1]+(EC.unit(slot.id,'depth')-.5)*8:info.water-1.7-body.height-EC.unit(slot.id,'depth')*2.4)),p=[x,y,z],m=body.radius+.4;
    if(y+body.height>=info.water-.08)return null;
    if(E.backgroundTerrainReady&&!E.backgroundTerrainReady([x-m,y-1,z-m],[x+m,y+body.height+1,z+m]))return undefined;
    if(!MaxxiaAgriculture.waterId(E.mxRead(p.map(Math.floor)))||!MaxxiaAgriculture.waterId(E.mxRead([Math.floor(x),Math.floor(y+body.height*.65),Math.floor(z)]))||!E.navigationSegment(p,p,body)||!EC.outsideView(p,eye,yaw,(a,b)=>(E.backgroundRay??E.navigationRay).call(E,a,b)))return null;

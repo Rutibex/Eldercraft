@@ -1,7 +1,7 @@
 // GQ01. Declarative, bounded, saveable quest interpreter. No executable content.
 // The host substantiates observations and implements effects through durable receipts.
 const clone=x=>structuredClone(x), own=(o,k)=>Object.hasOwn(o,k), plain=x=>x&&typeof x==='object'&&!Array.isArray(x)&&(Object.getPrototypeOf(x)===null||Object.getPrototypeOf(Object.getPrototypeOf(x))===null);
-const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_.:-]{1,150}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
+const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_.,:-]{1,150}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
 const finite=x=>typeof x==='number'&&Number.isFinite(x), bounded=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const check=(b,m)=>{if(!b)throw Error('GQ: '+m)};
 export const EVENTS=Object.freeze(['accept','pulse','timer','visit','talk','choose','inspect','interact','kill','injure','loot','acquire','lose','deliver','use','cast','effect','craft','produce','harvest','place','break','device','enter','exit','escort','rescue','surrender','crime','legal','rank','join','leave','reputation','skill','attribute','level','weather','season','time','child','arrival','read','pay','drop','protect','death','feed','trade']);

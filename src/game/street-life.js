@@ -51,7 +51,7 @@ const StreetLife=(()=>{
   if(!grid.size)return out;
   const houses=(sites.get(n.id)||[]).slice().sort((a,b)=>hash(a[0])-hash(b[0]));
   for(const [siteId,a] of houses){
-   const choices=a.staff.filter(id=>{const p=census.people[id];return p?.role==='Resident'&&!p.authored&&p.home===p.work&&!p.patrol}).sort((a,b)=>hash(a)-hash(b));
+   const choices=a.staff.filter(id=>{const p=census.people[id];return p?.role==='Resident'&&!globalThis.MaxxiaRadiant?.managed(id)&&!p.authored&&p.home===p.work&&!p.patrol}).sort((a,b)=>hash(a)-hash(b));
    if(!choices.length)continue;
    const start=closest(grid,a.x,a.z,7);if(!start)continue;
    // Every available household contributes walkers by day: up to three in

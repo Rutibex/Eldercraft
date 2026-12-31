@@ -50,12 +50,13 @@ const BookDistribution=(()=>{
   // Residential books on tables use the native property/stealing path. Generated
   // public guild shelves are openly circulating editions; wilderness shelves
   // are salvage. Player-built shelves never reach this function.
-  if(parcel&&(!/library|archive|scholar|academy|guild|college|temple|shrine|civic|market|inn|tavern|company|hall|office|chapel|school/.test(zone)||/residence|private house/.test(zone)))return null;
+  if(parcel&&!type?.loFaith&&(!/library|archive|scholar|academy|guild|college|temple|shrine|civic|market|inn|tavern|company|hall|office|chapel|school/.test(zone)||/residence|private house/.test(zone)))return null;
   if(row.kind==='lectern'){if(POI.stockDocument(row)||MI.ids(s.inventoryState,UT04.id(row.p)).length)return null}
   if(MI.ids(s.inventoryState,UT04.id(row.p)).length)return {k,items:[],row};
+  if(row.kind==='lectern'&&type?.loFaith&&lot){const faith=LivingOrdersKernel.BY_ID[type.loFaith],doc=LivingOrdersKernel.scripture(faith,{id:lot.x+','+lot.z,name:type.name});if(doc)return {k,items:[],row,magic:[{base:'MX-B001',metadata:{poiDocument:doc}}]};}
   const reg=regionAt(x,z),label=(y<-65?'underworld archive':zone||'wilderness'),h=hash('shelf|'+row.p.join(',')+'|'+MaxxiaEngine.imperialSeed()),n=row.kind==='lectern'?1:5+h%8,ids=select('shelf|'+h,reg,label,n,{rare:y<-65&&h%5===0,skillRatio:/academy|guild|underworld/.test(label)?.56:.32});
   return {k,items:ids.map(id=>[id,1]),row}
  }
- function seedShelves(rows){if(!rows?.length)return 0;const plans=rows.map(shelfPlan).filter(Boolean);if(!plans.length)return 0;const items=plans.filter(p=>p.items.length);if(items.length&&!UT04.seedDemo(items.map(p=>[p.row,{},null,p.items])))return 0;for(const p of plans)s.flags[p.k]=true;if(items.length){spatialInvalidateInventory();}return plans.length}
+ function seedShelves(rows){if(!rows?.length)return 0;const plans=rows.map(shelfPlan).filter(Boolean);if(!plans.length)return 0;const items=plans.filter(p=>p.items.length||p.magic?.length);if(items.length&&!UT04.seedDemo(items.map(p=>[p.row,{},null,p.items,p.magic??[]])))return 0;for(const p of plans)s.flags[p.k]=true;if(items.length){spatialInvalidateInventory();}return plans.length}
  return {index,regionAt,regionFor,select,stock,available,loot,display,props,shelfPlan,seedShelves};
 })();globalThis.MaxxiaBookDistribution=BookDistribution;

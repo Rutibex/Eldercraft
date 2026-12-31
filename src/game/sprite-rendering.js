@@ -28,14 +28,17 @@ function init3D(){
  if(!gl){note('This build requires WebGL. Enable hardware acceleration or try another desktop browser.');return null}
  const vs=`#version 300 es
  in vec3 p;in vec3 c;in vec2 uv;
- in vec3 iCenter;in vec2 iSize;in vec4 iUV;in vec3 iTint;in vec2 iQuad;uniform bool instanced;uniform bool posed;
+ in vec3 iCenter;in vec2 iSize;in vec4 iUV;in vec3 iTint;in vec2 iQuad;in vec3 iItemB0;in vec3 iItemB1;in vec3 iItemB2;uniform bool instanced;uniform bool posed;uniform bool itemPosed;
  uniform vec3 eye;uniform vec4 basis;uniform vec2 lens;uniform vec2 depthTerms;
  flat out vec3 dyeCode;out vec3 color;out vec2 tex;out float distanceToEye;out vec3 worldPosition;out highp vec3 vertexLight;
  ${globalThis.MaxxiaWorldLightGLSL??'vec3 worldLightAt(vec3 p){return vec3(1.);}'}
 
  void main(){
   vec3 pos=p;vec3 tint=c;vec2 sampleUV=uv;
-  if(posed){
+  if(itemPosed){
+   // Full rigid transform (including pitch and roll), not the humanoid yaw-only path.
+   pos=iCenter+(iItemB0*p.x+(iItemB1*p.y+iItemB2*p.z));sampleUV=vec2(0.);
+  }else if(posed){
    pos=iCenter+vec3(p.x*iSize.x-p.z*iSize.y,p.y,p.x*iSize.y+p.z*iSize.x);
    tint=iTint.x<0.?c:clamp(c*iTint,0.,1.);
   }else if(instanced){
@@ -168,10 +171,10 @@ vec3 finishArt(vec3 c,ivec2 p,int a,int b,bool fitting,bool metal){
  const program=gl.createProgram(),vertex=shader(gl.VERTEX_SHADER,vs),fragment=shader(gl.FRAGMENT_SHADER,fs);gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
- const uniform=Object.fromEntries(['eye','basis','lens','depthTerms','fog','nightDarkness','haze','textured','atlas','vaulted','arcaneLight','utilityLights[0]','lampTint[0]','instanced','posed','uWorldLight','uLightPages','uLightOcclusion','uLightEye','uLightSolar','uLightEnabled'].map(n=>[n,gl.getUniformLocation(program,n)]));
+ const uniform=Object.fromEntries(['eye','basis','lens','depthTerms','fog','nightDarkness','haze','textured','atlas','vaulted','arcaneLight','utilityLights[0]','lampTint[0]','instanced','posed','itemPosed','uWorldLight','uLightPages','uLightOcclusion','uLightEye','uLightSolar','uLightEnabled'].map(n=>[n,gl.getUniformLocation(program,n)]));
  const attrs=['p','c','uv'].map(n=>gl.getAttribLocation(program,n));
- const poseAttrs=['iCenter','iSize','iTint'].map(n=>gl.getAttribLocation(program,n));gl.uniform1i(uniform.posed,0);
- const d={program,uniform,attrs,poseAttrs,cache:new Map(),texture:makeAtlas(),spriteBuffer:gl.createBuffer(),vao:gl.createVertexArray(),geometry:new RpgGeometryCache(gl),stats:newRpgDrawStats()};
+ const poseAttrs=['iCenter','iSize','iTint'].map(n=>gl.getAttribLocation(program,n)),itemAttrs=['iCenter','iItemB0','iItemB1','iItemB2'].map(n=>gl.getAttribLocation(program,n));gl.uniform1i(uniform.posed,0);gl.uniform1i(uniform.itemPosed,0);
+ const d={program,uniform,attrs,poseAttrs,itemAttrs,cache:new Map(),texture:makeAtlas(),spriteBuffer:gl.createBuffer(),vao:gl.createVertexArray(),geometry:new RpgGeometryCache(gl),stats:newRpgDrawStats()};
  gl.activeTexture(gl.TEXTURE1);
  d.palette=gl.createTexture();
  gl.bindTexture(gl.TEXTURE_2D,d.palette);
@@ -499,7 +502,7 @@ function meshRoom(loc,region){
 // OPT08: one reusable explicit quad, a fixed 48-byte instance record,
 // one bounded streaming VBO/CPU staging plane shared by world and creature atlases.
 const RPG_INSTANCE_FLOATS=12,RPG_INSTANCE_CAPACITY=1024,RPG_GEOMETRY_BYTES=8*1024*1024;
-function newRpgDrawStats(){return {rpgInstances:0,rpgInstanceBytes:0,rpgLegacyBytes:0,rpgSpriteDraws:0,rpgFurnitureDraws:0,rpgFurnitureUploads:0,rpgFurnitureUploadBytes:0,rpgFurnitureHits:0,rpgFurnitureMisses:0,rpgFurnitureFallbacks:0,rpgHumanoidDraws:0,rpgHumanoidNear:0,rpgHumanoidProxy:0,rpgHumanoidTriangles:0,rpgHumanoidUploadBytes:0,rpgHumanoidFallback:0,rpgEquipmentTriangles:0,rpgEquipmentDraws:0,rpgEquipmentStaticUploads:0,rpgEquipmentDynamicUploads:0,rpgEquipmentUploadBytes:0,rpgEquipmentStaticUploadBytes:0,rpgEquipmentDynamicUploadBytes:0,rpgEquipmentGpuBytes:0,rpgEquipmentItems:0,rpgEquipmentStaticItems:0,rpgEquipmentDynamicItems:0,rpgEquipmentTransformedVertices:0,rpgEquipmentCellHits:0,rpgEquipmentCellBuilds:0,rpgEquipmentRecordBytes:0,rpgEquipmentCellBytes:0,rpgActorPoseUploadBytes:0,rpgActorInstanceUploadBytes:0,rpgActorPoseCacheHits:0,rpgActorPoseDraws:0,rpgActorPoseGpuBytes:0,rpgActorPoseInstances:0,rpgActorProxyUploadBytes:0,rpgActorProxyDraws:0};}
+function newRpgDrawStats(){return {rpgInstances:0,rpgInstanceBytes:0,rpgLegacyBytes:0,rpgSpriteDraws:0,rpgFurnitureDraws:0,rpgFurnitureUploads:0,rpgFurnitureUploadBytes:0,rpgFurnitureHits:0,rpgFurnitureMisses:0,rpgFurnitureFallbacks:0,rpgHumanoidDraws:0,rpgHumanoidNear:0,rpgHumanoidProxy:0,rpgHumanoidTriangles:0,rpgHumanoidUploadBytes:0,rpgHumanoidFallback:0,rpgEquipmentTriangles:0,rpgEquipmentDraws:0,rpgEquipmentInstanceDraws:0,rpgEquipmentInstancedItems:0,rpgEquipmentInstanceUploadBytes:0,rpgEquipmentSharedMeshUploadBytes:0,rpgEquipmentStaticUploads:0,rpgEquipmentDynamicUploads:0,rpgEquipmentUploadBytes:0,rpgEquipmentStaticUploadBytes:0,rpgEquipmentDynamicUploadBytes:0,rpgEquipmentGpuBytes:0,rpgEquipmentItems:0,rpgEquipmentStaticItems:0,rpgEquipmentDynamicItems:0,rpgEquipmentTransformedVertices:0,rpgEquipmentCellHits:0,rpgEquipmentCellBuilds:0,rpgEquipmentRecordBytes:0,rpgEquipmentCellBytes:0,rpgActorPoseUploadBytes:0,rpgActorInstanceUploadBytes:0,rpgActorPoseCacheHits:0,rpgActorPoseDraws:0,rpgActorPoseGpuBytes:0,rpgActorPoseInstances:0,rpgActorProxyUploadBytes:0,rpgActorProxyDraws:0};}
 function createRpgInstances(g,program){
  if(typeof g.drawArraysInstanced!=='function'||typeof g.vertexAttribDivisor!=='function')return null;
  const attrs=['iCenter','iSize','iUV','iTint'].map(n=>g.getAttribLocation(program,n)),corner=g.getAttribLocation(program,'iQuad');if(corner<0||attrs.some(a=>a<0))return null;
@@ -552,8 +555,8 @@ class RpgGeometryCache{
 // bounded dynamic upload ring for grabbed/falling/rotating items. No pointers
 // into the dynamic staging buffer are retained after this draw.
 class RpgWorldModelCache{
- constructor(g){this.gl=g;this.entries=new Map();this.bytes=0;this.frame=0;this.ring=[];this.owner=null;this.loc=null;this.limit=14*1024*1024}
- clear(lost=false){if(!lost){for(const e of this.entries.values())deleteRpgResident(this.gl,e);for(const e of this.ring)if(e)this.gl.deleteBuffer?.(e.buffer)}this.entries.clear();this.ring=[];this.bytes=0;this.owner=null;this.loc=null}
+ constructor(g){this.gl=g;this.entries=new Map();this.bytes=0;this.frame=0;this.ring=[];this.owner=null;this.loc=null;this.limit=14*1024*1024;this.instanceModels=new Map();this.instanceBytes=0;this.instanceBuffer=null;this.instanceCapacity=0;this.instanceLimit=8*1024*1024}
+ clear(lost=false){if(!lost){for(const e of this.entries.values())deleteRpgResident(this.gl,e);for(const e of this.ring)if(e)this.gl.deleteBuffer?.(e.buffer)}this.entries.clear();this.ring=[];this.bytes=0;for(const e of this.instanceModels.values())deleteRpgResident(this.gl,e,lost);this.instanceModels.clear();if(!lost&&this.instanceBuffer)this.gl.deleteBuffer(this.instanceBuffer);this.instanceBuffer=null;this.instanceBytes=0;this.instanceCapacity=0;this.owner=null;this.loc=null}
  begin(owner,loc){if(owner!==this.owner||loc!==this.loc){this.clear();this.owner=owner;this.loc=loc}this.frame++}
  draw(d,batch){
   const g=this.gl,q=d.stats,protect=new Set(batch.statics);
@@ -569,9 +572,51 @@ class RpgWorldModelCache{
    e.seen=this.frame;this.entries.delete(v);this.entries.set(v,e);g.drawArrays(g.TRIANGLES,0,v.length/8);q.rpgEquipmentDraws++;
   }
   if(batch.dynamic.length)this.dynamicDraw(d,batch.dynamic);
-  q.rpgEquipmentUploadBytes=q.rpgEquipmentStaticUploadBytes+q.rpgEquipmentDynamicUploadBytes;
-  q.rpgEquipmentGpuBytes=this.bytes+this.ring.reduce((n,e)=>n+(e?.capacity??0),0);
+  this.drawInstances(d,batch.instanced??[]);
+  q.rpgEquipmentUploadBytes=q.rpgEquipmentStaticUploadBytes+q.rpgEquipmentDynamicUploadBytes+q.rpgEquipmentInstanceUploadBytes+q.rpgEquipmentSharedMeshUploadBytes;
+  q.rpgEquipmentGpuBytes=this.bytes+this.ring.reduce((n,e)=>n+(e?.capacity??0),0)+this.instanceBytes+this.instanceCapacity;
   const s=batch.stats;Object.assign(q,{rpgEquipmentTriangles:s.triangles,rpgEquipmentItems:s.items,rpgEquipmentStaticItems:s.staticItems,rpgEquipmentDynamicItems:s.dynamicItems,rpgEquipmentTransformedVertices:s.transformedVertices,rpgEquipmentCellHits:s.cellHits,rpgEquipmentCellBuilds:s.cellBuilds,rpgEquipmentRecordBytes:s.recordBytes,rpgEquipmentCellBytes:s.cellBytes})
+ }
+ // QA02: shared local model VBOs are immutable. Each visible object supplies
+ // exactly twelve floats (position plus all three orientation basis columns).
+ // Unique models keep the existing cell/dynamic stream to avoid draw-call inflation.
+ drawInstances(d,groups){
+  const g=this.gl,q=d.stats,protect=new Set(groups.map(x=>x.local));
+  for(const [v,e] of this.instanceModels)if(!protect.has(v)&&this.frame-e.seen>180){deleteRpgResident(g,e);this.instanceModels.delete(v);this.instanceBytes-=e.bytes}
+  if(!groups.length)return;
+  if(!canRpgItemInstances(g,d)){for(const a of groups)this.fallbackInstances(d,a);return}
+  this.instanceBuffer??=g.createBuffer();
+  if(!this.instanceBuffer){for(const a of groups)this.fallbackInstances(d,a);return}
+  g.uniform1i(d.uniform.instanced,0);g.uniform1i(d.uniform.posed,0);g.uniform1i(d.uniform.textured,0);
+  try{
+   for(const group of groups){
+    const {local,data,count}=group;let e=this.instanceModels.get(local);
+    if(!e){
+     const bytes=local.byteLength;
+     while(this.instanceModels.size&&this.instanceBytes+bytes>this.instanceLimit){let victim;for(const [v,a] of this.instanceModels)if(!protect.has(v)){victim=[v,a];break}if(!victim)break;deleteRpgResident(g,victim[1]);this.instanceModels.delete(victim[0]);this.instanceBytes-=victim[1].bytes}
+     if(bytes>this.instanceLimit-this.instanceBytes){g.uniform1i(d.uniform.itemPosed,0);this.fallbackInstances(d,group);continue}
+     const buffer=g.createBuffer(),vao=g.createVertexArray();
+     if(!buffer||!vao){if(buffer)g.deleteBuffer(buffer);if(vao)g.deleteVertexArray(vao);g.uniform1i(d.uniform.itemPosed,0);this.fallbackInstances(d,group);continue}
+     e={buffer,vao,bytes,seen:this.frame};
+     g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,local,g.STATIC_DRAW);
+     d.attrs.forEach((a,i)=>{g.enableVertexAttribArray(a);g.vertexAttribPointer(a,i===2?2:3,g.FLOAT,false,32,[0,12,24][i]);g.vertexAttribDivisor(a,0)});
+     this.instanceModels.set(local,e);this.instanceBytes+=bytes;q.rpgEquipmentSharedMeshUploadBytes+=bytes;
+    }else{g.bindVertexArray(e.vao);this.instanceModels.delete(local);this.instanceModels.set(local,e);e.seen=this.frame}
+    g.bindBuffer(g.ARRAY_BUFFER,this.instanceBuffer);
+    // Orphan the modest transform buffer between groups to avoid a sync stall.
+    g.bufferData(g.ARRAY_BUFFER,data,g.DYNAMIC_DRAW);this.instanceCapacity=data.byteLength;
+    d.itemAttrs.forEach((a,i)=>{g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,48,i*12);g.vertexAttribDivisor(a,1)});
+    g.uniform1i(d.uniform.itemPosed,1);g.drawArraysInstanced(g.TRIANGLES,0,local.length/8,count);
+    q.rpgEquipmentDraws++;q.rpgEquipmentInstanceDraws++;q.rpgEquipmentInstancedItems+=count;q.rpgEquipmentInstanceUploadBytes+=data.byteLength;
+   }
+  }finally{g.uniform1i(d.uniform.itemPosed,0);g.bindVertexArray(d.vao)}
+ }
+ fallbackInstances(d,{local,data,count}){
+  // Allocation failure or an unavailable instancing path never changes an
+  // item's appearance: reconstruct the exact former CPU geometry.
+  const out=new Float32Array(local.length*count);let o=0;
+  for(let j=0;j<count;j++){const k=j*12;for(let i=0;i<local.length;i+=8){const x=local[i],y=local[i+1],z=local[i+2];for(let a=0;a<3;a++)out[o++]=data[k+a]+(data[k+3+a]*x+(data[k+6+a]*y+data[k+9+a]*z));out[o++]=local[i+3];out[o++]=local[i+4];out[o++]=local[i+5];out[o++]=0;out[o++]=0}}
+  this.gl.uniform1i(d.uniform.itemPosed,0);this.dynamicDraw(d,out)
  }
  dynamicDraw(d,v){
   const g=this.gl,q=d.stats,i=this.frame%3;let e=this.ring[i];if(!e)e=this.ring[i]={buffer:g.createBuffer(),capacity:0};
@@ -585,6 +630,7 @@ class RpgWorldModelCache{
   e.lastFrame=this.frame;g.drawArrays(g.TRIANGLES,0,v.length/8);q.rpgEquipmentDynamicUploads++;q.rpgEquipmentDynamicUploadBytes+=v.byteLength;q.rpgEquipmentDraws++
  }
 }
+function canRpgItemInstances(g,d){return !!d.itemAttrs?.every(a=>a>=0)&&d.itemAttrs.length===4&&d.uniform.itemPosed!=null&&typeof g.drawArraysInstanced==='function'&&typeof g.vertexAttribDivisor==='function'}
 function drawRpgWorldModels(g,d,batch,owner,loc){if(!d.worldModels)d.worldModels=new RpgWorldModelCache(g);d.worldModels.begin(owner,loc);d.worldModels.draw(d,batch)}
 // PX03 poses remain in model coordinates (wolf poses have baked world coordinates
 // and a root delta). Only the pose delta and tint are per-instance inputs.

@@ -1,12 +1,14 @@
+import {augmentOrders,profile as loProfile} from './living-orders.mjs?v=LO07';
+import {augmentRadiant} from './radiant.mjs?v=RA08';
 import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=QA01';
 import {registerAetherSite,aetherHQ,aetherSize} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
-import {planArchitecture} from './architect.mjs?v=BL09';
+import {planArchitecture} from './architect.mjs?v=LO07';
 import {fittings} from './streets.mjs?v=BL09'
 import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=QA01'
+import {planner,site,point,anchors} from './survey.mjs?v=OC06'
 import {provincial} from './provincial.mjs'
 import {planPOIs,poiFixtures} from './poi-system.mjs?v=QA01'
 import {coordinateHash} from './imperial-terrain.mjs'
@@ -15,7 +17,7 @@ const sizes={capital:5,town:3,village:1,poi:1}
 const sq=(x,z)=>Math.max(Math.abs(x),Math.abs(z))
 const roll=(g,n,i)=>coordinateHash(g.seed,n.x,i,n.z,8008)
 export function districts(g,records,progress=()=>{}){
- augmentMiningRecords(records);
+ augmentMiningRecords(records);augmentRadiant(records);augmentOrders(records);
  const types=Object.values(records).filter(r=>r.kind==='building').sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
  // Large compound programs are sized before urban packing. They participate
  // in the ordinary district, property and census systems.
@@ -110,10 +112,12 @@ export function districts(g,records,progress=()=>{}){
    if(k>=3&&!officePlots.has(k)&&q.rank%100<(metropolis?5:rings===5?18:26))continue
    const ward=rings===1?['homes','market','craft','civic'][k%4]:q.ward
    const available=eligible.filter(t=>!t.maxCopies||(counts[t.id]||0)<t.maxCopies)
-   const pool=available.filter(t=>t.district===ward)
+   const pool=available.filter(t=>t.district===ward && (k<(rings===1?2:8) ? !t.raActivity : true))
    const options=pool.length?pool:available
    const office=officePlots.get(k);
-   const pick=bound[k]??office??options.slice().sort((a,b)=>(used[a.id]||0)-(used[b.id]||0)||(counts[a.id]||0)-(counts[b.id]||0)||
+   const necessary= rings>1&&k>=8?({craft:['farm','mill','bake'],market:['market'],civic:['social'],homes:['home']}[ward]??[]).find(a=>!Object.keys(used).some(id=>types.find(t=>t.id===id)?.raActivity===a)):null;
+   const programs=necessary?options.filter(t=>t.raActivity===necessary):[];
+   const pick=bound[k]??office??(programs.length?programs:options).slice().sort((a,b)=>(used[a.id]||0)-(used[b.id]||0)||(counts[a.id]||0)-(counts[b.id]||0)||
     roll(g,n,q.rank+types.indexOf(a))-roll(g,n,q.rank+types.indexOf(b)))[0]
    if(!pick)continue
    used[pick.id]=(used[pick.id]||0)+1;counts[pick.id]=(counts[pick.id]||0)+1

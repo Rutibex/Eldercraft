@@ -40,7 +40,7 @@ const POI=(()=>{
  function stock(r){
   sync();if(r.p[1]<-65&&Math.hypot(...r.p.map((v,i)=>v-MaxxiaEngine.position().feet[i]))>4.5)return false;const c=cacheIndex.get(key(r.p))??(r.p[1]>=-7&&MaxxiaEngine.iw08Parcel?.(r.p[0],r.p[2])?null:dynamicCache(r.p));if(!c||!s||s.flags[flag('stocked',c.id)]||r.kind!==(c.kind||'storage')||!iwActive())return false
   let roll=hash((c.magic==='random'?MaxxiaEngine.imperialSeed():'artifact')+':'+c.id);if(c.uwLevel>0){const tier=c.uwLevel===2?85+roll%15:55+roll%45;roll=(Math.floor(roll/100)*100+tier)>>>0}const magic=c.magic?reward(c.magic,roll,c.site):null
-  const stock=c.items.slice();if(!c.magic&&r.kind==='storage')stock.push(...ITExpansion.extraLoot(c,r),...BookDistribution.loot(c,r));if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
+  const stock=globalThis.MaxxiaRadiant?.salvageRemaining(c.id,c.items.slice())??c.items.slice();if(!c.magic&&r.kind==='storage')stock.push(...ITExpansion.extraLoot(c,r),...BookDistribution.loot(c,r));if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&(hash(c.id)%1000)<(1000/13+LVPerks.cap('cache.rare',.35)*1000)){const rare=['MX-LV-aether','MX-LV-powder','MX-LV-ironcuirass','MX-LV-ironhelm','MX-LV-spear','MX-LV-aether-cell','MX-LV-powder-charge'];const id=rare[hash(c.id+':LV08')%rare.length];if(CAT.templates[id])stock.push([id,id.endsWith('cell')||id.endsWith('charge')?6:1])}if(!c.magic&&r.kind==='storage'&&r.p[1]<-65&&LVPerks.r('cache.ammo')>0){const id=hash(c.id)%2?'MX-LV-aether-cell':'MX-LV-powder-charge';stock.push([id,Math.min(12,LVPerks.r('cache.ammo'))])}if(!UT04.seedDemo([[r,{},null,stock,magic?[magic]:[]]]))return false
   s.flags[flag('stocked',c.id)]=true;checkpoint();return true
  }
  function seedCart(r){
@@ -95,7 +95,7 @@ const POI=(()=>{
  function readItem(uid,backTo=play,take=null,options={}){
   const x=s.inventoryState.instances[uid],d=x?.metadata?.poiDocument;if(!d||!validStoryItem(x))return false;
   const access=()=>s.inventoryState.instances[uid]?.metadata?.poiDocument?.site===d.site&&(options.access?.()??true);
-  const key='poi.read.'+d.site+':'+d.id,site=storySite(d.site);
+  const key='poi.read.'+d.site+':'+d.id,site=d.site.startsWith('lo.site:')?null:storySite(d.site);
   return BookServices.document({title:d.title,text:d.text,location:d.location,status:'Account recorded'},{access,back:backTo,take,stolen:!!options.stolen,source:options.source??d.location,
    onRead:()=>{if(!s.flags[key]){s.flags[key]=true;FieldBook.story(d);GQ.event('read',{id:d.site+':'+d.id,site:d.site,document:d.id});checkpoint()}},
    extra:refresh=>{const lead=related(site);return (readyConclusion(site)?s.flags['poi.resolved.'+site.id]?'<p>'+esc(site.design.story.resolution.text)+'</p>':button('Record conclusion',()=>{if(access()){conclude(site);refresh()}}):'')+

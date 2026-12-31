@@ -1,0 +1,205 @@
+{
+  "label": "Superflat1000",
+  "rows": [
+    {
+      "mode": "legacy",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 0,
+      "draws": 10,
+      "bytes": 7356288,
+      "legacyBytes": 3018240,
+      "instanceBytes": 0,
+      "sharedBytes": 0,
+      "transformed": 94320,
+      "active": 60,
+      "objects": 60,
+      "physicsMs": 49.800000000046566,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 3093.0999999998603
+    },
+    {
+      "mode": "instance",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 1000,
+      "draws": 3,
+      "bytes": 48000,
+      "legacyBytes": 0,
+      "instanceBytes": 48000,
+      "sharedBytes": 0,
+      "transformed": 0,
+      "active": 100,
+      "objects": 120,
+      "physicsMs": 26.299999999813735,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 510.60000000009313
+    },
+    {
+      "mode": "legacy",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 0,
+      "draws": 10,
+      "bytes": 3624960,
+      "legacyBytes": 3624960,
+      "instanceBytes": 0,
+      "sharedBytes": 0,
+      "transformed": 113280,
+      "active": 101,
+      "objects": 144,
+      "physicsMs": 2.699999999953434,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 373.10000000009313
+    },
+    {
+      "mode": "instance",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 1000,
+      "draws": 3,
+      "bytes": 48000,
+      "legacyBytes": 0,
+      "instanceBytes": 48000,
+      "sharedBytes": 0,
+      "transformed": 0,
+      "active": 106,
+      "objects": 144,
+      "physicsMs": 9.599999999860302,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 464.0999999998603
+    },
+    {
+      "mode": "legacy",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 0,
+      "draws": 10,
+      "bytes": 3715968,
+      "legacyBytes": 3715968,
+      "instanceBytes": 0,
+      "sharedBytes": 0,
+      "transformed": 116124,
+      "active": 106,
+      "objects": 144,
+      "physicsMs": 15.800000000046566,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 1123.5
+    },
+    {
+      "mode": "instance",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 1000,
+      "draws": 3,
+      "bytes": 48000,
+      "legacyBytes": 0,
+      "instanceBytes": 48000,
+      "sharedBytes": 0,
+      "transformed": 0,
+      "active": 107,
+      "objects": 144,
+      "physicsMs": 41.89999999990687,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 1418.6000000000931
+    },
+    {
+      "mode": "legacy",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 0,
+      "draws": 10,
+      "bytes": 3731136,
+      "legacyBytes": 3731136,
+      "instanceBytes": 0,
+      "sharedBytes": 0,
+      "transformed": 116598,
+      "active": 107,
+      "objects": 144,
+      "physicsMs": 5.300000000046566,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 3927.399999999907
+    },
+    {
+      "mode": "instance",
+      "items": 1000,
+      "triangles": 179960,
+      "instanced": 1000,
+      "draws": 3,
+      "bytes": 48000,
+      "legacyBytes": 0,
+      "instanceBytes": 48000,
+      "sharedBytes": 0,
+      "transformed": 0,
+      "active": 108,
+      "objects": 144,
+      "physicsMs": 6.5,
+      "feet": [
+        0.5,
+        10,
+        0.5
+      ],
+      "canvas": [
+        1000,
+        667
+      ],
+      "twoFrameMs": 1604.1000000000931
+    }
+  ]
+}

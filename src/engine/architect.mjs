@@ -194,7 +194,7 @@ export function assignArchitecture(g,n,l,t,force){
  l.ba.layout=layout;return l.ba
 }
 export function planArchitecture(g,progress=()=>{}){const d=g.districts;d.architectureVersion=1;let counts={};for(const town of d.towns){const n=g.nodes[town.index];if(n.kind==='capital')progress('Designing architecture in '+n.name);if(n.name==='Malidor'){town.baQuarters=BA_REGIONS.map((id,i)=>({id,name:BA_PROFILES[id].name,angle:i?(i-1)*2*Math.PI/11:0}));town.metropolis=true}
- for(const l of d.lots.slice(town.first,town.first+town.count)){const a=assignArchitecture(g,n,l,d.types[l.type]);if(a)counts[a.style]=(counts[a.style]||0)+1}}
+ for(const l of d.lots.slice(town.first,town.first+town.count)){const t=d.types[l.type],a=assignArchitecture(g,n,l,t,t.loFaith?{style:n.province,levels:t.loFaith==='communion'||t.loFaith==='malichai-cult'?3:1+(hash(g.seed,l.x,l.z)%2)}:undefined);if(a)counts[a.style]=(counts[a.style]||0)+1}}
  d.architectureCounts=counts;planSkybridges(g);return g}
 function planSkybridges(g){
  const d=g.districts,t=d.towns.find(t=>t.metropolis);d.baBridges=[];if(!t)return;

@@ -9,7 +9,7 @@ import {UrbanGrade} from './urban-grade.mjs'
 // IW03B. Terrain and vegetation are generated as independent seeded passes,
 // following the supplied Luanti V7 / Carpathian / Valleys / decoration and
 // random-walk cave architecture. Original JS formulas and native voxels.
-import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=BL09';
+import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=OC06';
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
 import {heritageDistance,PROVINCES} from './imperial-provinces.mjs?v=BL09';
 import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=BL09';
@@ -29,8 +29,9 @@ function nearPrimitive(p,x,y,z,margin=.5){const a=p.a,dx=x-a[0],dy=y-a[1],dz=z-a
  const u=p.b[0]-a[0],v=(p.b[1]-a[1])/p.ry,w=p.b[2]-a[2],s=dy/p.ry,t=clamp((dx*u+s*v+dz*w)/(u*u+v*v+w*w||1),0,1);return sq(dx-u*t)+sq(s-v*t)+sq(dz-w*t)<sq(p.r+margin)}
 const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return [Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t),t]};
 const R=132,GRID=8;
+import {oceanBed,oceanProfile,MaritimeSites} from "./maritime.mjs?v=OC06";
 export class WildsPlanner extends GeologyPlanner{
- constructor(seed,options){super(seed,options);this.ravines=new Map();this.ravineTiles=new Map();this.ravineCaves=new Map();this.wildFeatures=new Map();this.treeSites=new Map();this.vegetationTiles=new Map();this.plantTiles=new Map();this.startFeatures=null;this.ecology=new WildEcology(this);this.vertexMemo=new Map();this.landscape=options?.landscapes?new LandscapeField(seed):null;
+ constructor(seed,options){super(seed,options);this.ravines=new Map();this.ravineTiles=new Map();this.ravineCaves=new Map();this.wildFeatures=new Map();this.treeSites=new Map();this.vegetationTiles=new Map();this.plantTiles=new Map();this.startFeatures=null;this.ecology=new WildEcology(this);this.vertexMemo=new Map();this.landscape=options?.landscapes?new LandscapeField(seed):null;this.ocean=!!options?.ocean;this.marineSites=this.ocean?new MaritimeSites(seed,this):null;
   // Four different visible horizons around the central glade, seed-jittered.
   const jitter=(a,k)=> (unit(seed,a,0,k)-.5)*13;
   this.startX=0;this.startZ=this.rich?-190:0;
@@ -41,16 +42,16 @@ export class WildsPlanner extends GeologyPlanner{
    {x:-62+jitter(3,3101),z:jitter(3,3102)+3,rx:38,rz:42,height:30,kind:'Broken limestone ridge'}].map(h=>({...h,x:h.x+this.startX,z:h.z+this.startZ}));
   this.entryRavine={id:'start',a:[42,-62+this.startZ],m:[35,-13+this.startZ],b:[47,53+this.startZ],width:7.2,depth:19,site:[35,-13+this.startZ]}
  }
- clear(){super.clear();this.underworld?.clear();this.buriedSites?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear();this.landscape?.clear()}
+ clear(){super.clear();this.underworld?.clear();this.buriedSites?.clear();for(const m of [this.ravines,this.ravineTiles,this.ravineCaves,this.wildFeatures,this.treeSites,this.vegetationTiles,this.plantTiles])m.clear();this.startFeatures=null;this.ecology.clear();this.vertexMemo.clear();this.landscape?.clear();this.marineSites?.clear()}
  // Ecology and terrain mesh use identical elevations; bounded integer sample memo.
  vertex(x,z,macro){
-  const value=()=>{const h=super.vertex(x,z,macro);return this.civicGrade?.rows(x,z).length&&!this.isHeritage(x,z)?this.civicGrade.grade(x,z,h):h};
+  const value=()=>{let h=super.vertex(x,z,macro);if(this.ocean&&h<-2&&!this.isHeritage(x,z))h=oceanBed(this.seed,x,z,h,macro??this.sample(x,z),this.protection(x,z));return this.civicGrade?.rows(x,z).length&&!this.isHeritage(x,z)?this.civicGrade.grade(x,z,h):h};
   if(!Number.isInteger(x)||!Number.isInteger(z)||macro)return value();return cache(this.vertexMemo,x+','+z,16384,value)
  }
  biomeProfile(x,z,m=this.sample(x,z)){return this.landscape?.choose(x,z,m.province)??null}
  biomeTint(x,z,m=this.sample(x,z)){return this.landscape?.tint(x,z,m)??m.tint}
  skyPalette(x,z){if(!this.landscape||this.isHeritage(x,z))return null;return this.landscape.atmosphere(x,z,this.sample(x,z))}
- geography(x,z){const a=super.geography(x,z);const b=this.biomeProfile(x,z);if(b){a.biomeId=b.id;a.subBiome=b.name;a.habitat=b.habitat;a.life=b.life;a.biomeTint=b.tint;a.biome=a.height<a.water-.04?(a.landform==='lake'?'Lake basin':a.landform==='river'?'River channel':'Open water'):b.name;}if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=b?.name??p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}return a}
+ geography(x,z){const a=super.geography(x,z);const b=this.biomeProfile(x,z);if(b){a.biomeId=b.id;a.subBiome=b.name;a.habitat=b.habitat;a.life=b.life;a.biomeTint=b.tint;a.biome=a.height<a.water-.04?(a.landform==='lake'?'Lake basin':a.landform==='river'?'River channel':'Open water'):b.name;}if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=b?.name??p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}if(this.ocean&&!this.isHeritage(x,z)&&a.fluid===21&&a.water===SEA&&a.height<SEA-1.6){a.height=this.height(x,z);const p=oceanProfile(this.seed,x,z,a.height,this.sample(x,z));if(p){a.ocean=p.id;a.oceanName=p.name;a.oceanDepth=p.depth;a.oceanCurrent=p.current;a.oceanFog=p.fog;a.oceanFogRange=p.rangeFog;a.oceanFish=p.fish;a.oceanPlants=p.plants;a.biome=p.name}}return a}
  hydrology(x,z,raw){const a=super.hydrology(x,z,raw);if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return {...a,water:SEA,kind:null};return a}
  waterSurface(x,z,bed,edges){if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return SEA;return super.waterSurface(x,z,bed,edges)}
  startDistance(x,z){return Math.hypot(x-this.startX,z-this.startZ)}
@@ -265,7 +266,7 @@ export class WildsPlanner extends GeologyPlanner{
  stats(){return {...super.stats(),...this.ecology.stats(),wildHeightMemo:this.vertexMemo.size,wildRavines:this.ravines.size,wildRavineTiles:this.ravineTiles.size,wildFeatureTiles:this.wildFeatures.size,wildTreeSites:this.treeSites.size,wildVegetationTiles:this.vegetationTiles.size,wildPlantTiles:this.plantTiles.size}}
 }
 export class ImperialWildsTerrain extends ImperialGeologyTerrain{
- constructor(seed,options){super(seed,options);this.planner=new WildsPlanner(seed,{rich:options?.rich??options?.routes?.terrainVersion===6,landscapes:options?.landscapes??options?.routes?.landscapeVersion===1});this.skyPlans=new Map()
+ constructor(seed,options){super(seed,options);this.planner=new WildsPlanner(seed,{rich:options?.rich??options?.routes?.terrainVersion===6,landscapes:options?.landscapes??options?.routes?.landscapeVersion===1,ocean:options?.ocean??options?.routes?.oceanVersion===1});this.skyPlans=new Map()
   if(options?.routes?.seed===seed){this.planner.routeGraph=options.routes;this.planner.roadbed=new Roadbed(options.routes,this.planner)}
   if(this.planner.roadbed&&options.routes.districts)this.planner.streets=new Streets(options.routes)
   if(options?.routes?.districts?.urbanVersion===1){this.planner.civicGrade=new UrbanGrade(options.routes);this.planner.civicGrade.attachRoads(options.routes)}
@@ -326,7 +327,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   return tile.iaSlope={v:tile.v,materials:tile.materials,cells,count:cells.reduce((n,v)=>n+v,0),lo,hi,roadHeights:h}
  }
  chunk(cx,cy,cz,I,reg){
-  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;return this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried
+  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;const deep=this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried;return this.planner.marineSites?.stamp(deep,cx,cy,cz,I)??deep
  }
  stampedChunk(cx,cy,cz,I,reg,natural=this.wildChunk(cx,cy,cz,I,reg)){
   const uw=this.planner.underworld,base=natural,roads=this.planner.roadbed

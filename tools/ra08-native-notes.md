@@ -1,0 +1,2 @@
+# Native verification
+The full browser test created a Normal world via the original origin atlas; the final regression loaded the previously generated default-seed graph and used the original character initializer. It exercised the native collision movement, native storage admission and transfer, damage/flee/death, then exported/reloaded the whole native save. The graph itself is intentionally not included in the small patch because the game generates it procedurally.

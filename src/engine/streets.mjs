@@ -1,4 +1,4 @@
-import {baType,compileArchitecture,architectureColumn,stampArchitectColumn} from './architect.mjs?v=BL09';
+import {baType,compileArchitecture,architectureColumn,stampArchitectColumn} from './architect.mjs?v=LO07';
 import {joinery} from './joinery.mjs'
 import {markerId,markersOf,DIRS} from './aetherstone.mjs?v=BL09'
 import {gallery,ruin,roofRise} from './provincial.mjs'

@@ -63,7 +63,7 @@ const EC=(()=>{
   }
   // Dedicated aquatic slots are disjoint from land/hostile slots. A wet tile
   // has at most four real swimmers, replenished by the existing ledger.
-  if(water.length){const n=Math.min(4,water.length+1),salt=water[0].water<=1.01,pool=salt?[189,190,192,197,203,204]:[186,187,189];for(let j=0;j<n;j++){
+  if(water.length){const n=Math.min(4,water.length+1),salt=water[0].water<=1.01,pool=(water[0].oceanFish??(salt?[189,190,192,197,203,204]:[186,187,189])).filter(n=>aquatic.has(n));for(let j=0;j<n;j++){
    const a=water[j%water.length],pos=points[a.i],species=pool[Math.floor(r('fish',j)*pool.length)],slot=16+j,group=16;
    slots.push({id:id(seed,cx,cz,slot,species,group),seed,cx,cz,slot,n:species,group,kind:'aquatic',x:ox+pos[0]+r('fishx',j)*4-2,z:oz+pos[1]+r('fishz',j)*4-2,nocturnal:false})
   }}

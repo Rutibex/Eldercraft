@@ -24,7 +24,7 @@ const Interaction=(()=>{
   if(item.metadata?.cbMap||item.metadata?.poiDocument||CAT.templates[item.templateId]?.reading)return BookServices.instance(uid,UT04.id(r.p),play,{access,take,stolen:!!claim,source:'On display'});
   take();return true
  }
- function nearby(){const list=[];if(iwActive())iw11Nearby((id,p,x,y,z,yaw,d)=>{if(d<14)list.push({id,p,position:[x,y,z],yaw,d})});return list}
+ function nearby(){const list=[];if(iwActive())iw11Nearby((id,p,x,y,z,yaw,d)=>{if(d<14&&!p.radiantCorpse)list.push({id,p,position:[x,y,z],yaw,d})});return list}
  function witness(id){const q=nearby(),eye=MaxxiaEngine.position().eye;return q.find(a=>a.id===id&&MaxxiaEngine.navigationRay([a.position[0],a.position[1]+1.45,a.position[2]],eye))??q.filter(a=>MaxxiaEngine.navigationRay([a.position[0],a.position[1]+1.45,a.position[2]],eye)).sort((a,b)=>a.d-b.d)[0]}
  function seesPlayer(a){const eye=MaxxiaEngine.position().eye,head=[a.position[0],a.position[1]+1.45,a.position[2]],dx=eye[0]-head[0],dz=eye[2]-head[2],dist=Math.hypot(dx,dz),facing=(Math.sin(a.yaw)*dx+Math.cos(a.yaw)*dz)/(dist||1);
   if(!MaxxiaEngine.navigationRay(head,eye))return false;
@@ -55,12 +55,12 @@ const Interaction=(()=>{
   const initial=s,near=()=>s===initial&&nearby().some(a=>a.id===id&&a.d<3.3&&MaxxiaEngine.navigationRay(MaxxiaEngine.position().eye,[a.position[0],a.position[1]+1.25,a.position[2]]));
   if(!near())return false;const key='ia.pocket.'+id,seed=hash(id+'|'+MaxxiaEngine.imperialSeed()),gold=seed%7===0?0:3+seed%24+Math.max(0,Math.floor(LVPerks.r('pocket.gold')));
   const list=[...(gold?[{key:'gold',gold}]:[]),{key:'personal',item:['MX-D-tonic','MX-D-scrap','MX-D-silverring'][seed%3],n:1}].filter(a=>a.gold||CAT.templates[a.item]);
-  const rows=()=>list.filter(a=>!s.flags[key+'.'+a.key]);
-  let caught=false;return openLoot({title:p.name+' · Pickpocket',reach:near,rows,noAll:true,take(a){if(caught||!near()||s.flags[key+'.'+a.key])return false;
+  const rows=()=>{const balance=globalThis.MaxxiaRadiant?.purse(id);if(balance==null)return list.filter(a=>!s.flags[key+'.'+a.key]);return [...(balance>0?[{key:'gold',gold:Math.min(balance,12+seed%14)}]:[]),...list.filter(a=>a.key!=='gold'&&!s.flags[key+'.'+a.key])];};
+  let caught=false;return openLoot({title:p.name+' · Pickpocket',reach:near,rows,noAll:true,take(a){if(caught||!near()||s.flags[key+'.'+a.key]&&!(a.gold&&globalThis.MaxxiaRadiant?.purse(id)!=null))return false;
    const w=nearby().find(a=>a.id===id),eye=MaxxiaEngine.position().eye,dx=eye[0]-w.position[0],dz=eye[2]-w.position[2],facing=(Math.sin(w.yaw)*dx+Math.cos(w.yaw)*dz)/(Math.hypot(dx,dz)||1);
    const chance=Math.max(8,Math.min(95,35+LVTree.effective(s,'Pickpocket')*.58+LVTree.effective(s,'Sneak')*.20+Traits.bonus('Agility')+LVPerks.r('pocket')*100+(facing<-.2?15:-15)+(LVPerks.night()?LVPerks.r('pocket.night')*100:0)));
    if(Math.random()*100>=chance){caught=true;if(pocketWait.size>=256)pocketWait.delete(pocketWait.keys().next().value);pocketWait.set(id,performance.now()+6000*(1-LVPerks.cap('pocket.cool',.75)));disposition(id,p,-18);GQ.law('pickpocket caught',15,id);NPCSocial.rebuke(id,'Thief! Keep your hands to yourself!');play();note(p.name+' caught you!');checkpoint();return false}
-   if(!issue(a,true))return false;s.flags[key+'.'+a.key]=true;LV.used('Pickpocket');LV.used('Sneak');if(a.gold)GQ.law('pickpocket',5,id);checkpoint();return true}})
+   if(a.gold&&globalThis.MaxxiaRadiant?.purse(id)!=null&&globalThis.MaxxiaRadiant.purse(id)<a.gold)return false;if(!issue(a,true))return false;if(a.gold&&globalThis.MaxxiaRadiant?.purse(id)!=null)globalThis.MaxxiaRadiant.debit(id,a.gold);else s.flags[key+'.'+a.key]=true;LV.used('Pickpocket');LV.used('Sneak');if(a.gold)GQ.law('pickpocket',5,id);checkpoint();return true}})
  }
  document.addEventListener('click',e=>{const el=e.target.closest?.('[data-ia-row]');if(page==='desk'&&el){e.preventDefault();take(el.dataset.iaRow,e.shiftKey)}},true);
  document.addEventListener('dragstart',e=>{const el=e.target.closest?.('[data-ia-row]');if(page==='desk'&&el){e.dataTransfer.setData('application/x-maxxia-container-row',el.dataset.iaRow);e.dataTransfer.effectAllowed='move'}},true);

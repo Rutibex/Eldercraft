@@ -1,5 +1,5 @@
 // Only site centres are needed. Roads and services never inspect rooms or doors.
-import {planner} from './survey.mjs?v=BL09'
+import {planner} from './survey.mjs?v=OC06'
 import {heritageDistance} from './imperial-provinces.mjs?v=BL09'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const mix=(a,b,t)=>a+(b-a)*t
@@ -87,7 +87,7 @@ export function routes(plan,progress=()=>{}){
    local.push(b)
   }
  }
- const graph={seed:plan.seed,terrainVersion:6,landscapeVersion:1,nodes,edges};Object.defineProperty(graph,"__plan",{value:plan,enumerable:false});return graph
+ const graph={seed:plan.seed,terrainVersion:6,landscapeVersion:1,oceanVersion:1,nodes,edges};Object.defineProperty(graph,"__plan",{value:plan,enumerable:false});return graph
 }
 export function itinerary(graph,from,to,guild=false,metric='gold'){
  const dist=graph.nodes.map(()=>Infinity),prev=[],queue=new Set(graph.nodes.keys())

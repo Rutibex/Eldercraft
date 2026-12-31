@@ -1,0 +1,49 @@
+// Actual GQ, GF, Radiant and LivingOrders host source executed together in a
+// deterministic test VM. Geometry/camera, UI, and item engine adapters are
+// fixture doubles; this is not an end-to-end graphical browser run.
+import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';import * as L from '../src/engine/living-orders.mjs';import * as RA from '../src/engine/radiant.mjs';import * as Q from '../src/engine/quest-machine.mjs';import * as F from '../src/engine/faction-engine.mjs';
+const graph=JSON.parse(fs.readFileSync('../lo-graph.json'));
+const defs=JSON.parse(fs.readFileSync('data/GFFactions.json')),quests=JSON.parse(fs.readFileSync('data/GQQuests.json'));L.augmentFactions(defs);L.augmentQuests(quests,defs);
+const catalog=JSON.parse(fs.readFileSync('data/MI01CatalogueInput.json'));const CAT={templates:Object.fromEntries(catalog.templates.map(t=>[t.id,t]))};for(const i of [RA.BREAD,RA.CABBAGE,RA.FLOUR,RA.WHEAT,RA.STEW,'MX-CR02-thread','MX-CR02-fiber','MX-CR02-cloth','MX-CR02-iron','MX-CR02-charcoal','MX-CR03-ink','MX-CR02-rope','AL-F01-01','AL-F01-02','AL-F02-03'])CAT.templates[i]??={id:i,displayName:i,family:'misc',stackPolicy:'compatible',baseValue:5,weightGrams:100};
+const skills=Object.fromEntries(defs.flatMap(f=>f.skills).map(k=>[k,100]));const s={hours:10,name:'Test',hp:20,maxHP:50,sp:5,maxSP:40,fatigue:4,x:0,y:0,loc:'island',flags:{},skills,mx:{stock:{}},mn:{parts:{}},inventoryState:{gold:300,revision:0,next:1,equipment:{},instances:{},inventories:{bag:{inventoryId:'bag',instanceIds:[],revision:0}}}};
+const fixtures=new Map();let player=[0,10,0],notices=[],checks=0,buttons=[];const issue=(cat,st,inv,templateId,props)=>{assert(cat.templates[templateId]);const uid='uid:'+st.next++;st.instances[uid]={uid,templateId,quantity:props.quantity??1,owner:'player',metadata:{},...props};st.inventories[inv].instanceIds.push(uid);return uid;};
+const validate=(cat,st)=>{assert(Number.isFinite(st.gold)&&st.gold>=0);const refs=Object.values(st.inventories).flatMap(v=>v.instanceIds);assert.equal(new Set(refs).size,refs.length);for(const uid of refs){assert(st.instances[uid]?.quantity>0);assert(cat.templates[st.instances[uid].templateId]);}assert.equal(refs.length,Object.keys(st.instances).length);return true;};
+const id=p=>'ut04:'+p.join(':')+':in';
+const context=vm.createContext({console,structuredClone,performance,MaxxiaFactionKernel:F,MaxxiaQuestKernel:Q,RadiantKernel:RA,LivingOrdersKernel:L,MaxxiaData:{GFFactions:defs,GQQuests:quests},MaxxiaAmusements:{FACTIONS:[],BY_FACTION:{}},CAT,s,iw07Network:graph,MaxxiaEngine:{position:()=>({feet:player,eye:[player[0],player[1]+1.6,player[2]]}),imperialSeed:()=>graph.seed,imperialInfo:()=>({province:'heartlands'}),navigationRay:()=>true,al06Patched:()=>false},MaxxiaSolarClock:{time:w=>w.hours},iwActive:()=>true,utFlat:()=>false,Meridian:{register(){},open(){}},npcState:new Map(),NPCSocial:{radiantPosition:id=>context.npcState.get(id)?.p??null,current:id=>context.npcState.get(id)?.p??null,inspect:()=>({residents:[...context.npcState.values()]}),rebuke(){}},UT04:{id,record(st,r){st.inventories[id(r.p)]??={inventoryId:id(r.p),instanceIds:[],revision:0};}},UT:{network:()=>({get:p=>fixtures.get(p.join(',')),nearby:()=>[]})},iw11Nearby(visit){for(const [id,p] of Object.entries(graph.census.people)){const q=graph.census.sites[p.work];if(q&&Math.hypot(q.x-player[0],q.z-player[2])<50)visit(id,p,q.x,q.y,q.z,0,0)}},button:(name,fn)=>{buttons.push({name,fn});return '';},back:()=>'',esc:String,checkpoint:()=>{checks++;},note:v=>notices.push(v),spatialInvalidateInventory(){},EN:{invalidate(){}},updateHUD(){},MN:{fits:()=>true},MI:{clone:structuredClone,validate,weight:()=>0},MaxxiaItemCore:{issue},MaxxiaBotany:{peekPatch:()=>context.testPlants??[],species:[{id:'AL-F01-01',displayName:'Crown Wheat',respawnHours:24}],stage:(row,st,h)=>st.al06Cuts?.[row.id]>h?2:0,valid:()=>true},GQTests:{},page:'play',dpDev:()=>true,windowUI(id,title,fn){buttons=[];fn();},play(){},cue(){},Wilds:{actors:new Map()},GFTests:{},Interaction:{sneaking:()=>true}});
+context.globalThis=context;
+for(const f of ['src/game/quests.js','src/game/radiant.js','src/game/living-orders.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
+const run=x=>vm.runInContext(x,context);
+run('Radiant.sync();GQ.reset(true);');
+const temple=graph.districts.lots.find(l=>graph.districts.types[l.type].loFaith==='dawn'),site=graph.census.sites[temple.x+','+temple.z],keeper=site.staff[0],person=graph.census.people[keeper];player=[site.x+.5,site.y,site.z+.5];s.x=player[0];s.y=player[2];
+context.giver={...person,id:'iw:'+keeper};context.live=()=>true;
+run("GF.get().join('dawn',s.skills,s.hours*60);");assert(run("GF.member('dawn')"));
+const setup=run("(()=>{const c=Radiant.address(giver.id.slice(3));c.row.gold=200;for(const id of LivingOrdersKernel.supplies('dawn'))delete c.row.stock[id];return {id:c.q.id,faith:c.q.faith,altar:c.q.altar}})()");assert.equal(setup.faith,'dawn');
+const q=run("GQ.accept('lo.supply.dawn',giver,live)");assert.equal(q.status,'active');assert(q.flags.loEscrow>=28);
+issue(CAT,s.inventoryState,'bag',q.bindings.stock.id,{owner:'player',quantity:2});context.supplyId=q.id;context.item=q.bindings.stock.id;
+const before=s.inventoryState.gold;run("GQ.event('deliver',{quest:supplyId,id:giver.id,template:item,quantity:2})");assert.equal(q.status,'success');assert(s.inventoryState.gold>before);assert.equal(run("Radiant.address(giver.id.slice(3)).row.stock[item]"),2);
+const worship=run("(()=>{const c=Radiant.address(giver.id.slice(3));return LivingOrders.prayer(LivingOrdersKernel.BY_ID.dawn,c,c.q.id,5)})()");assert(worship);assert(s.hp>20);assert.equal(run("LivingOrders.prayer(LivingOrdersKernel.BY_ID.dawn,Radiant.address(giver.id.slice(3)),null,5)"),false);
+const pilgrim=run("GQ.accept('lo.pilgrimage.dawn',giver,live)");assert(pilgrim);
+context.pilgrimageId=pilgrim.id;context.targetSite=pilgrim.bindings.site.siteKey;
+run("GQ.event('visit',{id:GQ.get().state.instances[pilgrimageId].bindings.site.id,quest:pilgrimageId})");s.hours+=24;
+run("(()=>{const c=Radiant.siteContext(targetSite),f=LivingOrdersKernel.BY_ID[c.q.faith];if(!LivingOrders.prayer(f,c,targetSite,0))throw Error('prayer failed')})()");
+run("GQ.event('talk',{id:giver.id,quest:pilgrimageId})");assert.equal(pilgrim.status,'success');
+assert(run("LivingOrders.validate(s)"));assert(run("GF.validate(s.gf)"));run("GQ.validate(s.gq)");assert(run("Radiant.validate(s)"));validate(CAT,s.inventoryState);
+// Actual Unseen Hand contract binds generated warehouse coordinates and exact stolen UID.
+const U=graph.districts.lots.find(l=>graph.districts.types[l.type].loOrder==='unseen'),us=graph.census.sites[U.x+','+U.z],up=graph.census.people[us.keeper];context.thief={...up,id:'iw:'+us.keeper};player=[us.x+.5,us.y,us.z+.5];s.x=player[0];s.y=player[2];
+run("GF.get().initiate('unseen');GF.get().join('unseen',s.skills,s.hours*60)");assert(run("GF.member('unseen')"));
+const steal=run("GQ.accept('lo.warehouse.unseen',thief,live)");assert(steal);context.stealId=steal.id;context.warehouse=steal.bindings.warehouse.siteKey;
+const wh=run("Radiant.siteContext(warehouse).q.chest");assert(wh);const chest={kind:'storage',p:wh};fixtures.set(wh.join(','),chest);context.chest=chest;
+assert(run("Radiant.materialize(chest)"));const inv=s.inventoryState.inventories[id(wh)],wanted=steal.bindings.loot.id;const uid=inv.instanceIds.find(k=>s.inventoryState.instances[k].templateId===wanted);assert(uid);inv.instanceIds=inv.instanceIds.filter(k=>k!==uid);s.inventoryState.inventories.bag.instanceIds.push(uid);s.inventoryState.instances[uid].stolen=true;context.uid=uid;context.wanted=wanted;run("LivingOrders.warehouseTake(chest,wanted,uid)");
+assert.equal(steal.flags.stolenUid,uid);
+run("GQ.event('deliver',{id:thief.id,uid:'uid:wrong',quest:stealId})");assert.equal(steal.status,'active');
+run("GQ.event('deliver',{id:thief.id,uid,quest:stealId})");assert.equal(steal.status,'success');
+// A real chapter apprentice gathers a shared regrowing plant. The plant
+// candidate is a spatial fixture double, not generated terrain in this test.
+const ac=graph.districts.lots.find(l=>graph.districts.types[l.type].loOrder==='academy'),as=graph.census.sites[ac.x+','+ac.z],mageId=as.keeper;context.mageId=mageId;player=[as.x+.5,as.y,as.z+.5];s.x=player[0];s.y=player[2];
+const beforeHerb=run("(()=>{const c=Radiant.address(mageId),a=RadiantKernel.actor(c.t,mageId,c.p);a.energy=100;a.hunger=0;return c.row.stock['AL-F01-01']??0})()");
+context.npcState.set(mageId,{id:mageId,p:player.slice(),activity:'work'});context.testPlants=[{id:'W:'+Math.floor(player[0]/16)+':'+Math.floor(player[2]/16)+':p0',x:player[0]+1,y:player[1],z:player[2],tile:0,wild:true}];
+run("LivingOrders.tick(1.2);LivingOrders.tick(1.2)");assert(run("LivingOrders.inspect().field.length")>0);context.npcState.get(mageId).p=[context.testPlants[0].x,context.testPlants[0].y,context.testPlants[0].z];run("for(let i=0;i<8;i++)LivingOrders.tick(.25)");
+assert.equal(run("Radiant.address(mageId).row.stock['AL-F01-01']"),beforeHerb+1);assert(s.inventoryState.al06Cuts[context.testPlants[0].id]>s.hours);context.npcState.clear();
+const roundtrip=JSON.parse(JSON.stringify(s));L.validate(roundtrip.lo);F.validateFactionState(roundtrip.gf,new Map(defs.map(f=>[f.id,f])));Q.validateState(roundtrip.gq,new Map(quests.map(q=>[q.id,q])));
+const result={temple:setup,member:run("GF.member('dawn')"),actualStock:run("Radiant.address(giver.id.slice(3)).row.stock[item]"),supply:q.status,paid:s.inventoryState.gold-before,prayer:worship,pilgrimage:pilgrim.status,warehouse:steal.status,exactWarehouseUid:steal.flags.stolenUid,sharedPlantRegrowth:s.inventoryState.al06Cuts[context.testPlants[0].id],serialized:true,checks,notices:notices.slice(-10)};
+console.log(JSON.stringify(result,null,2));fs.writeFileSync('../lo-runtime-results.json',JSON.stringify(result,null,2));

@@ -62,9 +62,20 @@ export class WorldItemStream{
  // Compatibility diagnostic flat stream: preserves original encounter order.
  // Real gameplay uses finish() and never flattens all static cells each frame.
  flat(){const out=new Float32Array(this.length);let o=0;for(const r of this.rows){if(r.vertices){out.set(r.vertices,o);o+=r.vertices.length}else{o=write(out,o,r);this.stats.transformedVertices+=r.local.length/8}}this.rows=[];this._trim();return out}
- finish(){
-  const groups=new Map(),dynamic=[];
+ finish({instance=false}={}){
+  const groups=new Map(),dynamic=[],instanced=[],shared=new Map(),selected=new Set();
+  if(instance){
+   for(const r of this.rows)if(r.kind==='item'){let same=shared.get(r.local);if(!same)shared.set(r.local,same=[]);same.push(r)}
+   // Unique models keep the old cell/dynamic batch. Only repeated immutable
+   // local geometry enters GPU instancing, preserving distinct visual signatures.
+   for(const [local,rows] of shared)if(rows.length>=3){
+    const data=new Float32Array(rows.length*12);let o=0;for(const r of rows){data.set(r.p,o);data.set(r.b[0],o+3);data.set(r.b[1],o+6);data.set(r.b[2],o+9);o+=12;selected.add(r)}
+    instanced.push({local,data,count:rows.length});
+   }
+  }
+  this.stats.instancedItems=selected.size;this.stats.instanceBytes=selected.size*48;this.stats.instanceGroups=instanced.length;
   for(const r of this.rows){
+   if(selected.has(r)){if(r.stable<1)this.stats.dynamicItems++;else this.stats.staticItems++;continue}
    if(r.stable<1){dynamic.push(r);this.stats.dynamicItems++;continue}
    const k=r.p.map(x=>Math.floor(x/8)).join(':');let c=groups.get(k);if(!c){c={rows:[],length:0};groups.set(k,c)}
    c.rows.push(r);c.length+=r.local.length;this.stats.staticItems++
@@ -82,6 +93,6 @@ export class WorldItemStream{
   if(this.staging.length<len)this.staging=new Float32Array(Math.min(this.maxFloats,2**Math.ceil(Math.log2(len))));
   let o=0;for(const r of dynamic){o=write(this.staging,o,r);this.stats.transformedVertices+=r.local.length/8}
   this.stats.staticBatches=statics.length;this.stats.dynamicBytes=len*4;this.rows=[];this._trim();
-  return {statics,dynamic:this.staging.subarray(0,len),stats:{...this.stats}}
+  return {statics,dynamic:this.staging.subarray(0,len),instanced,stats:{...this.stats}}
  }
 }

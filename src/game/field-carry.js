@@ -68,8 +68,29 @@ const FieldCarry=(()=>{
   }catch(e){note(e.message);return null}
  }
  function activate(uid){const x=s.inventoryState.instances[uid],d=desc(x);if(!d?.tool||!MI.ids(s.inventoryState,'bag').includes(uid))return false;if(!x.currentCondition){note('Repair this broken field tool before readying it.');return false;}try{const q=snapshot(),st=q.inventoryState,old=q.mx.stock[d.key]??0,u=st.instances[uid],bag=st.inventories.bag;let spare=null;if(old>0||q.en01.bindings.some(b=>b.uid===d.key)){spare=I.issue(CAT,st,'bag',d.id,{owner:'player',currentCondition:old});remap(q,d.key,spare,d.id)}remap(q,uid,d.key,d.key);q.mx.stock[d.key]=u.currentCondition;bag.instanceIds=bag.instanceIds.filter(k=>k!==uid);delete st.instances[uid];bag.revision++;if(!q.mx.slots.includes(d.key)){const index=q.mx.slots.findIndex((k,i)=>!k&&i<9);if(index>=0)q.mx.slots[index]=d.key}apply(q);MX.assign(q.mx.index,d.key);Meridian.open('inventory');note(d.name+' selected · '+q.mx.stock[d.key]+' condition');return true}catch(e){note(e.message);return false}}
- function cabbageStorm(){if(!dpDev()||!s||s.loc!=='island')return false;const t=Object.values(CAT.templates).find(t=>t.displayName.toLowerCase()==='cabbage'),E=MaxxiaEngine,f=E.position().feet,yaw=E.position().yaw,dx=Math.cos(yaw),dz=Math.sin(yaw),x=f[0]+dx*3.2,z=f[2]+dz*3.2,floor=E.floorSurface([x,f[1]+1,z],3);if(!t||!floor?.support){note('Choose an open, level testing area.');return false}const y=floor.position[1]+.50,spots=[];for(let j=0;j<100;j++){const a=(j%5-2)*.38,b=(Math.floor(j/5)%5-2)*.38,p=[x+a*dz+b*dx,y+Math.floor(j/25)*.42,z-a*dx+b*dz];if(!MaxxiaSpace.positionValid(p)||E.structureRead(p.map(Math.floor))?.solid){note('Not enough open space for 100 cabbages.');return false}spots.push(p)}
-  try{const st=MI.clone(s.inventoryState),uids=[];for(const p of spots){const inv='pile:'+st.nextPile++;I.addInventory(st,inv,'pile',null,'player');uids.push(I.issue(CAT,st,inv,t.id,{owner:'player',quantity:1}));st.piles.push({inventoryId:inv,mapId:'island',x:p[0],height:p[1],z:p[2],pose:[0,0,0],mode:'fixed'})}st.revision++;MI.validate(CAT,st);s.inventoryState=st;spatialInvalidateInventory();MaxxiaPhysics.setConfig('high');meRefresh();for(let j=0;j<uids.length;j++){const o=meObjects.get(dressing.itemId(uids[j])),b=o&&motionOf(o),a=j*2.399963,vel=.6+(j%5)*.25;if(b)motionWorld.kick(b.key,[Math.cos(a)*vel,.12+(j%3)*.12,Math.sin(a)*vel])}play();checkpoint();note('100 independent cabbages released · High physics detail');return true}catch(e){note(e.message);return false}}
+ function cabbageStorm(requested=100){
+  if(!dpDev()||!s||s.loc!=='island'||![100,1000].includes(requested))return false;
+  const t=Object.values(CAT.templates).find(t=>t.displayName.toLowerCase()==='cabbage'),E=MaxxiaEngine,f=E.position().feet,yaw=E.position().yaw,dx=Math.cos(yaw),dz=Math.sin(yaw),x=f[0]+dx*3.2,z=f[2]+dz*3.2,floor=E.floorSurface([x,f[1]+1,z],3);if(!t||!floor?.support){note('Choose an open, level testing area.');return false}
+  const wide=requested===1000,y=floor.position[1]+.50,spots=[];
+  // The original 100-object rain remains exactly as before. The 1,000-object
+  // challenge uses a broad, ground-supported grid so out-of-budget bodies never
+  // hang suspended in the air. All are real, individually owned inventory piles.
+  for(let j=0;j<requested;j++){
+   let p;
+   if(wide){const a=(j%32-15.5)*.40,b=3.2+Math.floor(j/32)*.40,X=f[0]+a*dz+b*dx,Z=f[2]-a*dx+b*dz,h=E.floorSurface([X,f[1]+1,Z],3);
+    if(!h?.support||Math.abs(h.position[1]-floor.position[1])>.12){note('1,000 cabbages need a clear level 13 × 13 m field. Try Superflat.');return false}p=[X,h.position[1]+.015,Z]
+   }else{const a=(j%5-2)*.38,b=(Math.floor(j/5)%5-2)*.38;p=[x+a*dz+b*dx,y+Math.floor(j/25)*.42,z-a*dx+b*dz]}
+   if(!MaxxiaSpace.positionValid(p)||E.structureRead(p.map(Math.floor))?.solid){note('Not enough open space for '+requested+' cabbages. Try Superflat.');return false}spots.push(p)
+  }
+  try{const st=MI.clone(s.inventoryState),uids=[];for(const p of spots){const inv='pile:'+st.nextPile++;I.addInventory(st,inv,'pile',null,'player');uids.push(I.issue(CAT,st,inv,t.id,{owner:'player',quantity:1}));st.piles.push({inventoryId:inv,mapId:'island',x:p[0],height:p[1],z:p[2],pose:[0,0,0],mode:'fixed'})}
+   st.revision++;MI.validate(CAT,st);s.inventoryState=st;spatialInvalidateInventory();MaxxiaPhysics.setConfig('high');meRefresh();
+   for(let j=0;j<uids.length;j++){const o=meObjects.get(dressing.itemId(uids[j])),b=o&&motionOf(o),a=j*2.399963,vel=.6+(j%5)*.25;if(!b)continue;
+    if(!wide||j<100)motionWorld.kick(b.key,[Math.cos(a)*vel,.12+(j%3)*.12,Math.sin(a)*vel]);
+    else {b.state='sleeping';b.quiet=24;b.v=[0,0,0];motionWorld.active.delete(b.key)}
+   }
+   play();checkpoint();note(requested+' independent cabbages released · '+(wide?'100 initial impulses; nearby high-detail physics':'High physics detail'));return true
+  }catch(e){note(e.message);return false}
+ }
  function audit(){return {fieldTemplates:descs.size,stock:Object.values(MX.stockNames()).length,parts:[...descs.values()].filter(d=>d.kind==='part').length,tools:[...descs.values()].filter(d=>d.tool).length,buckets:[...descs.values()].filter(d=>d.bucket).length}}
  return {install,desc,source,count,drop,store,pickup,activate,cabbageStorm,validItem,validate,audit};
 })();

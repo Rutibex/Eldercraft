@@ -68,7 +68,7 @@ const MC03 = (() => {
     return len<eps||wall(a,delta.map(v=>v/len),len)===null;
   }
   function bodies(x,z,r) {
-    const list=MB03.bodies(s.loc,x,z,r);list.push(...Wilds.bodies(x,z,r));
+    const list=MB03.bodies(s.loc,x,z,r);list.push(...Wilds.bodies(x,z,r),...(globalThis.MaxxiaRadiant?.combatBodies(x,z,r)??[]));
     const rat=mapFixture('rat');
     if(rat&&present('rat'))list.push({id:'rat',group:'rat',x:rat[1],z:rat[2],
       y:s.loc==='vault'?(vault.heights.rat??0):elevation(s.loc,rat[1],rat[2]),radius:.34,height:.52});

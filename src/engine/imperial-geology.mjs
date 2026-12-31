@@ -1,3 +1,4 @@
+import {oceanProfile} from './maritime.mjs?v=OC06';
 // IW03. Original Maxxia implementation, informed by Luanti Carpathian,
 // Valleys, V7, cavegen, and biome/ore/decorations architecture.
 // Deterministic fields and bounded, globally keyed local plans; no mutable PRNG.
@@ -250,8 +251,9 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
   for(let z=0;z<=16;z++)for(let x=0;x<=16;x++){const y=this.planner.vertex(x0+x,z0+z)*8;v[x+17*z]=y;lo=Math.min(y,lo);hi=Math.max(y,hi)}
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const n=x+17*z,h=[v[n],v[n+1],v[n+18],v[n+17]],X=x0+x,Z=z0+z,m=this.planner.sample(X+.5,Z+.5),w=this.planner.hydrology(X+.5,Z+.5,elevation(h,.5,.5));const k=x+16*z;
    water[k]=w.water;const bp=this.planner.biomeProfile?.(X+.5,Z+.5,m);if(fluids){fluids[k]=w.fluid??21;const l=this.planner.lakeAt(X+.5,Z+.5);if(l?.f.type==='Glacial lake'&&l.rad<.94&&w.water>Math.max(...h)/8+1.3&&noise(this.seed,X,Z,21,7261)>.03)ice[k]=1}rock[k]=bp?.rock??m.province.rock;
-   materials[k]=(this.planner.landscape?w.water>=SEA:w.water>SEA)&&Math.max(...h)<(w.water+1)*8?bp&&fluids[k]!==21?bp.rock:m.humidity>.45?5:3:
-    bp?(Math.max(...h)-Math.min(...h)>7?bp.rock:bp.soil):this.planner.surface(X,Z,Math.max(...h),Math.min(...h),m)
+   const op=this.planner.ocean&&w.water===SEA&&(w.fluid??21)===21?oceanProfile(this.seed,X+.5,Z+.5,elevation(h,.5,.5),m):null;
+   materials[k]=op?.bed??((this.planner.landscape?w.water>=SEA:w.water>SEA)&&Math.max(...h)<(w.water+1)*8?bp&&fluids[k]!==21?bp.rock:m.humidity>.45?5:3:
+    bp?(Math.max(...h)-Math.min(...h)>7?bp.rock:bp.soil):this.planner.surface(X,Z,Math.max(...h),Math.min(...h),m))
   }
   t={v,materials,water,rock,fluids,ice,lo:lo/8,hi:hi/8};this.tiles.set(k,t);if(this.tiles.size>this.cacheLimit)this.tiles.delete(this.tiles.keys().next().value);return t
  }

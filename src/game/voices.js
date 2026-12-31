@@ -27,7 +27,7 @@ const Voices=(()=>{
   return n.name+' works '+distance(x,z)+' from us, '+(n.b.court?'in [court].':'near '+n.b.name+' (number '+(n.b.id+1)+').')
  }
  const live=()=>s===actorOwner&&(a?.kit?a.nearby():a===tallis?Meridian.near(1):Borough.reachable(a))
- const smith=()=>live()&&(a?.role==='Smith'||GF.service(a,'repair'))
+ const smith=()=>live()&&(a?.role==='Smith'||a?.service==='repair'||GF.service(a,'repair'))
  const allowed=cmd=>cmd===permit&&live()
  const objective=()=>{
   const v=data()
@@ -258,10 +258,10 @@ const Voices=(()=>{
    if(a.store)service('Barter',()=>Field.trade(a))
    if(a.faction==='Aether Corporation'&&a.role==='Capsule Dealer')service('Barter',()=>MaxxiaCapsules.catalogue(false,here));
    if(LVServices.training(a).length)service('Train',()=>select('Train'))
-   if(is('Smith')||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
+   if(is('Smith')||a.service==='repair'||GF.service(a,'repair'))topic('Repair',()=>select('Repair'),p.d<25)
    if(a===tallis)service('Barter',()=>{mi22Selected=null;materialShop='base';inventory('shop')})
    for(const k of v.known.filter(knows))topic(names[k],()=>ask(k),false,k)
-   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui);if(GA.club(a))topic('Games, tournaments and prizes',()=>GA.host(a,here),p.d<25);if(MN.onGuildContact(a)||MN.onGuildContact(resident))topic('Mineralogical Society',()=>MN.society(live))
+   const ui={reply:(title,text,actions=[])=>{if(!stillHere())return;section='';choices=actions;say(title,text)}};GQ.dialogue(a,live,topic,ui);GF.dialogue(a,live,topic,ui);globalThis.LivingOrders?.dialogue(a,live,topic,ui);if(GA.club(a))topic('Games, tournaments and prizes',()=>GA.host(a,here),p.d<25);if(MN.onGuildContact(a)||MN.onGuildContact(resident))topic('Mineralogical Society',()=>MN.society(live))
    if(a.name==='Iris Venn'&&!s.flags.archiveCopies)topic('Study copies',()=>{
     if(!here()||s.flags.archiveCopies)return;
     if(commitItem({type:'archiveCopies',expectedRevision:s.inventoryState.revision},d=>{d.flags.archiveCopies=true})){
@@ -282,11 +282,13 @@ const Voices=(()=>{
     if(a.service==='alchemy'||is('Alchemist','Apothecary','Herbalist'))topic('Alchemy apparatus',()=>{if(here())NexusMarket.local(resident,p.d,here)},p.d<25)
     if(['trade','repair','lodging','farming','alchemy','healing','training'].includes(a.service)&&(!['unseen','veiled'].includes(guild)||GF.member(guild)))service('Barter',()=>NexusMarket.local(resident,p.d,here))
     if(['travel','delivery','transport'].includes(a.service)&&iw07Stop()>=0)service('Travel',()=>iw07Board())
-    if(is('Innkeeper'))topic('Lodging · 2 gold',()=>{if(here()&&!Traits.danger()&&iw07Pay(2))performRest(8)},p.d<25||s.gold<2||Traits.danger())
-    if(is('Healer'))topic('Restore health · 5 gold',()=>{if(here()&&s.hp<s.maxHP&&pay(5)){s.hp=s.maxHP;updateHUD();say('Healing','Your wounds have closed.')}},p.d<25||s.hp>=s.maxHP||s.gold<5)
+    if(is('Innkeeper')||a.service==='lodging')topic('Lodging · 2 gold',()=>{if(here()&&!Traits.danger()&&iw07Pay(2))performRest(8)},p.d<25||s.gold<2||Traits.danger())
+    if(is('Healer')||a.service==='healing')topic('Restore health · 5 gold',()=>{if(here()&&s.hp<s.maxHP&&pay(5)){s.hp=s.maxHP;updateHUD();say('Healing','Your wounds have closed.')}},p.d<25||s.hp>=s.maxHP||s.gold<5)
     if(guild==='arms'&&GF.service(a,'lodging')||guild==='veiled'&&GF.service(a,'lodging'))topic('Rest at the guild hall · 8 hours',()=>{if(here()&&!Traits.danger())performRest(8)},p.d<25)
     if(guild==='unseen'&&GF.service(a,'fence'))topic('Private fence',()=>{if(here())GF.fence(a,here)},p.d<25)
     for(const [subject,line] of Object.entries(a.topics||{}))if(!v.known.filter(knows).some(k=>[k.toLowerCase(),names[k].toLowerCase()].includes(subject.trim().toLowerCase())))topic(subject,()=>{if(here()){section='';choices=[];say(subject,line)}},p.d<25)
+    if(a.answers?.routine)topic('Daily life',()=>say('Daily life',a.answers.routine));
+    if(globalThis.MaxxiaRadiant?.spoils(a.id.replace(/^iw:/,'')).length)topic('Recovered curiosities',()=>MaxxiaRadiant.buySpoils(a.id.replace(/^iw:/,''),here),p.d<25);
     topic('Local register',()=>iw11Register())
     if(GF.localOfficeDirections().length)topic('Guild halls',()=>{
      const rows=GF.localOfficeDirections();section='';choices=[];

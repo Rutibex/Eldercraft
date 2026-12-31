@@ -152,7 +152,7 @@ const Capsule=(()=>{
   }catch(e){note('Compression refused: '+e.message);console.warn(e.stack);return false}
  }
  function condition(uid){const x=s?.inventoryState?.instances[uid];return profile(x)&&!profile(x).house?meta(x).condition??100:100}
- function damageVehicle(uid,amount,reason='Damage',direct=false,element='physical'){
+ function damageVehicle(uid,amount,reason='Damage',direct=false,element='physical'){if(String(uid).startsWith('marine:'))return globalThis.MaxxiaMaritime?.damage(uid,amount)??0;
   const x=vehicle(uid),d=profile(x);if(!x||condition(uid)<=0)return 0;const prior=condition(uid),wear=direct?amount:K.attackWear(d,amount,element);
   if(!Number.isFinite(wear)||wear<=0)return 0;
   const next=Math.max(0,Math.round((prior-wear)*10)/10),st=MI.clone(s.inventoryState);st.instances[uid].metadata.ac={...meta(st.instances[uid]),condition:next};publish(st,false);
@@ -173,7 +173,7 @@ const Capsule=(()=>{
   const cost=repairCost(uid),st=MI.clone(s.inventoryState);if(st.gold<cost)return note('Repairs require '+cost+' gold.'),false;
   st.gold-=cost;st.instances[uid].metadata.ac={...meta(st.instances[uid]),condition:100};publish(st);cue('confirm');note(d.name+' restored to full integrity.');return true
  }
- function ray(o,dir,len){if(!s||s.loc!=='island')return null;const h=E().surface(o,dir,len,'selectable',(mounted()?object(mounted())?.id:null)),v=h?.objectId&&meObjects.get(h.objectId);if(!v?.acVehicle)return null;return {id:v.source,group:'vehicle',distance:h.distance??Math.hypot(...h.position.map((n,i)=>n-o[i])),point:h.position,sameSurface:true,lineOfSight:true,inArc:true}}
+ function ray(o,dir,len){if(!s||s.loc!=='island')return null;const marine=globalThis.MaxxiaMaritime?.ray(o,dir,len);const h=E().surface(o,dir,len,'selectable',(mounted()?object(mounted())?.id:null)),v=h?.objectId&&meObjects.get(h.objectId);if(!v?.acVehicle)return marine??null;const target={id:v.source,group:'vehicle',distance:h.distance??Math.hypot(...h.position.map((n,i)=>n-o[i])),point:h.position,sameSurface:true,lineOfSight:true,inArc:true};return marine&&marine.distance<target.distance?marine:target}
  function blastDamage(at,amount,radius,element){if(!s||s.loc!=='island')return;for(const x of allCapsules()){const d=profile(x);if(d.house||!deployed(x)||condition(x.uid)<=0)continue;const p=pile(s.inventoryState,x.uid);if(!p)continue;const dist=Math.max(0,Math.hypot(p.x-at[0],p.height+d.h*.4-at[1],p.z-at[2])-Math.min(d.w,d.l)*.45);if(dist<=radius)damageVehicle(x.uid,amount*(1-dist/(radius+.1)),'Blast',false,element)}}
  function mountedDamage(n,element='physical'){const uid=mounted();return uid?damageVehicle(uid,n,'Enemy attack',false,element):0}
  function cargo(uid){

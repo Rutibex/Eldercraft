@@ -14,13 +14,15 @@ function lamp(){const f=[],iron=[.31,.34,.36],brass=[.68,.52,.29],glass=[.78,.67
  box(f,-.10,0,-.10,.10,.047,.10,iron);box(f,-.085,.047,-.085,.085,.24,.085,glass);for(const x of [-.091,.076])for(const z of [-.091,.076])box(f,x,.04,z,x+.015,.25,z+.015,iron);
  box(f,-.10,.24,-.10,.10,.275,.10,brass);box(f,-.077,.275,-.077,.077,.305,.077,iron);cylinder(f,0,0,[[.305,.045],[.33,.045]],brass,8);
  for(let i=0;i<10;i++){let a=i*Math.PI/10,b=(i+1)*Math.PI/10;const x=.065*Math.cos(a),y=.33+.07*Math.sin(a),u=.065*Math.cos(b),v=.33+.07*Math.sin(b);box(f,Math.min(x,u)-.007,Math.min(y,v)-.007,-.008,Math.max(x,u)+.007,Math.max(y,v)+.007,.008,iron)}return f}
+function diving(){const f=[],brass=[.63,.47,.24],steel=[.27,.32,.34],glass=[.19,.56,.66],leather=[.22,.14,.09];for(const x of [-.13,.13]){cylinder(f,x,0,[[0,.105],[.06,.12],[.49,.12],[.55,.095],[.59,.04]],brass,10);cylinder(f,x,0,[[.12,.124],[.16,.124]],steel,10);cylinder(f,x,0,[[.40,.124],[.44,.124]],steel,10);cylinder(f,x,0,[[.59,.036],[.64,.036]],steel,8)}box(f,-.25,.24,-.16,.25,.32,-.09,leather);box(f,-.13,.58,-.02,.13,.63,.02,steel);cylinder(f,0,0,[[.63,.06],[.67,.06]],glass,8);return f}
 function torch(){const f=[],wood=[.50,.32,.16],iron=[.23,.24,.26],cloth=[.68,.49,.28];cylinder(f,0,0,[[0,.022],[.48,.025]],wood,8);cylinder(f,0,0,[[.43,.039],[.50,.05],[.57,.033]],iron,8);cylinder(f,0,0,[[.49,.042],[.56,.044],[.61,.023]],cloth,8);return f}
 function blockFaces(k){const E=globalThis.MaxxiaEngine,b=E?.mnBlock?.(+k),g=E?.mnShape?.(+k),col=color(b?.color??globalThis.MaxxiaDepths?.UG_BY_ID.get(+k)?.color);if(g?.faces?.length)return g.faces.map(f=>({...f,color:f.color??col}));const f=[];box(f,0,0,0,1,1,1,col);return f}
 function gemSample(k,form,name){const f=[],col=color(globalThis.MaxxiaDepths?.UG_BY_ID.get(+k)?.color??'#9d9da9');if(/crystal|specimen|sapphire|amethyst|geode|sulfur|glowstone/.test(name.toLowerCase())){for(let i=0;i<3;i++)cylinder(f,(i-1)*.06,(i%2)*.035,[[0,.055],[.06+i*.03,.062],[.16+i*.035,.045],[.22+i*.035,.002]],col,5);return f}
  if(/mushroom|fungus|sporecap/.test(name.toLowerCase())){cylinder(f,0,0,[[0,.025],[.10,.02],[.15,.03]],[.64,.56,.42],7);cylinder(f,0,0,[[.13,.03],[.15,.12],[.19,.105],[.22,.02]],col,9);return f}
  return blockFaces(k)}
 export function fieldMesh(x){const d=physicalDescriptor(x);if(!d)return null;const key=fieldSignature(x);if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);return v}let faces=[],sc=1,max=null;
- if(d.kind==='sample'){faces=gemSample(d.key,d.form,d.name);max=.31}
+ if(d.kind==='diving'){faces=diving()}
+ else if(d.kind==='sample'){faces=gemSample(d.key,d.form,d.name);max=.31}
  else if(d.kind==='part'){const col=color(globalThis.MaxxiaEngine?.mnBlock?.(+d.key)?.color);rock(faces,[0,0,0],.10,col,+d.key%9);rock(faces,[.08,0,.03],.06,col,2)}
  else if(d.tool){faces=toolMesh(d.key);sc=.78}
  else if(d.bucket){faces=bucketMesh(d.key);sc=.60}

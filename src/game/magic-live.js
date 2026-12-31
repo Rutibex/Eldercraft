@@ -55,6 +55,7 @@ const MS=(()=>{
   if(String(t.id).startsWith('practice.'))return Academy.adjust(t,k,n)
   if(t.group==='faculty')return 0
   if(t.id==='player'&&element==='cost'&&n<0)Academy.spent(-n)
+  if(t.group==='radiant'){if(k!=='health'||!n)return 0;const key='ra:'+t.id+':'+Math.sign(n),points=(credit.get(key)||0)+Math.abs(n),amount=Math.floor(points+1e-7);credit.set(key,points-amount);return amount?(n<0?-MaxxiaRadiant.hurt(t.id,amount):MaxxiaRadiant.heal(t.id,amount)):0;}
   if(t.group==='vehicle')return k==='health'&&n<0?-Capsule.damageVehicle(t.id,-n,'Spell impact',false,element):0;
   if(t.id==='player'){
    if(k==='health'&&n<0){Capsule.mountedDamage(-n,element)}
@@ -96,12 +97,12 @@ const MS=(()=>{
   return engine
  }
  function context(sp,hand){
-  const caster=player(),ctx={caster,hand,permits:(r,t)=>t.group==='vehicle'?r.def.op==='damage':Pact.permits(r,t),source:'player',clear:MC03.clear}
+  const caster=player(),ctx={caster,hand,permits:(r,t)=>t.group==='radiant'?['damage','restore'].includes(r.def.op):t.group==='vehicle'?r.def.op==='damage':Pact.permits(r,t),source:'player',clear:MC03.clear}
   if(sp.rows.every(r=>r.shape==='self'))return ctx
   const p=typeof pitch==='number'?pitch:0
   ctx.dir=[Math.cos(s.a)*Math.cos(p),Math.sin(p),Math.sin(s.a)*Math.cos(p)]
   let targets
-  Object.defineProperty(ctx,'targets',{get:()=>{if(targets)return targets;const range=Math.min(46,Math.max(...sp.rows.map(r=>r.shape==='chain'?46:r.range+r.radius+r.width+3)));targets=Pact.bodies(s.x,s.y,range).map(Pact.target);const h=Capsule.ray(caster.pos,ctx.dir,range);if(h){const pos=h.point.map((n,i)=>n-ctx.dir[i]*.035);targets.push({id:h.id,group:'vehicle',team:'enemy',pos,radius:.2,height:.4,alive:true})}return targets}})
+  Object.defineProperty(ctx,'targets',{get:()=>{if(targets)return targets;const range=Math.min(46,Math.max(...sp.rows.map(r=>r.shape==='chain'?46:r.range+r.radius+r.width+3)));targets=Pact.bodies(s.x,s.y,range).map(Pact.target);for(const b of globalThis.MaxxiaRadiant?.combatBodies(s.x,s.y,range)??[])targets.push({id:b.id,group:'radiant',team:'neutral',pos:[b.x,b.y+b.height*.55,b.z],radius:b.radius,height:b.height,alive:true});const h=Capsule.ray(caster.pos,ctx.dir,range);if(h){const pos=h.point.map((n,i)=>n-ctx.dir[i]*.035);targets.push({id:h.id,group:'vehicle',team:'enemy',pos,radius:.2,height:.4,alive:true})}return targets}})
   return ctx
  }
  function enchantPulse(sp,target,uid){
