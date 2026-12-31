@@ -11,8 +11,8 @@ const StreetLife=(()=>{
   graph=g;census=g?.census;sites=new Map();townCache=new Map();byId=new Map();
   for(const [id,a] of Object.entries(census?.sites||{})){if(!/^[-0-9]+,[-0-9]+$/.test(id))continue;let rows=sites.get(a.node);if(!rows)sites.set(a.node,rows=[]);rows.push([id,a])}
  }
- function walkGrid(g,t,n){
-  const set=new Set();
+ function walkGrid(g,t,n=g?.nodes?.[t?.index]){
+  const set=new Set();if(!t||!Number.isFinite(n?.x)||!Number.isFinite(n?.z))return set;
   if(t.paving?.length){
    for(const [z,x0,x1,k] of t.paving)if(k!==3)for(let x=x0;x<=x1;x++)set.add(key(n.x+x,n.z+z));
   }else{

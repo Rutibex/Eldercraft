@@ -1,31 +1,31 @@
-import * as LivingOrdersKernel from './engine/living-orders.mjs?v=LO07';globalThis.LivingOrdersKernel=LivingOrdersKernel;
-import * as RadiantKernel from './engine/radiant.mjs?v=LO07';globalThis.RadiantKernel=RadiantKernel;
-import * as MaritimeKernel from './engine/maritime.mjs?v=LO07';globalThis.MaritimeKernel=MaritimeKernel;
-import {Mesh as MaritimeMesh} from './actors/equipment-mesh.mjs?v=LO07';globalThis.MaritimeMesh=MaritimeMesh;
-import {arcade} from './engine/amusement-arcade.mjs?v=LO07';globalThis.MaxxiaArcade=arcade;
-import * as Amusements from './engine/amusements.mjs?v=LO07';globalThis.MaxxiaAmusements=Amusements;
-import * as AmusementGames from './engine/amusement-games.mjs?v=LO07';globalThis.MaxxiaAmusementGames=AmusementGames;
+import * as LivingOrdersKernel from './engine/living-orders.mjs?v=LO07A';globalThis.LivingOrdersKernel=LivingOrdersKernel;
+import * as RadiantKernel from './engine/radiant.mjs?v=LO07A';globalThis.RadiantKernel=RadiantKernel;
+import * as MaritimeKernel from './engine/maritime.mjs?v=LO07A';globalThis.MaritimeKernel=MaritimeKernel;
+import {Mesh as MaritimeMesh} from './actors/equipment-mesh.mjs?v=LO07A';globalThis.MaritimeMesh=MaritimeMesh;
+import {arcade} from './engine/amusement-arcade.mjs?v=LO07A';globalThis.MaxxiaArcade=arcade;
+import * as Amusements from './engine/amusements.mjs?v=LO07A';globalThis.MaxxiaAmusements=Amusements;
+import * as AmusementGames from './engine/amusement-games.mjs?v=LO07A';globalThis.MaxxiaAmusementGames=AmusementGames;
 import * as Ancestry from './engine/ancestry.mjs?v=RH07';globalThis.MaxxiaAncestry=Ancestry;
 import {anatomyMesh} from './actors/ancestry-mesh.mjs?v=RH07';globalThis.MaxxiaAnatomyMesh=anatomyMesh;
 import {AETHER_FACTION,AETHER_CONTRACTS} from './engine/aether-corporation.mjs';
-import * as FieldCarryModels from './actors/field-carry.mjs?v=LO07';globalThis.MaxxiaFieldCarryModels=FieldCarryModels;
+import * as FieldCarryModels from './actors/field-carry.mjs?v=LO07A';globalThis.MaxxiaFieldCarryModels=FieldCarryModels;
 import * as PHKernel from './physics/jolt-scene.mjs?v=AC09D';import * as PHRag from './physics/ragdoll.mjs?v=RH07';globalThis.MaxxiaJoltKernel=PHKernel;globalThis.MaxxiaRagdollKernel=PHRag;
 import {MINERAL_FACTION} from './engine/mining-guild.mjs?v=BL09';
 import * as MiningModels from './engine/mining-models.mjs?v=BL09';globalThis.MaxxiaMiningModels=MiningModels;
 import * as MiningKernel from './engine/mining.mjs?v=BL09';globalThis.MaxxiaMiningKernel=MiningKernel;
 import {shelfFacing} from './engine/poi-orientation.mjs';globalThis.MaxxiaShelfFacing=shelfFacing;
-import * as Architect from './engine/architect.mjs?v=LO07';globalThis.MaxxiaArchitect=Architect;
+import * as Architect from './engine/architect.mjs?v=LO07A';globalThis.MaxxiaArchitect=Architect;
 import * as StartCatalogue from './engine/origin-catalogue.mjs';globalThis.MaxxiaOriginCatalogue=StartCatalogue;
 import * as StartSites from './engine/origin-sites.mjs';globalThis.MaxxiaOriginSites=StartSites;
 import {upDiscoveryAnchor} from './engine/buried-sites.mjs';globalThis.MaxxiaUPDiscoveryAnchor=upDiscoveryAnchor;
 import * as Depths from './engine/living-depths.mjs?v=BL09';globalThis.MaxxiaDepths=Depths;
-import {createBrowserArchive} from './browser-archive.mjs?v=LO07';
+import {createBrowserArchive} from './browser-archive.mjs?v=LO07A';
 globalThis.MaxxiaArchive=createBrowserArchive();
 import * as FactionKernel from './engine/faction-engine.mjs';globalThis.MaxxiaFactionKernel=FactionKernel;
-import * as QuestKernel from './engine/quest-machine.mjs?v=LO07';globalThis.MaxxiaQuestKernel=QuestKernel;
+import * as QuestKernel from './engine/quest-machine.mjs?v=LO07A';globalThis.MaxxiaQuestKernel=QuestKernel;
 import {localLot} from './engine/streets.mjs?v=BL09';globalThis.iw08Lot=localLot;
-import {itinerary} from './engine/routes.mjs?v=LO07';globalThis.iw07Path=itinerary;
-import {review} from './iw06.mjs?v=LO07';globalThis.iw06Review=review;
+import {itinerary} from './engine/routes.mjs?v=LO07A';globalThis.iw07Path=itinerary;
+import {review} from './iw06.mjs?v=LO07A';globalThis.iw06Review=review;
 globalThis.iw04CallEnabled=true;
 import './environment/kestrel.mjs';
 import {livestockPose} from './actors/livestock-mesh.mjs';globalThis.MaxxiaLivestockPose=livestockPose;
@@ -86,7 +86,7 @@ import {createResourceRuntime} from './resource-residency.mjs';
 import {loadResponse,checkedBytes,parseBytes,validateCompiledManifest,decodeAtlasImage,createAtlasLibrary} from './compiled-assets.mjs';
 import {createStartupPolicy} from './startup-policy.mjs';
 const $=id=>document.getElementById(id),panel=$('panel'),status=$('bootStatus'),titleHTML=panel.innerHTML,dev=$('devToggle');
-const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=LO07'),base='assets/compiled/';
+const load=url=>loadResponse(url+(url.includes('?')?'&':'?')+'v=LO07A'),base='assets/compiled/';
 const stats={titleMs:performance.now(),creationMs:null,coreMs:null,coreStages:[]};
 const mark=(stage,t)=>stats.coreStages.push({stage,ms:performance.now()-t});
 window.MaxxiaStartupStats=()=>structuredClone(stats);
@@ -98,7 +98,7 @@ const shell=()=>shellPromise??=manifest().then(m=>compiled(m,'creation-shell.jso
 function slotExists(){try{return ['market',...Array.from({length:16},(_,i)=>'al'+String(i+1).padStart(2,'0')),'en07','en06','en05','en04','en03','en02','en01','ms06','ms05','ms04','ms03','ms02','ms01','mx01','ui05','ui04','ui03'].some(v=>['demo','recovery'].some(k=>MaxxiaArchive.read('maxxia-'+v+'-'+k+'-v2')))}catch{return false}}
 function iwSlotExists(version=4){try{const prefix=version===4?'maxxia-iw05':'maxxia-iw0'+version;return !!(MaxxiaArchive.read(prefix+'-demo-v2')||MaxxiaArchive.read(prefix+'-recovery-v2'))}catch{return false}}
 function flatSlotExists(){try{return !!(MaxxiaArchive.read('maxxia-ut01-flat-demo-v2')||MaxxiaArchive.read('maxxia-ut01-flat-recovery-v2'))}catch{return false}}
-function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build LO07 · The Living Orders</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
+function titleShell(){if(!policy.show('title'))return;panel.dataset.screen='title';panel.innerHTML=titleHTML+'<p class="muted" style="font-size:.75em;text-align:center">Build LO07A · The Living Orders</p>';panel.querySelector('[data-action="10"]').disabled=!(flatSlotExists()||slotExists()||[1,2,3,4].some(iwSlotExists));panel.querySelector('button')?.focus();}
 function chooseWorld(load=false){if(!policy.show(load?'continue':'worlds'))return;panel.dataset.screen=load?'continue':'worlds';
  const button=(id,label,body,disabled=false)=>'<button class="worldChoice" type="button" data-action="'+id+'" '+(disabled?'disabled':'')+'><span>'+label+'</span><small>'+body+'</small></button>';
  const devMode=MaxxiaDemo.developer();
@@ -129,7 +129,7 @@ async function core(){
   }
   return (await load(url)).json()
  }
- const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=LO07')]);
+ const t=performance.now();const [m,names,order,worker,engine]=await Promise.all([manifest(),load('data/catalogues.json').then(r=>r.json()),load('src/game/load-order.json').then(r=>r.json()),load('src/engine/mesh-worker.js').then(r=>r.text()),import('./engine/voxel.js?v=LO07A')]);
  mark('manifest and engine',t);const t2=performance.now();
  const [entries,source,meta,frames,imageBytes]=await Promise.all([
   Promise.all(names.filter(n=>n!=='MB05AtlasData').map(async n=>[n,await catalogue(n)])),
@@ -141,7 +141,7 @@ async function core(){
  const humanModule=await import('./actors/humanoids.mjs').catch(err=>{console.warn('HU01 unavailable; using legacy sprites',err);return null});globalThis.MaxxiaHumanoids=humanModule?.api??null;globalThis.MaxxiaHumanoidDispose=humanModule?.dispose;
  globalThis.MaxxiaWolves=(await import('./actors/wolves.mjs').catch(err=>{console.warn('PA01 unavailable; using compact wolf stills',err);return null}))?.api??null;
  globalThis.MaxxiaCapsuleKernel=await import('./engine/aether-capsules.mjs?v=AC09D');
- const equipModule=await import('./actors/equipment-runtime.mjs?v=LO07').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null});globalThis.MaxxiaEquipment=equipModule?.api??null;globalThis.MaxxiaPhysicalActors=equipModule;
+ const equipModule=await import('./actors/equipment-runtime.mjs?v=LO07A').catch(err=>{console.warn('EQ01 unavailable; using legacy item art',err);return null});globalThis.MaxxiaEquipment=equipModule?.api??null;globalThis.MaxxiaPhysicalActors=equipModule;
  globalThis.MaxxiaGrowth=(await import('./actors/growth-renderer.mjs').catch(err=>{console.warn('Growth models unavailable',err);return null}))?.api??null;
  const faunaModule=await import('./actors/fauna.mjs').catch(err=>{console.warn('FA01 unavailable; using placeholders',err);return null});globalThis.MaxxiaFauna=faunaModule?.api??null;globalThis.MaxxiaFaunaGeometry=faunaModule?.createGeometry;
  globalThis.MaxxiaVerifiedBakes=verified;globalThis.MaxxiaData=Object.fromEntries(entries);if(!MaxxiaData.GFFactions.some(d=>d.id==='mineralogy'))MaxxiaData.GFFactions.push(MINERAL_FACTION);if(!MaxxiaData.GFFactions.some(d=>d.id==='aethercorp'))MaxxiaData.GFFactions.push(AETHER_FACTION);for(const f of [...Amusements.FACTIONS,...MaritimeKernel.SEA_FACTIONS])if(!MaxxiaData.GFFactions.some(d=>d.id===f.id))MaxxiaData.GFFactions.push(f);for(const q of [...AETHER_CONTRACTS,...Amusements.CONTRACTS])if(!MaxxiaData.GQQuests.some(t=>t.id===q.id))MaxxiaData.GQQuests.push(q);LivingOrdersKernel.augmentFactions(MaxxiaData.GFFactions);LivingOrdersKernel.augmentQuests(MaxxiaData.GQQuests,MaxxiaData.GFFactions);globalThis.MaxxiaPixels=Object.fromEntries(m.static.sourceIds.map(k=>[k,k]));
@@ -149,7 +149,7 @@ async function core(){
  globalThis.MaxxiaCompiled=Object.freeze({staticAtlas:Object.freeze({...m.static,image}),atlasLibrary:validator=>createAtlasLibrary(meta,frames,validator,MaxxiaResources.limits)});
  mark('atlas decode',t3);const t4=performance.now();
  let scriptError=null;const onError=e=>{scriptError=e.error??Error(e.message)};window.addEventListener('error',onError);try{const gameScript=document.createElement('script');gameScript.textContent=source+'\n//# sourceURL=maxxia-rpg-combined.js';document.head.append(gameScript);}finally{window.removeEventListener('error',onError)}if(scriptError)throw scriptError;
- await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=LO07';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='src/integration/veyr.js?v=LO07A';script.onload=resolve;script.onerror=()=>reject(Error('Failed to load Veyr bridge'));document.head.append(script)});if(!window.MaxxiaRPG)throw Error('RPG bootstrap failed. See browser console.');mark('RPG initialization',t4);
  paintStatus('Initializing native voxel world…');const t5=performance.now();
  const d=$('vxDev'),toggle=()=>{if(!MaxxiaDemo.developer())return;d.hidden=!d.hidden;dev.textContent=d.hidden?'DEV':'CLOSE DEV';document.exitPointerLock?.();document.dispatchEvent(new Event('maxxia-modechange'))};dev.onclick=toggle;document.addEventListener('keydown',e=>{if(e.code==='Backquote'&&MaxxiaDemo.developer()&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!e.target?.isContentEditable){e.preventDefault();toggle()}});
  const editor=document.createElement('button');editor.type='button';editor.textContent='Environment editor';

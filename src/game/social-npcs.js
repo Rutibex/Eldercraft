@@ -111,7 +111,7 @@ const NPCSocial=(()=>{
   // Existing station-bound residents retain their small local routines.
   if(localActors.length)for(let j=0;j<Math.min(8,localActors.length);j++){
    const r=localActors[(turn+j)%localActors.length];if(r.patrol||busy(r.id)){r.walking=false;r.lastMove=clock;continue}
-   if(r.person.radiant){const delta=Math.min(.42,Math.max(step,clock-r.lastMove));r.lastMove=clock;globalThis.MaxxiaRadiant?.step(r,e,delta,actors,player,clock,walked);continue;}
+   if(r.person.radiant){const delta=Math.min(.42,Math.max(step,clock-r.lastMove));r.lastMove=clock;if(r.raFaultUntil>clock){r.walking=false;continue;}try{globalThis.MaxxiaRadiant?.step(r,e,delta,actors,player,clock,walked);}catch(error){r.raPath=null;r.raSearch=null;r.raFaultUntil=clock+5;r.raRetry=clock+5;r.walking=false;CityFrameSafety.report('resident route',error,r.id);}continue;}
    if(!StreetLife.daylight(hour())){r.p=r.home.slice();r.motion=null;r.walking=false;r.goal=null;r.lastMove=clock;continue}
    const delta=Math.min(.42,Math.max(step,clock-r.lastMove));r.lastMove=clock;
    const plan=routine(r.id,hour()),radius=plan.radius;

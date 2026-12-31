@@ -101,11 +101,24 @@ let damageUntil=0,stepTime=0,eyeLag=0;
 // OPT01: the native engine scheduler owns all animation callbacks.
 let sampledPlayer=null;
 function resetMovementSample(){sampledPlayer=s?{owner:s,loc:s.loc,x:s.x,z:s.y}:null;}
+// LO07A: local civic simulation is optional to the player motor. A broken
+// resident or background job cannot terminate the native frame scheduler.
+// Back off instead of retrying a faulty subsystem 60 times per second.
+const CityFrameSafety=(()=>{
+ let owner=null,blocked=new Map(),lastLogs=new Map();const faults=[];
+ function sync(){if(owner!==s){owner=s;blocked.clear();lastLogs.clear();}}
+ function report(system,error,actor=null){sync();const now=performance.now(),message=String(error?.message??error),entry={system,actor,message,stack:String(error?.stack??'').slice(0,2400),position:s?[s.x,s.feet??0,s.y]:null,at:Math.round(now)};faults.push(entry);if(faults.length>20)faults.shift();
+  const key=system+':'+message;if(!lastLogs.has(key)||now-lastLogs.get(key)>10000){if(lastLogs.size>=40)lastLogs.delete(lastLogs.keys().next().value);lastLogs.set(key,now);console.error('Maxxia civic simulation recovered:',system,actor??'',error);}
+ }
+ function run(system,work,recover){sync();const now=performance.now();if((blocked.get(system)??0)>now)return false;try{work();blocked.delete(system);return true;}catch(error){blocked.set(system,now+3000);report(system,error);try{recover?.();}catch(e){report(system+' recovery',e);}return false;}}
+ return {run,report,history:()=>faults.map(e=>({...e,position:e.position?.slice()??null}))};
+})();
+globalThis.MaxxiaCitySafety=CityFrameSafety;
 function rpgStep(dt,time){
  if(page!=='play'||!$('vxDev').hidden||$('workDialog').open||StartScenario.active())return;
  if(Meridian.area()===3&&Meridian.interactGate(true))return;
  globalThis.MaxxiaSolarClock?.advance(s,dt);RH.tick(dt);
- MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);MN.tick(dt);UGServices.tick(dt);BuriedPOI.tick(dt);StartScenario.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);globalThis.MaxxiaCapsules?.tick();globalThis.MaxxiaMaritime?.tick(dt);GA.tick(dt);UT.tick(dt);globalThis.MaxxiaRadiant?.tick(dt);NPCSocial.tick(dt);globalThis.LivingOrders?.tick(dt);AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
+ MS.tick(dt);LVPerks.tick(dt);EN.tick(dt);tickRenewal(dt);MX.tick(dt);MN.tick(dt);UGServices.tick(dt);BuriedPOI.tick(dt);StartScenario.tick(dt);FieldBook.tick(dt);Borough.tick(dt);Wilds.tick(dt);POI.tick(dt);UWMap.tick(dt);GQ.tick(dt);if(s.hp>0&&!utFlat())Depths.tick(dt);if(s.hp<=0){death();return}handleStep(dt);tickMotion(dt);globalThis.MaxxiaCapsules?.tick();globalThis.MaxxiaMaritime?.tick(dt);GA.tick(dt);UT.tick(dt);CityFrameSafety.run("town ledger",()=>globalThis.MaxxiaRadiant?.tick(dt),()=>globalThis.MaxxiaRadiant?.recover());CityFrameSafety.run("residents",()=>NPCSocial.tick(dt),()=>NPCSocial.resetLocal());CityFrameSafety.run("field work",()=>globalThis.LivingOrders?.tick(dt),()=>globalThis.LivingOrders?.recover());AG.tick(dt);AH.tick(dt);tickFire(dt);tickThermal(dt);tickStructure(dt);tickWorks(dt);sense(dt);MC13.tick(dt);mi12Advance(dt);mi18Tick(dt);mi19Tick(dt);
  if(page==='play'){iwPatrolTime+=dt;move(dt,time);mi12Water(dt);tickArsenal(dt,time);MC02.tick();tickExertion(dt,time);MB02.frame(dt);MB04Journal.frame(dt);if(!MB05.frame(dt))MB04Player.frame(s,dt);if(s.hp<=0&&page==='play')death()}
 }
 function setRpgText(node,value){if(node.textContent!==value)node.textContent=value;}
