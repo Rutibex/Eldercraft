@@ -1,5 +1,6 @@
-import {Mesh,appearance} from './equipment-mesh.mjs?v=IT17';
-import {gripProfile,heldGeometry,handLayout,supportLayout,attachHeld} from './hand-pose.mjs?v=RL08A';
+import {profile as arcadeProfile} from '../engine/arcade-arsenal.mjs?v=AR06';
+import {Mesh,appearance} from './equipment-mesh.mjs?v=AR06';
+import {gripProfile,heldGeometry,handLayout,supportLayout,attachHeld} from './hand-pose.mjs?v=AR06';
 import {body,defaultRace,allows} from '../engine/ancestry.mjs';
 const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);
 const dark=rgb('#262631'),cloth=rgb('#655d51'),pants=rgb('#484a4c'),gold=rgb('#d4b365');
@@ -69,14 +70,14 @@ export function anatomyMesh(r=defaultRace,rows=[],pose={},itemMesh=()=>null){
   const sign=j%2?-1:1,second=j>=2,k=handNames[j],held=gear[k],profile=gripProfile(held),cast=pose.cast?.[j],stance=pose.active?.includes(j),guard=!!pose.guard&&j%2===1&&!second;
   const primary=j%2?layouts[j-1]:null,support=!!primary?.profile?.two;
   if(front&&!held&&!cast&&!stance&&!guard&&!support&&!pose.unarmed?.includes(j)){layouts[j]=null;continue}
-  const phase=stance?(pose.phase??'npc'):'idle',opts={front,second,side:sign,wide,walk,profile,cast,stance,guard,phase,progress:pose.swing??0,prepared:pose.prepared??1,contact:pose.contact??.43,kind:pose.kind??'chop',draw:pose.draw??0,recoil:pose.recoil??0};
+  const phase=stance?(pose.phase??'npc'):'idle',opts={front,second,side:sign,wide,walk,profile,cast,stance,guard,phase,progress:pose.swing??0,prepared:pose.prepared??1,contact:pose.contact??.43,kind:pose.kind??'chop',draw:pose.draw??0,recoil:pose.recoil??0,arsenalFocus:pose.arsenalFocus,arsenalReload:pose.arsenalReload};
   const layout=support?supportLayout(primary,opts):handLayout(opts);
   layouts[j]=layout;
   const {shoulder,elbow,hand}=layout;
   tube(shoulder,elbow,.082*wide,.064*wide,co('clothingChest',c));tube(elbow,hand,.061*wide,.053*wide,co(gloveNames[j],c));ell(hand,[.068*wide,.074,.062],co(gloveNames[j],c),7);
   if(gear[shoulders[j]])ell(shoulder,[.12,.105,.115],co(shoulders[j],gold),6);if(gear[rings[j]])m.torus(mul(add(hand,[0,.04,.025]),sz),.029*sz,.007*sz,co(rings[j],gold),'y',1,8);
   if(cast&&!support){for(let f=0;f<4;f++)tube(add(hand,[(f-1.5)*.024,.045,.025]),add(hand,[(f-1.5)*.035,.105,.045]),.014,.009,co(gloveNames[j],c),5);tube(add(hand,[-sign*.05,.02,.02]),add(hand,[-sign*.09,.056,.07]),.020,.013,co(gloveNames[j],c),5);const flare=cast===true?rgb('#bc9efb'):cast;ell(add(hand,[0,.10,.055]),[.063,.075,.063],flare,6);for(let i=0;i<4;i++)ell(add(hand,[Math.sin(i*1.57+(pose.time??0))*.09,.11+i*.02,.08]),[.018,.018,.018],bright,4)}
-  if(held&&!cast&&!support){const v=heldGeometry(held,itemMesh);if(v)attachHeld(m,v,layout,sz)}
+  if(held&&!cast&&!support){const v=heldGeometry(held,itemMesh);if(v){attachHeld(m,v,layout,sz);const f=pose.arsenalFlash??0,p=arcadeProfile(held);if(p&&f>0&&j===0){let tip=0;for(let i=1;i<v.length;i+=8)tip=Math.max(tip,v[i]);const a=layout.profile.anchor,center=add(hand,add(mul(layout.basis[0],-a[0]),add(mul(layout.basis[1],tip-a[1]+.025),mul(layout.basis[2],-a[2]))));ell(center,[.055*f,.055*f,.055*f],rgb(p.color),6);ell(center,[.029*f,.029*f,.029*f],bright,5)}}}
  }
  return new Float32Array(m.v);
 }

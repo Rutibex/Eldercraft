@@ -1,6 +1,6 @@
 // Original articulated, vertex-coloured husbandry meshes. Analytic leg and
 // head chains share a compact set of body families, with breed-specific shapes.
-import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh} from './equipment-mesh.mjs?v=AR06';
 import {BY_KEY,scale,productFor} from '../engine/husbandry.mjs';
 const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),shade=(c,k)=>c.map(v=>Math.min(1,v*k)),dark=rgb('302c28'),horn=rgb('d6c9a4'),pink=rgb('c7968a'),tan=rgb('916d47');
 const TAU=2*Math.PI;

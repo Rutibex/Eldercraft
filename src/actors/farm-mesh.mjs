@@ -1,6 +1,6 @@
 // Original UT07C2 polygonal geometry in world metres. Planting stock and
 // harvestable objects remain ordinary inventory meshes, no texture assets.
-import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh} from './equipment-mesh.mjs?v=AR06';
 import {PROFILE_BY_KEY} from '../engine/agriculture.mjs?v=IT17';
 const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const shades=(c,k)=>c.map(v=>Math.min(1,v*k)),green=rgb('54823b'),light=rgb('89ad4e'),wood=rgb('765332'),leafDark=rgb('355e32');

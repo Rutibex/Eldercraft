@@ -51,7 +51,7 @@ function renderPlayerOverlay(){
    ink.fillStyle=color;ink.fillRect(w/2-6*u,h/2-r*u,12*u,2*r*u);ink.fillRect(w/2-r*u,h/2-6*u,2*r*u,12*u);
   }
  }else if(!inCapsule){ink.fillStyle='#e8d8a4';ink.fillRect(w/2-4,h/2,9,1);ink.fillRect(w/2,h/2-4,1,9)}
- MC13.paint(ink,w,h,false);MC12.paint(ink,w,h,now);MC10.paint(ink,w,h,now,false);
+ MC13.paint(ink,w,h,false);MC12.paint(ink,w,h,now);AR06.paint(ink,w,h,now);MC10.paint(ink,w,h,now,false);
  Stage03.world(ink,w,h);Matter.preview(ink,w,h);Pact.hud(ink,w,h);Academy.hud(ink,w,h);Runes.hud(ink,w,h);firstPersonView.reset();
 
  if(!inCapsule&&!AH.mounted()&&!RH.isThird()){MX.paintView(ink,w,h,true);MS.display(ink,w,h)}mi20MountView(ink,w,h);MC13.paint(ink,w,h,true);MC10.paint(ink,w,h,now,true);const caption=MC16.prefs.captions?MC08.caption(w,h):'';

@@ -43,11 +43,14 @@ function person(a,create=true){
  // Stable possessions: stock, supplies and purse are not rerolled by combat or dialogue.
  const stock=[];const add=(id,n)=>{if(CAT.templates[id]&&!CAT.templates[id].boundQuestId&&id!=='MX-D-tonic'&&id!=='MX-I131'&&n>0&&!stock.some(x=>x[0]===id)&&stock.length<32)stock.push([id,Math.min(64,Math.floor(n))])};
  if(p.smart){for(const [id,n] of a.loot??[])add(id,n);const ids=stockPool??=(Object.values(CAT.templates).filter(x=>x.availability==='active'&&!x.boundQuestId&&!x.tags?.includes('fieldStock')&&x.family==='misc'&&x.baseValue>=3&&x.baseValue<=90&&!x.transport&&!x.utility&&!x.furniture&&x.stackPolicy==='individual'));if(ids.length){const n=hash(k+'|stock');add(ids[n%ids.length].id,1)}}
+ if(p.human&&p.projectile&&['rustlands','aether'].includes(MaxxiaEngine.imperialInfo?.(a.X??a.x,a.Z??a.z)?.province)&&hash(k+'|ar06')%3!==0){const pool=MaxxiaArcadeArsenal.roster.filter(row=>row.hands===2&&CAT.templates[row.id]?.weapon&&(MaxxiaEngine.imperialInfo?.(a.X??a.x,a.Z??a.z)?.province==='aether'?CAT.templates[row.id].weapon.skillFamily==='Energy Weapons':CAT.templates[row.id].weapon.skillFamily==='Guns'));if(pool.length){const id=pool[hash(k+'|weapon')%pool.length].id;add(id,1);add(CAT.templates[id].weapon.ammoId,12+hash(k+'|charge')%12)}}
  if(p.human){const candidate=p.caster?['MX-P04','MX-P12','MX-P18']:p.projectile?['MX-P11','MX-P18','MX-IT06-09-0']:['MX-P01','MX-P11','MX-IT06-03-0'];add(candidate[hash(k+'|supplies')%candidate.length],1);if(p.caster&&hash(k+'|scroll')%3===0)add('MX-IT06-21-0',1)}
  const potions=clamp((p.human?1+hash(k+'|potion')%3:p.smart&&p.caster?1:0)+(a.loot??[]).filter(x=>x[0]==='MX-D-tonic').reduce((n,x)=>n+x[1],0),0,4),arrows=clamp((p.projectile&&p.smart?8+hash(k+'|ammo')%17:0)+(a.loot??[]).filter(x=>x[0]==='MX-I131').reduce((n,x)=>n+x[1],0),0,32);
  const r={disposition:clamp((neutral?48:20)+hash(k+'|disp')%23+(['Honorable','Talkative','Curious'].includes(v)?5:0),0,100),mana:p.magicka,potions,arrows,purse:Math.max(0,Math.floor(a.gold??0))+(p.smart?3+hash(k+'|cash')%14:0),stock,surrender:false,bribe:0};
  q.people[k]=r;return r;
 }
+function arcadeStock(a,r=person(a,false)){const w=r?.stock.find(q=>q[1]>0&&MaxxiaArcadeArsenal.profile(q[0]));if(!w)return null;const d=MaxxiaArcadeArsenal.profile(w[0]),ammo=r.stock.find(q=>q[0]===CAT.templates[w[0]]?.weapon?.ammoId);return {d,w,ammo,ready:!!ammo?.[1]}}
+function hasRanged(a,r=person(a,false)){return !!(arcadeStock(a,r)?.ready||r?.arrows>0)}
 function brain(a){let b=brains.get(life(a));if(!b||b.actor!==a){b={actor:a,key:life(a),id:a.id,route:[],job:null,rev:geometryRev,learned:null,lastSeen:0,until:0,next:0,lastMove:0,blocked:0,nextSpecial:0,nextTerrain:0,nextJump:0,nextDoor:0,mode:'idle',morale:100,cast:null,air:null,cover:null,regain:0,acted:0};brains.set(b.key,b)}return b}
 function begin(t,dt,local,wound){
  if(owner!==s){owner=s;brains.clear();shots=[];lastCleanup=0;metrics={};geometryRev=''}
@@ -279,13 +282,13 @@ function hit(a,t,amount,wound,element='physical'){
 function shoot(a,b,t,local){
  const p=profile(a),r=person(a),from=eye(a),end=t.eye,d=N.dist(from,end);
  if(d<2||d>24||!visible(a,t)||shots.length>=36)return false;
- if(p.smart&&r.arrows<=0)return false;
+ const modern=arcadeStock(a,r),usingModern=!!modern?.ready;if(p.smart&&!hasRanged(a,r))return false;
  // Avoid firing through allies. Dynamic projectile traces still honor moving cover.
  if(local.some(x=>x!==a&&x.id!==t.id&&x.hp&&tpl(x).factionId===tpl(a).factionId&&N.segment(from,end,pos(x),(x.radius??.34)+.08,x.h)!=null))return false;
- if(p.smart)r.arrows--;for(const e of s.magic01?.active??[])if(e.target===a.id&&e.key==='invisibility')e.left=0;
+ if(p.smart){if(modern?.ready)modern.ammo[1]--;else r.arrows--;}for(const e of s.magic01?.active??[])if(e.target===a.id&&e.key==='invisibility')e.left=0;
  const v=end.map((x,i)=>(x-from[i])/d);
- shots.push({id:a.id,target:t.id,p:from,v,life:Math.min(2.4,d/15+.6),speed:15+(p.human?6:0),power:Math.max(2,Pact.force(a)),magic:null});
- a.cool=now+1.55;count('arrows');cue('bow');return true
+ shots.push({id:a.id,target:t.id,p:from,v,life:Math.min(2.4,d/15+.6),speed:15+(p.human?6:0),power:Math.max(2,Pact.force(a)),magic:null,modernProfile:usingModern?modern.d:null});
+ a.cool=now+1.55;count(usingModern?'modernShots':'arrows');cue(usingModern?modern.d.sound:'bow');return true
 }
 function tickShots(dt,local,wound){
  for(let i=shots.length-1;i>=0;i--){const v=shots[i],a=Wilds.actors.get(v.id);v.life-=dt;if(v.life<=0||!a?.hp){shots.splice(i,1);continue}
@@ -296,7 +299,7 @@ function tickShots(dt,local,wound){
   if(target||wall!=null){shots.splice(i,1);if(target){hit(a,target,v.power,wound);count('projectileHits')}else count('projectileCover')}
  }
 }
-function flights(){return shots.map(q=>({x:q.p[0],y:q.p[1],z:q.p[2],dx:q.v[0],dy:q.v[1],dz:q.v[2],flight:'arrow'}))}
+function flights(){return shots.map(q=>({x:q.p[0],y:q.p[1],z:q.p[2],dx:q.v[0],dy:q.v[1],dz:q.v[2],flight:'arrow',modernProfile:q.modernProfile&&{...q.modernProfile,instant:false}}))}
 function physicalAttack(a,b,target,local,wound){
  if(b.strike){
   if(now<b.strike.ends)return true;const q=b.strike;b.strike=null;a.wind=0;a.cool=now+(a.boss?1.7:1.05);
@@ -319,7 +322,7 @@ function physicalAttack(a,b,target,local,wound){
  }
  const p=profile(a),d=N.flat(pos(a),target.p);
  if(now<a.cool)return false;
- const ranged=p.projectile&&(!p.smart||person(a)?.arrows>0)&&d>2.4&&d<=20&&visible(a,target);
+ const ranged=p.projectile&&(!p.smart||hasRanged(a,person(a)))&&d>2.4&&d<=20&&visible(a,target);
  if(!ranged&&(d>p.reach||Math.abs(a.y-target.p[1])>Math.max(1.2,a.h*.75)||!visible(a,target)))return false;
  const kind=ranged?'ranged':p.abilities.includes('maul')&&roll(life(a),Math.floor(now))<.34?'heavy':'melee';
  const length=ranged?.65:kind==='heavy'?1.08:.58;
@@ -424,7 +427,7 @@ function combat(a,local,dt,canSee,wound,refuge=false){
   const k=p.spellKeys.find(k=>['venom','web','paralyze','breath_fire','breath_frost','tailshot','beam','cloud','gaze','drain','shockbolt','firebolt','frostbolt'].includes(k));if(k){b.nextSpecial=now+4.2;const ef=effect[k],def=MagicCore.effects[ef];if(spellAction(a,b,ef,target,def.op==='status'?1:Math.max(2,Pact.force(a)),def.op==='status'?2.6:0,0))return true}
  }
  if(physicalAttack(a,b,target,local,wound))return true;
- if(p.smart&&p.ranged&&r.arrows>0||p.caster&&r?.mana>=3){
+ if(p.smart&&p.ranged&&hasRanged(a,r)||p.caster&&r?.mana>=3){
   if(flat<4||!visible(a,target)||now>b.next&&flat<12&&roll(life(a),Math.floor(now/2))<.45){if(now>b.next||!b.cover){b.next=now+1.6;b.cover=chooseCover(a,target,local,flat<4)}
    if(b.cover){b.mode=flat<4?'kite':'flank';move(a,b,b.cover,a.speed*1.1,dt,local);return true}}
   if(flat>=5&&flat<=14&&visible(a,target)){b.mode='aim';a.yaw=Math.atan2(target.p[2]-a.z,target.p[0]-a.x);return true}
@@ -466,7 +469,7 @@ function makePower(id,name,key,power,trigger){
 const wear=(id,mod,value,when='always')=>({id,trigger:'wear',mod,value,when});
 function planRelic(seed,authored=null){
  const n=seed>>>0,rr=k=>hash(n+'|'+k),rank=authored?.rank??(rr('rarity')%100<63?1:rr('rank')%100<75?2:rr('rare')%100<90?3:4);
- const host=authored?.role[0]??relicHosts[rr('host')%relicHosts.length],tag=host==='MX-D-sword'?'Blade':host==='MX-D-staff'?'Staff':host==='MX-D-silverring'?'Ring':host==='MX-I163'?'Mantle':host==='MX-D-ironcuirass'?'Cuirass':(CAT.templates[host]?.displayName??'Relic').split(' ').slice(-2).join(' ');
+ const host=authored?.role[0]??(rr('arsenal')%8===0?MaxxiaArcadeArsenal.roster[rr('modern')%MaxxiaArcadeArsenal.roster.length].id:relicHosts[rr('host')%relicHosts.length]),tag=host==='MX-D-sword'?'Blade':host==='MX-D-staff'?'Staff':host==='MX-D-silverring'?'Ring':host==='MX-I163'?'Mantle':host==='MX-D-ironcuirass'?'Cuirass':(CAT.templates[host]?.displayName??'Relic').split(' ').slice(-2).join(' ');
  const title=authored?.title??adjectives[rr('name')%adjectives.length]+' '+tag+' of '+suffixes[rr('suffix')%suffixes.length],mod=authored?.mod??modifiers[rr('mod')%modifiers.length],ef=authored?.spell??spellOptions[rr('spell')%spellOptions.length],v=mod==='water-breathing'||mod==='night-eye'?1:mod.endsWith('Rate')?1+rank*.6:4+rank*3;
  const props=[wear('cb-gift',mod,v,authored?'always':whenOptions[rr('when')%whenOptions.length])];
  const hostile=MagicCore.effects[ef]?.hostile,trigger=CAT.templates[host]?.family==='weapon'&&hostile&&rr('trigger')%2?'strike':'use';
@@ -603,7 +606,7 @@ function open(a,section='topics'){
 function harm(a){const r=person(a,false);if(r){r.disposition=Math.max(0,r.disposition-25);r.surrender=false}interrupt(a)}
 function prepareGear(a){const p=profile(a);if(p?.human&&a.gear){const r=MaxxiaAncestry.raceById[p.race];if(r){for(const g of a.gear)if(!MaxxiaAncestry.allows(r,g.slot))g.equipped=false;if(!a.rhFitted){const b=MaxxiaAncestry.body(r);if(MaxxiaEngine.clearAt([a.x,a.y,a.z],b.height)){a.h=b.height;a.radius=b.radius;}a.rhFitted=true;}}}if(!p?.human||!p.projectile||!a.gear)return a;
  const add=id=>{if(!CAT.templates[id]||a.gear.some(g=>g.item.templateId===id))return;try{a.gear.push({item:MaxxiaItemCore.makeInstance(CAT,id,'uid:cb-preview:'+a.gear.length,{owner:'world'}),slot:'weapon',equipped:false})}catch{}};
- add('MX-I129');add('MX-D-sword');const r=person(a,false),wanted=(r?.arrows??1)>0?'MX-I129':'MX-D-sword';for(const g of a.gear)if(g.slot==='weapon')g.equipped=g.item.templateId===wanted;return a
+ add('MX-I129');add('MX-D-sword');const r=person(a,false),modern=arcadeStock(a,r);a.gear=a.gear.filter(g=>!MaxxiaArcadeArsenal.profile(g.item)||g.item.templateId===modern?.d.id);if(modern)add(modern.d.id);const wanted=modern?.ready?modern.d.id:(r?.arrows??1)>0?'MX-I129':'MX-D-sword';for(const g of a.gear)if(g.slot==='weapon')g.equipped=g.item.templateId===wanted;return a
 }
 function status(a){return brains.get(life(a))?.mode??'idle'}
 function animation(a){const b=brains.get(life(a));return {guard:b?.guardUntil>now,kind:b?.cast?'magic':b?.strike?.kind==='ranged'?'bow':b?.strike?.kind==='heavy'?'heavy':'strike',key:b?.cast?b.cast.key:b?.strike?.kind==='ranged'?'bow':b?.strike?.kind==='heavy'?'maul':'basic'}}

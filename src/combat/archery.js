@@ -9,6 +9,7 @@ const MC12=(()=>{
   if(!Number.isFinite(dt)||!Number.isFinite(p.speed)||p.speed<=0||!Number.isFinite(p.remaining)||p.remaining<0)return {ok:false};
   let left=Math.min(Math.max(0,dt),.5,p.remaining/p.speed);
   const g=p.magic||p.modernShot?0:gravity;
+  if(p.modernProfile?.instant){const length=p.remaining,hit=trace(p,length),d=hit?Math.max(0,Math.min(length,hit.distance)):length,origin=[p.x,p.y,p.z];p.x+=p.dx*d;p.y+=p.dy*d;p.z+=p.dz*d;p.remaining=0;return {ok:true,finished:true,origin,wall:hit?.kind==='wall',hit:hit?.id??null,damage:hit?p.damage:0}}
   while(left>1e-9){
    const h=Math.min(left,1/60),dy=p.dy-g*h/(2*p.speed);
    const scale=Math.hypot(p.dx,dy,p.dz);
@@ -51,6 +52,7 @@ const MC12=(()=>{
   if(!a||a[2]<.18||a[0]<-30||a[0]>w+30||a[1]<-30||a[1]>h+30)return;
   const dist=Math.hypot(...origin.map((n,i)=>head[i]-n));
   if(!check(origin,head.map((n,i)=>n+(origin[i]-n)*.09/dist)))return;
+  if(p.modernProfile){const q=p.modernProfile;if(q.instant)return;const size=Math.max(2,Math.min(14,Math.round(h*.023/a[2])));c.save();c.fillStyle=q.color;c.globalAlpha=.7;if(['spark','burst','beam','arc'].includes(q.effect)){const b=MC10.project([p.x-p.dx*.28,p.y-p.dy*.28,p.z-p.dz*.28],cam,w,h);if(b&&b[2]>.2&&Math.abs(b[0]-a[0])<w&&Math.abs(b[1]-a[1])<h)line(c,a[0],a[1],b[0],b[1],q.color,Math.max(1,size*.35));c.fillRect(a[0]-1,a[1]-1,3,3)}else if(q.effect==='wave'){c.strokeStyle=q.color;c.lineWidth=Math.max(1,size*.28);c.beginPath();c.arc(a[0],a[1],size*1.45,0,Math.PI*2);c.stroke();c.beginPath();c.arc(a[0],a[1],size*.8,0,Math.PI*2);c.stroke()}else{c.beginPath();c.arc(a[0],a[1],size,0,Math.PI*2);c.fill();c.fillStyle='#fff3df';c.fillRect(a[0]-size*.45,a[1]-size*.45,size*.9,size*.9)}c.restore();return}
   const size=Math.max(1,Math.round(h/270)),rock=p.flight==='throw'||p.flight==='sling';
   const len=Math.min(rock?.2:.63,a[2]*.62)/Math.hypot(p.dx,p.dy,p.dz);
   const tail=[p.x-p.dx*len,p.y-p.dy*len,p.z-p.dz*len];

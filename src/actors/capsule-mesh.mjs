@@ -1,5 +1,5 @@
 import {BY_ID} from '../engine/aether-capsules.mjs?v=AC09D';
-import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh} from './equipment-mesh.mjs?v=AR06';
 const cache=new Map(),C=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),dark=C('282c31'),rubber=C('191b21'),metal=C('a9b1b6'),glass=C('78b0c4'),wood=C('9a6d42'),gold=C('dbaf50'),white=C('e9e3d0');
 const sh=(c,k)=>c.map(v=>Math.min(1,v*k));
 export const capsuleProfile=x=>BY_ID[typeof x==='string'?x:x?.templateId];

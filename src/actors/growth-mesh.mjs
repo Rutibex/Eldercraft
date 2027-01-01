@@ -1,5 +1,5 @@
 // EQ04 • rooted growth geometry. Phase comes ONLY from existing harvest/season ledgers.
-import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh} from './equipment-mesh.mjs?v=AR06';
 import {plantMesh, botanicalPalette,botanicalLeaf,botanicalStem,botanicalPetals} from './plant-mesh.mjs';
 import {growthDefinitions} from './growth-index.mjs';
 export {growthDefinitions};

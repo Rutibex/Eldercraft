@@ -11,7 +11,7 @@ const MC02 = (() => {
   const guard = () => mouseGuard || keys.has('KeyB');
   const deadline = () => Math.max(hitUntil, arsenalReadyAt, arsenalPending?.readyAt ?? 0);
   function clear() {
-    Field.clear();
+    Field.clear();AR06.clear();
     MC07.release();
     queued = null;
     mouseGuard = false;
@@ -39,6 +39,7 @@ const MC02 = (() => {
   }
   function press(spell = false, source = 'keyboard') {
     if (!active()) return;
+    if(!spell)AR06.autoPress(source);
     if (!spell && guard()) {
       MC07.bash();
       return;
@@ -47,7 +48,7 @@ const MC02 = (() => {
     if (now < ready || arsenalPending) {
       if (ready - now > bufferMs) return;
       queued = {spell,source,ready,uid:slotUID('weapon'),loc:s.loc,
-        selected:s.spell,readied:s.ready,bow:!spell && !!weaponDefinition()?.ammoId};
+        selected:s.spell,readied:s.ready,bow:!spell && !!weaponDefinition()?.ammoId && !AR06.profile(weaponDefinition())};
       MC01.publish('buffer',{source:'player',kind:spell?'spell':'attack',weapon:queued.uid});
       return;
     }
@@ -55,6 +56,7 @@ const MC02 = (() => {
     execute(spell,source);
   }
   function release(source) {
+    AR06.release(source);
     if (queued?.bow && queued.source === source) queued = null;
     if (!arsenalDraw || drawingWith !== source) return;
     const a = arsenalDraw, w = weaponDefinition();
@@ -70,6 +72,7 @@ const MC02 = (() => {
     if (arsenalDraw) cancelArsenal(false);
   }
   function tick() {
+    AR06.tick();
     if (!queued) return;
     const q = queued, now = Math.floor(performance.now());
     if (!active() || now > q.ready + bufferMs || q.loc !== s.loc ||

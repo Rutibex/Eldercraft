@@ -1,6 +1,6 @@
 // EQ03: harvested botanical ingredients. Original small, flat-colour meshes.
 // Visible name, province, form and stable shape seed only; no alchemy effects.
-import {Mesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh} from './equipment-mesh.mjs?v=AR06';
 import {plantDefinitions} from './plant-index.mjs';
 export {plantDefinitions};
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),sub=(a,b)=>a.map((v,i)=>v-b[i]),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],lerp=(a,b,t)=>add(a,mul(sub(b,a),t));

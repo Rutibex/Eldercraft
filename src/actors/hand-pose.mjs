@@ -1,7 +1,7 @@
 // RL08A. Visual hand sockets. Native equipment is authored with +Y along
 // the handle/blade. Use a continuous angular frame, not cross(up, arbitrary
 // axis) with a threshold at the vertical/forward direction.
-import {appearance,rigidMesh} from './equipment-mesh.mjs?v=IT17';
+import {appearance,rigidMesh} from './equipment-mesh.mjs?v=AR06';
 import {physicalDescriptor,fieldHeldMesh} from './field-carry.mjs?v=RL08A';
 const rad=Math.PI/180,clamp=x=>Math.max(0,Math.min(1,Number(x)||0)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -14,7 +14,7 @@ export function gripProfile(item){
  if(k==='P09')return {kind:'hang',two:false,anchor:[0,.23,0]};
  if(k==='P08')return {kind:'torch',two:false,anchor:[0,-.07,0]};
  if(k==='W08')return {kind:'bow',two:true,anchor:[0,0,0]};
- if(k==='W30')return {kind:'aim',two,anchor:[0,-.025,-.12]};
+ if(k==='W30')return {kind:'aim',modern:true,two,anchor:[0,-.025,-.12]};
  if(['W13','W14','W20'].includes(k))return {kind:'aim',two,anchor:[0,0,0]};
  if(['W12','W19','W03'].includes(k)&&two)return {kind:'long',two:true,anchor:[0,0,0]};
  if(k==='W25')return {kind:'fist',two:false,anchor:[0,.055,0]};
@@ -36,7 +36,7 @@ export function motion(kind,side,phase='idle',progress=0,prepared=1,contact=.43)
  const p=clamp(progress),at=Math.max(.16,Math.min(.75,contact));
  return p<at?mix(mix(zero,wind,ease(prepared)),hit,ease(p/at)):mix(hit,zero,ease((p-at)/(1-at)));
 }
-export function handLayout({front,second,side,wide,walk,profile,cast,stance,guard,phase,progress,prepared,contact,kind,draw=0,recoil=0}){
+export function handLayout({front,second,side,wide,walk,profile,cast,stance,guard,phase,progress,prepared,contact,kind,draw=0,recoil=0,arsenalFocus=false,arsenalReload=null}){
  const yShift=second?.23:0;
  let shoulder=[side*(second?.25:.245)*wide,1.37-(second?.31:0),0],elbow=[side*(second?.48:.30)*wide,1.10-(second?.26:0),.035-walk*side*.08],hand=[side*(second?.52:.33)*wide,.88-(second?.20:0),.12+walk*side*.10];
  let yaw=side*12,elev=57,roll=side*12;
@@ -49,7 +49,7 @@ export function handLayout({front,second,side,wide,walk,profile,cast,stance,guar
  if(pk==='hang'||pk==='carry'){elev=90;yaw=0;roll=0;hand[1]+=pk==='hang'&&front?.23:.02;hand[2]+=pk==='hang'&&front?.31:.06}
  if(pk==='tool'&&front){hand[2]+=.12;hand[1]-=.02}
  if(pk==='shield'){hand[0]*=guard?.55:.85;hand[1]+=guard?.15:.025;hand[2]+=.045;}
- if(pk==='aim'){yaw=side*2;elev=6;roll=180;hand[0]*=profile.two?.45:.75;hand[1]+=.12;hand[2]+=.17;hand[2]-=.11*recoil;elev+=12*recoil;}
+ if(pk==='aim'){yaw=side*2;elev=6;roll=180;hand[0]*=profile.two?.45:.75;hand[1]+=.12;hand[2]+=.17;hand[2]-=.11*recoil;elev+=12*recoil;if(profile.modern&&arsenalFocus){hand[0]*=.34;hand[1]+=.085;hand[2]+=.075;yaw=0}if(profile.modern&&arsenalReload!==null){const q=Math.sin(Math.PI*arsenalReload);hand[1]-=.26*q;hand[2]-=.11*q;roll+=35*q;elev+=28*q;}}
  if(pk==='bow'){yaw=0;elev=90;roll=0;shoulder[0]=-Math.abs(shoulder[0]);elbow[0]=-Math.abs(elbow[0]);hand[0]=front?-.19:-.17;hand[1]+=front?.11:.10;hand[2]+=front?.22:.18;}
  if(pk==='fist'||pk==='throw'){elev=65;yaw=side*12;}
  if(cast){hand[1]+=.12;hand[2]+=.035;}

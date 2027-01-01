@@ -7,7 +7,7 @@ import {buildIT} from './it-props.mjs';
 import {buildModern} from './modern-props.mjs';
 import {livestockItem} from './livestock-mesh.mjs';
 import {farmProduce} from './farm-mesh.mjs?v=IT17';
-import {Mesh,rigidMesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh,rigidMesh} from './equipment-mesh.mjs?v=AR06';
 import {propDefinitions as oldDefinitions} from './props-index.mjs?v=IT17';
 import {WORKSHOP_MATERIALS} from '../engine/cr02-materials.mjs?v=IT17';
 const propDefinitions=Object.freeze({...oldDefinitions,...Object.fromEntries(Object.entries(BOOK_BINDINGS).map(([id,b])=>[id,{master:"BOOK",name:b.name,family:"book",opts:{}}])),'AL-F01-01':{master:'FOOD',name:'Crown Wheat',family:'reagent',opts:{kind:'grain'},alias:null,wood:null,cloth:null},'MX-GF02-academy-focus':{master:'CR02',name:'Lost academy focusing crystal',family:'misc',opts:{kind:'gem',color:'8269d8'}},'MX-GF02-arms-payroll':{master:'CR02',name:'Company payroll ingot',family:'misc',opts:{kind:'ingot',color:'c6bd9b'}},'MX-GF02-unseen-cache':{master:'CR02',name:'Smuggler cache ingot',family:'misc',opts:{kind:'ingot',color:'788496'}},'MX-GF02-veiled-relic':{master:'CR02',name:'Veiled oath crystal',family:'misc',opts:{kind:'gem',color:'6a4b73'}},'MX-GQ-dispatch':Object.freeze({master:'CR02',name:'Sealed courier dispatch',family:'misc',opts:{kind:'dispatch',color:'e3cda0'}}),'MX-UT04-parcel':Object.freeze({master:'CR02',name:'Workshop stock packet',family:'misc',opts:{kind:'cloth',color:'ae9167'}}),...Object.fromEntries(WORKSHOP_MATERIALS.map(r=>[r.id,Object.freeze({master:'CR02',name:r.name,family:'misc',opts:{kind:r.model,color:r.color}})]))});
