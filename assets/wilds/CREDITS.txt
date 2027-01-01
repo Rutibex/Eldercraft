@@ -1,0 +1,11 @@
+Awuuwa's Biomes 0.4.4 (Luanti), distributed by awuuwa, 2025–2026.
+Source: user-supplied archive e3de56b08f.zip.
+SHA-256: 14f6324cdced2328b06308773744ce1b4a468799f8204c03d67ec5903b03987d.
+43 PNG texture assets copied unchanged from the archive's textures directories.
+The supplied license declares these non-code, non-schematic files CC0:
+https://creativecommons.org/publicdomain/zero/1.0/
+The original full archive license statement is in AWUUWA_LICENSE.txt.
+No Lua or configuration code, schematics, screenshots, or third-party
+dependency assets were imported. The native JS generator and pixel atlas
+palette variants, needle/frond masks and bark patterns were made for Maxxia.
+See tools/lw07-build-textures.py for deterministic texture atlas rebuild.

@@ -1,7 +1,7 @@
 // Original 36m neighbourhood grammars inspired by city-block composition,
 // not copied game maps. Real, integer, independently positioned buildings.
 import {coordinateHash} from './imperial-terrain.mjs'
-import {localLot} from './streets.mjs?v=BL09'
+import {localLot} from './streets.mjs?v=RL08B'
 const names=['crooked lane','shared court','market crescent','garden close','staggered row','quadrangular court']
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const hash=(g,x,z,k)=>coordinateHash(g.seed,x,k,z,11603)

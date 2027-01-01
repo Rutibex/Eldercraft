@@ -94,7 +94,29 @@ class Layout {
  prop(id,x,y,z,item){const p=this.xyz(x,y,z);this.s.design.story.props.push({id,at:p.map((v,i)=>v-this.s.origin[i]),item,quantity:1})}
  foe(id,x,y,z,n,dead=false){const p=this.xyz(x,y,z);this.s.monsters.push({id:this.s.id+':'+id,template:'MX-B'+String(n).padStart(3,'0'),p:[p[0]+.5,p[1],p[2]+.5],hostile:!dead,loot:dead?[[this.f.prop,1]]:[['MX-D-tonic',1]],gold:dead?0:4+Math.floor(this.r(93)*12),leash:12,dead})}
  citizen(id,x,y,z,role){const p=this.xyz(x,y,z);this.s.npcs.push({id:this.s.id+':'+id,p,role});}
- finish(){for(const [i,a] of this.lightPoints.entries()){if(this.r(220+i)>.72&&i!==0)continue;const side=this.r(241+i)<.5?-1:1;this.lamp(a.x+side*Math.max(1,a.rx-2),a.y,a.z+(a.rz>5?2:0),Math.floor(this.r(260+i)*5));if(a.rx>=10&&this.r(282+i)<.65)this.lamp(a.x-side*(a.rx-2),a.y,a.z-2,2)}for(const d of this.devices.values()){const {p,kind,dir,config,lit,cart}=d;for(const [x,y,z,m] of markersOf({p,kind,dir,mount:5,...config,value:lit?15:0})){this.ops.push({b:[x,y,z,x+1,y+1,z+1],m})}this.s.design.devices.push({at:p.map((v,i)=>v-this.s.origin[i]),kind,dir,config,startsLit:lit,cart});this.s.fixtures.push([...p,kind,dir,config,lit])}
+ // RL08B: lights are ordinary salvageable Aetherstone fixtures,
+ // on the final walls of rooms and passages, not imaginary point lights.
+ sconces(){
+  const bins=new Map(),key=p=>p.map(v=>Math.floor(v/16)).join(',');
+  for(const r of this.ops){const b=r.b;for(let x=Math.floor(b[0]/16);x<=Math.floor((b[3]-1)/16);x++)for(let y=Math.floor(b[1]/16);y<=Math.floor((b[4]-1)/16);y++)for(let z=Math.floor(b[2]/16);z<=Math.floor((b[5]-1)/16);z++){const k=[x,y,z].join(',');if(!bins.has(k))bins.set(k,[]);bins.get(k).push(r)}}
+  const read=p=>{const rows=bins.get(key(p))??[];for(let j=rows.length-1;j>=0;j--){const r=rows[j],b=r.b;if(p.every((v,i)=>v>=b[i]&&v<b[i+3]))return r.m}return null};
+  const occupied=new Set([...this.devices.values()].flatMap(d=>markersOf({...d,value:d.lit?15:0,...d.config}).map(m=>m.slice(0,3).join(','))));
+  const lamps=[],backing=m=>typeof m==='string'&&m!=='air'&&m!=='water'&&!m.includes('_');
+  const tryAt=(p,mount,allowNatural=false)=>{
+   const k=p.join(','),back=p.map((v,i)=>v+DIRS[mount][i]),b=read(back);
+   if(occupied.has(k)||occupied.has(back.join(','))||read(p)!=='air'||!(backing(b)||allowNatural&&b===null)||lamps.some(a=>Math.hypot(...a.map((v,i)=>v-p[i]))<5))return false;
+   if(b===null){const row={b:[...back,...back.map(v=>v+1)],m:this.wall},kk=key(back);this.ops.push(row);if(!bins.has(kk))bins.set(kk,[]);bins.get(kk).push(row)}
+   this.devices.set(k,{p,kind:'walltorch',dir:mount^1,config:{mount},lit:true,cart:false});occupied.add(k);lamps.push(p);return true;
+  };
+  for(const r of this.s.rooms)for(let x=r.x-r.rx;x<=r.x+r.rx;x+=3)for(let z=r.z-r.rz;z<=r.z+r.rz;z+=3){
+   if(Math.min(Math.abs(x-(r.x-r.rx)),Math.abs(x-(r.x+r.rx)),Math.abs(z-(r.z-r.rz)),Math.abs(z-(r.z+r.rz)))>3)continue;
+   const p=[x,r.y+2,z];for(let m=0;m<4;m++)if(tryAt(p,m))break;
+  }
+  for(const route of this.s.paths3)for(let i=1;i<route.length;i+=3){const [x,y,z]=route[i];let found=false;
+   for(let r=0;r<=2&&!found;r++)for(let m=0;m<4&&!found;m++){const d=DIRS[m],p=[Math.floor(x)+d[0]*r,Math.floor(y)+2,Math.floor(z)+d[2]*r];found=tryAt(p,m,true)}
+  }
+ }
+ finish(){for(const [i,a] of this.lightPoints.entries()){if(this.r(220+i)>.72&&i!==0)continue;const side=this.r(241+i)<.5?-1:1;this.lamp(a.x+side*Math.max(1,a.rx-2),a.y,a.z+(a.rz>5?2:0),Math.floor(this.r(260+i)*5));if(a.rx>=10&&this.r(282+i)<.65)this.lamp(a.x-side*(a.rx-2),a.y,a.z-2,2)}this.sconces();for(const d of this.devices.values()){const {p,kind,dir,config,lit,cart}=d;for(const [x,y,z,m] of markersOf({p,kind,dir,mount:5,...config,value:lit?15:0})){this.ops.push({b:[x,y,z,x+1,y+1,z+1],m})}this.s.design.devices.push({at:p.map((v,i)=>v-this.s.origin[i]),kind,dir,config,startsLit:lit,cart});this.s.fixtures.push([...p,kind,dir,config,lit])}
   const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(const r of this.ops){for(let i=0;i<3;i++){b[i]=Math.min(b[i],r.b[i]);b[i+3]=Math.max(b[i+3],r.b[i+3])}}
   this.s.box=b;this.s.entry=this.s.anchors[0].p;this.s.ops=this.ops;this.s.design.size=b.slice(3).map((v,i)=>v-b[i]);return this.s
  }

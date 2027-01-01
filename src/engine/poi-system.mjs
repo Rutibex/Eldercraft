@@ -1,5 +1,5 @@
 import {alignPOIPanel} from './poi-orientation.mjs';
-import {compilePOIArchitecture} from './poi-architecture.mjs?v=QA01';
+import {compilePOIArchitecture} from './poi-architecture.mjs?v=RL08B';
 // IW14. Compact, seed-baked, individually authored points of interest.
 // Coordinates are selected at world creation. Streaming only stamps the baked design.
 import {coordinateHash} from './imperial-terrain.mjs'

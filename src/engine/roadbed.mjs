@@ -54,19 +54,26 @@ export class Roadbed{
  fixtures(cx,cz){
   const key=cx+','+cz;if(this.lamps.has(key))return this.lamps.get(key);
   const out=[],p=this.planner,cells=this.columns(cx,cz);if(cells&&p)for(const r of cells.values()){
-   if(r.station||r.bridge||p.isHeritage?.(r.x,r.z)||p.streets?.at(r.x,r.z))continue;
+   if(r.station||r.bridge||p.isHeritage?.(r.x,r.z)||p.streets?.at(r.x,r.z)||p.realmSites?.near(r.x,r.z,2))continue;
    const dominant=Math.abs(r.vx)>=Math.abs(r.vz)?0:2,along=dominant===0?r.x:r.z;
-   if((along%10+10)%10!==0)continue;
-   const mounts=dominant===0?[2,3]:[0,1],Y=Math.ceil(Math.max(...r.h)/8)+1;
-   if(p.vertex(r.x,r.z)<Y+4)continue;
-   for(const mount of mounts){const [dx,,dz]=DIRS[mount],X=r.x+dx,Z=r.z+dz;if(this.at(X,Z)||p.vertex(X,Z)<Y+3)continue;
-    out.push([r.x,Y,r.z,'walltorch',mount^1,{mount},true]);break}
+   if((along%8+8)%8!==0)continue;
+   const mounts=dominant===0?[2,3]:[0,1],Y=Math.ceil(Math.max(...r.h)/8)+2;
+   // Alternate sides by eight-metre bay. In a rock cutting the torch
+   // attaches to its natural wall; in open country build a real wooden
+   // lamp standard just outside the travelled road, never in its lane.
+   if(Math.floor(along/8)%2)mounts.reverse();
+   for(const mount of mounts.slice(0,1)){const [dx,,dz]=DIRS[mount],X=r.x+dx,Z=r.z+dz;
+    if(this.at(X,Z)||p.isHeritage?.(X,Z)||p.streets?.at(X,Z)||p.realmSites?.near(X,Z,2))continue;
+    const ground=Math.floor(p.vertex(X,Z)),height=p.vertex(X,Z),wet=p.waterSurface?.(X,Z,height)??-Infinity;
+    if(wet>=height-.4||ground<Y-5)continue;
+    const config={mount};let post=null;if(height<Y+1){if(ground>Y)continue;post=[X,ground,Z,Y]}
+    out.push([r.x,Y,r.z,'walltorch',mount^1,config,true,post]);break}
   }
   if(this.lamps.size>=256)this.lamps.delete(this.lamps.keys().next().value);this.lamps.set(key,out);return out
  }
  nearbyFixtures(x,y,z,radius=55){const out=[];if(y<-70)return out;for(let cx=Math.floor((x-radius)/16);cx<=Math.floor((x+radius)/16);cx++)for(let cz=Math.floor((z-radius)/16);cz<=Math.floor((z+radius)/16);cz++)if(this.tiles.has(cx+','+cz))for(const f of this.fixtures(cx,cz))if(Math.hypot(f[0]-x,f[1]-y,f[2]-z)<=radius)out.push(f);return out}
  pave(base,cx,cy,cz,I,tile){
-  const cells=this.columns(cx,cz);if(!cells?.size)return base;let out=base;
+  const cells=this.columns(cx,cz)??new Map();let out=base;
   for(const [i,r] of cells){
    const lo=Math.min(...r.h),hi=Math.max(...r.h),top=Math.ceil(hi/8)-1,bottom=Math.floor(lo/8),ground=Math.floor(tile.v[i%16+17*(i>>4)]/8),bridge=r.bridge||bottom-ground>6;
    const pier=(r.x%7===0||r.z%7===0)&&r.d<1,floor=bridge&&!pier?bottom-1:Math.min(ground-1,bottom-2),ceiling=top+6;
@@ -82,7 +89,13 @@ export class Roadbed{
     out[i+256*(y-cy*16)]=id
    }
   }
-  for(const f of this.fixtures(cx,cz)){const [x,y,z]=f;if(y>=cy*16&&y<(cy+1)*16){if(typeof out==='number')out=new Uint32Array(4096).fill(out);else if(out instanceof Uint16Array)out=Uint32Array.from(out);out[x-cx*16+16*(z-cz*16)+256*(y-cy*16)]=markerId('walltorch',15)}}
+  const write=(x,y,z,id)=>{if(x<cx*16||x>=cx*16+16||z<cz*16||z>=cz*16+16||y<cy*16||y>=cy*16+16)return;if(typeof out==='number')out=new Uint32Array(4096).fill(out);else if(out instanceof Uint16Array)out=Uint32Array.from(out);out[x-cx*16+16*(z-cz*16)+256*(y-cy*16)]=id};
+  // Support can be just across a chunk boundary. Stamp it from the same
+  // deterministic fixture recipe, even when this chunk has no road lane.
+  for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++)if(this.tiles.has(a+','+b))for(const f of this.fixtures(a,b)){
+   const [x,y,z,,,,,post]=f;write(x,y,z,markerId('walltorch',15));
+   if(post){const [X,G,Z,Y]=post;for(let h=G;h<=Y;h++)write(X,h,Z,I.timber)}
+  }
   return out
  }
 }

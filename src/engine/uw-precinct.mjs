@@ -132,7 +132,7 @@ export function buildPrecinct({o,site,X,Z,seed,province,level,y,shafts,edgePorts
  function roomTorch(m,p,seed){
   const options=[];for(let dx=-8;dx<=8;dx++)for(let dz=-8;dz<=8;dz++){
    const x=p[0]+dx,z=p[2]+dz,Y=p[1]+2;if(!Number.isInteger(Y)||!stand(m,[x,Y-2,z],3)||used.has(key(x,Y,z)))continue;
-   if(torches.some(t=>Math.hypot(t[0]-x,t[1]-Y,t[2]-z)<6))continue;
+   if(torches.some(t=>Math.hypot(t[0]-x,t[1]-Y,t[2]-z)<5))continue;
    for(let mount=0;mount<4;mount++){const [u,v]=normals[mount];if(m.raw.get(key(x+u,Y,z+v))==='solid')options.push({p:[x,Y,z],mount,score:Math.hypot(dx,dz)+hash(seed,x,z,mount)%100/65})}
   }options.sort((a,b)=>a.score-b.score);
   const v=options[0];if(v){device(m,v.p,'walltorch',v.mount^1,{mount:v.mount},true);torches.push(v.p)}
@@ -193,8 +193,7 @@ export function buildPrecinct({o,site,X,Z,seed,province,level,y,shafts,edgePorts
   // Mark stretches rather than lighting every cell: torches alternate sides,
   // and some complete sections remain dark. Final stamp pass checks backing.
   site.torchCandidates??=[];
-  for(const {p,dx,dz} of flat){const [x,Y,z]=p;if(hash(seedKey,Math.floor(x/24),Math.floor(z/24),'dark-stretch')%5===0)continue;
-   if(hash(seedKey,x,z,'sconce')%7!==0)continue;
+  for(const {p,dx,dz} of flat){const [x,Y,z]=p;if(hash(seedKey,x,z,'sconce')%3!==0)continue;
    const side=hash(seedKey,x,z,'side')%2?1:-1,u=dz*side,v=dx*side,a=[x+u,Y+2,z+v];
    if(obstacles.some(b=>x+2*u>=b[0]&&x+2*u<=b[2]&&z+2*v>=b[1]&&z+2*v<=b[3]))continue;
    const mount=normals.findIndex(n=>n[0]===u&&n[1]===v);site.torchCandidates.push({p:a,mount})

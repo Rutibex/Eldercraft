@@ -1,6 +1,7 @@
 // BL01/04–08: original data-driven province-local biomes.
 // Terrain, flora and aquatic habitat share one deterministic field; no borrowed assets.
 import {coordinateHash,noise,SEA} from './imperial-terrain.mjs';
+import {ECO_VARIANTS,speciesFor} from './living-wilds-flora.mjs?v=LW07';
 import {PROVINCES} from './imperial-provinces.mjs?v=BL09';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,U=4294967296;
 const row=(name,shape,amp,flatten,soil,rock,tint,form,trees,habitat,cover,life,foliage=null)=>({name,shape,amp,flatten,soil,rock,tint,form,trees,habitat,cover,life,foliage});
@@ -92,7 +93,9 @@ row('Crystal archipelagos','pinnacles',28,.06,7,6,[1.11,1.34,1.6],'giant crystal
 row('Cascading heights','canyon',36,.04,7,7,[.92,1.14,1.44],'sky',.32,'alpine',.68,.88)]
 ];
 export const LANDSCAPE_VERSION=1;
-export const BIOMES=Object.freeze(data.flatMap((a,p)=>a.map((r,i)=>Object.freeze({...r,id:PROVINCES[p].id+'-'+i,province:PROVINCES[p].id,index:i,pi:p}))));
+const decorate=(r,p,i)=>Object.freeze({...r,id:PROVINCES[p].id+'-'+i,province:PROVINCES[p].id,index:i,pi:p});
+export const MACRO_BIOMES=Object.freeze(data.flatMap((a,p)=>a.map((r,i)=>decorate({...r,baseName:r.name},p,i))));
+export const BIOMES=Object.freeze(data.flatMap((a,p)=>[...a.map((r,i)=>decorate({...r,baseName:r.name},p,i)),...a.map((r,i)=>{const e=ECO_VARIANTS[p][i];return decorate({...r,...e,soil:e.soil??r.soil,baseName:r.name,life:r.life*(e.cover>1.2?1.12:.90)},p,i+6)})]));
 export const BY_PROVINCE=Object.freeze(Object.fromEntries(PROVINCES.map(p=>[p.id,Object.freeze(BIOMES.filter(b=>b.province===p.id))])));
 export const byBiome=Object.freeze(Object.fromEntries(BIOMES.map(b=>[b.id,b])));
 const cache=(m,k,n,f)=>{let v=m.get(k);if(v){m.delete(k);m.set(k,v);return v}v=f();m.set(k,v);if(m.size>n)m.delete(m.keys().next().value);return v};
@@ -104,12 +107,18 @@ export class LandscapeField{
  grid(i,j){return cache(this.nodes,i+','+j,8192,()=>{let x=i*16,z=j*16;x+=56*noise(this.seed,x,z,136,7110);z+=56*noise(this.seed,x,z,136,7111);const X=Math.floor(x/272),Z=Math.floor(z/272),a=[];let d0=Infinity;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const c=this.center(X+u,Z+v),d=Math.hypot(x-c[0],z-c[1]);d0=Math.min(d0,d);a.push([c[2],d])}
  const w=new Float32Array(6);let sum=0;for(const [k,d] of a){const v=1-smooth((d-d0)/82);w[k]+=v;sum+=v}for(let k=0;k<6;k++)w[k]/=sum;return w})}
  weights(x,z){const i=Math.floor(x/16),j=Math.floor(z/16),u=x/16-i,v=z/16-j,a=this.grid(i,j),b=this.grid(i+1,j),c=this.grid(i+1,j+1),d=this.grid(i,j+1);return Array.from(a,(n,k)=>mix(mix(n,b[k],u),mix(d[k],c[k],u),v))}
- choose(x,z,p){const w=this.weights(x,z),k=w.indexOf(Math.max(...w));return BY_PROVINCE[p.id][k]}
- tint(x,z,m){const w=this.weights(x,z),rgb=[0,0,0];for(let i=0;i<12;i++){const a=m.weights[i];if(!a)continue;for(let k=0;k<6;k++){const q=w[k]*a,t=BIOMES[i*6+k].tint;for(let j=0;j<3;j++)rgb[j]+=q*t[j]}}return rgb}
- atmosphere(x,z,m){const w=this.weights(x,z),out=[0,0,0,0],pal=[[.61,.80,.96,.04],[.66,.56,.93,.24],[.35,.67,.70,.18],[.92,.64,.39,.20],[.62,.66,.76,.12],[.53,.83,.78,.13],[.99,.81,.43,.19],[.52,.49,.62,.37],[.68,.85,.99,.17],[.48,.82,.95,.11],[.66,.42,.90,.33],[.71,.83,1,.18]];for(let i=0;i<12;i++){if(!m.weights[i])continue;for(let k=0;k<6;k++){const q=BIOMES[i*6+k],v=m.weights[i]*w[k],a=q.name==='Industrial ash wastes'?[.49,.48,.52,.66]:q.name==='Obsidian wastes'?[.51,.49,.57,.42]:q.name==='Luminous blue fungal groves'?[.42,.58,.91,.35]:q.name==='Crimson mycelial wilds'?[.86,.48,.62,.34]:pal[i];for(let j=0;j<4;j++)out[j]+=v*a[j]}}return out}
+ macro(x,z,p){const w=this.weights(x,z),k=w.indexOf(Math.max(...w));return BY_PROVINCE[p.id][k]}
+ // Secondary coherent forest districts: independent noise, smoothly blended
+ // colours and a dominant habitat label. Never change macro elevation.
+ variant(x,z){return smooth((noise(this.seed,x,z,180,7191)+.30*noise(this.seed,x,z,66,7192)+.30)/.60)}
+ choose(x,z,p){const w=this.weights(x,z),k=w.indexOf(Math.max(...w));return BY_PROVINCE[p.id][k+(this.variant(x,z)>.5?6:0)]}
+ tint(x,z,m){const w=this.weights(x,z),v=this.variant(x,z),rgb=[0,0,0];for(let i=0;i<12;i++){const a=m.weights[i];if(!a)continue;for(let k=0;k<6;k++){const q=w[k]*a,t=BIOMES[i*12+k].tint,b=BIOMES[i*12+k+6].tint;for(let j=0;j<3;j++)rgb[j]+=q*mix(t[j],b[j],v)}}return rgb}
+ atmosphere(x,z,m){const w=this.weights(x,z),blend=this.variant(x,z),out=[0,0,0,0],pal=[[.61,.80,.96,.04],[.66,.56,.93,.24],[.35,.67,.70,.18],[.92,.64,.39,.20],[.62,.66,.76,.12],[.53,.83,.78,.13],[.99,.81,.43,.19],[.52,.49,.62,.37],[.68,.85,.99,.17],[.48,.82,.95,.11],[.66,.42,.90,.33],[.71,.83,1,.18]];
+ const color=q=>{const a=q.baseName==='Industrial ash wastes'?[.49,.48,.52,.66]:q.baseName==='Obsidian wastes'?[.51,.49,.57,.42]:q.baseName==='Luminous blue fungal groves'?[.42,.58,.91,.35]:q.baseName==='Crimson mycelial wilds'?[.86,.48,.62,.34]:pal[q.pi];const h=q.habitat==='wet'?.09:q.habitat==='woodland'&&q.trees>.7?.07:q.habitat==='arid'?-.05:q.habitat==='fungal'?.09:0;return [a[0],a[1],a[2],clamp(a[3]+h,0,.75)]};
+ for(let i=0;i<12;i++)if(m.weights[i])for(let k=0;k<6;k++){const a=color(BIOMES[i*12+k]),b=color(BIOMES[i*12+k+6]),v=m.weights[i]*w[k];for(let j=0;j<4;j++)out[j]+=v*mix(a[j],b[j],blend)}return out}
  relief(x,z,m,h){const w=this.weights(x,z),n=(a,b)=>noise(this.seed,x,z,a,b),a=n(118,7120),b=n(53,7121),c=n(22,7122),r=1-Math.abs(n(91,7123)),f=Math.abs(n(105,7124)+.20*b),d=Math.abs(n(140,7125)),rounded=Math.round(h/5)*5;
  const modes={meadow:a*.55+b*.16,rolling:a*.7+b*.4,downs:a*.9+b*.17,chalk:r*r*.8+b*.3,wetland:-.36+a*.23+b*.16,hummock:a*.42+b*.7+c*.22,lake:a*.45+b*.22,terrace:(rounded-h)/5*.7+r*r*.63+b*.30,salt:a*.08+b*.045-.38,ash:a*.4+b*.48,canyon:r*r*.35-(1-smooth(f/.23))*.98,fracture:(1-smooth(f/.15))*-.83+r**4*.70,pinnacles:r**6*1.3+b*.25,caldera:(1-smooth(d/.42))*-.84+Math.exp(-((d-.51)**2)/.018)*.56,barrens:a*.7, ridge:r**3*1.2+b*.22,dunes:Math.sin((x*.044+z*.019)+a*3)*.57+b*.22,reef:a*.55+b*.30,trench:-r*r*.95};
- let out=0;for(let p=0;p<12;p++)if(m.weights[p]>.0001)for(let i=0;i<6;i++)if(w[i]>.0001){const q=BIOMES[p*6+i],target=m.base+7;out+=m.weights[p]*w[i]*((target-h)*q.flatten+(modes[q.shape]??a)*q.amp)}
+ let out=0;for(let p=0;p<12;p++)if(m.weights[p]>.0001)for(let i=0;i<6;i++)if(w[i]>.0001){const q=MACRO_BIOMES[p*6+i],target=m.base+7;out+=m.weights[p]*w[i]*((target-h)*q.flatten+(modes[q.shape]??a)*q.amp)}
  return out
  }
 }

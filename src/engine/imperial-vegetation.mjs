@@ -1,6 +1,7 @@
 // Native vegetation states occupy an authenticated free range after the
 // optional custom geometry catalog and before the old height encodings.
 // Shapes are immutable low-poly convex solids, not billboard objects.
+import {wildLayer,WILD_TEXTURE_KEYS} from './living-wilds-textures.mjs?v=LW07';
 import {hull,volume} from '../environment/geology.mjs';
 export const PLANT_START=6840;
 const oct=(y,r,cx=.5,cz=.5)=>Array.from({length:8},(_,i)=>[cx+r*Math.cos(Math.PI*i/4),y,cz+r*Math.sin(Math.PI*i/4)]);
@@ -25,9 +26,20 @@ export const plantColors=[
  '#e8c15c','#df8adb','#91b7df','#ef8e47','#d7b47c','#ed7770','#edc155','#b6a2d6','#d8edf1','#f3a9ad','#ce8bf4','#dcebb4'
 ];
 export const vegetationStates=new Map(),Plant={};
+const oldLeaves=['oak','fungal','gloam','acacia','pine','jungle','amber','ghost','frost','palm','violet','sky'];
+function oldTexture(shape,layer,base){
+ if(base===13)return ['oakbark','birchbark','deadbark'][Math.max(0,Math.min(2,Math.floor((layer-26)/2)))];
+ if(shape==='wild_crystal')return null;if(shape==='wild_cactus')return 'cactus';
+ const p=(layer-32+24)%12;
+ if(shape.includes('mushroom'))return p===1?'redcap':'browncap';
+ if(shape.includes('blossom'))return p===1?'blueflower':p===7||p===8?'ghostflower':p===10?'violetflower':'wildflower';
+ if(shape.includes('grass'))return ['grass','sporegrass','grass','drygrass','grass','grass','goldgrass','frostgrass','frostgrass','grass','violetgrass','frostgrass'][p];
+ if(shape.includes('fern'))return ['fern','bluefern','fern','dryfern','fern','fern','dryfern','bluefern','bluefern','fern','violetfern','bluefern'][p];
+ return oldLeaves[p]??'oak'
+} 
 function add(name,parts,layer,base,{solid=true,opaque=true,work=.45,shape=name}={}){
  const id=PLANT_START+vegetationStates.size,v=parts.reduce((n,p)=>n+volume(p),0);
- const b=Object.freeze({id,name,baseId:base,material:base===13?'timber':'grass',color:plantColors[layer-26],renderLayer:layer,solid,opaque,render:opaque?'opaque':'transparent',shape,orientation:0,geometryId:100+vegetationStates.size,volume:v,work,parts,plant:true,resistance:work/Math.max(v,.01)});
+ const b=Object.freeze({id,name,baseId:base,material:base===13?'timber':'grass',color:plantColors[layer-26],renderLayer:layer,solid,opaque,render:opaque?'opaque':'transparent',shape,orientation:0,geometryId:100+vegetationStates.size,volume:v,work,parts,plant:true,plantTexture:oldTexture(shape,layer,base),resistance:work/Math.max(v,.01)});
  vegetationStates.set(id,b);return id
 }
 for(let i=0;i<3;i++){
@@ -73,6 +85,29 @@ Plant.logX=add('Fallen rounded timber east-west',log(0),26,13,{work:8,shape:'wil
 Plant.logZ=add('Fallen rounded timber north-south',log(2),26,13,{work:8,shape:'wild_under_log_z'});
 if(PLANT_START+vegetationStates.size!==7000)throw Error('Understory registry overlaps elevation IDs');
 export const isUnderstory=id=>id>=UNDERSTORY_START&&id<7000&&vegetationStates.has(id);
+// LW01: immutable native variants use high IDs outside the AD range.
+// A variant retains the original material, shape, breakability and voxel
+// semantics. Only the new frond and irregular crown shapes are different.
+const classes=['root','trunk','thick','slim','branchX','branchZ','palm','leaf','crown','cap','cone','bush','grass','mush','fern','youngBush','thicket','blossom','sapling','logX','logZ','frondX','frondZ'];
+export const WILD_VARIANT_START=400000;
+const frond=axis=>[hull([[.04,.45,.18],[.04,.55,.82],[.45,.82,.5],[.96,.34,.38],[.96,.30,.62],[.46,.70,.5]].map(([x,y,z])=>axis===0?[x,y,z]:[z,y,x]))];
+const shapes={frondX:frond(0),frondZ:frond(1)};
+const ring6=(y,r)=>Array.from({length:6},(_,j)=>[.5+Math.cos(j*Math.PI/3)*r,y,.5+Math.sin(j*Math.PI/3)*r]);
+const softShapes={leaf:form(ring6(.04,.38),ring6(.50,.50),ring6(.95,.36)),crown:form(ring6(.04,.34),ring6(.36,.50),ring6(.78,.46),ring6(.99,.20)),cap:form(ring6(.06,.47),ring6(.52,.45),ring6(.94,.24)),cone:form(ring6(.03,.48),[[.5,.96,.5]])};
+for(let k=0;k<classes.length;k++){
+ const kind=classes[k],id=Plant[kind]??Plant[kind+'0']??Plant.crown0,b=vegetationStates.get(id),parts=shapes[kind]??b.parts,shape=shapes[kind]?'wild_'+kind:b.shape;
+ for(let j=0;j<WILD_TEXTURE_KEYS.length;j++){const key=WILD_TEXTURE_KEYS[j],vid=WILD_VARIANT_START+k*128+j;
+  // Natural leaf cells are traversable but remain selectable and harvestable.
+  // Trunks, branches, thickets and solid fungal caps keep their physical body.
+  const mask=!(key.endsWith('bark')||key.endsWith('cap')||['fungalstem','crystal','cactus','mycelialsoil','rainforestsoil','outbacksoil','digisoil'].includes(key));
+  const solid=shapes[kind]?false:mask&&softShapes[kind]?false:b.solid,useSoft=!!(mask&&softShapes[kind]),geo=useSoft?softShapes[kind]:parts;
+  vegetationStates.set(vid,Object.freeze({...b,id:vid,name:key.replace(/bark$/,' wood').replace(/cap$/,' fungus cap')+' '+kind,shape:useSoft?shape+'_lw':shape,parts:geo,geometryId:800+k+(useSoft?64:0),solid,opaque:true,render:'opaque',plantTexture:key,renderLayer:wildLayer(key),volume:useSoft||shapes[kind]?geo.reduce((n,p)=>n+volume(p),0):b.volume}));
+ }
+}
+export function floraPart(kind,texture){
+ const k=classes.indexOf(kind),j=WILD_TEXTURE_KEYS.indexOf(texture);return k<0||j<0?(Plant[kind]??Plant[kind+'0']??Plant.leaf0):WILD_VARIANT_START+k*128+j
+}
+export const isWildVariant=id=>id>=WILD_VARIANT_START&&vegetationStates.has(id);
 Object.freeze(Plant);
 export function vegetationState(id){return vegetationStates.get(id)}
 export function isVegetation(id){return vegetationStates.has(id)}

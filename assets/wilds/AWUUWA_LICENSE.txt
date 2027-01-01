@@ -1,0 +1,17 @@
+Every lua file (.lua) as well as configuration file (.conf) is copyright awuuwa 2025-2026 and is licensed to you under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See file gpl-3.0.txt for the text of the license.
+
+the following files listed are licensed under CC-BY-SA-3.0 the text of the license can be found on the website from the following URL https://creativecommons.org/licenses/by-sa/3.0/legalcode.en
+./minetest_acacia_tree/schematics/acacia_tree_from_sapling.mts
+./minetest_acacia_tree/schematics/acacia_tree.mts
+./minetest_apple_tree/schematics/apple_tree_from_sapling.mts
+./minetest_apple_tree/schematics/apple_tree.mts
+./minetest_aspen_tree/schematics/aspen_tree_from_sapling.mts
+./minetest_aspen_tree/schematics/aspen_tree.mts
+./minetest_jungletree/schematics/jungle_tree_from_sapling.mts
+./minetest_jungletree/schematics/jungle_tree.mts
+./minetest_pine_tree/schematics/pine_tree_from_sapling.mts
+./minetest_pine_tree/schematics/pine_tree.mts
+./minetest_pine_tree/schematics/small_pine_tree_from_sapling.mts
+./minetest_pine_tree/schematics/small_pine_tree.mts
+
+Every other file included in this distribution that is not either a lua or a configuration file, nor one of those specified files above, is dedicated to the public domain under the text of Creative Commons Zero found at https://creativecommons.org/publicdomain/zero/1.0/

@@ -13,7 +13,7 @@ export {plantDefinitions,plantMesh};
 import {reagentDefinitions,reagentMesh,reagentSignature} from './reagent-mesh.mjs?v=BL09';
 export {reagentDefinitions,reagentMesh};
 import {farmPlantMesh,farmCreatureMesh} from './farm-mesh.mjs?v=IT17';
-import {growthMesh,growthDefinitions} from './growth-mesh.mjs';
+import {growthMesh,growthDefinitions} from './growth-mesh.mjs?v=LW07';
 import {WorldItemStream} from './world-item-stream.mjs?v=QA02';
 export {definitions,slots,looseMesh,wornMesh,rigidMesh,signature,propDefinitions,propMesh,placedMesh};
 export const hasModel=id=>!!(capsuleProfile(id)||hasFieldModel(id)||definitions[id]||propDefinitions[id]||plantDefinitions[id]||reagentDefinitions[id]);

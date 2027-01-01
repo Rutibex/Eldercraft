@@ -1,0 +1,5 @@
+import fs from 'node:fs';import {bootVoxel} from '../src/engine/voxel.js?v=LW07';import {bootVoxel as before} from '../../wilds_base/src/engine/voxel.js';import {isWildVariant} from '../src/engine/imperial-vegetation.mjs?v=LW07';
+const g=JSON.parse(fs.readFileSync('../rl-full-graph.json'));globalThis.iw07Network=g;
+const sites=JSON.parse(fs.readFileSync('../lw07-world-results.json')).results.map(r=>r.p),out=[];
+for(const [name,B] of [['before',before],['after',bootVoxel]]){let ms=0,vertices=0,triangles=0;const K=B.terrainKernel,w=new K.VoxelWorld({generator:K.IMPERIAL_03B_GENERATOR,seed:g.seed,cacheLimit:96});const start=performance.now();for(const p of sites){const m=K.meshChunk(w.getMeshHalo(...p));for(const part of [m.opaque,m.transparent]){vertices+=part.vertices.length/9;triangles+=part.indices.length/3}}ms=performance.now()-start;out.push({name,ms,vertices,triangles,generationMs:w.generationMs});console.log(out.at(-1))}
+fs.writeFileSync('../lw07-performance-results.json',JSON.stringify(out,null,2));

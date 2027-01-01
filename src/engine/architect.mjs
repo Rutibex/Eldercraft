@@ -3,7 +3,7 @@ import {adId,adStyle} from './architecture-detail.mjs?v=BL09';
 // Local U,V are integer metres; +V points indoors. Only compact parameters and
 // ground-floor semantic layouts are archived. Upper blueprints are rebuilt on demand.
 import {coordinateHash} from './imperial-terrain.mjs';
-import {markersOf,DIRS} from './aetherstone.mjs?v=BL09';
+import {markersOf,markerInfo,DIRS} from './aetherstone.mjs?v=BL09';
 const K=(u,v)=>u+','+v, dirs=[[1,0],[0,1],[-1,0],[0,-1]], axes=[[1,0],[0,-1],[-1,0],[0,1]];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(seed,...a)=>{let h=seed>>>0;for(const t of a)h=coordinateHash(h,typeof t==='number'?t:([...String(t)].reduce((s,c)=>Math.imul(s^c.charCodeAt(0),16777619),2166136261)>>>0),17,431);return h>>>0};
@@ -530,6 +530,27 @@ export function compileArchitecture(l,t,n){
   if(valid){authoritative.push(r);for(const [X,Y,Z] of marks){const [u,v]=worldToLocal(l,X,Z);claimed.add(K(u,v)+'|'+(Y-n.y))}}
  }
  for(const [k,{u,v,y,id}] of allMarkerCells)if(!claimed.has(k)&&get(u,y,v)===id)put(u,y,v,'air');
+ // RL08B: fill dark gaps in the final built geometry, including
+ // upper-floor halls, basements and interior partitions. Existing placements
+ // retain their coordinates so private possessions and save edits survive.
+ const wallForLight=id=>typeof id==='number'?id>=67100&&!markerInfo(id):typeof id==='string'&&!['air','glass','water'].includes(id)&&!id.includes('stair')&&!id.includes('slab')&&!id.includes('window')&&!id.includes('arch');
+ for(const f of floors){
+  const y=f.i*4,emitters=authoritative.filter(r=>r[6]&&Math.floor((r[1]-n.y)/4)===f.i).map(r=>worldToLocal(l,r[0],r[2]));
+  const candidates=[];
+  for(const [u,v] of points(f.inner)){
+   if(get(u,y+2,v)!=='air'||isStair(st,u,v))continue;
+   for(let d=0;d<4;d++){const [du,dv]=dirs[d];if(!wallForLight(get(u+du,y+2,v+dv)))continue;
+    candidates.push({u,v,d,score:hash(a.seed,'RL08B',f.i,u,v,d)});
+   }
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  for(const {u,v,d} of candidates){
+   if(get(u,y+2,v)!=='air'||emitters.some(([U,V])=>Math.hypot(U-u,V-v)<4.5))continue;
+   const mount=worldDir(l,d),[x,z]=localToWorld(l,u,v);
+   device(u,y+2,v,'walltorch',(d+2)%4,{mount},true);
+   const row=fixtures.at(-1);row[8]='RL08B';authoritative.push(row);emitters.push([u,v]);
+  }
+ }
  return {columns,fixtures:authoritative,levels:floors.map(f=>({floor:f.i,mask:f.mask,rooms:f.rooms,connections:f.connections,purpose:f.purpose,walls:f.walls,fixtures:f.fixtures})),dim,st,minY,maxY,config:a,world:(u,v)=>localToWorld(l,u,v)};
 }
 export const architectureColumn=(bp,u,v)=>bp?.columns.get(K(u,v));

@@ -1,17 +1,17 @@
-import {planRealms} from './realm-world.mjs?v=RL08';
+import {planRealms} from './realm-world.mjs?v=RL08B';
 import {augmentOrders,profile as loProfile} from './living-orders.mjs?v=LO07';
 import {augmentRadiant} from './radiant.mjs?v=RA08';
 import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=QA01';
 import {registerAetherSite,aetherHQ,aetherSize} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
-import {planArchitecture} from './architect.mjs?v=LO07';
-import {fittings} from './streets.mjs?v=BL09'
-import {urbanize} from './urban-layout.mjs?v=BL09'
+import {planArchitecture} from './architect.mjs?v=RL08B';
+import {fittings} from './streets.mjs?v=RL08B'
+import {urbanize} from './urban-layout.mjs?v=RL08B'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=RL08A'
+import {planner,site,point,anchors} from './survey.mjs?v=LW07'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs?v=RL08A'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=RL08B'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}

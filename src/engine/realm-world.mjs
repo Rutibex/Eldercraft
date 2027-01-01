@@ -1,8 +1,9 @@
 // RL01–RL03: Immutable territorial seats and streaming native architecture.
 // No save-specific ownership is baked into geometry.
 import {estateLayout, estateHash, ESTATE_PROVINCES, footprint, layoutForLevel} from './estate-layout.mjs';
-import {baMaterial} from './architect.mjs?v=LO07';
-import {markerId,markersOf} from './aetherstone.mjs?v=BL09';
+import {baMaterial,baRoofId} from './architect.mjs?v=RL08B';
+import {adId,adStyle} from './architecture-detail.mjs?v=BL09';
+import {markerId,markersOf,DIRS} from './aetherstone.mjs?v=BL09';
 export const REALM_PROVINCES=['heartlands','mycoria','gloamweald','rustlands','ironspine','saurath','amber','sepulchral','pale','isles','violet','aether'];
 export const TRADITIONS=[
  ['Imperial feudal law','Duke','Baron','Knight','hereditary','primogeniture'],
@@ -183,6 +184,7 @@ const k2=(x,z)=>x+','+z,k3=(x,y,z)=>x+','+y+','+z,cache=new Map();
 const palettes=[
  ['limestone','slate','flagstone'],[baMaterial(6),baMaterial(7),baMaterial(8)],[baMaterial(18),'slate','flagstone'],[baMaterial(10),baMaterial(11),'masonry'],['granite','slate','flagstone'],[baMaterial(0),baMaterial(22),'sandstone'],[baMaterial(12),baMaterial(13),baMaterial(12)],[baMaterial(18),'slate','flagstone'],['timber',baMaterial(21),'planks'],[baMaterial(14),baMaterial(19),'flagstone'],[baMaterial(15),baMaterial(19),'wardstone'],[baMaterial(17),baMaterial(16),'flagstone']
 ];
+const adMaterial=m=>typeof m==='number'?Math.floor((m-67100)/96):m==='wardstone'?'masonry':m;
 const material=(m,I)=>typeof m==='number'?m:I[m]??I.masonry;
 const categoryRoom=(g,category,score=()=>0)=>g.rooms.filter(r=>r.category===category).sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
 const kindFor={court:['table','chair','banner'],residential:['bed','storage','candle'],military:['armorStand','storage','lantern'],service:['workbench','barrel','cookingFire'],scholarship:['bookcase','lectern','lantern'],sacred:['table','candle','bookcase'],treasury:['storage','table','lantern'],subterranean:['barrel','storage','lantern']};
@@ -262,6 +264,53 @@ export function compiledEstate(site){
   if(isDepot)depot=put('storage',0)??depot;else put(furn[0],0);
   if(C>=5&&H(site.id+q.id)%3!==0)put(furn[1]??'lantern',1);
   if(q.category==='court'&&(/throne/i.test(q.label)||H(q.id+site.id)%3===0))put('banner',3);else if(H(q.id+site.id)%2===0)put('lantern',2,true);
+  if(q.cells.length>=2){const extra={court:['chair','table','banner'],residential:['chair','storage','table'],military:['armorStand','barrel'],service:['table','storage','barrel'],scholarship:['lectern','bookcase','chair'],sacred:['lectern','banner','candle'],treasury:['storage','barrel'],subterranean:['storage','workbench']}[q.category]??[];
+   for(let j=0;j<Math.min(extra.length,q.cells.length);j++)put(extra[j],(j+2)%4,extra[j]==='candle');
+  }
+ }
+ // RL08B: room-by-room native sconces. Keep existing furniture and IDs.
+ // Test the same asymmetrical native party-wall rules used by the stamper.
+ const lamps=new Map(),torchedBack=new Set(),sideDirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ function solidWallAt(x,y,z){
+  const tx=Math.floor((x-ox)/C),tz=Math.floor((z-oz)/C),f=Math.floor((y-oy)/4),u=((x-ox)%C+C)%C,v=((z-oz)%C+C)%C,q=rowAt(tx,f,tz);
+  if(!q||q.category==='outdoor'||moduleBy.get(q.module)?.kind==='bridge'||stairs.has(k3(x,y,z))||fxCells.has(k3(x,y,z)))return false;
+  return (u===0&&rowAt(tx-1,f,tz)?.id!==q.id)||(v===0&&rowAt(tx,f,tz-1)?.id!==q.id)||(u===C-1&&(!rowAt(tx+1,f,tz)||rowAt(tx+1,f,tz)?.category==='outdoor'))||(v===C-1&&(!rowAt(tx,f,tz+1)||rowAt(tx,f,tz+1)?.category==='outdoor'));
+ }
+ for(const q of g.rooms){
+  if(q.category==='outdoor')continue;
+  if(moduleBy.get(q.module)?.kind==='bridge'){
+   // Open skybridges have no wall to mount a torch to. Native floor lanterns
+   // at the edges illuminate their lanes without narrowing the central path.
+   for(let i=0;i<q.cells.length;i+=2){const [tx,tz]=q.cells[i],[X,Y,Z]=world(tx,tz,q.level);
+    const p=[X+1,Y,Z+1];if(!stairs.has(k3(...p))&&!doors.has(k3(X+1,q.level,Z+1)))addFixture(p,'lantern',0,{tint:0},true);
+   }
+   continue;
+  }
+  for(const [tx,tz] of q.cells){
+   const [X,Y,Z]=world(tx,tz,q.level),mid=Math.floor(C/2),candidates=[];
+   for(let u=0;u<C;u++)for(let v=0;v<C;v++){
+    const p=[X+u,Y+2,Z+v],key=k3(...p);
+    if(solidWallAt(...p)||stairs.has(key)||fxCells.has(key)||doors.has(k3(p[0],q.level,p[2])))continue;
+    for(let mount=0;mount<4;mount++){const [dx,dz]=sideDirs[mount],back=[p[0]+dx,p[1],p[2]+dz];if(!solidWallAt(...back)||doors.has(k3(back[0],q.level,back[2])))continue;
+     // Fit closer to the center of a wall bay, not into the stair throat.
+     const score=Math.abs((dx?v:u)-mid)+H(site.id+'lamp'+p.join(',')+mount)%100/200;
+     candidates.push({p,mount,back,score});
+    }
+   }
+   const key=q.level+'|'+q.id,prior=lamps.get(key)??[];
+   // One light per five-metre wall bay; opposite rooms cannot borrow each
+   // other's light. An open hall can use several widely spaced wall bays.
+   candidates.sort((a,b)=>a.score-b.score);
+   const z=candidates.find(a=>prior.every(p=>Math.hypot(p[0]-a.p[0],p[2]-a.p[2])>=4));
+   if(z&&addFixture(z.p,'walltorch',z.mount^1,{mount:z.mount},true)){
+    prior.push(z.p);lamps.set(key,prior);torchedBack.add(k3(...z.back));
+    // Heraldic cloth on prestigious interior walls, not in doorways.
+    if(['court','sacred','circulation'].includes(q.category)&&H(site.id+q.id+tx+','+tz)%4===0&&!q.stair){
+     const b=[z.p[0],z.p[1]-1,z.p[2]],back=[z.back[0],z.back[1]-1,z.back[2]];
+     if(!solidWallAt(...b)&&solidWallAt(...back)&&!fxCells.has(k3(...b))&&!stairs.has(k3(...b))&&!doors.has(k3(b[0],q.level,b[2]))&&addFixture(b,'banner',z.mount^1,{mount:z.mount,tint:H(site.title)%6}))torchedBack.add(k3(...back))
+    }
+   }
+  }
  }
  // The courtyard is a real entry paving; no fake roof over outdoors.
  const yard=g.rooms.find(r=>r.category==='outdoor');
@@ -299,7 +348,7 @@ export function compiledEstate(site){
    result.push(center(x,z,f));old=k;
   }result.push(to.slice());return result;
  }
- const result={g,C,by,column,approach,doors,doorRows,fixtures,fxIndex,fxCells,stairs,roomsById,depot,station,preferred,roomAt,route,localPoint,stairPosition,moduleBy,origin:site.origin};
+ const result={g,C,by,column,approach,doors,doorRows,fixtures,fxIndex,fxCells,stairs,roomsById,depot,station,preferred,roomAt,route,localPoint,stairPosition,moduleBy,torchedBack,origin:site.origin};
  cache.set(cacheKey,result);while(cache.size>10)cache.delete(cache.keys().next().value);return result;
 }
 export function estateFixtures(site,x,y,z,r=44){
@@ -312,7 +361,7 @@ export class RealmStamp{
  build(base,cx,cy,cz,I){
   const rows=this.tiles.get(k2(cx,cz));if(!rows?.length)return base;const X=cx*16,Y=cy*16,Z=cz*16;
   let out=base,write=false;const set=(x,y,z,n)=>{if(y<Y||y>=Y+16)return;if(!Number.isInteger(n))throw Error('Invalid estate voxel '+n);if(!write){out=typeof base==='number'?new Uint32Array(4096).fill(base):Uint32Array.from(base);write=true}out[x-X+16*(z-Z)+256*(y-Y)]=n};
-  for(const site of rows){if(Y>=site.box[4]||Y+16<=site.box[1])continue;const c=compiledEstate(site),C=c.C,[ox,oy,oz]=site.origin,[wall0,roof0,floor0]=palettes[site.provinceIndex],wall=material(wall0,I),roof=material(roof0,I),floor=material(floor0,I),trim=I.planks??I.masonry;
+  for(const site of rows){if(Y>=site.box[4]||Y+16<=site.box[1])continue;const c=compiledEstate(site),C=c.C,[ox,oy,oz]=site.origin,[wall0,roof0,floor0]=palettes[site.provinceIndex],wall=material(wall0,I),roof=material(roof0,I),floor=material(floor0,I),trim=I.planks??I.masonry,style=adStyle(site.province),baseMat=adMaterial(wall0),roofMat=adMaterial(roof0);
    for(let x=X;x<X+16;x++)for(let z=Z;z<Z+16;z++){
     const tx=Math.floor((x-ox)/C),tz=Math.floor((z-oz)/C),lx=((x-ox)%C+C)%C,lz=((z-oz)%C+C)%C,qs=c.column.get(k2(tx,tz));if(c.approach.has(k2(x,z))){const ground=Math.floor(this.planner?.vertex?.(x,z)??site.low);for(let y=Math.max(Y,site.sky?oy-4:Math.min(oy-2,ground-1));y<Math.min(Y+16,oy+3);y++)if(!(site.arrival&&x===site.arrival[0]+2&&z===site.arrival[2]&&y>=oy))set(x,y,z,y===oy-1?I.flagstone:y<oy-1?wall:I.air);if(!qs?.length)continue}if(!qs?.length)continue;
     const minF=Math.min(...qs.map(q=>q.level)),maxF=Math.max(...qs.map(q=>q.level)),bottom=oy+minF*4,top=oy+(maxF+1)*4,hasGround=qs.some(q=>q.level===0),natural=hasGround&&!site.sky&&!site.water?Math.floor(this.planner?.vertex?.(x,z)??site.low):site.low;
@@ -323,7 +372,10 @@ export class RealmStamp{
      if(q){
       if(q.category==='outdoor'){if(ry===3){if(above&&above.category!=='outdoor')set(x,y,z,floor);else if(f===0&&y>=natural)set(x,y,z,I.air)}else if(f===0)set(x,y,z,I.air);continue}
       const m=c.moduleBy.get(q.module);
-      if(ry===3){set(x,y,z,above?floor:roof);continue}
+      if(ry===3){
+       const faces=[lx===0&&(!get(f,tx-1,tz)||get(f,tx-1,tz)?.category==='outdoor')?1:-1,lx===C-1&&(!get(f,tx+1,tz)||get(f,tx+1,tz)?.category==='outdoor')?3:-1,lz===0&&(!get(f,tx,tz-1)||get(f,tx,tz-1)?.category==='outdoor')?2:-1,lz===C-1&&(!get(f,tx,tz+1)||get(f,tx,tz+1)?.category==='outdoor')?0:-1].filter(r=>r>=0);
+       set(x,y,z,faces.length===1&&m?.kind!=='bridge'?adId(style.band,adMaterial(above?floor0:roof0),style.trim,faces[0]):above?floor:roof);continue
+      }
       if(m?.kind==='bridge'){set(x,y,z,I.air);continue}
       // West/north shared walls; east/south exterior boundaries only. The
       // second column of a doorway opens an outside edge into a courtyard.
@@ -335,7 +387,20 @@ export class RealmStamp{
       if(q.stair&&q.stair[0]===tx&&q.stair[1]===tz&&lz===C-1&&lx>0&&lx<C-1&&ry<=1){set(x,y,z,I.air);continue}
       if(!boundary){set(x,y,z,I.air);continue}
       const window=exterior&&ry===1&&(lx===Math.floor(C/2)||lz===Math.floor(C/2))&&H(site.id+tx+','+tz+','+f)%3!==0;
-      set(x,y,z,window?I.glass:exterior&&ry===2&&H(site.id+tx+','+tz)%4===0?trim:wall);continue;
+      // Native sculpted profiles, oriented to the outer face. Keep a
+      // full-depth solid backing at torch mounts and preserve all doors.
+      const faces=[lx===0&&(!a||a.category==='outdoor')?1:-1,lx===C-1&&(!east||east.category==='outdoor')?3:-1,lz===0&&(!b||b.category==='outdoor')?2:-1,lz===C-1&&(!south||south.category==='outdoor')?0:-1].filter(r=>r>=0);
+      if(c.torchedBack.has(k3(x,y,z))){set(x,y,z,wall);continue}
+      if(faces.length===1){
+       const r=faces[0],along=r%2?lz:lx,pattern=H(site.id+tx+','+tz+','+f)%3;
+       const form=window?style.window:along===0||along===C-1?style.upright:along===Math.floor(C/2)&&pattern!==0?(ry===0?'sill':ry===2?'lintel':style.motif):ry===0?(f===0?'plinth':style.band):ry===2?'lintel':along%2===1?style.motif:style.upright;
+       set(x,y,z,adId(form,baseMat,style.trim,r));continue
+      }
+      if(boundary&&!exterior&&ry<2&&!door){
+       const r=lx===0?3:lz===0?0:0,along=lx===0?lz:lx;
+       if(along!==Math.floor(C/2)&&(along%2===1||ry===0)){set(x,y,z,adId(ry===0?'plinth':style.motif,baseMat,style.trim,r));continue}
+      }
+      set(x,y,z,window?I.glass:wall);continue;
      }
      // Foundation for an occupied floor or a genuine floating island deck;
      // do not fill the void below elevated corridors or ordinary upper storeys.
@@ -352,14 +417,21 @@ export class RealmStamp{
       if(deck){if(y>=top-1)set(x,y,z,I.air);continue}
       if(m&&m.kind!=='bridge'){
        const q=layoutForLevel(m,maxF),u=(x-ox)/C-(q.x+q.w/2),v=(z-oz)/C-(q.z+q.d/2),roofKind=m.roof??(m.kind==='tower'||m.kind==='keep'?'flat':'gabled');
-       let lift=0;
-       if(['mushroom','dome','hive','tomb','spire','arcane','temple','stepped'].includes(roofKind)){
-        const r=Math.max(0,1-Math.max(Math.abs(u)/(q.w/2),Math.abs(v)/(q.d/2)));
-        lift=Math.floor(r*(['spire','arcane'].includes(roofKind)?Math.min(12,C*2):['mushroom','dome','hive'].includes(roofKind)?4:6));
-       }else if(['gabled','gothic','nordic','naval','factory'].includes(roofKind)){
-        const r=q.w>q.d?1-Math.abs(v)/(q.d/2):1-Math.abs(u)/(q.w/2);lift=Math.max(0,Math.floor(r*(roofKind==='nordic'?5:3)));
-       }else if((lx===0||lz===0||lx===C-1||lz===C-1)&&((!get(maxF,tx-1,tz)&&lx===0)||(!get(maxF,tx+1,tz)&&lx===C-1)||(!get(maxF,tx,tz-1)&&lz===0)||(!get(maxF,tx,tz+1)&&lz===C-1)))lift=(x+z)%2===0?1:0;
-       if(y<top+lift)set(x,y,z,roof);else if(y<=Math.max(top+lift+2,natural+1))set(x,y,z,I.air);
+       const rounded=['mushroom','dome','hive','tomb','spire','arcane','temple','stepped'].includes(roofKind),pitched=['gabled','gothic','nordic','naval','factory'].includes(roofKind);
+       const rise=(X,Z)=>{
+        const u=(X-ox)/C-(q.x+q.w/2),v=(Z-oz)/C-(q.z+q.d/2);
+        if(rounded){const a=Math.abs(u)/(q.w/2),b=Math.abs(v)/(q.d/2),r=Math.max(0,1-(['mushroom','dome','hive'].includes(roofKind)?Math.hypot(a,b):Math.max(a,b)));return (['mushroom','dome','hive'].includes(roofKind)?Math.sqrt(r):r)*(['spire','arcane'].includes(roofKind)?Math.min(12,C*2):['mushroom','dome','hive'].includes(roofKind)?4:6)}
+        if(pitched){const r=q.w>q.d?1-Math.abs(v)/(q.d/2):1-Math.abs(u)/(q.w/2);return Math.max(0,r*(roofKind==='nordic'?5:3))}
+        return 0
+       };
+       if(rounded||pitched){
+        const hs=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>Math.round(rise(x+a,z+b)*4)),h=hs.map(v=>clamp(v-(y-top)*4,0,4));
+        if(h.every(v=>v===4))set(x,y,z,roof);
+        else if(h.some(v=>v>0))set(x,y,z,baRoofId(roofMat,h));
+        else if(y<=Math.max(top+Math.ceil(Math.max(...hs)/4)+2,natural+1))set(x,y,z,I.air);
+       }else{const lift=((lx===0||lz===0||lx===C-1||lz===C-1)&&((!get(maxF,tx-1,tz)&&lx===0)||(!get(maxF,tx+1,tz)&&lx===C-1)||(!get(maxF,tx,tz-1)&&lz===0)||(!get(maxF,tx,tz+1)&&lz===C-1)))&&(x+z)%2===0?1:0;
+        if(y<top+lift)set(x,y,z,roof);else if(y<=Math.max(top+lift+2,natural+1))set(x,y,z,I.air);
+       }
       }
      }
     }

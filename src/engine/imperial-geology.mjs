@@ -82,7 +82,7 @@ export class GeologyPlanner extends ProvincePlanner{
  // BL02: large, individually owned water bodies aligned with existing
  // drainage nodes. Deterministic irregular shores and a constant spill level.
  lakeNode(i,j){if(!this.landscape||((i%3+3)%3)!==0||((j%3+3)%3)!==0)return null;return cacheGet(this.lakeNodes,i+','+j,1024,()=>{
-   const a=this.node(i,j),m=this.sample(a.x,a.z),b=this.biomeProfile(a.x,a.z,m),r=k=>unit(this.seed,i,j,k),wet=b?.shape==='lake'||b?.shape==='wetland',rarity=wet?.85:b?.shape==='caldera'?.65:m.humidity>.55?.48:m.humidity>.25?.25:.13;
+   const a=this.node(i,j),m=this.sample(a.x,a.z),b=(this.geologyProfile??this.biomeProfile).call(this,a.x,a.z,m),r=k=>unit(this.seed,i,j,k),wet=b?.shape==='lake'||b?.shape==='wetland',rarity=wet?.85:b?.shape==='caldera'?.65:m.humidity>.55?.48:m.humidity>.25?.25:.13;
    if(!a.ok||a.h<5||a.level<2||r(7201)>rarity||this.startDistance?.(a.x,a.z)<160)return null;
    const giant=wet&&i%6===0&&j%6===0&&r(7208)<.45,size=giant?138+26*r(7202):wet?48+65*r(7202):b?.shape==='caldera'?32+42*r(7202):28+64*r(7202),ry=size*(.66+.28*r(7203)),angle=r(7204)*Math.PI*2,max=size*1.22;
    if(this.protection(a.x,a.z)<.99||[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>this.protection(a.x+dx*max,a.z+dz*max)<.99||this.sample(a.x+dx*max,a.z+dz*max).coast<-.06))return null;
@@ -157,7 +157,7 @@ export class GeologyPlanner extends ProvincePlanner{
   if(h<5||this.protection(x,z)<.99||this.protection(x+30,z)<.98||this.protection(x-30,z)<.98||this.protection(x,z+30)<.98||this.protection(x,z-30)<.98)return null;
   const add=[],cut=[],keep=[],features=[];let deepAnchor=null,lower=null;
   const loc=(u,v,y)=>[x+d[0]*u+t[0]*v,y,z+d[1]*u+t[1]*v];
-  const bp=this.biomeProfile?.(x,z,m),choice=r(4),type=bp?.shape==='pinnacles'?.45+choice*.40:bp?.shape==='terrace'?.23+choice*.54:bp?.shape==='caldera'?.62+choice*.37:bp?.shape==='fracture'?.13+choice*.8:choice,mount=m.weights[4]+m.weights[8]+m.weights[11],dry=m.weights[3]+m.weights[6]+m.weights[10];
+  const bp=(this.geologyProfile??this.biomeProfile)?.call(this,x,z,m),choice=r(4),type=bp?.shape==='pinnacles'?.45+choice*.40:bp?.shape==='terrace'?.23+choice*.54:bp?.shape==='caldera'?.62+choice*.37:bp?.shape==='fracture'?.13+choice*.8:choice,mount=m.weights[4]+m.weights[8]+m.weights[11],dry=m.weights[3]+m.weights[6]+m.weights[10];
   // V7-style density additions: a freestanding natural arch, a mesa cap
   // with undercut ledges, or a tapered grouping of protruding stone needles.
   if(type<.21){

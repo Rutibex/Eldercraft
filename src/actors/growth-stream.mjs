@@ -1,10 +1,10 @@
 // PX01: cell-local vegetation geometry. No gameplay state is owned by this cache.
-import {growthMesh} from './growth-mesh.mjs';
+import {growthMesh} from './growth-mesh.mjs?v=LW07';
 export const CELL_SIZE=8;
 const CPU_BYTES=28*1024*1024, MAX_TRIS=96000;
 function transform(v,r){
  const {x,y,z,w,h,angle,tint}=r,c=Math.cos(angle),s=Math.sin(angle),out=new Float32Array(v.length);
- for(let i=0;i<v.length;i+=8){const a=v[i]*w,b=v[i+2]*w;out[i]=x+a*c-b*s;out[i+1]=y-.015+v[i+1]*h;out[i+2]=z+a*s+b*c;out[i+3]=Math.min(1,v[i+3]*tint);out[i+4]=Math.min(1,v[i+4]*tint);out[i+5]=Math.min(1,v[i+5]*tint);out[i+6]=out[i+7]=0}
+ for(let i=0;i<v.length;i+=8){const a=v[i]*w,b=v[i+2]*w;out[i]=x+a*c-b*s;out[i+1]=y-.015+v[i+1]*h;out[i+2]=z+a*s+b*c;out[i+3]=Math.min(1,v[i+3]*tint);out[i+4]=Math.min(1,v[i+4]*tint);out[i+5]=Math.min(1,v[i+5]*tint);out[i+6]=v[i+6];out[i+7]=v[i+7]}
  return out
 }
 function bounds(v){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<v.length;i+=8)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],v[i+j]);hi[j]=Math.max(hi[j],v[i+j])}return {center:lo.map((a,j)=>(a+hi[j])*.5),radius:Math.hypot(...hi.map((a,j)=>(a-lo[j])*.5))}}

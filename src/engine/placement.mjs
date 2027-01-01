@@ -1,4 +1,4 @@
-import {anchors,planner,point} from './survey.mjs?v=RL08A'
+import {anchors,planner,point} from './survey.mjs?v=LW07'
 import {coordinateHash} from './imperial-terrain.mjs'
 
 export const scenarios={

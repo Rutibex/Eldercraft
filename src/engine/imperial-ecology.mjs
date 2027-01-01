@@ -2,26 +2,27 @@
 // colonies. No global mutable RNG or per-frame scan. All sites have one owner.
 import {coordinateHash,noise,SEA} from './imperial-terrain.mjs';
 import {PROVINCES} from './imperial-provinces.mjs?v=BL09';
-import {Plant} from './imperial-vegetation.mjs';
+import {groundPalette} from './living-wilds-flora.mjs?v=LW07';
+import {Plant,floraPart} from './imperial-vegetation.mjs?v=LW07';
 const U=4294967296,unit=(s,x,z,k)=>coordinateHash(s,x,z,k)/U,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cache=(m,k,n,fn)=>{if(m.has(k)){const v=m.get(k);m.delete(k);m.set(k,v);return v}const v=fn();m.set(k,v);if(m.size>n)m.delete(m.keys().next().value);return v};
-const GRID=6,HS=12;
+const GRID=6,HS=12,TREE_GRID=7;
 export class WildEcology{
  constructor(planner){this.p=planner;this.seed=planner.seed;this.habitats=new Map();this.underSites=new Map();this.colonies=new Map();this.harvestTiles=new Map();this.groundSites=new Map()}
  clear(){for(const a of [this.habitats,this.underSites,this.colonies,this.harvestTiles,this.groundSites])a.clear()}
- nearestTree(x,z){let best=Infinity,count=0;for(let j=Math.floor((z-6)/8);j<=Math.floor((z+6)/8);j++)for(let i=Math.floor((x-6)/8);i<=Math.floor((x+6)/8);i++){const t=this.p.site(i,j);if(!t)continue;const d=Math.hypot(t.x+.5-x,t.z+.5-z);best=Math.min(best,d);if(d<6.5)count++}return {distance:best,count}}
+ nearestTree(x,z){let best=Infinity,count=0;for(let j=Math.floor((z-6)/TREE_GRID);j<=Math.floor((z+6)/TREE_GRID);j++)for(let i=Math.floor((x-6)/TREE_GRID);i<=Math.floor((x+6)/TREE_GRID);i++){const t=this.p.site(i,j);if(!t)continue;const d=Math.hypot(t.x+.5-x,t.z+.5-z);best=Math.min(best,d);if(d<6.5)count++}return {distance:best,count}}
  habitat(x,z){const i=Math.floor(x/HS),j=Math.floor(z/HS);return cache(this.habitats,i+','+j,1536,()=>{
   const X=i*HS+6,Z=j*HS+6,p=this.p,h=p.height(X,Z),m=p.sample(X,Z),pi=PROVINCES.indexOf(m.province),near=this.nearestTree(X,Z);
   const fields=[[0,0],[5,0],[-5,0],[0,5],[0,-5]].map(([a,b])=>{const x=X+a,z=Z+b,y=p.height(x,z);return [y,p.waterSurface(x,z,y)]});
   const bank=fields.some(([y,w])=>w>y+.08)||h<SEA+3,rough=Math.max(...fields.map(x=>x[0]))-Math.min(...fields.map(x=>x[0])),patch=noise(this.seed,X,Z,35,3610), moisture=clamp(m.humidity+(bank?.32:0)+noise(this.seed,X,Z,40,3611)*.18,0,1);
   const bio=p.biomeProfile?.(X,Z,m);let kind=bank?'wet':bio?.habitat??(rough>7?'rock':pi===8||h>Math.max(66,m.province.base+37)?'alpine':pi===3||pi===6&&moisture<.42?'arid':pi===1?'fungal':near.count>0&&patch>-.48?'woodland':patch>.28&&moisture>.38?'scrub':'meadow');
   // A woodland gap remains genuinely open; foliage isn't spread evenly.
-  return {kind,shade:near.count,moisture,rough,bank,patch,province:m.province.name,p:pi,h,cover:bio?.cover??1,biomeId:bio?.id??null}
+  return {kind,shade:near.count,moisture,rough,bank,patch,province:m.province.name,p:pi,h,cover:bio?.cover??1,biomeId:bio?.id??null,flora:groundPalette(bio,pi)}
  })}
  validSite(x,z,treeClear=.95,small=true){
   const p=this.p,h=p.height(x,z),m=p.sample(x,z);
   if(h<1.35||h>174||p.waterSurface(x,z,h)>h+.045||!p.clearForPlants(x,z,h,small)||Math.abs(p.height(x+.35,z)-h)>.54||Math.abs(p.height(x,z+.35)-h)>.54)return null;
-  const t=p.site(Math.floor(x/8),Math.floor(z/8));if(t&&Math.hypot(t.x+.5-x,t.z+.5-z)<treeClear)return null;
+  const t=p.site(Math.floor(x/TREE_GRID),Math.floor(z/TREE_GRID));if(t&&Math.hypot(t.x+.5-x,t.z+.5-z)<treeClear)return null;
   const actual=p.nativePlantSurface?p.nativePlantSurface(x,h,z):h;if(actual===null)return null;return {x,y:actual,z,province:m.province.name,p:PROVINCES.indexOf(m.province)}
  }
  // 16-metre-owned districts, 0–2 colonies each. A cohort shares one species
@@ -86,14 +87,14 @@ export class WildEcology{
   const ox=X+1+Math.floor(r(1)*(GRID-2)),oz=Z+1+Math.floor(r(2)*(GRID-2)),candidates=[];
   for(let dy=0;dy<GRID;dy++)for(let dx=0;dx<GRID;dx++)candidates.push([X+dx,Z+dy,Math.hypot(X+dx-ox,Z+dy-oz)+unit(this.seed,X+dx,Z+dy,3658)*.45]);
   candidates.sort((a,b)=>a[2]-b[2]);let a=null;for(const [x,z] of candidates){a=this.ground(x,z);if(a)break}if(!a)return null;
-  const {x,z,y,p}=a,bark=p===8||p===1||p===11?1:p===2||p===7?2:0,rows=[],used=new Set(),sites=[];
+  const {x,z,y,p}=a,mat=hab.flora,bark=p===8||p===1||p===11?1:p===2||p===7?2:0,rows=[],used=new Set(),sites=[];
   const put=(X,Y,Z,id,root=false)=>{const k=X+','+Y+','+Z;if(!used.has(k)){used.add(k);rows.push([X,Y,Z,id,root])}};
   const add=(X,Z,form,main=false)=>{const s=main?a:this.ground(X,Z);if(!s||s.p!==p)return false;const Y=s.y;if(this.p.nativeRoot)put(X,Y-1,Z,0,true);
-   if(form==='fern'){put(X,Y,Z,Plant['fern'+p]);sites.push({x:X,z:Z,y:Y,height:.68,form})}
-   else if(form==='flowering'){put(X,Y,Z,Plant['youngBush'+p]);put(X,Y+1,Z,Plant['blossom'+p]);sites.push({x:X,z:Z,y:Y,height:1.47,form})}
-   else if(form==='bramble'){put(X,Y,Z,Plant['thicket'+p]);put(X,Y+1,Z,Plant['youngBush'+p]);sites.push({x:X,z:Z,y:Y,height:1.84,form})}
-   else if(form==='sapling'){const n=r(8)>.48?2:1;for(let k=0;k<n;k++)put(X,Y+k,Z,Plant['sapling'+bark]);put(X,Y+n,Z,Plant['youngBush'+p]);if(!this.p.nativeRoot&&n===2&&r(9)>.5)put(X,Y+n,Z+1,Plant['youngBush'+p]);sites.push({x:X,z:Z,y:Y,height:n+.84,form})}
-   else{put(X,Y,Z,Plant['youngBush'+p]);sites.push({x:X,z:Z,y:Y,height:.84,form:'shrub'})}
+   if(form==='fern'){put(X,Y,Z,floraPart('fern',mat.fern));sites.push({x:X,z:Z,y:Y,height:.68,form})}
+   else if(form==='flowering'){put(X,Y,Z,floraPart('youngBush',mat.shrub));put(X,Y+1,Z,floraPart('blossom',mat.flower));sites.push({x:X,z:Z,y:Y,height:1.47,form})}
+   else if(form==='bramble'){put(X,Y,Z,floraPart('thicket',mat.shrub));put(X,Y+1,Z,floraPart('youngBush',mat.shrub));sites.push({x:X,z:Z,y:Y,height:1.84,form})}
+   else if(form==='sapling'){const n=r(8)>.48?2:1;for(let k=0;k<n;k++)put(X,Y+k,Z,floraPart('sapling',p===8?'birchbark':p===1?'fungalstem':p===7?'deadbark':p===11?'skybark':'oakbark'));put(X,Y+n,Z,floraPart('youngBush',mat.shrub));if(!this.p.nativeRoot&&n===2&&r(9)>.5)put(X,Y+n,Z+1,floraPart('youngBush',mat.shrub));sites.push({x:X,z:Z,y:Y,height:n+.84,form})}
+   else{put(X,Y,Z,floraPart('youngBush',mat.shrub));sites.push({x:X,z:Z,y:Y,height:.84,form:'shrub'})}
    return true
   };
   const k=r(3),form=hab.kind==='woodland'||hab.kind==='fungal'?(k<.22?'log':k<.48?'sapling':k<.70?'bramble':k<.86?'shrub':'fern'):hab.kind==='wet'?(k<.25?'flowering':k<.53?'shrub':'fern'):hab.kind==='scrub'?(k<.48?'bramble':k<.75?'flowering':'sapling'):hab.kind==='meadow'?(k<.42?'flowering':k<.83?'fern':'shrub'):k<.25?'sapling':k<.55?'shrub':'fern';

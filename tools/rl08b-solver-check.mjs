@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {bootVoxel} from '../src/engine/voxel.js';import {compiledEstate} from '../src/engine/realm-world.mjs?v=RL08B';import {DIRS,markerId,Network} from '../src/engine/aetherstone.mjs';
+import {WorldLight} from '../src/engine/world-light.mjs';
+const g=JSON.parse(fs.readFileSync('../rl-full-graph.json'));globalThis.iw07Network=g;const K=bootVoxel.terrainKernel,w=new K.VoxelWorld({generator:K.IMPERIAL_03B_GENERATOR,seed:g.seed,cacheLimit:128});
+const site=g.realms.sites.find(s=>s.province==='heartlands'&&s.scale==='household'),c=compiledEstate(site);
+const f=c.fixtures.find(f=>f[3]==='walltorch'&&f[1]<site.origin[1]+10&&c.roomAt(f)?.category==='residential'),p=f.slice(0,3),d=DIRS[f[5].mount],back=p.map((v,i)=>v+d[i]);assert.equal(w.getBlock(...p),markerId('walltorch',15));assert(K.state(w.getBlock(...back)).solid);
+const C=p.map(v=>Math.floor(v/16)),list=[];for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=1;dy++)list.push([C[0]+dx,C[1]+dy,C[2]+dz]);
+const light=new WorldLight({snapshot:(...a)=>w.snapshotChunk(...a),rule:K.voxelLightRule,minY:(C[1]-1)*16,maxY:(C[1]+2)*16});
+light.select(list);light.settle();const room=c.roomAt(f),center=c.station(room).map((v,i)=>Math.floor(v)+(i===1?1:0));const source=light.sample(...p),middle=light.sample(...center);assert(source.artificial>=14);assert(middle.artificial>=8);
+const n=new Network(),r=n.place(p,'walltorch',{mount:f[5].mount,dir:f[4]},q=>w.getBlock(...q));r.toggle=true;r.value=15;assert(n.use(p));assert.equal(r.toggle,false);w.applyEdits([[...p,markerId('walltorch',0)]]);light.invalidate([C.join(',')]);light.settle();const off=light.sample(...p);assert(off.artificial<source.artificial);
+console.log(JSON.stringify({site:site.id,p,center,source,middle,off,mount:back,solves:light.solved},null,2));

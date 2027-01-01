@@ -1,17 +1,18 @@
 // PX08 presentation-only terrain summaries. Native lattice heights at every
 // tile boundary; coarse interior 4m (or 8m). Exceptional geology and shores
 // with ambiguous water intersections stay on the exact voxel renderer.
-import {ImperialWildsTerrain} from './imperial-wilds.mjs?v=RL08A';
+import {wildLayer} from './living-wilds-textures.mjs?v=LW07';
+import {ImperialWildsTerrain,TREE_GRID} from './imperial-wilds.mjs?v=LW07';
 import {SEA,intersects} from './imperial-terrain.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cross=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return l>1e-9?n.map(x=>x/l):null};
 function clip(poly,axis,value,sign){let out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],A=(a[axis]-value)*sign,B=(b[axis]-value)*sign;if(A>=0)out.push(a);if((A>=0)!==(B>=0)){const t=A/(A-B);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}
-function makePart(){const v=[],i=[];return {v,i,poly(points,layer,clipTile=false){let p=points;if(clipTile)for(const [axis,value,sign] of [[0,0,1],[0,16,-1],[2,0,1],[2,16,-1]]){p=clip(p,axis,value,sign);if(p.length<3)return}for(let n=1;n<p.length-1;n++){const f=[p[0],p[n],p[n+1]],normal=cross(...f);if(!normal)continue;const off=v.length/9;for(const q of f)v.push(...q,...normal,q[0],q[2],layer);i.push(off,off+1,off+2)}},pack(){return {vertices:new Float32Array(v),indices:new Uint32Array(i),quads:i.length/6}}}}
+function makePart(){const v=[],i=[];return {v,i,poly(points,layer,clipTile=false){let p=points;if(clipTile)for(const [axis,value,sign] of [[0,0,1],[0,16,-1],[2,0,1],[2,16,-1]]){p=clip(p,axis,value,sign);if(p.length<3)return}for(let n=1;n<p.length-1;n++){const f=[p[0],p[n],p[n+1]],normal=cross(...f);if(!normal)continue;const off=v.length/9;for(const q of f)v.push(...q,...normal,Math.abs(normal[1])<.73?(Math.abs(normal[0])>Math.abs(normal[2])?q[2]:q[0])-Math.floor(q[0]/16)*16:q[0],Math.abs(normal[1])<.73?q[1]:q[2],layer);i.push(off,off+1,off+2)}},pack(){return {vertices:new Float32Array(v),indices:new Uint32Array(i),quads:i.length/6}}}}
 function prism(out,x,y,z,r,h,layer,top=r){
  const a=[],b=[];for(let j=0;j<6;j++){const t=2*Math.PI*j/6;a.push([x+r*Math.cos(t),y,z+r*Math.sin(t)]);b.push([x+top*Math.cos(t),y+h,z+top*Math.sin(t)])}for(let j=0;j<6;j++){const k=(j+1)%6;out.poly([a[j],b[j],b[k],a[k]],layer,true)}out.poly([...b].reverse(),layer,true);
 }
 function crown(out,x,y,z,r,h,layer,top=0){const a=[],b=[];for(let j=0;j<6;j++){const t=2*Math.PI*j/6;a.push([x+r*Math.cos(t),y,z+r*Math.sin(t)]);b.push([x+r*.60*Math.cos(t),y+h*.60,z+r*.60*Math.sin(t)])}for(let j=0;j<6;j++){const k=(j+1)%6;out.poly([a[j],b[j],b[k],a[k]],layer,true);out.poly([b[j],[x,y+h,z],b[k]],layer,true);out.poly([a[k],[x,y-h*.35,z],a[j]],layer,true)}}
-function tree(out,t,X,Z){const {y,form,len,p}=t,x=t.x-X+.5,z=t.z-Z+.5,bark=p===8||p===1||p===11?28:p===2||p===7?30:26,leaf=32+(t.fol??p);
+function tree(out,t,X,Z){const {y,form,len,p}=t,x=t.x-X+.5,z=t.z-Z+.5,bark=t.barkTexture?wildLayer(t.barkTexture):26,leaf=t.leafTexture?wildLayer(t.leafTexture):32+(t.fol??p);
  if(form==='cactus'){prism(out,x,y,z,.42,len,leaf,.35);prism(out,x+.65,y+1,z,.24,len*.6,leaf,.18);return}
  if(form==='crystal'){prism(out,x,y,z,.43,len,42,.06);crown(out,x,y+len-.3,z,1.3,1.8,42);return}
  prism(out,x,y,z,form==='broad'||form==='jungle'?.55:.38,len,bark,.23);
@@ -44,7 +45,7 @@ export function horizonTile(terrain,cx,cz,step=4){
  if(ocean)transparent.poly([[0,SEA-Y,0],[0,SEA-Y,16],[16,SEA-Y,16],[16,SEA-Y,0]],21);
  // Proxy foliage uses the exact deterministic owned tree sites, with all
  // polygons clipped at tile boundaries so neighboring far tiles don't overlap.
- if(!ocean){const treeOut=makePart();for(let j=Math.floor((Z-5)/8);j<=Math.floor((Z+20)/8);j++)for(let i=Math.floor((X-5)/8);i<=Math.floor((X+20)/8);i++){
+ if(!ocean){const treeOut=makePart();for(let j=Math.floor((Z-7)/TREE_GRID);j<=Math.floor((Z+22)/TREE_GRID);j++)for(let i=Math.floor((X-7)/TREE_GRID);i<=Math.floor((X+22)/TREE_GRID);i++){
   const s=p.site(i,j);if(s)tree(treeOut,{...s,y:s.y-Y},X,Z)
  }const a=treeOut.pack(),off=opaque.v.length/9;for(const q of a.vertices)opaque.v.push(q);for(const q of a.indices)opaque.i.push(q+off)}
  const a=opaque.pack(),b=transparent.pack();let lo=Infinity,hi=-Infinity;for(const v of [a.vertices,b.vertices])for(let i=1;i<v.length;i+=9){lo=Math.min(lo,v[i]+Y);hi=Math.max(hi,v[i]+Y)}

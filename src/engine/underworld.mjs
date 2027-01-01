@@ -1,7 +1,7 @@
 // UW01–UW03. Independent 128m sectors, canonical border sockets, native
 // shape stamps and physical stairs. No global dungeon allocation.
 import {markersOf,DIRS} from './aetherstone.mjs?v=BL09';
-import {buildPrecinct,chooseCores,UW_ATLAS_COUNTS} from './uw-precinct.mjs';
+import {buildPrecinct,chooseCores,UW_ATLAS_COUNTS} from './uw-precinct.mjs?v=RL08B';
 export const UW_SIZE=128,UW_LEVELS=Object.freeze([-88,-136,-184]),UW_MIN=-256;
 const div=(x,n=UW_SIZE)=>Math.floor(x/n),key=(x,z)=>x+','+z;
 function hash(...v){let h=2166136261;for(const c of v.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return (h^(h>>>16))>>>0}
@@ -223,17 +223,26 @@ export class Underworld{
   const mounted=fixtures.filter(f=>f[3]==='walltorch').map(f=>f.slice(0,3));
   const appendStamp=(p,m)=>{const row={b:[...p,...p.map(v=>v+1)],m,onlyRock:false},k=p.map(v=>div(v,16)).join(',');o.rows.push(row);if(!chunks.has(k))chunks.set(k,[]);chunks.get(k).push(row)};
   function sconce(site,p,mount,stair=false){
-   if(mount<0||mount>3||p[0]<X+3||p[0]>X+124||p[2]<Z+3||p[2]>Z+124||!stair&&p[1]>-10||stamped(p)!=='air'||mounted.some(t=>Math.hypot(...t.map((v,i)=>v-p[i]))<7))return;
+   if(mount<0||mount>3||p[0]<X+3||p[0]>X+124||p[2]<Z+3||p[2]>Z+124||!stair&&p[1]>-10||stamped(p)!=='air'||mounted.some(t=>Math.hypot(...t.map((v,i)=>v-p[i]))<(stair?4.2:5.5)))return;
    const b=p.map((v,i)=>v+DIRS[mount][i]);if(!cube(stamped(b)))return;
    if(stamped(b)===null)appendStamp(b,'masonry');
    const config={mount},dir=mount^1;fixtures.push([...p,'walltorch',dir,config,true]);site.design.devices.push({at:p.map((v,i)=>v-site.origin[i]),kind:'walltorch',dir,config,startsLit:true});
    for(const [x,y,z,m] of markersOf({p,kind:'walltorch',dir,mount,value:15}))appendStamp([x,y,z],m);mounted.push(p)
   }
   // Keep stretches of stairwell in shadow between warm pools of light.
-  for(const st of stairs)for(let i=9;i<st.points.length-5;i+=10){
+  for(const st of stairs)for(let i=3;i<st.points.length-2;i+=4){
    const [x,H,z]=st.points[i],dx=Math.floor(x)-st.cx,dz=Math.floor(z)-st.cz;
-   const mount=Math.abs(dx)>=Math.abs(dz)?(dx>0?0:1):(dz>0?2:3),d=DIRS[mount],p=[Math.floor(x)+d[0],Math.floor(H)+2,Math.floor(z)+d[2]];
-   const band=sites.reduce((a,b)=>Math.abs(a.origin[1]-H)<Math.abs(b.origin[1]-H)?a:b);sconce(band,p,mount,true);
+   const order=[0,1,2,3].sort((a,b)=>(dx*DIRS[b][0]+dz*DIRS[b][2])-(dx*DIRS[a][0]+dz*DIRS[a][2]));
+   const band=sites.reduce((a,b)=>Math.abs(a.origin[1]-H)<Math.abs(b.origin[1]-H)?a:b);
+   for(const mount of order){const d=DIRS[mount],p=[Math.floor(x)+d[0],Math.floor(H)+2,Math.floor(z)+d[2]],n=mounted.length;sconce(band,p,mount,true);if(mounted.length>n)break}
+  }
+  // The attached access corridors must be as legible as the spiral itself.
+  for(const st of stairs)for(const route of [st.approach,st.exit]){
+   if(!Array.isArray(route))continue;
+   for(let i=0;i<route.length;i+=4){const v=route[i];if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite))continue;
+    const [x,H,z]=v,band=sites.reduce((a,b)=>Math.abs(a.origin[1]-H)<Math.abs(b.origin[1]-H)?a:b);
+    for(const d of [0,1,2,3]){const k=DIRS[d],p=[Math.floor(x)+k[0],Math.floor(H)+2,Math.floor(z)+k[2]],n=mounted.length;sconce(band,p,d,true);if(mounted.length>n)break}
+   }
   }
   for(const site of sites){for(const c of site.torchCandidates||[])sconce(site,c.p,c.mount);delete site.torchCandidates;
    // Also improve previously explored legacy layouts without moving geometry.

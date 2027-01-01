@@ -1,21 +1,22 @@
-import {RealmStamp} from './realm-world.mjs?v=RL08';
-import {BuriedSites} from './buried-sites.mjs?v=RL08A'
+import {RealmStamp} from './realm-world.mjs?v=RL08B';
+import {BuriedSites} from './buried-sites.mjs?v=RL08B'
 import {LivingDepths} from './living-depths.mjs?v=RL08A'
-import {Underworld} from './underworld.mjs?v=RL08A'
-import {POIStamp} from './poi-system.mjs?v=RL08A'
+import {Underworld} from './underworld.mjs?v=RL08B'
+import {POIStamp} from './poi-system.mjs?v=RL08B'
 import {Vaults} from './underworks.mjs?v=RL08A'
-import {Streets} from './streets.mjs?v=BL09'
-import {Roadbed} from './roadbed.mjs'
+import {Streets} from './streets.mjs?v=RL08B'
+import {Roadbed} from './roadbed.mjs?v=RL08B'
 import {UrbanGrade} from './urban-grade.mjs'
 // IW03B. Terrain and vegetation are generated as independent seeded passes,
 // following the supplied Luanti V7 / Carpathian / Valleys / decoration and
 // random-walk cave architecture. Original JS formulas and native voxels.
-import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=RL08A';
+import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=LW07';
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
 import {heritageDistance,PROVINCES} from './imperial-provinces.mjs?v=BL09';
-import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=BL09';
-import {Plant,isVegetation} from './imperial-vegetation.mjs';
-import {WildEcology} from './imperial-ecology.mjs?v=BL09';
+import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=LW07';
+import {FLORA,speciesFor,groundPalette} from './living-wilds-flora.mjs?v=LW07';
+import {Plant,isVegetation,floraPart} from './imperial-vegetation.mjs?v=LW07';
+import {WildEcology} from './imperial-ecology.mjs?v=LW07';
 import {terrainId,decode,elevation} from '../environment/elevation.mjs';
 import {mask as caveMask} from '../environment/cave.mjs';
 export const IMPERIAL_03B_GENERATOR='maxxia-imperial-5';
@@ -29,7 +30,7 @@ const ball=(a,rx,ry,rz)=>({type:'ball',a,rx,ry,rz,box:[a[0]-rx,a[1]-ry,a[2]-rz,a
 function nearPrimitive(p,x,y,z,margin=.5){const a=p.a,dx=x-a[0],dy=y-a[1],dz=z-a[2];if(p.type==='ball')return sq(dx/(p.rx+margin))+sq(dy/(p.ry+margin))+sq(dz/(p.rz+margin))<1;
  const u=p.b[0]-a[0],v=(p.b[1]-a[1])/p.ry,w=p.b[2]-a[2],s=dy/p.ry,t=clamp((dx*u+s*v+dz*w)/(u*u+v*v+w*w||1),0,1);return sq(dx-u*t)+sq(s-v*t)+sq(dz-w*t)<sq(p.r+margin)}
 const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return [Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t),t]};
-const R=132,GRID=8;
+const R=132,GRID=7;export const TREE_GRID=GRID;
 import {oceanBed,oceanProfile,MaritimeSites} from "./maritime.mjs?v=OC06";
 export class WildsPlanner extends GeologyPlanner{
  constructor(seed,options){super(seed,options);this.ravines=new Map();this.ravineTiles=new Map();this.ravineCaves=new Map();this.wildFeatures=new Map();this.treeSites=new Map();this.vegetationTiles=new Map();this.plantTiles=new Map();this.startFeatures=null;this.ecology=new WildEcology(this);this.vertexMemo=new Map();this.landscape=options?.landscapes?new LandscapeField(seed):null;this.ocean=!!options?.ocean;this.marineSites=this.ocean?new MaritimeSites(seed,this):null;
@@ -50,6 +51,15 @@ export class WildsPlanner extends GeologyPlanner{
   if(!Number.isInteger(x)||!Number.isInteger(z)||macro)return value();return cache(this.vertexMemo,x+','+z,16384,value)
  }
  biomeProfile(x,z,m=this.sample(x,z)){return this.landscape?.choose(x,z,m.province)??null}
+ geologyProfile(x,z,m=this.sample(x,z)){return this.landscape?.macro(x,z,m.province)??null}
+ // Developer-only biome sampler: exact normal-world habitat positions.
+ wildBiomeCandidates(id,limit=12){const bio=BIOMES.find(b=>b.id===id),pr=bio&&PROVINCES.find(p=>p.id===bio.province);if(!pr||!this.landscape)return [];
+  const out=[];for(let ring=0;ring<=15&&out.length<limit;ring++){for(let a=-ring;a<=ring&&out.length<limit;a++)for(let b=-ring;b<=ring&&out.length<limit;b++){
+   if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;const x=Math.floor(pr.x+a*117)+.5,z=Math.floor(pr.z+b*117)+.5,m=this.sample(x,z);if(m.province.id!==pr.id||this.biomeProfile(x,z,m)?.id!==id||this.isHeritage(x,z)||this.streets?.at(Math.floor(x),Math.floor(z))||this.realmSites?.near(x,z,5)||this.pois?.at(x,z))continue;
+   const h=this.height(x,z);if(h<1.5||this.waterSurface(x,z,h)>h+.04||Math.abs(this.height(x+1,z)-h)>1.2||Math.abs(this.height(x,z+1)-h)>1.2)continue;
+   out.push([x,h,z]);
+  }}return out
+ }
  biomeTint(x,z,m=this.sample(x,z)){return this.landscape?.tint(x,z,m)??m.tint}
  skyPalette(x,z){if(!this.landscape||this.isHeritage(x,z))return null;return this.landscape.atmosphere(x,z,this.sample(x,z))}
  geography(x,z){const a=super.geography(x,z);const b=this.biomeProfile(x,z);if(b){a.biomeId=b.id;a.subBiome=b.name;a.habitat=b.habitat;a.life=b.life;a.biomeTint=b.tint;a.biome=a.height<a.water-.04?(a.landform==='lake'?'Lake basin':a.landform==='river'?'River channel':'Open water'):b.name;}if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=b?.name??p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}if(this.ocean&&!this.isHeritage(x,z)&&a.fluid===21&&a.water===SEA&&a.height<SEA-1.6){a.height=this.height(x,z);const p=oceanProfile(this.seed,x,z,a.height,this.sample(x,z));if(p){a.ocean=p.id;a.oceanName=p.name;a.oceanDepth=p.depth;a.oceanCurrent=p.current;a.oceanFog=p.fog;a.oceanFogRange=p.rangeFog;a.oceanFish=p.fish;a.oceanPlants=p.plants;a.biome=p.name}}return a}
@@ -190,12 +200,12 @@ export class WildsPlanner extends GeologyPlanner{
  }
  site(i,j){return cache(this.treeSites,i+','+j,1536,()=>{
   const r=k=>unit(this.seed,i,j,3300+k),originX=Math.floor((i+.23+.54*r(1))*GRID),originZ=Math.floor((j+.23+.54*r(2))*GRID),D=this.startDistance(originX,originZ),m=this.sample(originX+.5,originZ+.5),p=PROVINCES.indexOf(m.province);
-  const biome=this.biomeProfile(originX,originZ,m),density=biome?.trees??[.77,.93,.94,.34,.68,.94,.62,.55,.54,.75,.64,.82][p],forest=clamp(.69+.46*noise(this.seed,originX,originZ,48,3320)+.20*noise(this.seed,originX,originZ,140,3321),.18,1.21);
+  const biome=this.biomeProfile(originX,originZ,m),density=biome?.trees??[.77,.93,.94,.34,.68,.94,.62,.55,.54,.75,.64,.82][p],forest=clamp(.68+.62*noise(this.seed,originX,originZ,47,3320)+.39*noise(this.seed,originX,originZ,132,3321),.10,1.35);
   if(r(3)>density*forest*(D<80?1.75:1))return null;
   let chosen=null;
   // Search a small owned cell for a rootable site instead of abandoning
   // entire forest patches at the first sloping corner.
-  for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2]]){
+  for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[1,-1],[-1,1]]){
    const x=clamp(originX+dx,i*GRID+1,(i+1)*GRID-2),z=clamp(originZ+dz,j*GRID+1,(j+1)*GRID-2),d=this.startDistance(x,z);
    if(this.protection(x,z)<(d<95?.22:.82))continue;
    const hs=[this.vertex(x,z),this.vertex(x+1,z),this.vertex(x+1,z+1),this.vertex(x,z+1)],y=Math.ceil(Math.max(...hs)),lo=Math.min(...hs),h=this.height(x+.5,z+.5);
@@ -203,46 +213,76 @@ export class WildsPlanner extends GeologyPlanner{
    chosen={x,z,y,lo,h};break
   }if(!chosen)return null;
   const {x,z,y,lo,h}=chosen;const bp=this.biomeProfile(x,z,m),fol=bp?.foliage??p;
-  // Seeded schematic placement. Actual blocks, including the rounded trunk,
-  // can be broken individually. Trees differ in silhouette by province.
-  const cells=new Map(),bark=p===8||p===1||p===11?1:p===2||p===7?2:0;
-  const put=(X,Y,Z,id,root=false)=>{const k=X+','+Y+','+Z;if(!cells.has(k)||root||id===Plant['branchX'+bark]||id===Plant['branchZ'+bark])cells.set(k,[X,Y,Z,id,root])};
-  const trunk=(len,kind='trunk')=>{if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);for(let j=0;j<len;j++)put(x,y+j,z,Plant[(j===0?'root':kind)+bark])};
-  const crown=(ax,ay,az,rx,ry,rz,kind='leaf')=>{
+  const oldForm=p===1?'mushroom':p===4||p===8?'pine':p===5?'palm':p===9?'palm':p===2?'weeping':p===6?'hivewood':p===7?'dead':p===3?'cactus':p===10?'crystal':p===11?'sky':'oak';
+  const species=speciesFor(bp,r(4))??(bp?.form==='none'?null:({mushroom:'brownfungal',weeping:'gloam',hivewood:'amber'}[oldForm]??oldForm));
+  if(!species)return null;
+  const [form,leafTexture,barkTexture,size]=FLORA[species]??FLORA.oak,stage=r(17)<.14?'sapling':r(17)>.92?'ancient':'mature',factor=size*(stage==='sapling'?.54:stage==='ancient'?1.30:1);
+  const cells=new Map(),wood=kind=>floraPart(kind,barkTexture),leaf=kind=>floraPart(kind,leafTexture??'ghost'),dirs=[[1,0],[0,1],[-1,0],[0,-1]],rotation=Math.floor(r(21)*4);
+  const put=(X,Y,Z,id,root=false,priority=false)=>{const k=X+','+Y+','+Z;if(!cells.has(k)||root||priority)cells.set(k,[X,Y,Z,id,root])};
+  const height=(a,b)=>clamp(Math.round((a+(b-a)*r(5))*factor),2,31);
+  const trunk=(len,kind='trunk')=>{if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);for(let j=0;j<len;j++)put(x,y+j,z,wood(j===0?'root':j===len-1?'slim':kind),false,true)};
+  // Rounded, perforated crown clusters. Irregular semitransparent shell,
+  // no expense from thousands of individual leaf meshes. Leave air pockets
+  // between branches; the tree's native woody parts stay solid and mineable.
+  const crown=(ax,ay,az,rx,ry,rz,kind='leaf',dense=false)=>{
+   rx*=stage==='sapling'?.75:stage==='ancient'?1.13:1;rz*=stage==='sapling'?.75:stage==='ancient'?1.13:1;ry*=stage==='sapling'?.73:1;
    for(let dz=-Math.ceil(rz);dz<=Math.ceil(rz);dz++)for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)for(let dx=-Math.ceil(rx);dx<=Math.ceil(rx);dx++){
-    const q=sq(dx/rx)+sq(dy/ry)+sq(dz/rz);if(q>1.08||q>.84&&unit(this.seed,ax+dx+dy*19,az+dz,3340)<.10)continue;
-    put(ax+dx,ay+dy,az+dz,Plant[(dy>=ry*.62?'cap':kind)+fol])
+    const q=sq(dx/Math.max(.5,rx))+sq(dy/Math.max(.5,ry))+sq(dz/Math.max(.5,rz)),n=unit(this.seed,ax+dx+dy*19,az+dz,3340+rotation);
+    if(q>1.06||!dense&&((q>.86&&n<.14)||(q<.30&&n<.08)))continue;
+    put(ax+dx,ay+dy,az+dz,leaf(dy>ry*.65?'cap':kind))
    }
   };
-  const oldForm=p===1?'mushroom':p===4||p===8?'pine':p===5?r(4)<.52?'palm':'jungle':p===9?'palm':p===2?'weeping':p===6?'hivewood':p===7?'dead':p===3?r(4)<.67?'cactus':'acacia':p===10?'crystal':p===11?'sky':r(4)>.57?'broad':'oak';
-  const form=bp?.form&&bp.form!=='none'?bp.form:oldForm;
-  let len=5+Math.floor(r(5)*4);
-  if(['redwood','jungle giant'].includes(form)){len=14+Math.floor(r(5)*6);trunk(len,'thick');for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]]){put(x+u,y,z+v,Plant['root'+bark]);for(let j=1;j<=3;j++)put(x+u*j,y+len-4+(j>>1),z+v*j,Plant[(u?'branchX':'branchZ')+bark]);crown(x+u*2,y+len-2,z+v*2,2.3,1.5,2.3,'crown')}crown(x,y+len,z,3.2,2.25,3.2)}
-  else if(['giantfungus','shelf fungus','puffball'].includes(form)){len=form==='giantfungus'?10+Math.floor(r(5)*6):form==='shelf fungus'?8+Math.floor(r(5)*4):2+Math.floor(r(5)*4);trunk(len,form==='puffball'?'slim':'thick');const rad=form==='giantfungus'?4.2:form==='shelf fungus'?3.0:2.4;crown(x,y+len,z,rad,form==='puffball'?2.1:1.65,rad,'crown');if(form==='shelf fungus')for(let n=3;n<len;n+=3)crown(x+(n%2?1:-1)*2,y+n,z,2, .9,1.7,'cap');if(form==='giantfungus')for(const [u,v] of [[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2]])for(let j=1;j<3+Math.floor(r(17+u+v)*4);j++)put(x+u,y+len-j,z+v,bp?.name==='Luminous blue fungal groves'&&j===2?66076:Plant[(j===1?'cap':'cone')+fol])}
-  else if(form==='bamboo'){len=8+Math.floor(r(5)*6);trunk(len,'slim');for(const [u,v] of [[1,0],[-1,0],[0,1]]){const height=len-2-Math.floor(r(15+u+v)*3);for(let j=0;j<height;j++)put(x+u,y+j,z+v,Plant['slim'+bark]);crown(x+u,y+height,z+v,1,1.25,1,'cap')}crown(x,y+len,z,1.3,1.4,1.3,'cap')}
-  else if(['petrified','spire','ice spire','giant crystal'].includes(form)){len=6+Math.floor(r(5)*8);if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);const id=form==='petrified'?Plant['thick'+bark]:Plant.crystal;for(let j=0;j<len;j++)put(x,y+j,z,id);for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const l=2+Math.floor(r(22+u+v)*len*.7);for(let j=0;j<l;j++)put(x+u,y+j,z+v,id);if(form!=='petrified')put(x+u,y+l,z+v,Plant['cone'+fol])}}
-  else if(['willow','mangrove','cypress','birch'].includes(form)){len=6+Math.floor(r(5)*6)+(form==='cypress'?3:0);trunk(len,form==='birch'?'slim':'thick');for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){if(form==='mangrove')for(let j=0;j<=2;j++)put(x+u*(3-j),y+j,z+v*(3-j),Plant[(u?'branchX':'branchZ')+bark]);for(let j=1;j<=3;j++)put(x+u*j,y+len-2+(j>>1),z+v*j,Plant[(u?'branchX':'branchZ')+bark]);if(form==='willow'||form==='mangrove'){crown(x+u*2,y+len,z+v*2,2.0,1.5,2.0);for(let j=1;j<=4;j++)put(x+u*3,y+len-j,z+v*3,Plant['cap'+fol])}}crown(x,y+len,z,form==='cypress'?1.7:2.7,form==='cypress'?3:2,form==='cypress'?1.7:2.7)}
-  else if(form==='pine'){len=9+Math.floor(r(5)*5);trunk(len,'slim');for(let j=3;j<len;j++){let rad=Math.max(.8,2.65*(1-(j-3)/(len-2)));if(j%3===0)rad+=.55;for(let dz=-Math.ceil(rad);dz<=Math.ceil(rad);dz++)for(let dx=-Math.ceil(rad);dx<=Math.ceil(rad);dx++)if(dx*dx+dz*dz<=rad*rad+.15)put(x+dx,y+j,z+dz,Plant[(j===len-1?'cone':'leaf')+p])}}
-  else if(form==='palm'){len=7+Math.floor(r(5)*5);trunk(len,'palm');for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])for(let j=1;j<=3;j++)put(x+u*j,y+len-(j===3?2:j===2?1:0),z+v*j,Plant[(j===3?'cap':'crown')+p]);crown(x,y+len,z,1.3,1.1,1.3,'crown')}
-  else if(form==='mushroom'){len=5+Math.floor(r(5)*5);trunk(len,r(6)>.6?'thick':'trunk');crown(x,y+len,z,3.1,1.35,3.1,'crown');for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dz*dz<=5)put(x+dx,y+len-1,z+dz,Plant['cap'+p])}
-  else if(form==='cactus'){if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);len=2+Math.floor(r(5)*3);for(let j=0;j<len;j++)put(x,y+j,z,Plant.cactus);if(r(6)>.45){put(x+1,y+1,z,Plant.cactus);put(x+1,y+2,z,Plant.cactus)}}
-  else if(form==='dead'){len=5+Math.floor(r(5)*4);trunk(len,'trunk');for(const [u,v] of [[1,0],[-1,0],[0,1]])for(let j=1;j<=2;j++){put(x+u*j,y+len-3+j,z+v*j,Plant[(u?'branchX':'branchZ')+bark]);if(j===2)put(x+u*j,y+len-1+j,z+v*j,Plant['slim'+bark])}}
-  else if(form==='crystal'){if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);len=3+Math.floor(r(5)*4);for(let j=0;j<len;j++)put(x,y+j,z,Plant.crystal);for(const [u,v] of [[1,0],[-1,0],[0,1]]){put(x+u,y+1,z+v,Plant.crystal);put(x+u,y+2,z+v,Plant.crystal)}crown(x,y+len,z,1.8,1.3,1.8,'cone')}
-  else{len+=form==='broad'||form==='weeping'?2:form==='sky'?3:form==='jungle'?5:0;trunk(len,['broad','jungle','weeping'].includes(form)?'thick':'trunk');const rad=form==='acacia'||form==='jungle'?3.2:form==='broad'||form==='weeping'?2.75:form==='hivewood'?2.3:2.1;
-   crown(x,y+len,z,rad,form==='acacia'?1.15:2.1,rad,'leaf');
-   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){if(r(9+u+2*v)<.25)continue;put(x+u,y+len-2,z+v,Plant[(u?'branchX':'branchZ')+bark]);if(['broad','acacia','weeping','jungle','hivewood','sky'].includes(form)){put(x+u*2,y+len-1,z+v*2,Plant[(u?'branchX':'branchZ')+bark]);crown(x+u*2,y+len,z+v*2,1.45,1.25,1.45,'crown');if(form==='weeping')for(let j=1;j<=3;j++)put(x+u*3,y+len-j,z+v*3,Plant['cap'+p]);if(form==='hivewood')crown(x+u*3,y+len-1,z+v*3,1.2,1.45,1.2,'crown')}}
+  const branch=(u,v,Y,l,up=1)=>{for(let j=1;j<=l;j++){const B=Y+Math.floor((j-1)*up/Math.max(1,l-1));put(x+u*j,B,z+v*j,wood(u?'branchX':'branchZ'),false,true);if(j<l&&Math.floor(j*up/Math.max(1,l-1))>Math.floor((j-1)*up/Math.max(1,l-1)))put(x+u*j,B+1,z+v*j,wood('slim'),false,true)}};
+  let len=height(6,10);
+  if(['redwood','jungle giant'].includes(form)){
+   len=height(16,23);trunk(len,'thick');for(let j=0;j<4;j++){const [u,v]=dirs[(j+rotation)%4];put(x+u,y,z+v,wood('root'),false,true);const l=stage==='sapling'?1:2+Math.floor(r(9+j)*2),Y=y+len-3-(j%2)*2;branch(u,v,Y,l,1);crown(x+u*l,Y+2,z+v*l,2.25,1.65,2.25,'crown')}crown(x,y+len,z,form==='redwood'?2.4:3.25,form==='redwood'?3:1.75,form==='redwood'?2.4:3.25,'crown');
+   if(form==='redwood'&&len>16){branch(1,0,y+len-8,2,1);crown(x+2,y+len-7,z,1.5,1.2,1.5)}
+  }else if(['giantfungus','shelf fungus','puffball','mushroom'].includes(form)){
+   len=height(...(form==='giantfungus'?[13,21]:form==='shelf fungus'?[7,12]:form==='puffball'?[3,6]:[5,10]));trunk(len,form==='puffball'?'slim':'thick');
+   const rad=form==='giantfungus'?4.35:form==='shelf fungus'?2.9:form==='puffball'?2.35:3.1;
+   crown(x,y+len,z,rad,form==='puffball'?2.0:1.5,rad,'crown',true);
+   if(form==='shelf fungus')for(let n=3;n<len;n+=3)crown(x+(n%2?2:-2),y+n,z,2.1,.9,1.65,'cap',true)
+   if(form==='giantfungus'){for(const [u,v] of dirs){for(let j=1;j<=2;j++)put(x+u*3,y+len-j,z+v*3,leaf('cap'));if(species==='tallfungal'&&r(20+u+v)<.6)put(x+u*3,y+len-3,z+v*3,66076)}}
+  }else if(form==='pine'){
+   len=height(10,16);trunk(len,'slim');const start=Math.max(2,Math.floor(len*.27)),baseRad=(species==='dwarfPine'?2.1:3.05)*(stage==='sapling'?.68:stage==='ancient'?1.14:1);
+   for(let j=start;j<=len;j++){
+    const t=(j-start)/Math.max(1,len-start),tier=1-.17*((j-start)%3),rad=Math.max(.88,baseRad*(1-t)**.73*tier);
+    for(let dz=-Math.ceil(rad);dz<=Math.ceil(rad);dz++)for(let dx=-Math.ceil(rad);dx<=Math.ceil(rad);dx++){
+     if(dx*dx+dz*dz>rad*rad+.35||dx*dx+dz*dz>rad*rad*.83&&unit(this.seed,x+dx+j*13,z+dz,3351)<.10)continue;
+     put(x+dx,y+j,z+dz,leaf(j===len?'cone':'leaf'))
+    }
+    if((j-start)%3===0&&rad>=1.75)for(let d=0;d<4;d++){const [u,v]=dirs[(d+rotation)%4];branch(u,v,y+j,1,0)}
+   }
+   // A live needle tip above the woody core.
+   put(x,y+len+1,z,leaf('cone'));
+  }else if(form==='palm'){
+   len=height(8,13);trunk(len,'palm');for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])for(let j=1;j<= (stage==='sapling'?2:4);j++)put(x+u*j,y+len-(j>=3?j-2:0),z+v*j,leaf(Math.abs(u)>0?'frondX':'frondZ'));crown(x,y+len,z,1.0,.95,1.0,'crown')
+  }else if(form==='bamboo'){
+   len=height(8,15);trunk(len,'slim');for(const [u,v] of dirs.slice(0,3)){const H=Math.max(2,len-2-Math.floor(r(15+u+v)*3));for(let j=0;j<H;j++)put(x+u,y+j,z+v,wood('slim'),false,true);for(let j=Math.floor(H*.65);j<=H;j+=2)put(x+2*u,y+j,z+2*v,leaf(u?'frondX':'frondZ'))}crown(x,y+len,z,1.2,1.1,1.2,'cap')
+  }else if(['petrified','spire','ice spire','giant crystal','crystal'].includes(form)){
+   len=height(form==='crystal'?3:6,form==='crystal'?6:14);if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);const id=form==='petrified'?wood('thick'):form==='spire'?floraPart('cone','goldcap'):Plant.crystal;for(let j=0;j<len;j++)put(x,y+j,z,id,false,true);for(const [u,v] of dirs){const l=Math.max(1,Math.round(len*(.25+r(12+u+v)*.45)));for(let j=0;j<l;j++)put(x+u,y+j,z,id,false,true)}
+  }else if(form==='dead'){
+   len=height(5,10);trunk(len,'trunk');for(const [u,v] of dirs.slice(0,3))branch(u,v,y+len-3,2,2)
+  }else if(form==='cactus'){
+   len=height(3,6);if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);for(let j=0;j<len;j++)put(x,y+j,z,Plant.cactus);if(len>3)for(const [u,v] of dirs.slice(0,2)){put(x+u,y+1,z+v,Plant.cactus);put(x+u,y+2,z+v,Plant.cactus)}
+  }else{
+   const droop=['willow','mangrove','weeping'].includes(form),slender=['birch','cypress'].includes(form),flat=form==='acacia';len=height(flat?5:slender?7:6,flat?8:slender?13:11);trunk(len,slender?'slim':'thick');
+   if(form==='mangrove')for(const [u,v] of dirs)for(let j=0;j<=2;j++)put(x+u*(3-j),y+j,z+v*(3-j),wood(u?'branchX':'branchZ'),false,true);
+   for(let j=0;j<4;j++){const [u,v]=dirs[(j+rotation)%4];if(r(10+j)<.16&&j>1)continue;const l=stage==='sapling'?1:flat||droop?3:slender?1:2+(r(12+j)>.6?1:0),Y=y+len-3+(j%2);branch(u,v,Y,l,1);crown(x+u*l,Y+2,z+v*l,flat?2.1:slender?1.25:1.85,flat?1.0:1.6,flat?2.1:slender?1.25:1.85,'crown');if(droop)for(let n=1;n<=Math.min(4,len-1);n++)put(x+u*l,y+len-n,z+v*l,leaf('cap'))}
+   crown(x,y+len,z,slender?1.8:flat?2.85:form==='broad'?2.85:2.3,slender?2.7:flat?1.05:2.0,slender?1.8:flat?2.85:form==='broad'?2.85:2.3,'leaf')
   }
-  return {x,z,y,h,p,fol,form,len,cells:[...cells.values()]}
+  return {x,z,y,h,p,fol,form,len,species,stage,leafTexture,barkTexture,cells:[...cells.values()]};
  })}
  vegetation(cx,cz){return cache(this.vegetationTiles,cx+','+cz,192,()=>{
   const X=cx*16,Z=cz*16,cells=new Map(),trees=[],put=row=>{const [x,y,z,id,root]=row;if(x>=X&&x<X+16&&z>=Z&&z<Z+16){const k=x+','+y+','+z;if(!cells.has(k)||root)cells.set(k,row)}};
-  for(let j=Math.floor((Z-7)/GRID);j<=Math.floor((Z+22)/GRID);j++)for(let i=Math.floor((X-7)/GRID);i<=Math.floor((X+22)/GRID);i++){const t=this.site(i,j);if(t){for(const row of t.cells)put(row);if(t.x>=X&&t.x<X+16&&t.z>=Z&&t.z<Z+16)trees.push({x:t.x,z:t.z,y:t.y,form:t.form,province:PROVINCES[t.p].id,len:t.len})}}
+  for(let j=Math.floor((Z-9)/GRID);j<=Math.floor((Z+24)/GRID);j++)for(let i=Math.floor((X-9)/GRID);i<=Math.floor((X+24)/GRID);i++){const t=this.site(i,j);if(t){for(const row of t.cells)put(row);if(t.x>=X&&t.x<X+16&&t.z>=Z&&t.z<Z+16)trees.push({x:t.x,z:t.z,y:t.y,form:t.form,province:PROVINCES[t.p].id,len:t.len,species:t.species,stage:t.stage})}}
   // Simple block decorations follow Luanti's fill ratio / noise patch and
   // place-on rules. Low native tufts, bushes, fungi and crystals.
-  for(let j=0;j<4;j++)for(let i=0;i<4;i++){const r=k=>unit(this.seed,cx*4+i,cz*4+j,3400+k),x=X+i*4+Math.floor(r(1)*4),z=Z+j*4+Math.floor(r(2)*4),h=this.height(x+.5,z+.5),Y=Math.ceil(h),m=this.sample(x,z),p=PROVINCES.indexOf(m.province);
-   const b=this.biomeProfile(x,z,m),chance=clamp((.45+m.humidity*.42+noise(this.seed,x,z,32,3420)*.30)*(b?.cover??1),.02,.95);if(r(3)>chance||Y-h>.28||h<1.4||this.waterSurface(x+.5,z+.5,h)>h+.05||!this.clearForPlants(x,z,h,true)||this.nativeRoot&&!this.nativeRoot(x,Y,z))continue;
+  for(let j=0;j<8;j++)for(let i=0;i<8;i++){const r=k=>unit(this.seed,cx*8+i,cz*8+j,3400+k),x=X+i*2+Math.floor(r(1)*2),z=Z+j*2+Math.floor(r(2)*2),h=this.height(x+.5,z+.5),Y=Math.ceil(h),m=this.sample(x,z),p=PROVINCES.indexOf(m.province);
+   const b=this.biomeProfile(x,z,m),chance=clamp((.46+m.humidity*.44+noise(this.seed,x,z,34,3420)*.64)*(b?.cover??1),.02,.95);if(r(3)>chance||Y-h>.28||h<1.4||this.waterSurface(x+.5,z+.5,h)>h+.05||!this.clearForPlants(x,z,h,true)||this.nativeRoot&&!this.nativeRoot(x,Y,z))continue;
    if(this.nativeRoot)put([x,Y-1,z,0,true]);
-   put([x,Y,z,b?.name==='Luminous blue fungal groves'&&r(4)<.55?66060:p===1&&r(4)<.55?Plant['mush'+p]:p===10&&r(4)<.32?Plant.crystal:p===3&&r(4)<.25?Plant.cactus:r(4)<.35?Plant['bush'+p]:Plant['grass'+p],false])
+   const mat=groundPalette(b,p),v=r(4),kind=b?.habitat==='fungal'&&v<.45?floraPart('mush',mat.cap):b?.habitat==='rock'&&p===10&&v<.30?Plant.crystal:b?.habitat==='arid'&&p===3&&v<.15?Plant.cactus:v<.18?floraPart('bush',mat.shrub):v<.32?floraPart('fern',mat.fern):v<.48&&['meadow','wet','fungal'].includes(b?.habitat)?floraPart('blossom',mat.flower):floraPart('grass',mat.grass);
+   put([x,Y,z,kind,false])
   }
   const understory=this.ecology.addUnderstory(cx,cz,put);
   const rows=[...cells.values()];return {rows,trees,understory,lo:rows.length?Math.min(...rows.map(r=>r[1])):Infinity,hi:rows.length?Math.max(...rows.map(r=>r[1])):-Infinity}
@@ -336,7 +376,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   const streets=this.planner.streets,key=cx+','+cz,heritage=this.planner.isHeritage(cx*16,cz*16)
   if(cy*16< -72&&uw){const deep=uw.build(heritage?I.granite:base,cx,cy,cz,I,reg,architecture);const v=this.vaults?.build(deep,cx,cy,cz,I,reg,architecture)??deep;return this.pois?.build(v,cx,cy,cz,I,architecture)??v}
   if(!roads||heritage)return base
-  const built=streets?.tiles.has(key),paved=(!built&&!roads.tiles.has(key))?base:roads.pave(base,cx,cy,cz,I,this.tile(cx,cz))
+  const built=streets?.tiles.has(key),paved=(!built&&!roads.near([cx,cy,cz]))?base:roads.pave(base,cx,cy,cz,I,this.tile(cx,cz))
   const town=built?streets.build(paved,cx,cy,cz,I,this.tile(cx,cz),roads.columns(cx,cz)):paved
   if(architecture&&(built||town!==base))for(let i=0;i<4096;i++)if((typeof town==="number"?town:town[i])!==(typeof natural==="number"?natural:natural[i]))architecture[i]=1;
   const v=this.vaults?.build(town,cx,cy,cz,I,reg,architecture)??town,final=this.pois?.build(v,cx,cy,cz,I,architecture)??v
@@ -374,7 +414,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
  wildChunk(cx,cy,cz,I,reg){
   const natural=super.chunk(cx,cy,cz,I,reg),base=this.skyStamp(natural,cx,cy,cz,I,reg);if(this.plantGround){const k=cx+','+cy+','+cz;this.plantGround.set(k,typeof base==='number'?base:base.slice());if(this.plantGround.size>128)this.plantGround.delete(this.plantGround.keys().next().value)}if(!intersects(cx,cy,cz)||this.planner.isHeritage(cx*16,cz*16))return base;
   const y=cy*16;if(y>=240||y+16< -30)return base;
-  const t=this.tile(cx,cz);if(y>t.hi+(this.planner.landscape?30:22)||y+16<t.lo-1)return base;
+  const t=this.tile(cx,cz);if(y>t.hi+(this.planner.landscape?42:33)||y+16<t.lo-1)return base;
   const v=this.planner.vegetation(cx,cz);if(y>v.hi||y+16<=v.lo)return base;
   let a=typeof base==='number'?null:base;
   for(const [x,Y,z,id,root] of v.rows){if(Y<y||Y>=y+16)continue;const k=(x-cx*16)+16*((z-cz*16)+16*(Y-y)),b=a?a[k]:base;

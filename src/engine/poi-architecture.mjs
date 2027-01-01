@@ -3,7 +3,7 @@ import {cellsOf} from './aetherstone.mjs?v=BL09';
 // rooms, doors, evidence, NPCs, devices and caches retain their coordinates.
 // No protection from the later natural geology pass or persistent edits.
 import {adId,adStyle,AD_NATIVE} from './architecture-detail.mjs?v=BL09';
-import {BA_PROFILES,baMaterial,baRoofId} from './architect.mjs?v=LO07';
+import {BA_PROFILES,baMaterial,baRoofId} from './architect.mjs?v=RL08B';
 const key=(u,v)=>u+','+v, dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 const pt=k=>k.split(',').map(Number);
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};

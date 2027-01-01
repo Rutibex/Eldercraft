@@ -3,7 +3,7 @@ import {augmentRadiant} from './radiant.mjs?v=RA08';
 import {augmentCensus} from './amusements.mjs?v=QA01';
 import {augmentAetherCensus} from './aether-corporation.mjs';
 import {augmentMiningRecords} from './mining-guild.mjs?v=BL09';
-import {baType} from './architect.mjs?v=LO07';
+import {baType} from './architect.mjs?v=RL08B';
 // Browser port of tools/people.py and interiors.py. Same seed, same cast.
 const IV=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
 const SIG=['0123456789abcdef','ea489fd61c02b753','b8c052fdae367194','7931dcbe265a40f8','905724afe1bc683d','2c6a0b834d75fe19','c51fed4a0763928b','db7ec13950f4862a','6fe9b308c2d714a5','a2847615fb9e3cd0'].map(s=>[...s].map(c=>parseInt(c,16)));

@@ -1,5 +1,5 @@
 // Only site centres are needed. Roads and services never inspect rooms or doors.
-import {planner} from './survey.mjs?v=RL08A'
+import {planner} from './survey.mjs?v=LW07'
 import {heritageDistance} from './imperial-provinces.mjs?v=BL09'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const mix=(a,b,t)=>a+(b-a)*t

@@ -1,4 +1,4 @@
-import {baType,compileArchitecture,architectureColumn,stampArchitectColumn} from './architect.mjs?v=LO07';
+import {baType,compileArchitecture,architectureColumn,stampArchitectColumn} from './architect.mjs?v=RL08B';
 import {joinery} from './joinery.mjs'
 import {markerId,markersOf,DIRS} from './aetherstone.mjs?v=BL09'
 import {gallery,ruin,roofRise} from './provincial.mjs'
@@ -76,7 +76,7 @@ export function fittings(graph,progress=()=>{}){
 }
 export class Streets{
  constructor(graph){
-  this.tiles=new Map();this.architectCache=new Map();this.bridgeTiles=new Map();for(const r of graph.districts.baBridges??[]){const [x,z]=r.a,[X,Z]=r.b;for(let cx=Math.floor((Math.min(x,X)-1)/16);cx<=Math.floor((Math.max(x,X)+1)/16);cx++)for(let cz=Math.floor((Math.min(z,Z)-1)/16);cz<=Math.floor((Math.max(z,Z)+1)/16);cz++){const k=cx+','+cz;if(!this.bridgeTiles.has(k))this.bridgeTiles.set(k,[]);this.bridgeTiles.get(k).push(r)}}
+  this.tiles=new Map();this.retrofitCache=new WeakMap();this.architectCache=new Map();this.bridgeTiles=new Map();for(const r of graph.districts.baBridges??[]){const [x,z]=r.a,[X,Z]=r.b;for(let cx=Math.floor((Math.min(x,X)-1)/16);cx<=Math.floor((Math.max(x,X)+1)/16);cx++)for(let cz=Math.floor((Math.min(z,Z)-1)/16);cz<=Math.floor((Math.max(z,Z)+1)/16);cz++){const k=cx+','+cz;if(!this.bridgeTiles.has(k))this.bridgeTiles.set(k,[]);this.bridgeTiles.get(k).push(r)}}
   this.sculpt=!!graph.districts.fixtures
   this.rich=graph.terrainVersion===6
   this.devices=new Map();this.parts=new Map();this.interior=graph.districts.interiorVersion>=1;this.previousPanels=graph.districts.interiorVersion===1
@@ -119,6 +119,21 @@ export class Streets{
   }
  }
  architecture(l,t,n){if(!l.ba)return null;let bp=this.architectCache.get(l);if(bp){this.architectCache.delete(l);this.architectCache.set(l,bp);return bp}bp=compileArchitecture(l,t,n);this.architectCache.set(l,bp);while(this.architectCache.size>48)this.architectCache.delete(this.architectCache.keys().next().value);return bp}
+ // Saved district plans predate the lighting retrofit. Query the
+ // same compiled, lazily generated blueprint used to stamp terrain rather
+ // than rebuilding the whole city or relying on stale fixture lists.
+ retrofitLights(x,y,z,r=45){
+  const seen=new Set(),out=[];
+  for(let i=Math.floor((x-r)/16);i<=Math.floor((x+r)/16);i++)for(let j=Math.floor((z-r)/16);j<=Math.floor((z+r)/16);j++){
+   const k=i+','+j;for(const t of this.tiles.get(k)??[]){
+    const lots=t.single?[t.single]:t.urban?t.lotTiles.get(k)??[]:[...t.plots.values()];
+    for(const b of lots){if(seen.has(b.lot)||!b.lot.ba||Math.hypot(b.lot.x-x,b.lot.z-z)>r+32)continue;seen.add(b.lot);
+     let rows=this.retrofitCache.get(b.lot);if(!rows){rows=this.architecture(b.lot,b.type,t.n).fixtures.filter(f=>f[8]==='RL08B');this.retrofitCache.set(b.lot,rows)}for(const f of rows)if(Math.hypot(f[0]-x,f[1]-y,f[2]-z)<r)out.push(f);
+    }
+   }
+  }
+  return out;
+ }
  at(x,z){
   const towns=this.tiles.get(Math.floor(x/16)+','+Math.floor(z/16))
   if(!towns)return

@@ -1,0 +1,5 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {bootVoxel} from '../src/engine/voxel.js?v=LW07';import {BIOMES} from '../src/engine/living-landscapes.mjs?v=LW07';
+const g=JSON.parse(fs.readFileSync('../rl-full-graph.json'));globalThis.iw07Network=g;const K=bootVoxel.terrainKernel,w=new K.VoxelWorld({generator:K.IMPERIAL_03B_GENERATOR,seed:g.seed,cacheLimit:64}),p=w.provincePlanner;
+const rows=BIOMES.filter(b=>b.index===7),out=[];for(const b of rows){let found=null;const q=new K.PhysicsQueries(w,{maxChunks:24,maxNew:24,maxQueries:16000});for(const pos of p.wildBiomeCandidates(b.id,12)){q.beginFrame();const feet=K.findSpawn(q,[pos[0],pos[1]+1.6,pos[2]]);if(feet&&p.biomeProfile(feet[0],feet[2])?.id===b.id&&K.supportAt(q,feet,.2).grounded){found=feet;break}}
+ assert(found,'No supported landing '+b.id);out.push({name:b.name,id:b.id,feet:found});console.log(b.name,found)}
+fs.writeFileSync('../lw07-landing-results.json',JSON.stringify(out,null,2));console.log('Verified',out.length,'physical biome landings');

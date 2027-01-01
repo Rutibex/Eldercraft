@@ -9,7 +9,10 @@ const phaseNames=['Ready','Dormant','Growing','Cut'];export const phaseIndex=p=>
 const cache=new Map(),bounds=new WeakMap();let cacheBytes=0;const CACHE_LIMIT=28*1024*1024;
 function remember(k,v){while(cache.size&&cacheBytes+v.byteLength>CACHE_LIMIT){const x=cache.keys().next().value;cacheBytes-=cache.get(x).byteLength;cache.delete(x)}cache.set(k,v);cacheBytes+=v.byteLength;return v}
 const radial=(a,r,y)=>[r*cos(a),y,r*sin(a)],sum=(a,b)=>a.map((v,i)=>v+b[i]);
-function leaf(m,a,t,w,c){const d=[t[0]-a[0],t[1]-a[1],t[2]-a[2]],l=Math.hypot(d[0],d[2])||1,side=[-d[2]/l*w,0,d[0]/l*w],q=a.map((v,i)=>(v+t[i])/2),r=[q[0],q[1]+w*.28,q[2]],u=sum(q,side),v=sum(q,side.map(x=>-x));for(const [x,y] of [[a,u],[u,t],[t,v],[v,a]]){m.tri(r,x,y,c);m.tri(q,y,x,shade(c,.8))}}
+function leaf(m,a,t,w,c){const d=[t[0]-a[0],t[1]-a[1],t[2]-a[2]],l=Math.hypot(d[0],d[2])||1,side=[-d[2]/l*w,0,d[0]/l*w],q=a.map((v,i)=>(v+t[i])/2),r=[q[0],q[1]+w*.28,q[2]],u=sum(q,side),v=sum(q,side.map(x=>-x)),start=m.v.length;for(const [x,y] of [[a,u],[u,t],[t,v],[v,a]]){m.tri(r,x,y,c);m.tri(q,y,x,shade(c,.8))}
+ // Existing packed spare floats carry leaf UVs, no vertex stride increase.
+ const d2=d.reduce((s,x)=>s+x*x,0)||1,w2=side.reduce((s,x)=>s+x*x,0)||1;for(let i=start;i<m.v.length;i+=8){const v=[m.v[i]-a[0],m.v[i+1]-a[1],m.v[i+2]-a[2]];m.v[i+6]=1.5+.5*Math.max(-1,Math.min(1,v.reduce((s,x,k)=>s+x*side[k],0)/w2));m.v[i+7]=1+Math.max(0,Math.min(1,v.reduce((s,x,k)=>s+x*d[k],0)/d2))}}
+
 function crystal(m,q,r,h,c){const n=5,pts=Array.from({length:n},(_,j)=>sum(q,radial(j*2*PI/n,r,0))),mid=pts.map(v=>sum(v,[0,h*.64,0])),tip=sum(q,[r*.23,h,r*.18]);for(let j=0;j<n;j++){let k=(j+1)%n;m.quad(pts[j],pts[k],mid[k],mid[j],c);m.tri(mid[j],mid[k],tip,shade(c,1.22))}}
 function mound(m,q,r,h,c){m.ell([q[0],q[1]+h*.34,q[2]],[r,h*.62,r*.75],c,6)}
 function stalk(m,a,b,r,c,top=cut){m.tube(a,b,r,r*.72,c,5);m.tube(b,sum(b,[0,.011,0]),r*.72,r*.67,top,5)}
@@ -64,4 +67,4 @@ export function growthMesh(id,phase=0,lod=1){
  const v=new Float32Array(m.v);let floor=Infinity;for(let i=1;i<v.length;i+=8)floor=Math.min(floor,v[i]);for(let i=1;i<v.length;i+=8)v[i]-=floor;
  return remember(key,v)
 }
-export function appendGrowth(out,id,phase,position,w,h,yaw=0,lod=1,tint=1){const v=growthMesh(id,phase,lod);if(!v||!position.every(Number.isFinite))return false;const c=cos(yaw),s=sin(yaw);for(let i=0;i<v.length;i+=8){let x=v[i]*w,z=v[i+2]*w;out.push(position[0]+x*c-z*s,position[1]+v[i+1]*h,position[2]+x*s+z*c,...[v[i+3],v[i+4],v[i+5]].map(q=>Math.min(1,q*tint)),0,0)}return true}
+export function appendGrowth(out,id,phase,position,w,h,yaw=0,lod=1,tint=1){const v=growthMesh(id,phase,lod);if(!v||!position.every(Number.isFinite))return false;const c=cos(yaw),s=sin(yaw);for(let i=0;i<v.length;i+=8){let x=v[i]*w,z=v[i+2]*w;out.push(position[0]+x*c-z*s,position[1]+v[i+1]*h,position[2]+x*s+z*c,...[v[i+3],v[i+4],v[i+5]].map(q=>Math.min(1,q*tint)),v[i+6],v[i+7])}return true}
