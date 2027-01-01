@@ -229,7 +229,7 @@ const Field=(()=>{
   MC02.press(false,source)
   if(Meridian.area()===5)note(chosen.kind+' · '+Math.round(chosen.power*100)+'% power')
  }
- function windup(now){if(held){const start=Math.max(now-held.chargeMs,held.started);return {started:start,variant:held.variant,impact:start+held.chargeMs+1,duration:held.chargeMs+700,preparing:true}}}
+ function windup(now){if(held){const start=Math.max(now-held.chargeMs,held.started);return {started:start,variant:held.variant,impact:start+held.chargeMs+1,duration:held.chargeMs+700,chargeMs:held.chargeMs,preparing:true}}}
  const damage=n=>Traits.damage(n)
  function prompt(){
   if(grip)return ''

@@ -1,16 +1,16 @@
 import {RealmStamp} from './realm-world.mjs?v=RL08';
-import {BuriedSites} from './buried-sites.mjs'
-import {LivingDepths} from './living-depths.mjs?v=BL09'
-import {Underworld} from './underworld.mjs'
-import {POIStamp} from './poi-system.mjs?v=QA01'
-import {Vaults} from './underworks.mjs'
+import {BuriedSites} from './buried-sites.mjs?v=RL08A'
+import {LivingDepths} from './living-depths.mjs?v=RL08A'
+import {Underworld} from './underworld.mjs?v=RL08A'
+import {POIStamp} from './poi-system.mjs?v=RL08A'
+import {Vaults} from './underworks.mjs?v=RL08A'
 import {Streets} from './streets.mjs?v=BL09'
 import {Roadbed} from './roadbed.mjs'
 import {UrbanGrade} from './urban-grade.mjs'
 // IW03B. Terrain and vegetation are generated as independent seeded passes,
 // following the supplied Luanti V7 / Carpathian / Valleys / decoration and
 // random-walk cave architecture. Original JS formulas and native voxels.
-import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=OC06';
+import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=RL08A';
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
 import {heritageDistance,PROVINCES} from './imperial-provinces.mjs?v=BL09';
 import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=BL09';
@@ -329,17 +329,18 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   return tile.iaSlope={v:tile.v,materials:tile.materials,cells,count:cells.reduce((n,v)=>n+v,0),lo,hi,roadHeights:h}
  }
  chunk(cx,cy,cz,I,reg){
-  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;const deep=this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried;const marine=this.planner.marineSites?.stamp(deep,cx,cy,cz,I)??deep;return this.realmSites?.build(marine,cx,cy,cz,I)??marine
+  const natural=this.wildChunk(cx,cy,cz,I,reg),architecture=this.depths&&cy*16<96?new Uint8Array(4096):null,base=this.stampedChunk(cx,cy,cz,I,reg,natural,architecture),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I,architecture)??base;const deep=architecture?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural,architecture):buried;const marine=this.planner.marineSites?.stamp(deep,cx,cy,cz,I)??deep;return this.realmSites?.build(marine,cx,cy,cz,I)??marine
  }
- stampedChunk(cx,cy,cz,I,reg,natural=this.wildChunk(cx,cy,cz,I,reg)){
+ stampedChunk(cx,cy,cz,I,reg,natural=this.wildChunk(cx,cy,cz,I,reg),architecture=null){
   const uw=this.planner.underworld,base=natural,roads=this.planner.roadbed
   const streets=this.planner.streets,key=cx+','+cz,heritage=this.planner.isHeritage(cx*16,cz*16)
-  if(cy*16< -72&&uw){const deep=uw.build(heritage?I.granite:base,cx,cy,cz,I,reg);const v=this.vaults?.build(deep,cx,cy,cz,I,reg)??deep;return this.pois?.build(v,cx,cy,cz,I)??v}
+  if(cy*16< -72&&uw){const deep=uw.build(heritage?I.granite:base,cx,cy,cz,I,reg,architecture);const v=this.vaults?.build(deep,cx,cy,cz,I,reg,architecture)??deep;return this.pois?.build(v,cx,cy,cz,I,architecture)??v}
   if(!roads||heritage)return base
   const built=streets?.tiles.has(key),paved=(!built&&!roads.tiles.has(key))?base:roads.pave(base,cx,cy,cz,I,this.tile(cx,cz))
   const town=built?streets.build(paved,cx,cy,cz,I,this.tile(cx,cz),roads.columns(cx,cz)):paved
-  const v=this.vaults?.build(town,cx,cy,cz,I,reg)??town,final=this.pois?.build(v,cx,cy,cz,I)??v
-  return uw?.build(final,cx,cy,cz,I,reg)??final
+  if(architecture&&(built||town!==base))for(let i=0;i<4096;i++)if((typeof town==="number"?town:town[i])!==(typeof natural==="number"?natural:natural[i]))architecture[i]=1;
+  const v=this.vaults?.build(town,cx,cy,cz,I,reg,architecture)??town,final=this.pois?.build(v,cx,cy,cz,I,architecture)??v
+  return uw?.build(final,cx,cy,cz,I,reg,architecture)??final
  }
  // Sky island vegetation and springs use the real rock shell as support.
  // A source is placed on top of an island, followed by a descending connected

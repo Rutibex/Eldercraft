@@ -210,9 +210,9 @@ export class GeologyPlanner extends ProvincePlanner{
   }
   // Deeper cavern layer: not every one is accessible directly from the surface.
   if(r(8)>.45){const y=-27-r(6)*37,a=loc(-16,0,y),b=loc(21,10,y-6),c=loc(13,-20,y+4);
-   deepAnchor=a;cut.push(ball(a,12,9,10),cap(a,b,3.8,1.1),ball(b,13,8.2,12),cap(a,c,3.4,1.1),ball(c,8,6,10));
-   if(lower&&r(77)>.38){const c1=[lower[0]+t[0]*8,lower[1]-7,lower[2]+t[1]*8],c2=[a[0]-d[0]*12,(c1[1]+a[1])*.5,a[2]-d[1]*12];cut.push(cap(lower,c1,2.5,1.2),cap(c1,c2,2.8,1.1),cap(c2,a,3.1,1.1))}
-   features.push({type:'Buried cavern system',x,z,y,detail:'Large branching deep chambers. Dig to discover.'})
+   deepAnchor=a;cut.push(ball(a,7.8,4.8,7),cap(a,b,2.2,1.08),ball(b,8.3,5.2,7.4),cap(a,c,2.1,1.08),ball(c,5.8,3.8,6.4));
+   if(lower&&r(77)>.38){const c1=[lower[0]+t[0]*8,lower[1]-7,lower[2]+t[1]*8],c2=[a[0]-d[0]*12,(c1[1]+a[1])*.5,a[2]-d[1]*12];cut.push(cap(lower,c1,1.9,1.15),cap(c1,c2,2.1,1.1),cap(c2,a,2.2,1.1))}
+   features.push({type:'Buried cavern system',x,z,y,detail:'Compact branching deep chambers. Dig to discover.'})
   }
   return {add,cut,keep,features,deepAnchor,i,j}
  })}
@@ -224,7 +224,7 @@ export class GeologyPlanner extends ProvincePlanner{
   if(!a||!b||unit(this.seed,i,j,2190+axis)>.76)return [];
   const r=unit(this.seed,i,j,2192+axis),p=[mix(a[0],b[0],.34)+(axis?20*(r-.5):0),mix(a[1],b[1],.34)-3,mix(a[2],b[2],.34)+(axis?0:20*(r-.5))],q=[mix(a[0],b[0],.68),mix(a[1],b[1],.68)+4,mix(a[2],b[2],.68)];
   for(const [u,v] of [[a,p],[p,q],[q,b]])for(let k=0;k<=10;k++)if(this.protection(mix(u[0],v[0],k/10),mix(u[2],v[2],k/10))<.99)return [];
-  return [cap(a,p,3.3,1.05),cap(p,q,3.5,1.05),cap(q,b,3.3,1.05),ball(q,5.8,4.6,5.4)]
+  return [cap(a,p,2.0,1.05),cap(p,q,2.1,1.05),cap(q,b,2.0,1.05),ball(q,4.1,3.3,3.8)]
  })}
  features(cx,cz){return cacheGet(this.featureTiles,cx+','+cz,512,()=>{
   const x=cx*16,z=cz*16,add=[],cut=[],keep=[],sites=[];

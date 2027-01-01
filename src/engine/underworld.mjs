@@ -254,23 +254,24 @@ export class Underworld{
   if(!legacy)for(const s of sites){s.design.devices=s.design.devices.filter(d=>positions.has(d.at.map((v,i)=>v+s.origin[i]).join()));s.caches=s.caches.filter(c=>positions.has(c.p.join()))}
   this.stats.built++;return {cx,cz,sites,stairs,fixtures:live,chunks,entrance:e,cave:buried,access,layoutVersion:legacy?1:2}
  }
- build(base,cx,cy,cz,I,reg){
+ build(base,cx,cy,cz,I,reg,architecture=null){
   const x=cx*16,y=cy*16,z=cz*16;if(y+16<=-208||y>128)return base;
   // Cheap rejection on the surface; only actual access shafts require a plan.
   const sx=div(x),sz=div(z),b=[x,y,z,x+16,y+16,z+16];
   if(y>=-72){const e=this.entrance(sx,sz),c=this.cave(sx,sz),a=this.access(sx,sz);if(![e,c,a].some(s=>s&&overlap(s.box,b)))return base}
-  let out=base;
+  let out=base,touched=architecture??new Uint8Array(4096),writable=false;
   // Border corridor rectangles can overlap the neighboring owner's edge by one cell.
   for(let a=sx-1;a<=sx+1;a++)for(let d=sz-1;d<=sz+1;d++){
    if(a!==sx&&x!==sx*128&&x+16!==(sx+1)*128)continue;if(d!==sz&&z!==sz*128&&z+16!==(sz+1)*128)continue;
    if(y>=-72&&(a!==sx||d!==sz))continue;
    const rows=(y>=-72?this.getShallow(a,d):this.get(a,d)).chunks.get(cx+','+cy+','+cz);if(!rows)continue;
    for(const r of rows){const q=r.b,m=typeof r.m==='object'?reg.compose(r.m.material,r.m.shape,r.m.rot).id:typeof r.m==='number'?r.m:I[r.m]??I.masonry;
-    // Geometry may recolor rock, but must not seal a real cave.
-    if(!ArrayBuffer.isView(out))out=new Uint32Array(4096).fill(out);
+    // Reinforce an authored room shell across natural voids, but do not
+    // close earlier authored air/corridors (onlyRock preserves them).
+    if(!writable){out=typeof out==="number"?new Uint32Array(4096).fill(out):Uint32Array.from(out);writable=true;}
     // Device IDs may exceed Uint16; promote existing arrays as required.
     if(m>65535&&out instanceof Uint16Array)out=Uint32Array.from(out);
-    for(let Y=Math.max(y,q[1]);Y<Math.min(y+16,q[4]);Y++)for(let Z=Math.max(z,q[2]);Z<Math.min(z+16,q[5]);Z++)for(let X=Math.max(x,q[0]);X<Math.min(x+16,q[3]);X++){const i=X-x+16*(Z-z+16*(Y-y));if(!r.onlyRock||out[i]!==I.air&&out[i]!==I.water)out[i]=m}
+    for(let Y=Math.max(y,q[1]);Y<Math.min(y+16,q[4]);Y++)for(let Z=Math.max(z,q[2]);Z<Math.min(z+16,q[5]);Z++)for(let X=Math.max(x,q[0]);X<Math.min(x+16,q[3]);X++){const i=X-x+16*(Z-z+16*(Y-y));if(!r.onlyRock||!touched[i]||out[i]!==I.air&&out[i]!==I.water){out[i]=m;touched[i]=1}}
    }
   }this.stats.chunkHits++;return out
  }

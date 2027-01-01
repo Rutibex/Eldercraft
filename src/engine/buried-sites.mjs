@@ -3,7 +3,7 @@
 // by LivingDepths. No terrain reservation or quest preservation.
 import {coordinateHash} from './imperial-terrain.mjs'
 import {markersOf,DIRS} from './aetherstone.mjs?v=BL09'
-import {biomeAt} from './living-depths.mjs?v=BL09'
+import {biomeAt} from './living-depths.mjs?v=RL08A'
 const U=4294967296,div=(v,n)=>Math.floor(v/n),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const hash=(s,i,j,k,n)=>coordinateHash(s,i,k,n^Math.imul(j,0x9e3779b1))
 const overlap=(a,b)=>a[0]<b[3]&&a[3]>b[0]&&a[1]<b[4]&&a[4]>b[1]&&a[2]<b[5]&&a[5]>b[2]
@@ -262,11 +262,11 @@ export class BuriedSites{
  }
  range(x,y,z,r=60,vertical=20){if(y>20||y< -256)return [];const b=[x-r,y-vertical,z-r,x+r+1,y+vertical+1,z+r+1];return this.candidates(b).map(d=>this.get(d.t,d.i,d.j,d.k)).filter(s=>overlap(s.box,b))}
  nearbyFixtures(x,y,z,r=55){return this.range(x,y,z,r,26).flatMap(s=>s.fixtures.filter(f=>Math.hypot(f[0]-x,f[2]-z)<=r&&Math.abs(f[1]-y)<=24))}
- build(base,cx,cy,cz,I){
+ build(base,cx,cy,cz,I,architecture=null){
   const x=cx*16,y=cy*16,z=cz*16;if(y>=0||y+16<=-248)return base;const b=[x,y,z,x+16,y+16,z+16];let out=base,cloned=false;
   for(const d of this.candidates(b)){const s=this.get(d.t,d.i,d.j,d.k);if(!overlap(s.box,b))continue;for(const row of s.ops){const q=row.b;if(!overlap(q,b))continue;const m=typeof row.m==='number'?row.m:I[row.m];if(m===undefined)throw Error('Unknown buried material '+row.m);
    if(!cloned){out=typeof base==='number'?new Uint32Array(4096).fill(base):Uint32Array.from(base);cloned=true}
-   for(let Y=Math.max(y,q[1]);Y<Math.min(y+16,q[4]);Y++)for(let Z=Math.max(z,q[2]);Z<Math.min(z+16,q[5]);Z++)for(let X=Math.max(x,q[0]);X<Math.min(x+16,q[3]);X++)out[X-x+16*(Z-z+16*(Y-y))]=m;
+   for(let Y=Math.max(y,q[1]);Y<Math.min(y+16,q[4]);Y++)for(let Z=Math.max(z,q[2]);Z<Math.min(z+16,q[5]);Z++)for(let X=Math.max(x,q[0]);X<Math.min(x+16,q[3]);X++){const i=X-x+16*(Z-z+16*(Y-y));out[i]=m;if(architecture)architecture[i]=1;}
   }}return out;
  }
 }

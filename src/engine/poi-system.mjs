@@ -297,7 +297,7 @@ export class POIStamp{
   }return null;
  }
  architecture(r){let a=this.adCache.get(r.id);if(a){this.adCache.delete(r.id);this.adCache.set(r.id,a);return a}a=compilePOIArchitecture(r,guildPanelName);this.adCache.set(r.id,a);while(this.adCache.size>48)this.adCache.delete(this.adCache.keys().next().value);return a}
- build(base,cx,cy,cz,I){
+ build(base,cx,cy,cz,I,architecture=null){
   const sites=this.chunk(cx,cz);if(!sites.length)return base
   const X=cx*16,Y=cy*16,Z=cz*16;let out=base,writable=false
   const set=(x,y,z,id)=>{
@@ -305,7 +305,7 @@ export class POIStamp{
    if(!Number.isInteger(id))throw Error('Unknown POI block')
    if(!writable){out=typeof base==='number'?(base>65535?new Uint32Array(4096):new Uint16Array(4096)).fill(base):base.slice();writable=true}
    if(id>65535&&out instanceof Uint16Array)out=new Uint32Array(out)
-   out[x-X+16*(z-Z)+256*(y-Y)]=id
+   const index=x-X+16*(z-Z)+256*(y-Y);out[index]=id;if(architecture)architecture[index]=1
   }
   const fill=(x,y,z,w,h,d,id)=>{
    for(let j=Math.max(Y,y);j<Math.min(Y+16,y+h);j++)for(let k=Math.max(Z,z);k<Math.min(Z+16,z+d);k++)for(let i=Math.max(X,x);i<Math.min(X+16,x+w);i++)set(i,j,k,id)

@@ -39,14 +39,14 @@ export class Vaults{
     }
   }
  }
- build(base,cx,cy,cz,I,reg){
-  let out=base
+ build(base,cx,cy,cz,I,reg,architecture=null){
+  let out=base,writable=false
   for(const site of this.tiles.get(cx+','+cz)||[]){
    const chunks=site.chunks??=stamp(site.a,site.t,I,reg)
    const rows=chunks.get(cx+','+cz+','+cy)
    if(!rows)continue
-   if(typeof out==='number')out=new Uint16Array(4096).fill(out)
-   for(let i=0;i<rows.length;i+=2)out[rows[i]]=rows[i+1]
+   if(!writable){out=typeof out==='number'?new Uint32Array(4096).fill(out):Uint32Array.from(out);writable=true}
+   for(let i=0;i<rows.length;i+=2){out[rows[i]]=rows[i+1];if(architecture)architecture[rows[i]]=1}
   }
   return out
  }

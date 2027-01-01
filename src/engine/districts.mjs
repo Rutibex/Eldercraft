@@ -9,9 +9,9 @@ import {fittings} from './streets.mjs?v=BL09'
 import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=RL08'
+import {planner,site,point,anchors} from './survey.mjs?v=RL08A'
 import {provincial} from './provincial.mjs'
-import {planPOIs,poiFixtures} from './poi-system.mjs?v=QA01'
+import {planPOIs,poiFixtures} from './poi-system.mjs?v=RL08A'
 import {coordinateHash} from './imperial-terrain.mjs'
 const wards=['market','homes','craft','civic']
 const sizes={capital:5,town:3,village:1,poi:1}

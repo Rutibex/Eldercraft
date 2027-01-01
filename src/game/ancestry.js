@@ -61,21 +61,60 @@ const RH=(()=>{
  const npcRaces=new Map();function npcRace(a){const key=(MaxxiaEngine.imperialSeed?.()??'legacy')+'|'+a.id;if(npcRaces.has(key))return npcRaces.get(key);const x=a.X??a.x,z=a.Z??a.z,province=Number.isFinite(x)&&Number.isFinite(z)?MaxxiaEngine.imperialInfo?.(x,z)?.province:'heartlands',r=K.nativeRace(a.id,province??'heartlands');if(npcRaces.size>=4096)npcRaces.delete(npcRaces.keys().next().value);npcRaces.set(key,r);return r}
  function gear(st){return Object.entries(st.equipment??{}).filter(([k,u])=>u&&st.instances[u]&&allowed(k)).map(([slot,u])=>({slot,item:st.instances[u]}))}
  function preview(st,name,rig){const r=race(),rows=gear(st),key=[r.id,rig,s.ancestry?.tone??2,...rows.map(q=>q.slot+MaxxiaEquipment.itemVisualSignature(q.item))].join('|');if(lastPreview?.key===key)return lastPreview.art;const art=MaxxiaPhysicalActors.previewImage(mesh(r,rows,{rig,tone:s.ancestry?.tone},MaxxiaEquipment.itemMesh),{width:180,height:300,yaw:.35,pitch:.15,pad:10});lastPreview={key,art};return art}
- function pose(now,first){const act=Field.windup(now)||arsenalAnimation||MX.toolAttack()||MX.miningPose(),p=act?Math.max(0,Math.min(1,(now-(act.started??now))/(act.duration??Math.max(220,(act.end??now+500)-(act.started??now))))):0;
-  const tint=j=>{const p=Stage03.pose(j)?.p;return typeof p?.[0]==='string'?[1,3,5].map(i=>parseInt(p[0].slice(i,i+2),16)/255):[.72,.50,.94]};const casts=[false,!!Stage03.selected('off')&&!offhandReserved()?tint('off'):false,false,false];if(Stage03.selected('main')||EN.current('main')||Stage03.pose('main'))casts[0]=tint('main');if(body().arms===4)for(let i=0;i<2;i++)if(Stage03.pose('lower'+i)||s.ancestry.extraMagic?.[i]&&!s.inventoryState.equipment[i?'offhand2':'weapon2'])casts[i+2]=tint('lower'+i);
-  const motion=exertionState?.moving?1:0;let rows=gear(s.inventoryState).filter(q=>!['weapon','offhand','weapon2','offhand2'].includes(q.slot)||s.ready);if(casts[0])rows=rows.filter(q=>q.slot!=='weapon');if(casts[1])rows=rows.filter(q=>q.slot!=='offhand');
-  const a=MX.state(),slot=a.slots[a.index],desc=FieldCarry.source('m:'+slot),field=!a.manual&&desc?{templateId:desc.id,materialId:null,currentCondition:0,maxCondition:null,quantity:1,metadata:{}}:null;if(field&&!grip)rows=rows.filter(q=>q.slot!=='weapon').concat([{slot:'weapon',item:field}]);
-  const kind=act?.intent?.kind??Field.strike?.kind??'chop';return {rows,pose:{first,rig:s.bodyRig,tone:s.ancestry?.tone,walk:motion,time:now*.006,cast:casts,active:act?[0]:[],swing:act?.mining?(now-act.started)%350/350:p,kind,guard:shieldRaised(),flying:fly}}
+ // The same belt/equipment state drives the native model in both camera
+ // modes. No inventory is issued or modified to display a field tool.
+ function pose(now,first){
+  const a=MX.state(),st=s.inventoryState,slot=a.slots[a.index],off=a.slots[9],clamp=n=>Math.max(0,Math.min(1,n||0)),handKeys=['weapon','offhand','weapon2','offhand2'];
+  const fullyLowered=a.manual&&!s.ready&&!s.flags.magicReady,field=(key)=>{
+   if(a.manual||grip||!key||key.includes(':'))return null;
+   const d=FieldCarry.source('m:'+key);if(!d||!(FieldCarry.count('m:'+key)>0))return null;
+   return {templateId:d.id,materialId:null,currentCondition:(d.tool?a.stock[key]:null),maxCondition:d.tool?MaxxiaMiningKernel.TOOLS[key]?.durability:null,quantity:1,metadata:{}};
+  },owned=k=>k?.startsWith('i:')&&st.inventories.bag.instanceIds.includes(k.slice(2))?st.instances[k.slice(2)]:null,main=st.instances[st.equipment.weapon],left=st.instances[st.equipment.offhand];
+  const carried={},rightAction=MX.transient(),reserved=offhandReserved(),activeField=field(slot),offField=reserved?null:field(off);
+  const inventoryHeld=x=>x&&MaxxiaEquipment.hasModel(x.templateId)?x:null;
+  if(!fullyLowered&&!grip){
+   if(s.ready&&!rightAction)carried.weapon=main;
+   if(activeField)carried.weapon=activeField;
+   if(!a.manual&&!s.ready&&!activeField){const x=owned(slot),t=CAT.templates[x?.templateId];if(t?.slots?.includes('offhand')&&!t.slots.includes('weapon'))carried.offhand=x;else if(x&&(!t?.slots?.length||t.tags?.includes('fieldStock')))carried.weapon=inventoryHeld(x)}
+   if(s.ready&&left&&!reserved)carried.offhand=left;
+   if(!a.manual&&!reserved&&!offField){const x=owned(off);if(x)carried.offhand=inventoryHeld(x)}
+   if(offField)carried.offhand=offField;
+   if(rightAction){if(main)carried.offhand=main;const x=owned(slot);if(x&&CAT.templates[x.templateId]?.slots?.includes('weapon'))carried.weapon=x;}
+   if(body().arms===4&&s.ready){carried.weapon2=st.instances[st.equipment.weapon2];carried.offhand2=st.instances[st.equipment.offhand2]}
+  }
+  const tint=j=>{const q=Stage03.pose(j)?.p;return typeof q?.[0]==='string'?[1,3,5].map(i=>parseInt(q[0].slice(i,i+2),16)/255):[.72,.50,.94]};
+  const casts=[false,false,false,false];if(!fullyLowered&&!grip){
+   for(const [j,k] of ['main','off'].entries()){
+    if(j===1&&reserved)continue;
+    const en=EN.current(k);if(en?.x&&inventoryHeld(en.x))carried[handKeys[j]]=en.x;
+    else if(en?.kind&&field(en.kind))carried[handKeys[j]]=field(en.kind);
+    else if(Stage03.selected(k)||(!carried[handKeys[j]]&&Stage03.pose(k))||en){casts[j]=tint(k);delete carried[handKeys[j]]}
+   }
+  }
+  // Lower hands only appear during their actual cast or when readied;
+  // merely assigning a lower-hand power is not a permanent floating arm.
+  if(body().arms===4&&!grip)for(let i=0;i<2;i++)if(Stage03.pose('lower'+i)&&!carried[handKeys[i+2]])casts[i+2]=tint('lower'+i);
+  if(reserved){delete carried.offhand;casts[1]=false}
+  const wind=Field.windup(now),tool=MX.toolAttack(),mining=MX.miningPose(),anim=arsenalAnimation,validAnim=anim&&!anim.cast&&(!anim.alias||anim.alias===s.equipped)&&now>=anim.started&&now<anim.started+(anim.duration??0)?anim:null;
+  let act=tool||mining||wind||validAnim,phase='idle',progress=0,prepared=1,contact=.43,draw=0,recoil=0,active=[];
+  if(act&&!fullyLowered&&!grip){const j=tool?.right||mining?.right||rightAction?1:0;
+   if(!casts[j]){active=[j];if(act.mining){phase='mining';progress=((now-act.started)%350)/350;}else if(act.preparing){phase='windup';progress=clamp((now-act.started)/(act.chargeMs??Math.max(1,act.duration-700)));}else if(act.bow){recoil=Math.sin(Math.PI*clamp((now-act.started)/Math.max(1,act.duration)));}else{phase='strike';const duration=act.duration??Math.max(1,act.end-act.started);progress=clamp((now-act.started)/duration);prepared=act.prepared??(tool?.k?0:1);contact=clamp(((act.impact??act.started+duration*.43)-act.started)/duration);}}
+  }
+  if(arsenalDraw&&s.ready&&!grip)draw=clamp((now-arsenalDraw.started)/Math.max(1,arsenalDraw.drawMs));
+  const rows=gear(st).filter(q=>!handKeys.includes(q.slot));for(const k of handKeys)if(carried[k])rows.push({slot:k,item:carried[k]});
+  const kind=act?.intent?.kind??MeleeRules.kinds[act?.variant]??(tool||mining?'chop':Field.strike?.kind??'chop');
+  const unarmed=!grip&&s.ready&&!fullyLowered&&!carried.weapon&&!casts[0]&&!rightAction?[0]:[];
+  return {rows,pose:{first,rig:s.bodyRig,tone:s.ancestry?.tone,walk:exertionState?.moving?1:0,time:now*.006,cast:casts,active,phase,swing:progress,prepared,contact,kind,guard:!grip&&!fullyLowered&&shieldRaised(),draw,recoil,unarmed,flying:fly}};
  }
  function render(g,d,camera){state();if(!s||StartScenario.active()||camera.vehicleChase||Capsule.mounted()||AH.mounted()||mi20ActiveKind())return;
-  const now=performance.now(),first=!camera.playerChase,{rows,pose:p}=pose(now,first),r=race(),key=[r.id,first,p.rig,p.tone,Math.floor(now/33),...rows.map(q=>q.slot+MaxxiaEquipment.itemVisualSignature(q.item)),JSON.stringify(p.cast),p.guard,p.kind].join('|');if(last?.key!==key)last={key,v:mesh(r,rows,p,MaxxiaEquipment.itemMesh)};const v=last.v;if(!v.length)return;const eye=MaxxiaEngine.position().eye,feet=MaxxiaEngine.position().feet,o=voxelOrigin(s.loc),a=s.a,cs=Math.cos(a),sn=Math.sin(a),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const now=performance.now(),first=!camera.playerChase,{rows,pose:p}=pose(now,first),r=race(),key=[r.id,first,p.rig,p.tone,Math.floor(now/33),...rows.map(q=>q.slot+MaxxiaEquipment.itemVisualSignature(q.item)),JSON.stringify(p.cast),p.guard,p.kind,p.phase,p.active.join(','),p.unarmed.join(','),p.draw>0].join('|');if(last?.key!==key)last={key,v:mesh(r,rows,p,MaxxiaEquipment.itemMesh)};const v=last.v;if(!v.length)return;const eye=MaxxiaEngine.position().eye,feet=MaxxiaEngine.position().feet,o=voxelOrigin(s.loc),a=s.a,cs=Math.cos(a),sn=Math.sin(a),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const result=new Float32Array(v.length);for(let i=0;i<v.length;i+=8){let x=v[i],y=v[i+1],z=v[i+2];if(first){y-=body().height*.91;const yy=y*cp+z*sp,zz=z*cp-y*sp;result[i]=eye[0]-o[0]-x*sn+zz*cs;result[i+1]=eye[1]-o[1]+yy;result[i+2]=eye[2]-o[2]+x*cs+zz*sn}else{result[i]=feet[0]-o[0]-x*sn+z*cs;result[i+1]=feet[1]-o[1]+y*(MaxxiaEngine.position().crouched?.55:1);result[i+2]=feet[2]-o[2]+x*cs+z*sn}for(let j=3;j<8;j++)result[i+j]=v[i+j]}
   // Native color-only mesh, same equipment vertices as world. FP hands are drawn in their own depth range.
   bindRpgLegacy(g,d,d.spriteBuffer);g.bufferData(g.ARRAY_BUFFER,result,g.DYNAMIC_DRAW);g.uniform1i(d.uniform.textured,0);g.uniform1i(d.uniform.instanced,0);g.disable(g.BLEND);if(first)g.clear(g.DEPTH_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,result.length/8);
  }
  function magicPassive(k){if(k==='spell-absorption')return value('absorb')*100;if(k.startsWith('resist-')){const x=k.slice(7);return (value(x==='magicka'?'magic':x)+(x!=='magicka'&&!['physical','poison'].includes(x)?value('magic'):0))*100}return 0}
  function defend(n,element){if(n<=0)return n;const k=element==='toxin'||element==='poison'?'poison':element==='magicka'?'magic':element;const isMagic=!['physical','poison','toxin'].includes(element);if(isMagic&&Math.random()<Math.min(.9,value('absorb'))){s.sp=Math.min(s.maxSP,s.sp+n);return 0}if(element==='physical'&&Math.random()<value('evade'))return 0;return n*Math.max(0,1-Math.min(1,value(k)+(isMagic&&k!=='magic'?value('magic'):0)))}
- return {race,heritage,body,allowed,value,select,creatorHTML,bindCreator,capture,initialize,migrate,validate,fit,learning,tick,toggle,isThird,flight,applyInput,motion,keySlot,currentHand,switchPair,slotsFor,powerNames,powerRecord,powerStatus,use,workshop,lowerMagic,lowerCast,dig,preview,render,defend,magicPassive,npcRace,spells,terrain};
+ return {race,heritage,body,allowed,value,select,creatorHTML,bindCreator,capture,initialize,migrate,validate,fit,learning,tick,toggle,isThird,flight,applyInput,motion,keySlot,currentHand,switchPair,slotsFor,powerNames,powerRecord,powerStatus,use,workshop,lowerMagic,lowerCast,dig,preview,render,presentation:pose,defend,magicPassive,npcRace,spells,terrain};
 })();globalThis.MaxxiaRaces=RH;
 
 Object.assign(hotkeys,{F4:()=>RH.toggle(),KeyH:()=>RH.flight(),KeyO:()=>{if(RH.switchPair())note("Swapped hand pairs")}});

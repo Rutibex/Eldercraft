@@ -1,4 +1,5 @@
-import {Mesh,appearance,rigidMesh} from './equipment-mesh.mjs?v=IT17';
+import {Mesh,appearance} from './equipment-mesh.mjs?v=IT17';
+import {gripProfile,heldGeometry,handLayout,supportLayout,attachHeld} from './hand-pose.mjs?v=RL08A';
 import {body,defaultRace,allows} from '../engine/ancestry.mjs';
 const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);
 const dark=rgb('#262631'),cloth=rgb('#655d51'),pants=rgb('#484a4c'),gold=rgb('#d4b365');
@@ -61,24 +62,21 @@ export function anatomyMesh(r=defaultRace,rows=[],pose={},itemMesh=()=>null){
   if(gear.head){const col=co('head',c);ell([0,hy+.07,-.012],[.159*wide,.144,.143],col,8);box([0,hy+.035,.11],[.13*wide,.021,.025],shade(col,.6))}
   if(b.appendage==='wing'){let flap=pose.flying?Math.sin((pose.time??0)*2)*.22:0;for(let i of [-1,1]){const root=[i*.13,1.33,-.10],el=[i*.48,1.48+flap,-.21],tip=[i*.83,1.18+flap*1.8,-.32],lower=[i*.48,.78+flap,-.27];tri(root,el,lower,deep);tri(el,tip,lower,c);tube(root,el,.036,.025,deep);tube(el,tip,.025,.009,deep);if(bodyType==='harpy'||bodyType==='moth')for(let j=0;j<5;j++)tri(el,[i*(.44+j*.08),.79+j*.045+flap,-.34],lower,shade(c,.70+j*.07))}}
  }
+ // Resolve each pair once. Support hands share the exact same item socket;
+ // a missing hand or lowered weapon never creates an always-visible fist.
+ const layouts=[];
  for(let j=0;j<b.arms;j++){
-  const sign=j%2?-1:1,second=j>=2,k=handNames[j],held=gear[k],cast=pose.cast?.[j],armed=!!held,stance=pose.active&&pose.active.includes(j),swing=stance?(pose.swing??0):0,guard=pose.guard&&j%2===1;
-  const shoulder=[sign*(second?.25:.245)*wide,1.37-(second?.31:0),0];
-  let elbow=[sign*(second?.48:.30)*wide,1.10-(second?.26:0),.035-walk*sign*.08],hand=[sign*(second?.52:.33)*wide,.88-(second?.20:0),.12+walk*sign*.10];
-  let axis=[0,.87,.48];
-  if(armed||cast||guard||stance){elbow=[sign*(second?.40:.32),1.12-(second?.22:0),.22];hand=[sign*(second?.42:.30),1.19-(second?.24:0),.44];if(stance){if(pose.kind==='slash'){hand[0]+=sign*Math.sin(swing*Math.PI*2)*.24;axis=[-sign*Math.sin(swing*Math.PI),.35,.7]}else if(pose.kind==='thrust'){hand[2]+=.35*Math.sin(swing*Math.PI);axis=[0,.12,1]}else{hand[1]+=.22*Math.cos(swing*Math.PI*2);hand[2]+=.15*Math.sin(swing*Math.PI);axis=[0,Math.cos(swing*Math.PI),Math.sin(swing*Math.PI)]}}if(guard)hand=[sign*.18,1.32-(second?.23:0),.4];if(cast){hand[1]+=.15;hand[2]+=.08}}
-  const pairWeapon=gear[handNames[j-j%2]],pairTwo=appearance(pairWeapon)?.hands===2;
-  if(j%2&&pairTwo){hand=[sign*.07,1.16-(second?.24:0),.43];elbow=[sign*.30,1.06-(second?.24:0),.18]}
-  if(front){ // Same articulated geometry; anchor shoulders just below and outside the eye.
-   if(!armed&&!cast&&!stance&&!guard&&!pairTwo&&j>0)continue;
-   const o=[sign*.25,1.15-(second?.21:0),.09];shoulder.splice(0,3,...o);elbow=[sign*(second?.39:.34),1.18-(second?.19:0),.27];hand=[sign*(second?.40:.32),1.37-(second?.18:0),.65];
-   if(stance){if(pose.kind==='slash'){hand[0]+=sign*Math.sin(swing*Math.PI*2)*.30;axis=[-sign*Math.sin(swing*Math.PI),.5,.7]}else if(pose.kind==='thrust'){hand[2]+=.32*Math.sin(swing*Math.PI);axis=[0,.12,1]}else{hand[1]+=.36*Math.cos(swing*Math.PI*2);axis=[0,Math.cos(swing*Math.PI),Math.sin(swing*Math.PI)]}}
-   if(cast){hand[1]+=.11;hand[2]+=.04}if(guard)hand[0]*=.55;if(j%2&&pairTwo){hand=[-.02,1.27-(second?.18:0),.65];elbow=[-.28,1.15-(second?.19:0),.31]}
-  }
-  tube(shoulder,elbow,.084*wide,.066*wide,co('clothingChest',c));tube(elbow,hand,.063*wide,.053*wide,co(gloveNames[j],c));ell(hand,[.068*wide,.078,.065],co(gloveNames[j],c),6);
+  const sign=j%2?-1:1,second=j>=2,k=handNames[j],held=gear[k],profile=gripProfile(held),cast=pose.cast?.[j],stance=pose.active?.includes(j),guard=!!pose.guard&&j%2===1&&!second;
+  const primary=j%2?layouts[j-1]:null,support=!!primary?.profile?.two;
+  if(front&&!held&&!cast&&!stance&&!guard&&!support&&!pose.unarmed?.includes(j)){layouts[j]=null;continue}
+  const phase=stance?(pose.phase??'npc'):'idle',opts={front,second,side:sign,wide,walk,profile,cast,stance,guard,phase,progress:pose.swing??0,prepared:pose.prepared??1,contact:pose.contact??.43,kind:pose.kind??'chop',draw:pose.draw??0,recoil:pose.recoil??0};
+  const layout=support?supportLayout(primary,opts):handLayout(opts);
+  layouts[j]=layout;
+  const {shoulder,elbow,hand}=layout;
+  tube(shoulder,elbow,.082*wide,.064*wide,co('clothingChest',c));tube(elbow,hand,.061*wide,.053*wide,co(gloveNames[j],c));ell(hand,[.068*wide,.074,.062],co(gloveNames[j],c),7);
   if(gear[shoulders[j]])ell(shoulder,[.12,.105,.115],co(shoulders[j],gold),6);if(gear[rings[j]])m.torus(mul(add(hand,[0,.04,.025]),sz),.029*sz,.007*sz,co(rings[j],gold),'y',1,8);
-  if(cast){for(let f=0;f<4;f++)tube(add(hand,[(f-1.5)*.024,.045,.025]),add(hand,[(f-1.5)*.035,.105,.045]),.014,.009,co(gloveNames[j],c),5);tube(add(hand,[-sign*.05,.02,.02]),add(hand,[-sign*.09,.056,.07]),.020,.013,co(gloveNames[j],c),5);const flare=cast===true?rgb('#bc9efb'):cast;ell(add(hand,[0,.10,.055]),[.063,.075,.063],flare,6);for(let i=0;i<4;i++)ell(add(hand,[Math.sin(i*1.57+(pose.time??0))*.09,.11+i*.02,.08]),[.018,.018,.018],bright,4)}
-  if(held){const v=rigidMesh(held)??itemMesh(held);if(v?.length){const y=unit(axis),xx=unit(cross(y,Math.abs(y[2])>.95?[0,1,0]:[0,0,1])),z=cross(xx,y),origin=mul(hand,sz);const isShield=appearance(held)?.slots?.includes('offhand')&&!appearance(held)?.slots?.includes('weapon');m.addVertices(v,(a,b,c)=>isShield?add(origin,[a,b,c+.04]):add(origin,add(mul(xx,a),add(mul(y,b),mul(z,c)))))}}
+  if(cast&&!support){for(let f=0;f<4;f++)tube(add(hand,[(f-1.5)*.024,.045,.025]),add(hand,[(f-1.5)*.035,.105,.045]),.014,.009,co(gloveNames[j],c),5);tube(add(hand,[-sign*.05,.02,.02]),add(hand,[-sign*.09,.056,.07]),.020,.013,co(gloveNames[j],c),5);const flare=cast===true?rgb('#bc9efb'):cast;ell(add(hand,[0,.10,.055]),[.063,.075,.063],flare,6);for(let i=0;i<4;i++)ell(add(hand,[Math.sin(i*1.57+(pose.time??0))*.09,.11+i*.02,.08]),[.018,.018,.018],bright,4)}
+  if(held&&!cast&&!support){const v=heldGeometry(held,itemMesh);if(v)attachHeld(m,v,layout,sz)}
  }
  return new Float32Array(m.v);
 }

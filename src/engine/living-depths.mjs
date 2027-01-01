@@ -1,6 +1,6 @@
-// UG01-UG09: original deterministic natural substrate overprints dungeon stamps.
-// Absolute lattice ownership; sampled only in relevant underground chunks.
-// No route or objective preservation. Player edits remain the final world layer.
+// RL08A: deterministic compact natural caves with rare localized wall breaches.
+// Exact authored voxels, including air, survive later natural generation.
+// Player edits remain the final world layer.
 import {mask as caveMask} from '../environment/cave.mjs'
 import {coordinateHash as hash} from './imperial-terrain.mjs'
 const U=4294967296,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,fade=t=>t*t*(3-2*t)
@@ -50,7 +50,7 @@ export class LivingDepths{
  fields(cx,cy,cz){
   const X=cx*16,Y=cy*16,Z=cz*16,S=this.seed
   const g=(x,y,z,k)=>grid(S,X,Y,Z,x,y,z,k)
-  const a=g(37,29,39,8411),b=g(43,36,35,8412),big=g(108,45,100,8413),rough=g(11,9,11,8414),t=g(120,78,120,8421),w=g(100,70,100,8422),m=g(128,64,128,8423)
+  const a=g(31,24,33,8411),b=g(36,27,30,8412),big=g(50,25,48,8413),rough=g(9,7,9,8414),t=g(120,78,120,8421),w=g(100,70,100,8422),m=g(128,64,128,8423)
   return {a,b,big,rough,t,w,m}
  }
  // Each independent cavern is anchored in one 64m XYZ district. Neighbor
@@ -58,7 +58,8 @@ export class LivingDepths{
  pocket(i,j,k){
   const S=this.seed,r=n=>rand(S,i,j,k,8500+n)
   if(r(0)>.52)return null
-  return {x:i*64+16+r(1)*32,y:j*64+20+r(2)*24,z:k*64+16+r(3)*32,rx:10+r(4)*13,ry:5+r(5)*8,rz:10+r(6)*13,wet:r(7),seed:r(8),shift:r(9)}
+  const great=r(10)<.09&&j<=-2;
+  return {x:i*64+16+r(1)*32,y:j*64+20+r(2)*24,z:k*64+16+r(3)*32,rx:great?15+r(4)*5:5.5+r(4)*6.5,ry:great?6+r(5)*4:3+r(5)*3.8,rz:great?15+r(6)*5:5.5+r(6)*6.5,wet:r(7),seed:r(8),shift:r(9)}
  }
  pocketList(cx,cy,cz){
   const X=cx*16,Y=cy*16,Z=cz*16,a=[]
@@ -75,7 +76,7 @@ export class LivingDepths{
    for(const [dx,dy,dz] of [[1,0,0],[0,0,1],[0,1,0]]){
     if(rand(this.seed,i,j,k,8591+dx+2*dz+3*dy)>(dy?.35:.72))continue
     const b=this.pocket(i+dx,j+dy,k+dz);if(!b||b.y> -5||b.y< -243)continue
-    const r=2.3+rand(this.seed,i,j,k,8599)*1.8,
+    const r=1.45+rand(this.seed,i,j,k,8599)*.9,
      v=[(a.x+b.x)/2+(dy?6:dz?9:0),(a.y+b.y)/2+5*Math.sin(a.seed*6.28),(a.z+b.z)/2+(dy?7:dx?9:0)]
     for(const [p,q] of [[[a.x,a.y,a.z],v],[v,[b.x,b.y,b.z]]]){
      if(p.every((n,index)=>Math.min(n,q[index])-r>[X+17,Y+17,Z+17][index]||Math.max(n,q[index])+r<[X-1,Y-1,Z-1][index]))continue
@@ -101,9 +102,21 @@ export class LivingDepths{
   const v=vein?((dx+.6*dz)**2/2+dy*dy/2+dz*dz/20):blob?(dx*dx+dy*dy+dz*dz)/5:(dx*dx/5+dy*dy/2+dz*dz/5)
   return v<(1+rand(S,x,y,z,8790)*.3)?UG_ORES[n].id:0
  }
- // Base is the *already stamped* town/POI/Underworld geometry. Natural
- // subtraction does not test dungeon material, room IDs, loot or quest flags.
- apply(base,cx,cy,cz,tile,heritage=false,natural=base){
+ // One candidate weathering aperture per canonical 20m XYZ cell, at
+ // most 5–7m wide, applied only to an actual intersecting cave wall.
+ // The lattice is absolute so seams and chunk loading order are unchanged.
+ apertures(cx,cy,cz){
+  const X=cx*16,Y=cy*16,Z=cz*16,S=this.seed,out=[];
+  for(let i=Math.floor((X-4)/20);i<=Math.floor((X+20)/20);i++)for(let j=Math.floor((Y-4)/20);j<=Math.floor((Y+20)/20);j++)for(let k=Math.floor((Z-4)/20);k<=Math.floor((Z+20)/20);k++){
+   const r=n=>rand(S,i,j,k,8920+n);if(r(0)>.78)continue;
+   const p=[i*20+4+r(1)*12,j*20+4+r(2)*12,k*20+4+r(3)*12],radius=2.1+r(4)*1.4;
+   if(p[0]+radius<X||p[0]-radius>X+16||p[1]+radius<Y||p[1]-radius>Y+16||p[2]+radius<Z||p[2]-radius>Z+16)continue;
+   out.push({p,r2:radius*radius});
+  }return out;
+ }
+ // Base is the already stamped dungeon. A mask records every authored
+ // voxel irrespective of material equality, including air and stairs.
+ apply(base,cx,cy,cz,tile,heritage=false,natural=base,architecture=null){
   const X=cx*16,Y=cy*16,Z=cz*16,S=this.seed
   if(Y>=Math.min(100,(tile?.hi??10)-6)||Y+16<=-248||heritage&&Y>=-16)return base
   const {a,b,big,rough,t,w,m}=this.fields(cx,cy,cz),pockets=this.pocketList(cx,cy,cz),links=this.passages(cx,cy,cz),mask=new Uint8Array(N**3),bio=new Uint8Array(N**3),liquids=new Int32Array(N**3)
@@ -111,9 +124,9 @@ export class LivingDepths{
    const q=idx(x,y,z),wx=X+x+.5,wy=Y+y+.5,wz=Z+z+.5,top=tile?tile.v[clamp(x,0,16)+17*clamp(z,0,16)]/8:10,d=top-wy
    if(d<7||wy< -248)continue
    const biome=bio[q]=profile(t[q],w[q],m[q],wy),depth=clamp((d-7)/16,.15,1)
-   const width=(.20+.08*Math.max(0,big[q]))*depth
+   const width=(.12+.035*Math.max(0,big[q]))*depth
    const tunnel=Math.abs(a[q]+rough[q]*.12)<width&&Math.abs(b[q]-rough[q]*.10)<width
-   const cavern=Math.abs(big[q]+rough[q]*.16)>(.76-.12*clamp((d-30)/90,0,1))&&d>16
+   const cavern=Math.abs(big[q]+rough[q]*.08)>(.91-.035*clamp((d-30)/90,0,1))&&d>16
    let carved=tunnel||cavern,chosen=null
    if(!carved)for(const l of links){if(wx<l.box[0]||wy<l.box[1]||wz<l.box[2]||wx>l.box[3]||wy>l.box[4]||wz>l.box[5])continue;const dx=wx-l.p[0],dy=wy-l.p[1],dz=wz-l.p[2],t=clamp((dx*l.delta[0]+dy*l.delta[1]+dz*l.delta[2])/l.length,0,1);if((dx-l.delta[0]*t)**2+(dy-l.delta[1]*t)**2+(dz-l.delta[2]*t)**2<l.r){carved=true;break}}
    for(const p of pockets){
@@ -134,10 +147,33 @@ export class LivingDepths{
   const get=i=>arr?arr[i]:typeof base==='number'?base:base[i]
   const set=(i,v)=>{if(get(i)===v)return;arr??=typeof base==='number'?new Uint32Array(4096).fill(base):Uint32Array.from(base);arr[i]=v}
   const isrock=v=>[6,7,8,9,19,6820].includes(v)||v>=66030&&v<=66043
+  const baseAt=i=>typeof base==='number'?base:base[i],naturalAt=i=>typeof natural==='number'?natural:natural[i],auth=i=>architecture?.[i]===1;
+  const hasArchitecture=architecture?.some(v=>v===1),aps=hasArchitecture?this.apertures(cx,cy,cz):[];
+  const interior=i=>auth(i)&&baseAt(i)===0;
+  const backing=(x,y,z,i)=>hasArchitecture&&isrock(baseAt(i))&&((y>0&&interior(i-256))||(y<15&&interior(i+256))||(x>0&&interior(i-1))||(x<15&&interior(i+1))||(z>0&&interior(i-16))||(z<15&&interior(i+16)));
+  // Restrict erosion to a coarse side wall facing real dungeon air and
+  // natural void. Never cut floors, ceilings, stairs, utility markers,
+  // door frames, or flood an authored room. The cavity outside the wall
+  // retains its complete liquid/biome state.
+  const wall=v=>[6,7,8,10,11,12,13,14,15,16,19,6820,6821].includes(v);
+  const breach=(x,y,z,i,q,prior)=>{
+   if(!wall(baseAt(i))||!aps.length||y===0||y===15)return false;
+   if(auth(i-256)&&baseAt(i-256)===0||auth(i+256)&&baseAt(i+256)===0)return false;
+   if(!aps.some(a=>(X+x+.5-a.p[0])**2+(Y+y+.5-a.p[1])**2+(Z+z+.5-a.p[2])**2<a.r2))return false;
+   // Both sides known in this chunk. Refusing an unknown boundary avoids
+   // making an unsupported floor or a hole in a doorway at a seam.
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    if(x+dx<0||x+dx>15||x-dx<0||x-dx>15||z+dz<0||z+dz>15||z-dz<0||z-dz>15)continue;
+    const a=i+dx+16*dz,b=i-dx-16*dz,nb=q-dx-dz*N*N;
+    if(auth(a)&&baseAt(a)===0&&!auth(b)&&(mask[nb]&&!liquids[nb]||naturalAt(b)===0||caveMask(naturalAt(b))))return true;
+   }return false;
+  };
   for(let z=0;z<16;z++)for(let y=0;y<16;y++)for(let x=0;x<16;x++){
    const q=idx(x,y,z),i=x+16*(z+16*y),wy=Y+y
+   const prior=naturalAt(i),h=tile?tile.v[x+17*z]/8:10
+   if(auth(i)){if(breach(x,y,z,i,q,prior))set(i,0);continue}
+   if(backing(x,y,z,i)){if(mask[q]&&breach(x,y,z,i,q,prior))set(i,0);continue}
    if(mask[q]){set(i,liquids[q]);continue}
-   const prior=typeof natural==='number'?natural:natural[i],h=tile?tile.v[x+17*z]/8:10
    if(!heritage&&wy<h-7&&(prior===0||caveMask(prior))&&prior!==get(i)){set(i,prior);continue}
 
    // Replace only native rock with finite deposits, never architecture.
@@ -149,11 +185,11 @@ export class LivingDepths{
   let cachePlaced=false;const campChunk=rand(S,cx,cy,cz,8888)<.055;
   for(let z=0;z<16;z++)for(let y=1;y<15;y++)for(let x=0;x<16;x++){
    const q=idx(x,y,z),i=x+16*(z+16*y),wy=Y+y
-   if(!mask[q]||get(i)!==0||wy>-5)continue
+   if(auth(i)||!mask[q]||get(i)!==0||wy>-5)continue
    const biome=bio[q],r=rand(S,X+x,wy,Z+z,8801)
    const colony=rand(S,Math.floor((X+x)/6),Math.floor(wy/5),Math.floor((Z+z)/6),8802)
    if(!mask[q-N]&&isrock(get(i-256))){
-    if(campChunk&&!cachePlaced&&wy< -12&&x>0&&x<15&&z>0&&z<15&&r<.16&&get(i+1)===0&&get(i-1)===0&&get(i+256)===0&&isrock(get(i-256+1))&&isrock(get(i-256-1))){
+    if(campChunk&&!cachePlaced&&wy< -12&&x>0&&x<15&&z>0&&z<15&&r<.16&&!auth(i+1)&&!auth(i-1)&&!auth(i+256)&&get(i+1)===0&&get(i-1)===0&&get(i+256)===0&&isrock(get(i-256+1))&&isrock(get(i-256-1))){
      set(i,66077);set(i+1,66079);set(i-1,66078);cachePlaced=true;continue
     }
     const camp=pockets.find(p=>p.shift>.69&&p.wet>.66&&Math.abs(wy-p.y+p.ry)<4&&Math.abs(X+x-Math.floor(p.x))<=2&&Math.abs(Z+z-Math.floor(p.z))<=2)
@@ -163,8 +199,8 @@ export class LivingDepths{
      const sets=[[1,5,8,6],[0,1,2,6],[8,9,10,15],[5,6,9],[11,8,9],[13,1,14],[12,11,9],[0,2,6,10,15]]
      const choices=sets[biome],n=choices[Math.floor(rand(S,X+x,wy,Z+z,8803)*choices.length)]
      set(i,UG_DECOS[n].id)
-    }else if(biome===1&&r>.94&&colony>.72&&y<13&&get(i+256)===0&&get(i+512)===0){
-     set(i,UG_DECOS[3].id);set(i+256,UG_DECOS[3].id);set(i+512,UG_DECOS[4].id);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(x+dx>=0&&x+dx<16&&z+dz>=0&&z+dz<16&&get(i+512+dx+16*dz)===0)set(i+512+dx+16*dz,UG_DECOS[4].id)
+    }else if(biome===1&&r>.94&&colony>.72&&y<13&&!auth(i+256)&&!auth(i+512)&&get(i+256)===0&&get(i+512)===0){
+     set(i,UG_DECOS[3].id);set(i+256,UG_DECOS[3].id);set(i+512,UG_DECOS[4].id);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(x+dx>=0&&x+dx<16&&z+dz>=0&&z+dz<16&&!auth(i+512+dx+16*dz)&&get(i+512+dx+16*dz)===0)set(i+512+dx+16*dz,UG_DECOS[4].id)
     }
    }else if(!mask[q+N]&&isrock(get(i+256))&&r<.021){set(i,UG_DECOS[biome===2?16:biome===1?7:14].id)}
    else if(biome===2&&r<.08){for(const [dx,dz,id] of [[-1,0,66080],[1,0,66081],[0,-1,66082],[0,1,66083]])if(x+dx>=0&&x+dx<16&&z+dz>=0&&z+dz<16&&!mask[q+dx+dz*N*N]&&isrock(get(i+dx+16*dz))){set(i,id);break}}

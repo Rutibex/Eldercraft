@@ -1,11 +1,11 @@
-import {nativeRace,body as ancestryBody,hash as ancestryHash} from '../engine/ancestry.mjs?v=RH07';import {anatomyMesh,bipedStride} from './ancestry-mesh.mjs?v=LO07B';
+import {nativeRace,body as ancestryBody,hash as ancestryHash} from '../engine/ancestry.mjs?v=RH07';import {anatomyMesh,bipedStride} from './ancestry-mesh.mjs?v=RL08A';
 import {capsuleProfile,capsuleVisual,capsuleMesh,capsulePreviewMesh} from './capsule-mesh.mjs?v=AC09D';
 import {compactItemMesh} from './item-lod.mjs';
-import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs?v=OC06';
+import {hasFieldModel,fieldMesh,fieldSignature} from './field-carry.mjs?v=RL08A';
 // EQ01: one shared humanoid presentation path for player and professions.
 // Uses HU01 rig, authoritative item records and EQ01 analytic equipment meshes.
 // No inventory mutation, no new gameplay items, no separate faction/profession body.
-import {buildRig,sample,meshVertices,dispose,semanticSocket} from './humanoids.mjs';
+import {buildRig,sample,meshVertices,dispose,semanticSocket} from './humanoids.mjs?v=RL08A';
 import {definitions,slots,order,signature,appearance,wornMesh,looseMesh,rigidMesh,Mesh} from './equipment-mesh.mjs?v=IT17';
 import {propDefinitions,propMesh,propSignature,placedMesh} from './prop-mesh.mjs?v=BK05';
 import {plantDefinitions,plantMesh,plantSignature} from './plant-mesh.mjs';

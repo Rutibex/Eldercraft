@@ -27,12 +27,31 @@ function remainsHint(o){
  const n=s.inventoryState.inventories[storageKey(o)].instanceIds.length;
  return o.name.toUpperCase()+' · '+o.stage+' · '+massLabel(o.massKg)+'\n'+(n?n+' stacks':'Empty')+' · E search · G move';
 }
+function revivalLanding(destination,deathPosition){
+ if(destination)return {p:destination,name:'bound bed'};
+ if(utFlat())return {p:[.5,10,.5],name:'Superflat'};
+ if(iwActive()){
+  const g=globalThis.iw07Network,[x,,z]=deathPosition;
+  const nodes=(g?.nodes??[]).filter(n=>['capital','town','village'].includes(n.kind)&&Number.isFinite(n.x+n.z+n.y)).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z));
+  for(const n of nodes.slice(0,16)){const p=MaxxiaEngine.iw07Landing?.(n);if(p)return {p,name:n.name}}
+  const entry=s.startOrigin?.entry;if(Array.isArray(entry)&&entry.length===3&&entry.every(Number.isFinite))return {p:entry,name:'origin'};
+  // Never send an imperial adventurer to the isolated debug island just
+  // because a town platform was mined away. Find dry surface near death.
+  for(let r of [0,8,16,32,64,128])for(let a=0;a<(r?8:1);a++){
+   const X=Math.floor(x+Math.cos(a*Math.PI/4)*r)+.5,Z=Math.floor(z+Math.sin(a*Math.PI/4)*r)+.5,info=MaxxiaEngine.imperialInfo?.(X,Z);if(!info||!Number.isFinite(info.height)||info.water>info.height+.1||info.height<1)continue;
+   return {p:[X,info.height+.05,Z],name:info.name??'nearby surface'};
+  }
+  return null;
+ }
+ return {p:[2055.5,10,1191.5],name:'Brackenford'};
+}
 function reviveHere(destination=null){
  if(s.hp>0||s.loc!=='island')return;
+ const deathPosition=MaxxiaEngine.position().feet.slice(),arrival=revivalLanding(destination,deathPosition);if(!arrival){note('No safe arrival found. Try Return to safe arrival or load a manual save.');return false}
  const group=new MaxxiaDead.Remains(s.hours,remains.save());
  group.fallen=new Map(remains.fallen);
  const id='life'+(group.rows.size+1),k=MaxxiaDead.store(id);
- group.add(id,'player',MaxxiaEngine.position().feet,0,s.hours);
+ group.add(id,'player',deathPosition,0,s.hours);
  let st=MI.clone(s.inventoryState);
  MaxxiaItemCore.addInventory(st,k,'world07',90000,'player');
  const worn=new Set(Object.values(st.equipment));
@@ -45,10 +64,10 @@ function reviveHere(destination=null){
  st.revision++;MI.validate(CAT,st);
  const next=meBuild(meObjects.save(),st,undefined,meScene,dressing,garden,group);
  remains=group;meObjects=next;s.inventoryState=st;s.hp=s.maxHP;s.fatigue=12;s.sp=s.maxSP;
- spatialInvalidateInventory();MC01.reset();meRefresh();
+ spatialInvalidateInventory();MC01.reset();cancelArsenal(false);MS.stop();if(s.ocean)s.ocean.aboard=null;if(globalThis.MaxxiaCapsules?.mounted())globalThis.MaxxiaCapsules.dismount();meRefresh();
  const [x,,z]=group.rows.get(id).p;
- MaxxiaEngine.relocate(destination??[2055.5,10,1191.5],-Math.PI/2,-.09);syncVoxelPlayer();meResolveSpawn();play();checkpoint();
- note('Recover your pack at '+x.toFixed(1)+', '+z.toFixed(1)+' · O opens register');
+ MaxxiaEngine.relocate(arrival.p,-Math.PI/2,0);syncVoxelPlayer();meResolveSpawn();resetMovementSample();play();checkpoint();
+ note('Revived at '+arrival.name+' · Recover your pack at '+x.toFixed(1)+', '+z.toFixed(1)+' · O opens register');
 }
 
 // The ecology owns all reward flags. Only the physical pose is saved here.

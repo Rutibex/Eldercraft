@@ -1,6 +1,6 @@
 import {adRecord,adSpecs} from './architecture-detail.mjs?v=BL09';
 import {BA_PALETTE,BA_BLOCKS,baRoofRecord} from './architect.mjs?v=LO07';
-import {UG_LIQUIDS,UG_ORES,UG_DECOS,UG_BY_ID} from './living-depths.mjs?v=BL09';
+import {UG_LIQUIDS,UG_ORES,UG_DECOS,UG_BY_ID} from './living-depths.mjs?v=RL08A';
 import {hull as ugHull,volume as ugVolume} from '../environment/geology.mjs';
 import {planQuestSite,surveyWrites} from './quest-sites.mjs';
 import {DRY as FARM_DRY,WET as FARM_WET,CROP as FARM_CROP,TRELLIS as FARM_TRELLIS,TRELLIS_Z as FARM_TRELLIS_Z,TRUNK as FARM_TRUNK,CACTUS as FARM_CACTUS,HIVE as FARM_HIVE,EXOTIC as FARM_EXOTIC} from './agriculture.mjs?v=IT17';
@@ -32,16 +32,16 @@ import {VisibilityIndex,StableOcclusion,TerrainLodController,boundsVisible,opaqu
 import {GameScheduler} from './game-scheduler.mjs';
 import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs?v=BL09';
 import {slopeKey,exactSlopeProfile,slopeHalo,maybeClampedSlope} from './imperial-slopes.mjs';
-import {poiFixtures} from './poi-system.mjs?v=QA01';
-import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=RL08';
+import {poiFixtures} from './poi-system.mjs?v=RL08A';
+import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=RL08A';
 import {vegetationState,isVegetation,isUnderstory,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs';
-import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=OC06';
+import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=RL08A';
 import {IMPERIAL_02_GENERATOR,ImperialProvinceTerrain,PROVINCES,provinceTintCorners,isProvinceHeritage} from './imperial-provinces.mjs?v=BL09';
 import {ImperialTerrain,IMPERIAL_GENERATOR,IMPERIAL_SPAWN,HORIZONTAL_LIMIT,contains as imperialContains,intersects as imperialIntersects,isHeritage,terrainHeight as imperialHeight,terrainLabel as imperialLabel,cameraRelative} from './imperial-terrain.mjs';
 import {SkyRenderer,skyState} from './sky.mjs';
 import {GpuTimer,viewportSize,horizonBudget} from './graphics-budget.mjs';
 import {FrameUploadBudget} from './upload-budget.mjs';
-import {ProceduralHorizon} from './procedural-horizon.mjs?v=RL08';
+import {ProceduralHorizon} from './procedural-horizon.mjs?v=RL08A';
 import {ExecutionPolicy,executionMode,writeText,writeProp} from './execution-policy.mjs';
 // VX01: deterministic, renderer-independent world kernel. No dependencies.
 const SIZE=16, CELLS=4096, SCHEMA=1, GENERATOR='vx01-fixture-1';
@@ -992,7 +992,7 @@ class MeshPool{
 function browserPoolOptions(source,concurrency){
  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return {concurrency};
  // Capture only authored terrain inputs, once per pool; structured-clone to each slot.
- try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=RL08',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
+ try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=RL08A',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
  return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js',import.meta.url),{type:'module'})};
 }
 // Copy only resident compressed packs relevant to the seven chunk snapshots. A hard
@@ -1457,7 +1457,7 @@ class WorkSession{
  mine(q,o,d,tool,dt){if(!Object.hasOwn(WORK_TOOLS,tool)||!Number.isFinite(dt)||dt<0)throw RangeError('invalid work input');const t=this.#target(q,o,d);if(!t.ok)return t;const {hit,meta}=t;if(!meta.workable)return {...t,ok:false,reason:'protected-or-fluid'};const k=cellKey(hit.cell),old=this.#damage.get(k);if(!dt)return {...t,reason:'idle',progress:old?.work??0};if(!old&&this.count>=WORK_LIMITS.records)return {...t,ok:false,reason:'damage-cap'};const progress=(old?.id===hit.id?old.work:0)+toolRate(hit.id,tool)*Math.min(dt,WORK_LIMITS.dt);if(progress+WK_EPS<meta.required){this.#damage.set(k,{cell:hit.cell.slice(),id:hit.id,work:progress});return {...t,reason:'working',progress}}if(this.totalUnits+meta.units>WORK_LIMITS.units)return {...t,ok:false,reason:'inventory-full',progress:old?.work??0};let result;try{result=this.world.applyEdits([[...hit.cell,ID.air]])}catch(e){return {...t,ok:false,reason:'edit-rejected',detail:e.message}}if(result.changed!==1)return {...t,ok:false,reason:'no-change'};this.#damage.delete(k);if(meta.units)this.#stock.set(meta.baseId,this.stock(meta.baseId)+meta.units);return {...t,reason:'broken',progress:meta.required,units:meta.units,edit:result}}
  place(q,o,d,id,player=null){if(!Number.isInteger(id)||id<0||id>=BLOCKS.length)return {ok:false,reason:'invalid-state'};const meta=workMaterial(id);if(!meta.placeable)return {ok:false,reason:'protected-or-fluid'};const t=this.#target(q,o,d);if(!t.ok)return t;if(!state(t.hit.id).solid)return {ok:false,reason:'invalid-anchor'};const c=placementCell(t.hit);if(!c||!validCell(c))return {ok:false,reason:'no-placement-face'};const dst=q.cell(...c);if(dst.kind!=='air')return {ok:false,reason:dst.kind==='unknown'||dst.kind==='boundary'?dst.kind:'occupied',cell:c};if(placementOverlaps(id,c,q.arch,player))return {ok:false,reason:'overlap',cell:c};const amount=this.stock(meta.baseId);if(amount<meta.units)return {ok:false,reason:'insufficient-material',cell:c};let result;try{result=this.world.applyEdits([[...c,id]])}catch(e){return {ok:false,reason:'edit-rejected',detail:e.message}}if(result.changed!==1)return {ok:false,reason:'no-change'};if(amount===meta.units)this.#stock.delete(meta.baseId);else this.#stock.set(meta.baseId,amount-meta.units);return {ok:true,reason:'placed',cell:c,id,units:meta.units,edit:result}}
  // Import into a newly allocated world only; all state checked before publishing any session.
- static restore(world,damage,inventory){if(!Array.isArray(damage)||damage.length>WORK_LIMITS.records||!Array.isArray(inventory)||inventory.length>25)throw Error('invalid work state limits');const seen=new Set(),stock=new Map(),accepted=[];let total=0;for(const r of damage){if(!r||!validCell(r.cell)||!Number.isInteger(r.id)||r.id<0||r.id>=BLOCKS.length&&!isSurfaceId(r.id)&&!isVegetation(r.id)&&!lookupState(r.id)?.ba||!Number.isFinite(r.work)||r.work<=0)throw Error('invalid damage');const m=workMaterial(r.id),k=cellKey(r.cell);if(seen.has(k)||!m.workable||r.work>=m.required)throw Error('stale or invalid damage');seen.add(k);const actual=world.getBlock(...r.cell);if(actual!==r.id){const change=world.civicPanelChange(...r.cell);if(!world.hasPatchAt(...r.cell)&&change?.before===r.id&&change.after===actual)continue;throw Error('stale or invalid damage')}accepted.push(r)}for(const pair of inventory){if(!Array.isArray(pair)||pair.length!==2)throw Error('invalid inventory');const [id,n]=pair;if(!Number.isInteger(id)||id<0||id>=25||!workMaterial(id).workable||!Number.isSafeInteger(n)||n<=0||stock.has(id)||(total+=n)>WORK_LIMITS.units)throw Error('invalid inventory');stock.set(id,n)}const w=new WorkSession(world);for(const r of accepted)w.#damage.set(cellKey(r.cell),{cell:r.cell.slice(),id:r.id,work:r.work});w.#stock=stock;return w}
+ static restore(world,damage,inventory){if(!Array.isArray(damage)||damage.length>WORK_LIMITS.records||!Array.isArray(inventory)||inventory.length>25)throw Error('invalid work state limits');const seen=new Set(),stock=new Map(),accepted=[];let total=0;for(const r of damage){if(!r||!validCell(r.cell)||!Number.isInteger(r.id)||r.id<0||r.id>=BLOCKS.length&&!isSurfaceId(r.id)&&!isVegetation(r.id)&&!lookupState(r.id)?.ba||!Number.isFinite(r.work)||r.work<=0)throw Error('invalid damage');const m=workMaterial(r.id),k=cellKey(r.cell);if(seen.has(k)||!m.workable||r.work>=m.required)throw Error('stale or invalid damage');seen.add(k);const actual=world.getBlock(...r.cell);if(actual!==r.id){const change=world.civicPanelChange(...r.cell);if(!world.hasPatchAt(...r.cell)&&(change?.before===r.id&&change.after===actual||world.generator===IMPERIAL_03B_GENERATOR&&r.cell[1]<0))continue;throw Error('stale or invalid damage')}accepted.push(r)}for(const pair of inventory){if(!Array.isArray(pair)||pair.length!==2)throw Error('invalid inventory');const [id,n]=pair;if(!Number.isInteger(id)||id<0||id>=25||!workMaterial(id).workable||!Number.isSafeInteger(n)||n<=0||stock.has(id)||(total+=n)>WORK_LIMITS.units)throw Error('invalid inventory');stock.set(id,n)}const w=new WorkSession(world);for(const r of accepted)w.#damage.set(cellKey(r.cell),{cell:r.cell.slice(),id:r.id,work:r.work});w.#stock=stock;return w}
 }
 
 function exportWork(world,arch,work){if(work.world!==world)throw Error('work world mismatch');const previous=exportArchitecture(world,arch);return work.empty?previous:{schema:3,format:'maxxia-vx07-work',previous,damage:work.records(),inventory:work.inventory()}}
@@ -1691,6 +1691,38 @@ function validateUnderstoryReentry(player,world,arch){
     try{const re=validatePlayerSession(p,world,arch);if(re.motor?.grounded||re.motor?.immersion?.wet)return {...re,reentry:'Moved to nearest supported space beside corrected civic partition'};}catch{}
    }
   }
+  // RL08A cave migration: a saved character can have been standing in a
+  // cavern that has since become solid rock. Never drill open player edits
+  // or delete a room to load the save. Seek supported open space nearby,
+  // then a dry surface or real settlement platform. Preserve inventory,
+  // world time, and saved edit deltas; only the player location changes.
+  if(y<0||y<96&&world.provincePlanner?.height?.(x,z)>y+7){
+   let inEditedSolid=false;
+   for(let Y=Math.floor(y);Y<=Math.floor(y+h);Y++)for(let Z=Math.floor(z-BODY.radius);Z<=Math.floor(z+BODY.radius);Z++)for(let X=Math.floor(x-BODY.radius);X<=Math.floor(x+BODY.radius);X++){
+    if(world.hasPatchAt(X,Y,Z)&&state(world.getBlock(X,Y,Z)).solid)inEditedSolid=true;
+   }
+   if(!inEditedSolid){
+    const safe=p=>{
+     if(!world.contains(...p))return null;
+     const X=Math.floor(p[0]),Y=Math.floor(p[1]),Z=Math.floor(p[2]);
+     if(!state(world.getBlock(X,Y-1,Z)).solid||state(world.getBlock(X,Y,Z)).solid||state(world.getBlock(X,Y+1,Z)).solid)return null;
+     try{const re=validatePlayerSession({...player,position:p,crouched:false},world,arch);if(re.motor?.grounded&&!re.motor.immersion?.wet)return {...re,reentry:'Relocated safely after the natural cave update'};}catch{}return null;
+    };
+    const dy=[0,1,-1,2,-2,3,-3,4,-4,6,-6,8,-8,12,-12];
+    for(const r of [0,2,4,6,8,12,16,24,32])for(let a=0;a<(r?8:1);a++)for(const d of dy){
+     const re=safe([Math.floor(x+r*Math.cos(a*Math.PI/4))+.5,Math.floor(y)+d,Math.floor(z+r*Math.sin(a*Math.PI/4))+.5]);if(re)return re;
+    }
+    const planner=world.provincePlanner;
+    if(planner)for(const r of [0,8,16,32,64,128])for(let a=0;a<(r?8:1);a++){
+     const X=Math.floor(x+r*Math.cos(a*Math.PI/4))+.5,Z=Math.floor(z+r*Math.sin(a*Math.PI/4))+.5,h=planner.height(X,Z);if(h<1)continue;
+     for(let d=3;d>=-3;d--){const re=safe([X,Math.ceil(h)+d,Z]);if(re)return re;}
+    }
+    const nodes=(globalThis.iw07Network?.nodes??[]).filter(n=>['capital','town','village'].includes(n.kind)).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z));
+    for(const n of nodes.slice(0,16))for(const [dx,dz] of [[0,0],[-1,0],[1,0],[0,1],[0,-1],[-2,1],[1,2]]){
+     const X=n.x+dx,Z=n.z+dz;if(world.getBlock(X,n.y-1,Z)!==ID.flagstone)continue;const re=safe([X+.5,n.y,Z+.5]);if(re)return re;
+    }
+   }
+  }
   for(let Y=Math.floor(y);Y<=Math.floor(y+h);Y++)for(let Z=Math.floor(z-BODY.radius);Z<=Math.floor(z+BODY.radius);Z++)for(let X=Math.floor(x-BODY.radius);X<=Math.floor(x+BODY.radius);X++){
    if(!world.contains(X,Y,Z)||world.hasPatchAt(X,Y,Z))continue;const id=world.getBlock(X,Y,Z);
    if(isUnderstory(id)&&state(id).solid)rows.push([X,Y,Z,ID.air])
@@ -1709,7 +1741,7 @@ async function stageSessionAsync(data,{onProgress=()=>{},yieldTask=sessionYield}
  let workPayload=null;function empty(d){if(d.schema===1)return {...d,chunks:[]};if(d.schema===2)return {...d,voxel:empty(d.voxel)};if(d.schema===3){workPayload=d;return {...d,previous:empty(d.previous),damage:[],inventory:[]}}if(d.schema===4)return {...d,previous:empty(d.previous)};throw Error('Invalid portable envelope')}
  const staged=importDungeonWork(empty(previous)),w=staged.world,seen=new Set();let cells=0,batch=0,started=performance.now();try{
  for(let n=0;n<v.chunks.length;n++){const pair=v.chunks[n];if(!Array.isArray(pair)||pair.length!==2)throw Error('Invalid delta chunk');const [k,rows]=pair,[cx,cy,cz]=parseKey(k);if(seen.has(k)||!w.intersects(cx,cy,cz)||!Array.isArray(rows)||!rows.length||rows.length>4096)throw Error('Invalid/duplicate delta chunk');seen.add(k);const base=w.snapshotChunk(cx,cy,cz),indices=new Set(),writes=[];
- for(const row of rows){if(!Array.isArray(row)||row.length!==2)throw Error('Invalid delta cell');const [i,id]=row,[x,y,z]=local(i);state(id);const p=[cx*16+x,cy*16+y,cz*16+z];if(!w.contains(...p)||indices.has(i)||((base.uniform??base.data[i])===id&&w.civicPanelChange(...p)?.after!==id)||v.registry===LEGACY_REGISTRY&&id>=25||v.registry===OLD_REGISTRY&&id>=57||v.registry===ME21_REGISTRY&&id>=370||v.registry===ME22_REGISTRY&&id>=1106||v.registry===ME23_REGISTRY&&id>=2210||v.registry===ME24_REGISTRY&&id>=2739||v.registry===ME25_REGISTRY&&id>=3659||v.registry===ME26_REGISTRY&&id>=4901||v.registry===ME27_REGISTRY&&id>=6097||v.registry===ME28_REGISTRY&&id>=land.START||v.registry===ME31_REGISTRY&&id>=land.CROSS||v.registry===ME32_REGISTRY&&id>=roads.START||v.registry===ME33_REGISTRY&&id>=shore.START||v.registry===ME34_REGISTRY&&id>=ridge.START||v.registry!==REGISTRY_VERSION&&cave.mask(id)||++cells>SESSION_LIMITS.edits)throw Error('Invalid/redundant delta cell or edit limit');indices.add(i);writes.push([...p,id])}
+ for(const row of rows){if(!Array.isArray(row)||row.length!==2)throw Error('Invalid delta cell');const [i,id]=row,[x,y,z]=local(i);state(id);const p=[cx*16+x,cy*16+y,cz*16+z];if(!w.contains(...p)||indices.has(i)||((base.uniform??base.data[i])===id&&w.civicPanelChange(...p)?.after!==id&&!(w.generator===IMPERIAL_03B_GENERATOR&&p[1]<96))||v.registry===LEGACY_REGISTRY&&id>=25||v.registry===OLD_REGISTRY&&id>=57||v.registry===ME21_REGISTRY&&id>=370||v.registry===ME22_REGISTRY&&id>=1106||v.registry===ME23_REGISTRY&&id>=2210||v.registry===ME24_REGISTRY&&id>=2739||v.registry===ME25_REGISTRY&&id>=3659||v.registry===ME26_REGISTRY&&id>=4901||v.registry===ME27_REGISTRY&&id>=6097||v.registry===ME28_REGISTRY&&id>=land.START||v.registry===ME31_REGISTRY&&id>=land.CROSS||v.registry===ME32_REGISTRY&&id>=roads.START||v.registry===ME33_REGISTRY&&id>=shore.START||v.registry===ME34_REGISTRY&&id>=ridge.START||v.registry!==REGISTRY_VERSION&&cave.mask(id)||++cells>SESSION_LIMITS.edits)throw Error('Invalid/redundant delta cell or edit limit');indices.add(i);writes.push([...p,id])}
  w.applyEdits(writes);w.drainDirty();if(++batch>=SESSION_LIMITS.stageChunks||performance.now()-started>=SESSION_LIMITS.stageMs){onProgress({chunks:n+1,total:v.chunks.length});await yieldTask();batch=0;started=performance.now()}}
  if(workPayload){staged.work.dispose();staged.work=WorkSession.restore(w,workPayload.damage,workPayload.inventory)}onProgress({chunks:v.chunks.length,total:v.chunks.length});return finalizeSession(staged,owned,full);
  }catch(e){staged.work.dispose();throw e}}
