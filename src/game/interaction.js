@@ -8,7 +8,7 @@ const Interaction=(()=>{
  const sneaking=()=>ctrl||!!(s&&Traits.sneak());
  const hash=k=>{let h=2166136261;for(const c of String(k))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
  function owner(c){if(!c?.private)return null;if(c.house){const d=iw08Deed(c.house.n,c.house.b.lot,c.house.b.type);if(d.owned)return null;return {name:c.keeper?.name||d.holder,id:c.site?.keeper,person:c.keeper,site:c.site}}return {name:c.site?.name||'The owner',site:c.site}}
- function fixtureOwner(r){if(!r||!iwActive()||!s)return null;return owner(Clutter.get(r)?.context??Clutter.context(r))}
+ function fixtureOwner(r){if(!r||!iwActive()||!s)return null;const claim=globalThis.MaxxiaRealms?.fixtureOwner(r);if(claim!==undefined)return claim;return owner(Clutter.get(r)?.context??Clutter.context(r))}
  function looseOwner(o){if(!o||o.kind!=='item'||o.holder==='bag')return null;const title=titleOf(o);if(title&&!title.taken)return {name:'Mara'};if(!s.flags['ia.owner.'+o.source])return null;const [x,y,z]=o.position;return owner(Clutter.context({p:[Math.floor(x),Math.floor(y),Math.floor(z)],kind:'table'}))??{name:'The owner'}}
  function beginDisplays(){displayOwner=s;displays=[]}
  function observeDisplay(r,item,centre,radius){if(displayOwner!==s||!item?.uid||!['bookcase','lectern','foodPlatter','itemFrame'].includes(r.kind))return;const eye=MaxxiaEngine.position().eye;if(Math.hypot(...centre.map((v,i)=>v-eye[i]))<=4.0){const q={r,item,centre,radius};displays.push(q);if(r.kind!=='itemFrame')globalThis.MaxxiaPhysics?.observe({id:'display:'+r.p.join(',')+':'+item.uid,centre,radius},()=>detachDisplay(q))}}

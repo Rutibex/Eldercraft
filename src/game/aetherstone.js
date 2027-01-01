@@ -307,7 +307,7 @@ const UT=(()=>{
   if(net!==lastNetwork||lastTile!==tile){
    lastTile=tile;lastNetwork=net;
    for(const r of net.rows.values())if(Math.max(Math.abs(r.p[0]-x),Math.abs(r.p[2]-z),Math.abs(r.p[1]-y))>95&&untouched(r))net.remove(r.p)
-   const nearby=[...(MaxxiaEngine.roadFixtures?.(x,y,z,55)||[]),...(y<0?(MaxxiaEngine.deepPOIFixtures?.(x,y,z,55)||[]):[]),...(y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])])],activeRows=[]
+   const nearby=[...(globalThis.MaxxiaRealms?.fixtures(x,y,z,55)??[]),...(MaxxiaEngine.roadFixtures?.(x,y,z,55)||[]),...(y<0?(MaxxiaEngine.deepPOIFixtures?.(x,y,z,55)||[]):[]),...(y<-65?(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[]):[...(MaxxiaEngine.imperialPOIFixtures?.(x,z,86)||[]),...(MaxxiaEngine.underworldFixtures?.(x,y,z,55)||[])])],activeRows=[]
    if(y>=-65)for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++)activeRows.push(...(fixtureIndex.get(i+','+j)||[]))
    for(const row of nearby)if(Math.abs(Math.floor(row[0]/16)-cx)<=3&&Math.abs(Math.floor(row[2]/16)-cz)<=3)activeRows.push(row)
    fixturePending=activeRows.filter(r=>Math.abs(r[1]-y)<=24);

@@ -1,3 +1,4 @@
+import {planRealms} from './realm-world.mjs?v=RL08';
 import {augmentOrders,profile as loProfile} from './living-orders.mjs?v=LO07';
 import {augmentRadiant} from './radiant.mjs?v=RA08';
 import {clubFor,venueSize,registerVenue} from './amusements.mjs?v=QA01';
@@ -8,7 +9,7 @@ import {fittings} from './streets.mjs?v=BL09'
 import {urbanize} from './urban-layout.mjs?v=BL09'
 import {UrbanGrade,surveyUrbanGrades} from './urban-grade.mjs'
 import {underworks} from './underworks.mjs'
-import {planner,site,point,anchors} from './survey.mjs?v=OC06'
+import {planner,site,point,anchors} from './survey.mjs?v=RL08'
 import {provincial} from './provincial.mjs'
 import {planPOIs,poiFixtures} from './poi-system.mjs?v=QA01'
 import {coordinateHash} from './imperial-terrain.mjs'
@@ -154,6 +155,7 @@ export function districts(g,records,progress=()=>{}){
   g.districts.fixtures.push(...poiFixtures(g.pois))
   for(const r of g.pois.unplaced)g.__plan.issues.push(r.name+' — '+r.reason)
  }
+ planRealms(g,terrain,progress);
  return g
 }
 

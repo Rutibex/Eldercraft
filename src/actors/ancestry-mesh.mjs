@@ -5,6 +5,35 @@ const dark=rgb('#262631'),cloth=rgb('#655d51'),pants=rgb('#484a4c'),gold=rgb('#d
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),sub=(a,b)=>a.map((v,i)=>v-b[i]),unit=v=>mul(v,1/(Math.hypot(...v)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const shade=(c,k)=>c.map(v=>Math.min(1,v*k));
 const handNames=['weapon','offhand','weapon2','offhand2'],gloveNames=['hands','handLeft','hands2','handLeft2'],shoulders=['shoulderRight','shoulderLeft','shoulderRight2','shoulderLeft2'],rings=['ring2','ring1','ring4','ring3'];
+// LO07B: feet follow a stance/swing cycle and a two-link inverse-kinematics
+// solve in the sagittal (Y/Z) plane. The knee is always on the forward (+Z)
+// side of the hip-to-ankle line, never the backwards side of that line.
+const TAU=2*Math.PI,STANCE=.60,THIGH=.405,SHIN=.350,LEG=THIGH+SHIN;
+const clamp01=x=>Math.max(0,Math.min(1,Number(x)||0));
+export function bipedStride(speed,height=1.75){
+ const walk=clamp01(speed/.9),stride=.285*walk*Math.max(.01,height/1.75);
+ // One stance traverses twice the stride radius; cap cadence for short legs.
+ return {walk,radiansPerSecond:walk?TAU*Math.min(2.4,Math.max(.4,speed*STANCE/(2*stride))):0};
+}
+export function bipedGait(time=0,walk=0,wide=1){
+ const amount=clamp01(walk),phase=((Number.isFinite(time)?time:0)%TAU+TAU)%TAU/TAU;
+ const stride=.285*amount,step=.125*amount,ankles=[-1,1].map((side,i)=>{
+  const p=(phase+i*.5)%1,stance=p<STANCE;
+  // Linear backwards stance, smooth swing forward, with a lifted sole.
+  const t=stance?p/STANCE:(p-STANCE)/(1-STANCE),smooth=t*t*(3-2*t);
+  const z=stance?stride*(1-2*t):stride*(2*smooth-1),lift=stance?0:step*Math.sin(Math.PI*t)**2;
+  return {side,stance,lift,ankle:[side*.115*wide,.105+lift,z]};
+ });
+ // Shared hip height: reach both feet while keeping a small bend during
+ // a moving stride. This retains constant bone lengths without stretching.
+ const reach=LEG-.004*amount,hipY=Math.min(.86-.006*amount,...ankles.map(({ankle:a})=>a[1]+Math.sqrt(Math.max(0,reach*reach-a[2]*a[2]))));
+ return ankles.map(({side,stance,lift,ankle})=>{
+  const hip=[side*.115*wide,hipY,0],dy=ankle[1]-hipY,dz=ankle[2],d=Math.hypot(dy,dz);
+  const uy=dy/d,uz=dz/d,along=(THIGH*THIGH-SHIN*SHIN+d*d)/(2*d),bend=Math.sqrt(Math.max(0,THIGH*THIGH-along*along));
+  const knee=[hip[0],hipY+uy*along+uz*bend,uz*along-uy*bend],foot=[ankle[0],.065+lift,ankle[2]+.067];
+  return {side,stance,lift,hip,knee,ankle,foot};
+ });
+}
 export function anatomyMesh(r=defaultRace,rows=[],pose={},itemMesh=()=>null){
  const b=body(r),H=b.height,sz=H/1.75,c=shade(rgb(r.color),[.86,.94,1,1.08,1.16][pose.tone??2]??1),deep=shade(c,.65),bright=shade(c,1.25),m=new Mesh(),gear=Object.fromEntries(rows.map(q=>[q.slot,q.item])),a=k=>appearance(gear[k]),co=(k,f)=>a(k)?.base??f,front=pose.first===true;
  const box=(p,s,col)=>m.box(mul(p,sz),mul(s,sz),col),ell=(p,s,col,n=7)=>m.ell(mul(p,sz),mul(s,sz),col,n),tube=(p,q,r1,r2,col,n=6)=>m.tube(mul(p,sz),mul(q,sz),r1*sz,r2*sz,col,n);
@@ -16,7 +45,7 @@ export function anatomyMesh(r=defaultRace,rows=[],pose={},itemMesh=()=>null){
   if(gear.chest)box([0,1.18,.02],[.205*wide,.235,.14],torso);
   if(gear.sash)box([0,.88,0],[.19*wide,.035,.13],co('sash',gold));
   if(gear.amulet1)ell([0,1.23,.155],[.035,.052,.015],co('amulet1',gold));
-  if(b.legs===2){for(let i of [-1,1]){const q=[i*.115*wide,.45,walk*i*.15],foot=[i*.115*wide,.105,-walk*i*.22];tube([i*.115*wide,.86,0],q,.103*wide,.08*wide,co('legs',co('clothingLegs',pants)));tube(q,foot,.08*wide,.071*wide,co('legs',co('clothingLegs',pants)));ell([foot[0],.062,foot[2]+.067],[.096*wide,.065,.145],co('feet',c));}}
+  if(b.legs===2){const legs=co('legs',co('clothingLegs',pants)),stride=bipedGait(pose.time,pose.walk,wide);ell([0,stride[0].hip[1]+.073,0],[.18*wide,.091,.12*wide],legs,6);for(const {hip,knee,ankle,foot} of stride){tube(hip,knee,.103*wide,.08*wide,legs);tube(knee,ankle,.08*wide,.071*wide,legs);ell(foot,[.096*wide,.065,.145],co('feet',c));}}
   else if(b.legs===8){for(let i of [-1,1])for(let j=0;j<4;j++){const z=.24-j*.16,tip=[i*(.40+.07*Math.sin(j)),.035,z+walk*.15*i];tube([i*.16,.55,z],[i*.40,.49,z+.06],.065,.04,deep);tube([i*.40,.49,z+.06],tip,.04,.018,c)}ell([0,.51,-.23],[.29,.27,.40],deep)}
   else if(b.appendage==='tentacles'){for(let j=0;j<8;j++){let t=j*Math.PI/4,x=Math.cos(t),z=Math.sin(t);tube([x*.13,.81,z*.13],[x*.30,.33,z*.30],.082,.052,c);tube([x*.30,.33,z*.30],[x*.42,.04,z*.42],.052,.018,deep)}}
   else{let last=[0,.85,0];for(let j=1;j<=6;j++){const q=[Math.sin(j*.8+(pose.time??0)*.25)*j*.037,Math.max(.09,.85-j*.13),-j*.12];tube(last,q,.18-j*.02,.16-j*.02,j%2?deep:c);last=q}if(bodyType==='mer')tri(last,add(last,[-.23,.025,-.19]),add(last,[.23,.025,-.19]),bright);}

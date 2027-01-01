@@ -112,6 +112,8 @@ const Radiant=(()=>{
  function spoils(id){const r=detail(id);return r?Object.entries(r.a.bag??{}).filter(([id,n])=>CAT.templates[id]&&n>0).map(([id,n])=>({key:id,item:id,n,cost:Math.max(1,CAT.templates[id].baseValue)})):[];}
  function buySpoils(id,live){const r=detail(id);if(!r||!live())return;return Interaction.openLoot({title:r.p.name+' · Recovered curiosities',reach:live,noAll:true,rows:()=>spoils(id),take(row){const b=r.a.bag,current=b?.[row.item];if(!current||!live()||!Interaction.issue({...row,n:1},false))return false;if(--b[row.item]===0)delete b[row.item];r.a.gold+=row.cost;ledger(r.d).serial++;checkpoint();return true;}});}
  function convoys(d,t,h){
+  if(graph?.realms)return; // RL08 uses persistent visible route journeys instead of abstract civic shipments.
+
   const v=state(),shipments=v.convoys??=( []);
   // The shared route graph, not a teleporting merchant, determines travel
   // time. A convoy carries reserved goods until it arrives at a visited town.
@@ -256,14 +258,14 @@ const Radiant=(()=>{
   return ()=>{Object.assign(row,next);m.t.serial++;};
  }
  function makeCorpse(a,p){if(a.corpseLoot)return;const loot={...a.bag};for(const id of p.wear??[])if(CAT.templates[id]&&!CAT.templates[id].artifact&&!CAT.templates[id].transport)loot[id]=(loot[id]??0)+1;a.corpseLoot=loot;delete a.bag;}
- function combatBodies(x,z,range){if(!s||!iwActive())return [];return (NPCSocial.inspect().residents??[]).filter(r=>{const d=ids.get(r.id);return d&&Math.hypot(r.p[0]-x,r.p[2]-z)<range+.5&&!ledger(d,false)?.actors[r.id]?.dead&&!GQ.overlay(r.id)}).map(r=>({id:'ra:'+r.id,group:'radiant',x:r.p[0],y:r.p[1],z:r.p[2],radius:.31,height:1.68}));}
- function isTarget(id){return typeof id==='string'&&id.startsWith('ra:')&&ids.has(id.slice(3));}
- function hurt(id,n){if(!isTarget(id)||!Number.isFinite(n)||n<=0)return 0;id=id.slice(3);const r=detail(id);if(!r||r.a.dead)return 0;const a=r.a,t=ledger(r.d),p=NPCSocial.radiantPosition?.(id);const amount=Math.min(a.health,Math.max(1,Math.round(n)));if(!amount)return 0;
+ function combatBodies(x,z,range){if(!s||!iwActive())return [];return (NPCSocial.inspect().residents??[]).filter(r=>{const d=ids.get(r.id);return d&&Math.hypot(r.p[0]-x,r.p[2]-z)<range+.5&&!ledger(d,false)?.actors[r.id]?.dead&&!GQ.overlay(r.id)}).map(r=>({id:'ra:'+r.id,group:'radiant',x:r.p[0],y:r.p[1],z:r.p[2],radius:.31,height:1.68})).concat(globalThis.MaxxiaRealms?.bodies(x,z,range)??[]);}
+ function isTarget(id){if(globalThis.MaxxiaRealms?.isTarget(id))return true;return typeof id==='string'&&id.startsWith('ra:')&&ids.has(id.slice(3));}
+ function hurt(id,n){if(globalThis.MaxxiaRealms?.isTarget(id))return MaxxiaRealms.hurt(id,n);if(!isTarget(id)||!Number.isFinite(n)||n<=0)return 0;id=id.slice(3);const r=detail(id);if(!r||r.a.dead)return 0;const a=r.a,t=ledger(r.d),p=NPCSocial.radiantPosition?.(id);const amount=Math.min(a.health,Math.max(1,Math.round(n)));if(!amount)return 0;
   if(a.health<=amount||clock-(lastCrime.get(id)??-100)>1.3){GQ.law(a.health<=amount?'murder':'assault',a.health<=amount?100:15,id);lastCrime.set(id,clock);}a.health-=amount;a.fearUntil=hour()+2;a.mood=Math.max(0,a.mood-15);K.log(t,hour(),id,a.health?'assault':'death',a.lastSite,'Attacked by the player');
   if(!a.health){a.dead=true;if(p)a.deathPos=p;makeCorpse(a,r.p);note(r.p.name+' has fallen.');cue('fall');GQ.event('death',{id:'iw:'+id,source:'player'});}else{NPCSocial.rebuke(id,'Help! Guards!');note(r.p.name+' is fleeing.');}
   return amount;
  }
- function heal(id,n){if(!isTarget(id)||!Number.isFinite(n)||n<=0)return 0;const r=detail(id.slice(3));if(!r||r.a.dead)return 0;const old=r.a.health;r.a.health=Math.min(100,old+Math.round(n));ledger(r.d).serial++;const healed=r.a.health-old;if(healed>0&&r.a.health>=85)GQ.event('interact',{id:'iw:'+id.slice(3),kind:'loHeal'});return healed;}
+ function heal(id,n){if(globalThis.MaxxiaRealms?.isTarget(id))return MaxxiaRealms.heal(id,n);if(!isTarget(id)||!Number.isFinite(n)||n<=0)return 0;const r=detail(id.slice(3));if(!r||r.a.dead)return 0;const old=r.a.health;r.a.health=Math.min(100,old+Math.round(n));ledger(r.d).serial++;const healed=r.a.health-old;if(healed>0&&r.a.health>=85)GQ.event('interact',{id:'iw:'+id.slice(3),kind:'loHeal'});return healed;}
  function corpse(id){
   const d=ids.get(id),p=d?.people[id],t=d&&ledger(d,false),a=t?.actors[id];if(!a?.dead)return false;makeCorpse(a,p);
   const pos=a.deathPos??siteFor(d,a.lastSite)?.point,reach=()=>pos&&Math.hypot(...MaxxiaEngine.position().feet.map((v,i)=>v-pos[i]))<3.5;
@@ -281,6 +283,19 @@ const Radiant=(()=>{
   if(r.a.energy<30)return ['I can hardly keep my eyes open.','Go home and rest awhile.'];
   return null;
  }
+ // RL05: exact civic goods receipts. Native materialized chests remain
+ // authoritative, and the same reconciliation stages and validates each change.
+ function realmWithdraw(node,item,n,price=0,kind='tax'){
+  sync();const d=defs.get(node);if(!d||!CAT.templates[item]||!Number.isSafeInteger(n)||n<1)return null;const t=ledger(d);pull(t,d);
+  const q=d.sites.filter(q=>['farm','mill','bake','market','craft','social'].includes(q.activity)&&(t.sites[q.id]?.stock[item]??0)>=n).sort((a,b)=>(t.sites[b.id].stock[item]??0)-(t.sites[a.id].stock[item]??0))[0];if(!q)return null;
+  const before=MI.clone(t),row=t.sites[q.id];if(row.stock[item]===n)delete row.stock[item];else row.stock[item]-=n;
+  const gold=kind==='tax'?Math.min(row.gold,Math.max(1,Math.floor(n/3))):0;row.gold+=price-gold;
+  if(!reconcile(t,d,before)){Object.assign(t,before);return null}K.log(t,hour(),q.keeper??'collector','realm shipment',q.id,item+' ×'+n);return {town:node,site:q.id,quantity:n,gold};
+ }
+ function realmDeposit(node,item,n,price=0){sync();const d=defs.get(node);if(!d||!CAT.templates[item]||!Number.isSafeInteger(n)||n<1)return false;const t=ledger(d);pull(t,d);
+  const q=d.sites.filter(q=>['market','bake','mill','craft','farm','social'].includes(q.activity)&&(t.sites[q.id]?.stock[item]??0)+n<=128&&Object.values(t.sites[q.id]?.stock??{}).reduce((s,v)=>s+v,0)+n<=480&&(t.sites[q.id]?.gold??0)>=price).sort((a,b)=>(t.sites[a.id].stock[item]??0)-(t.sites[b.id].stock[item]??0))[0];if(!q)return false;
+  const before=MI.clone(t),row=t.sites[q.id];K.add(row.stock,item,n);row.gold-=price;if(!reconcile(t,d,before)){Object.assign(t,before);return false}K.log(t,hour(),q.keeper??'merchant','realm delivery',q.id,item+' ×'+n);return true;
+ }
  function address(id){sync();const c=graph?.census,person=c?.people[id],d=ids.get(id)??defs.get(c?.sites[person?.work]?.node);if(!d||!person)return null;const p=identity(id)??person,q=siteFor(d,p.work);if(!q)return null;const t=ledger(d);pull(t,d);return {d,q,t,row:stockOf(d,q),p};}
  function temples(){sync();return [...defs.values()].flatMap(d=>d.sites.filter(q=>q.faith).map(q=>({id:q.id,name:q.name,faith:q.faith,altar:q.altar,point:q.point,entrance:q.entrance,town:q.town,node:d.id}))); }
  function siteContext(id){sync();const d=[...defs.values()].find(v=>v.siteById.has(id));if(!d)return null;const q=siteFor(d,id),t=ledger(d);pull(t,d);return {d,q,t,row:stockOf(d,q)};}
@@ -297,6 +312,6 @@ const Radiant=(()=>{
   const d=active[0]??nearest,t=d&&ledger(d,false);
   windowUI('radiantObserver','Living towns · observer',()=>'<p>NPC schedules, needs, supplies and consequences. Ordinary play has no extra menu.</p>'+(!d?'<p>Start a Normal world to generate the civic network.</p>':button('Visit '+d.n.name,()=>{MaxxiaEngine.relocate([d.n.x+.5,d.n.y,d.n.z+.5],0,0);syncVoxelPlayer();play();checkpoint()})+d.sites.filter(q=>q.ra&&['farm','mill','bake','market','social'].includes(q.activity)).sort((a,b)=>flat(p,a.entrance)-flat(p,b.entrance)).slice(0,6).map(q=>button('Visit '+q.name,()=>{MaxxiaEngine.relocate(q.entrance,0,0);syncVoxelPlayer();play();checkpoint()})).join('')+button('Advance 6 hours',()=>{s.hours+=6;play();note('Town routines will catch up in bounded steps.')})+button('Advance 24 hours',()=>{s.hours+=24;play();note('Town routines will catch up in bounded steps.')})+'<h3>'+esc(d.n.name)+'</h3><p>'+Object.keys(d.people).length+' autonomous census residents · '+d.sites.length+' workplaces and homes · '+(t?'Hour '+t.hour:'Not yet visited')+'</p><h4>Recent activity</h4>'+((t?.events??[]).slice(-24).reverse().map(e=>'<p>'+esc('Day '+(Math.floor(e.h/24)+1)+' '+e.h%24+':00 · '+(d.people[e.id]?.name??e.id)+' · '+e.kind+' · '+(siteFor(d,e.target)?.name??e.target)+' · '+e.detail)+'</p>').join('')||'No recorded events yet.')+'<h4>Residents near you</h4>'+NPCSocial.inspect().residents.filter(a=>ids.has(a.id)).slice(0,20).map(a=>{const r=describe(a.id);return '<p>'+esc(d.people[a.id]?.name??a.id)+' · '+esc(r.activity+' at '+r.place+' · Hunger '+r.hunger+' · Energy '+r.energy+' · '+r.gold+' gold')+'</p>'}).join(''))+button('Back',closeWindow), 'wide');
  }
- return {sync,tick:update,recover(){job=null;graph=null;},managed,nearby,step,materialize,merchant,tradeCommit,describe,address,temples,siteContext,chestContext,altarAt,transaction,resident,candidatesFor,identity,purse,debit,gossip,combatBodies,isTarget,hurt,heal,corpse,salvageRemaining,spoils,buySpoils,menu,validate:w=>K.validate(w?.radiant),inspect:()=>({families:K.FAMILIES.length,active:active.map(d=>d.id),towns:s?.radiant?.towns??{},managed:ids.size,definitions:[...defs.values()].map(d=>({id:d.id,name:d.n.name,n:d.n,sites:d.sites.length,people:Object.keys(d.people).length})),positions:NPCSocial.inspect().residents.filter(a=>ids.has(a.id))})};
+ return {sync,tick:update,realmWithdraw,realmDeposit,recover(){job=null;graph=null;},managed,nearby,step,materialize,merchant,tradeCommit,describe,address,temples,siteContext,chestContext,altarAt,transaction,resident,candidatesFor,identity,purse,debit,gossip,combatBodies,isTarget,hurt,heal,corpse,salvageRemaining,spoils,buySpoils,menu,validate:w=>K.validate(w?.radiant),inspect:()=>({families:K.FAMILIES.length,active:active.map(d=>d.id),towns:s?.radiant?.towns??{},managed:ids.size,definitions:[...defs.values()].map(d=>({id:d.id,name:d.n.name,n:d.n,sites:d.sites.length,people:Object.keys(d.people).length})),positions:NPCSocial.inspect().residents.filter(a=>ids.has(a.id))})};
 })();
 globalThis.MaxxiaRadiant=Radiant;

@@ -1,7 +1,7 @@
 // PX08 presentation-only terrain summaries. Native lattice heights at every
 // tile boundary; coarse interior 4m (or 8m). Exceptional geology and shores
 // with ambiguous water intersections stay on the exact voxel renderer.
-import {ImperialWildsTerrain} from './imperial-wilds.mjs?v=OC06';
+import {ImperialWildsTerrain} from './imperial-wilds.mjs?v=RL08';
 import {SEA,intersects} from './imperial-terrain.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cross=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return l>1e-9?n.map(x=>x/l):null};
@@ -28,7 +28,7 @@ function tree(out,t,X,Z){const {y,form,len,p}=t,x=t.x-X+.5,z=t.z-Z+.5,bark=p===8
 export function horizonTile(terrain,cx,cz,step=4){
  if(![4,8].includes(step)||!intersects(cx,0,cz))return {native:true,reason:'bounds'};
  const p=terrain.planner,X=cx*16,Z=cz*16;if(p.isHeritage(X,Z))return {native:true,reason:'heritage'};
- if(p.streets?.tiles.has(cx+','+cz)||p.pois?.chunk(cx,cz).length||p.roadbed?.tiles.has(cx+','+cz))return {native:true,reason:'authored'};
+ if(p.realmSites?.tiles.has(cx+','+cz)||p.streets?.tiles.has(cx+','+cz)||p.pois?.chunk(cx,cz).length||p.roadbed?.tiles.has(cx+','+cz))return {native:true,reason:'authored'};
  const t=terrain.tile(cx,cz),f=p.features(cx,cz);
  if(f.add.some(a=>a.box[4]>=t.lo-.5)||f.cut.some(a=>a.box[4]>=t.lo-1))return {native:true,reason:'geology'};
  // A river or coast has complex clipped water volumes; keep those exact.

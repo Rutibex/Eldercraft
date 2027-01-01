@@ -501,7 +501,7 @@ const UT04=(()=>{
   (station(r)?'<div class="ut05thinprogress" title="Powered production progress"><i style="width:'+Math.floor(100*(d?.work.progress??0)/C.UT05_STATIONS[r.kind].ticks)+'%"></i></div>':'')+
   '<small>'+esc(shown?label(shown.key):'Arrange ingredients')+(heated(r)?' · Heat '+(d?.work.heat??0):'')+'</small><small>R recipes · U uses · F2 settings</small></div>';
  }
-  function open(r){if(!near(r))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return false}if(processor(r)&&!ensureCells(r))return false;globalThis.MaxxiaRadiant?.materialize(r);privateAccess=claim?key(r.p):null;selected=key(r.p);settingsMode=false;Meridian.openPair('machines');return true}
+  function open(r){if(!near(r))return false;const claim=Interaction.fixtureOwner(r);if(claim&&!Interaction.sneaking()){Interaction.refuse(claim);return false}if(processor(r)&&!ensureCells(r))return false;globalThis.MaxxiaRadiant?.materialize(r);globalThis.MaxxiaRealms?.materialize(r);privateAccess=claim?key(r.p):null;selected=key(r.p);settingsMode=false;Meridian.openPair('machines');return true}
  function refresh(){if(page==='desk')Meridian.open('machines')}
  function configureWindow(r){if(!open(r))return false;settingsMode=true;refresh();return true}
  document.addEventListener('maxxia-modechange',()=>{if(page==='play'||page==='title'||page==='death')privateAccess=null});

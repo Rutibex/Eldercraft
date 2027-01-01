@@ -33,7 +33,7 @@ import {GameScheduler} from './game-scheduler.mjs';
 import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs?v=BL09';
 import {slopeKey,exactSlopeProfile,slopeHalo,maybeClampedSlope} from './imperial-slopes.mjs';
 import {poiFixtures} from './poi-system.mjs?v=QA01';
-import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=OC06';
+import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=RL08';
 import {vegetationState,isVegetation,isUnderstory,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs';
 import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=OC06';
 import {IMPERIAL_02_GENERATOR,ImperialProvinceTerrain,PROVINCES,provinceTintCorners,isProvinceHeritage} from './imperial-provinces.mjs?v=BL09';
@@ -41,7 +41,7 @@ import {ImperialTerrain,IMPERIAL_GENERATOR,IMPERIAL_SPAWN,HORIZONTAL_LIMIT,conta
 import {SkyRenderer,skyState} from './sky.mjs';
 import {GpuTimer,viewportSize,horizonBudget} from './graphics-budget.mjs';
 import {FrameUploadBudget} from './upload-budget.mjs';
-import {ProceduralHorizon} from './procedural-horizon.mjs?v=OC06';
+import {ProceduralHorizon} from './procedural-horizon.mjs?v=RL08';
 import {ExecutionPolicy,executionMode,writeText,writeProp} from './execution-policy.mjs';
 // VX01: deterministic, renderer-independent world kernel. No dependencies.
 const SIZE=16, CELLS=4096, SCHEMA=1, GENERATOR='vx01-fixture-1';
@@ -992,7 +992,7 @@ class MeshPool{
 function browserPoolOptions(source,concurrency){
  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return {concurrency};
  // Capture only authored terrain inputs, once per pool; structured-clone to each slot.
- try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=QA01',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
+ try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=RL08',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
  return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js',import.meta.url),{type:'module'})};
 }
 // Copy only resident compressed packs relevant to the seven chunk snapshots. A hard
@@ -2949,7 +2949,7 @@ function drawTownMap(canvas,t,eye){const g=canvas.getContext('2d'),[x0,z0,x1,z1]
 
 export function bootVoxel(workerSource){globalThis.MaxxiaWorldLightGLSL=LIGHT_GLSL;startDungeonLab(workerSource)}
 // Same native kernel is imported by the terrain/mesh worker; no alternate native generator.
-bootVoxel.terrainKernel=Object.freeze({underworldSurveyFaces,voxelLightRule,makeWorldLight,WorldLight,lightBrightness,IMPERIAL_GENERATOR,IMPERIAL_02_GENERATOR,IMPERIAL_03_GENERATOR,IMPERIAL_03B_GENERATOR,FLAT_GENERATOR,rankChunks,cameraRelative,findSpawn,naturalWaterAt,supportAt,VX02_VERTEX_SHADER,voxelRaycast,SwimMotor,immersionAt,environmentAt,EnvironmentProbe,validateUnderstoryReentry,state,freeVoxelBox,get registry(){return registry},architectureMesh,archParts,parseKey,setCatalog,groundRoute,coverSamples,combatTrace,navigationSegment,maxShapeCellBytes,MAX_MESH_BYTES,shapeOf,cellShape,shapeRay,workMaterial,PlayerMotor,PhysicsQueries,WorkSession,clearance,sweepAxis,VoxelWorld,Chunk,ID,processMeshJob,meshTransfers,meshChunk,StreamScheduler,MeshPool,EnvironmentRenderer,ChunkRenderer,chunkVisible,cameraBasis});
+bootVoxel.terrainKernel=Object.freeze({underworldSurveyFaces,voxelLightRule,makeWorldLight,WorldLight,lightBrightness,IMPERIAL_GENERATOR,IMPERIAL_02_GENERATOR,IMPERIAL_03_GENERATOR,IMPERIAL_03B_GENERATOR,FLAT_GENERATOR,rankChunks,cameraRelative,findSpawn,naturalWaterAt,supportAt,VX02_VERTEX_SHADER,voxelRaycast,SwimMotor,immersionAt,environmentAt,EnvironmentProbe,validateUnderstoryReentry,state,freeVoxelBox,get registry(){return registry},architectureMesh,archParts,parseKey,setCatalog,routeHeight,groundRoute,coverSamples,combatTrace,navigationSegment,maxShapeCellBytes,MAX_MESH_BYTES,shapeOf,cellShape,shapeRay,workMaterial,PlayerMotor,PhysicsQueries,WorkSession,clearance,sweepAxis,VoxelWorld,Chunk,ID,processMeshJob,meshTransfers,meshChunk,StreamScheduler,MeshPool,EnvironmentRenderer,ChunkRenderer,chunkVisible,cameraBasis});
 
 class FlatTerrainAdapter {
  chunk(cx,cy,cz){if(cy>=1)return new Chunk(0);if(cy<=-1)return new Chunk(ID.granite);const a=new Uint16Array(CELLS);for(let y=0;y<10;y++)a.fill(y===9?ID.grass:y>=6?ID.dirt:ID.granite,y*256,(y+1)*256);return new Chunk(a)}

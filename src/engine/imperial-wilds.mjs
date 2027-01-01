@@ -1,3 +1,4 @@
+import {RealmStamp} from './realm-world.mjs?v=RL08';
 import {BuriedSites} from './buried-sites.mjs'
 import {LivingDepths} from './living-depths.mjs?v=BL09'
 import {Underworld} from './underworld.mjs'
@@ -182,7 +183,7 @@ export class WildsPlanner extends GeologyPlanner{
     if(this.streets.graded(a,road))return false;
    }
   }
-  if(this.pois?.near(x,z,small?0:4))return false;if(this.startDistance(x,z)<(small?3:10)||heritageDistance(x,z)<24||this.ravineProfile(x,z).near<5)return false;
+  if(this.realmSites?.near(x,z,small?0:5)||this.pois?.near(x,z,small?0:4))return false;if(this.startDistance(x,z)<(small?3:10)||heritageDistance(x,z)<24||this.ravineProfile(x,z).near<5)return false;
   if(this.startDistance(x,z)<90){const f=this.startPlan().features[0];if(dist(x,z,[this.startX,this.startZ],[f.x,f.z])[0]<4.4||Math.hypot(x-f.x,z-f.z)<8)return false}
   const f=this.features(Math.floor(x/16),Math.floor(z/16));if(f.add.some(p=>[0,2,5].some(d=>nearPrimitive(p,x,y+d,z,.85)))||f.cut.some(p=>[-.8,0,1].some(d=>nearPrimitive(p,x,y+d,z,.65))))return false;
   return true
@@ -271,6 +272,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   if(this.planner.roadbed&&options.routes.districts)this.planner.streets=new Streets(options.routes)
   if(options?.routes?.districts?.urbanVersion===1){this.planner.civicGrade=new UrbanGrade(options.routes);this.planner.civicGrade.attachRoads(options.routes)}
   if(this.planner.streets)this.vaults=new Vaults(options.routes.districts)
+  if(options?.routes?.realms){this.realmSites=new RealmStamp(options.routes.realms,this.planner);this.planner.realmSites=this.realmSites}
   if(options?.routes?.pois){this.pois=new POIStamp(options.routes.pois,this.planner);this.planner.pois=this.pois}
   if(options?.routes?.seed===seed&&options.routes.terrainVersion===6){this.planner.underworld=new Underworld(seed,this.planner,options.routes);this.depths=new LivingDepths(seed);this.planner.buriedSites=new BuriedSites(seed,this.planner,this.depths)}
   if(options?.routes?.pois?.wildernessVersion===1){
@@ -327,7 +329,7 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
   return tile.iaSlope={v:tile.v,materials:tile.materials,cells,count:cells.reduce((n,v)=>n+v,0),lo,hi,roadHeights:h}
  }
  chunk(cx,cy,cz,I,reg){
-  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;const deep=this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried;return this.planner.marineSites?.stamp(deep,cx,cy,cz,I)??deep
+  const natural=this.wildChunk(cx,cy,cz,I,reg),base=this.stampedChunk(cx,cy,cz,I,reg,natural),buried=this.planner.buriedSites?.build(base,cx,cy,cz,I)??base;const deep=this.depths&&cy*16<96?this.depths.apply(buried,cx,cy,cz,this.tile(cx,cz),this.planner.isHeritage(cx*16,cz*16),natural):buried;const marine=this.planner.marineSites?.stamp(deep,cx,cy,cz,I)??deep;return this.realmSites?.build(marine,cx,cy,cz,I)??marine
  }
  stampedChunk(cx,cy,cz,I,reg,natural=this.wildChunk(cx,cy,cz,I,reg)){
   const uw=this.planner.underworld,base=natural,roads=this.planner.roadbed
