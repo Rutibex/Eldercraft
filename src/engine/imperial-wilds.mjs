@@ -10,13 +10,13 @@ import {UrbanGrade} from './urban-grade.mjs'
 // IW03B. Terrain and vegetation are generated as independent seeded passes,
 // following the supplied Luanti V7 / Carpathian / Valleys / decoration and
 // random-walk cave architecture. Original JS formulas and native voxels.
-import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=LW07';
+import {GeologyPlanner,ImperialGeologyTerrain} from './imperial-geology.mjs?v=LW07A';
 import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
 import {heritageDistance,PROVINCES} from './imperial-provinces.mjs?v=BL09';
-import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=LW07';
-import {FLORA,speciesFor,groundPalette} from './living-wilds-flora.mjs?v=LW07';
-import {Plant,isVegetation,floraPart} from './imperial-vegetation.mjs?v=LW07';
-import {WildEcology} from './imperial-ecology.mjs?v=LW07';
+import {LandscapeField,BIOMES} from './living-landscapes.mjs?v=LW07A';
+import {FLORA,speciesFor,groundPalette} from './living-wilds-flora.mjs?v=LW07A';
+import {Plant,isVegetation,floraPart,isWood,connectWood} from './imperial-vegetation.mjs?v=LW07A';
+import {WildEcology} from './imperial-ecology.mjs?v=LW07A';
 import {terrainId,decode,elevation} from '../environment/elevation.mjs';
 import {mask as caveMask} from '../environment/cave.mjs';
 export const IMPERIAL_03B_GENERATOR='maxxia-imperial-5';
@@ -64,7 +64,7 @@ export class WildsPlanner extends GeologyPlanner{
  skyPalette(x,z){if(!this.landscape||this.isHeritage(x,z))return null;return this.landscape.atmosphere(x,z,this.sample(x,z))}
  geography(x,z){const a=super.geography(x,z);const b=this.biomeProfile(x,z);if(b){a.biomeId=b.id;a.subBiome=b.name;a.habitat=b.habitat;a.life=b.life;a.biomeTint=b.tint;a.biome=a.height<a.water-.04?(a.landform==='lake'?'Lake basin':a.landform==='river'?'River channel':'Open water'):b.name;}if(this.civicGrade?.influence(x,z)>0&&!this.isHeritage(x,z)){a.height=this.height(x,z);if(this.civicGrade.core(x,z)){a.water=SEA;a.landform=null;const p=this.sample(x,z).province;a.biome=b?.name??p.biomes[a.height<8?0:a.height>Math.max(55,p.base+26)?3:a.height>p.base+8?2:1]}}if(this.ocean&&!this.isHeritage(x,z)&&a.fluid===21&&a.water===SEA&&a.height<SEA-1.6){a.height=this.height(x,z);const p=oceanProfile(this.seed,x,z,a.height,this.sample(x,z));if(p){a.ocean=p.id;a.oceanName=p.name;a.oceanDepth=p.depth;a.oceanCurrent=p.current;a.oceanFog=p.fog;a.oceanFogRange=p.rangeFog;a.oceanFish=p.fish;a.oceanPlants=p.plants;a.biome=p.name}}return a}
  hydrology(x,z,raw){const a=super.hydrology(x,z,raw);if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return {...a,water:SEA,kind:null};return a}
- waterSurface(x,z,bed,edges){if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return SEA;return super.waterSurface(x,z,bed,edges)}
+ waterProfile(x,z,bed,edges){if(this.civicGrade?.core(x,z)&&!this.isHeritage(x,z))return {level:SEA,mask:4,kind:"sea"};return super.waterProfile(x,z,bed,edges)}
  startDistance(x,z){return Math.hypot(x-this.startX,z-this.startZ)}
  protection(x,z){const d=this.startDistance(x,z);if(d<112)return smooth((d-10)/19);return super.protection(x,z)}
  // Spatially varying ridge width/depth, canonical continuous ravine curves.
@@ -232,7 +232,7 @@ export class WildsPlanner extends GeologyPlanner{
     put(ax+dx,ay+dy,az+dz,leaf(dy>ry*.65?'cap':kind))
    }
   };
-  const branch=(u,v,Y,l,up=1)=>{for(let j=1;j<=l;j++){const B=Y+Math.floor((j-1)*up/Math.max(1,l-1));put(x+u*j,B,z+v*j,wood(u?'branchX':'branchZ'),false,true);if(j<l&&Math.floor(j*up/Math.max(1,l-1))>Math.floor((j-1)*up/Math.max(1,l-1)))put(x+u*j,B+1,z+v*j,wood('slim'),false,true)}};
+  const branch=(u,v,Y,l,up=1)=>{for(let j=1;j<=l;j++){const B=Y+Math.floor((j-1)*up/Math.max(1,l-1));put(x+u*j,B,z+v*j,wood(u?'branchX':'branchZ'),false,true);if(j<l){const next=Y+Math.floor(j*up/Math.max(1,l-1));for(let t=B+1;t<=next;t++)put(x+u*j,t,z+v*j,wood('slim'),false,true)}}};
   let len=height(6,10);
   if(['redwood','jungle giant'].includes(form)){
    len=height(16,23);trunk(len,'thick');for(let j=0;j<4;j++){const [u,v]=dirs[(j+rotation)%4];put(x+u,y,z+v,wood('root'),false,true);const l=stage==='sapling'?1:2+Math.floor(r(9+j)*2),Y=y+len-3-(j%2)*2;branch(u,v,Y,l,1);crown(x+u*l,Y+2,z+v*l,2.25,1.65,2.25,'crown')}crown(x,y+len,z,form==='redwood'?2.4:3.25,form==='redwood'?3:1.75,form==='redwood'?2.4:3.25,'crown');
@@ -267,14 +267,14 @@ export class WildsPlanner extends GeologyPlanner{
    len=height(3,6);if(this.nativeRoot||y>lo+.001)put(x,y-1,z,0,true);for(let j=0;j<len;j++)put(x,y+j,z,Plant.cactus);if(len>3)for(const [u,v] of dirs.slice(0,2)){put(x+u,y+1,z+v,Plant.cactus);put(x+u,y+2,z+v,Plant.cactus)}
   }else{
    const droop=['willow','mangrove','weeping'].includes(form),slender=['birch','cypress'].includes(form),flat=form==='acacia';len=height(flat?5:slender?7:6,flat?8:slender?13:11);trunk(len,slender?'slim':'thick');
-   if(form==='mangrove')for(const [u,v] of dirs)for(let j=0;j<=2;j++)put(x+u*(3-j),y+j,z+v*(3-j),wood(u?'branchX':'branchZ'),false,true);
+   if(form==='mangrove')for(const [u,v] of dirs)for(let j=0;j<=2;j++){const X=x+u*(3-j),Z=z+v*(3-j);put(X,y+j,Z,wood(u?'branchX':'branchZ'),false,true);if(j<2)put(X,y+j+1,Z,wood('slim'),false,true)}
    for(let j=0;j<4;j++){const [u,v]=dirs[(j+rotation)%4];if(r(10+j)<.16&&j>1)continue;const l=stage==='sapling'?1:flat||droop?3:slender?1:2+(r(12+j)>.6?1:0),Y=y+len-3+(j%2);branch(u,v,Y,l,1);crown(x+u*l,Y+2,z+v*l,flat?2.1:slender?1.25:1.85,flat?1.0:1.6,flat?2.1:slender?1.25:1.85,'crown');if(droop)for(let n=1;n<=Math.min(4,len-1);n++)put(x+u*l,y+len-n,z+v*l,leaf('cap'))}
    crown(x,y+len,z,slender?1.8:flat?2.85:form==='broad'?2.85:2.3,slender?2.7:flat?1.05:2.0,slender?1.8:flat?2.85:form==='broad'?2.85:2.3,'leaf')
   }
-  return {x,z,y,h,p,fol,form,len,species,stage,leafTexture,barkTexture,cells:[...cells.values()]};
+  return {x,z,y,h,p,fol,form,len,species,stage,leafTexture,barkTexture,cells:connectWood([...cells.values()])};
  })}
  vegetation(cx,cz){return cache(this.vegetationTiles,cx+','+cz,192,()=>{
-  const X=cx*16,Z=cz*16,cells=new Map(),trees=[],put=row=>{const [x,y,z,id,root]=row;if(x>=X&&x<X+16&&z>=Z&&z<Z+16){const k=x+','+y+','+z;if(!cells.has(k)||root)cells.set(k,row)}};
+  const X=cx*16,Z=cz*16,cells=new Map(),trees=[],put=row=>{const [x,y,z,id,root]=row;if(x>=X&&x<X+16&&z>=Z&&z<Z+16){const k=x+','+y+','+z;if(!cells.has(k)||root||!cells.get(k)[4]&&isWood(id)&&!isWood(cells.get(k)[3]))cells.set(k,row)}};
   for(let j=Math.floor((Z-9)/GRID);j<=Math.floor((Z+24)/GRID);j++)for(let i=Math.floor((X-9)/GRID);i<=Math.floor((X+24)/GRID);i++){const t=this.site(i,j);if(t){for(const row of t.cells)put(row);if(t.x>=X&&t.x<X+16&&t.z>=Z&&t.z<Z+16)trees.push({x:t.x,z:t.z,y:t.y,form:t.form,province:PROVINCES[t.p].id,len:t.len,species:t.species,stage:t.stage})}}
   // Simple block decorations follow Luanti's fill ratio / noise patch and
   // place-on rules. Low native tufts, bushes, fungi and crystals.
@@ -403,12 +403,12 @@ export class ImperialWildsTerrain extends ImperialGeologyTerrain{
      for(let y=last;y>=bottom;y--){const id=read(x,y,z);if(solid(id)||id===21)break;flow.push([x,y,z,y===last?6800+Math.min(7,i):6808])}dropped=true;break;
     }if(ok&&dropped)for(const r of flow)put(...r)
    }}
-  return [...rows.values()]
+  return connectWood([...rows.values()])
  })}
  skyStamp(base,cx,cy,cz,I,reg){if(!this.planner.landscape||cy*16>335||this.planner.isHeritage(cx*16,cz*16))return base;
   const X=cx*16,Y=cy*16,Z=cz*16,m=this.planner.sample(X+8,Z+8);if(m.weights[10]+m.weights[11]<.22||Y+16<this.tile(cx,cz).lo-1)return base;const sites=this.planner.features(cx,cz).sites.filter(a=>a.deck);if(!sites.length)return base;let out=typeof base==='number'?null:base;
   for(const s of sites){const d=s.deck;if(Math.abs(d.p[2]-Z-8)>d.rz+10||Math.abs(d.p[0]-X-8)>d.rx+18)continue;
-   for(const [x,y,z,id,root] of this.skyRows(d,I,reg)){if(x<X||x>=X+16||y<Y||y>=Y+16||z<Z||z>=Z+16)continue;const i=x-X+16*(z-Z)+256*(y-Y),b=out?out[i]:base;if(root?!b:!!b)continue;out??=new Uint16Array(4096).fill(base);out[i]=id}
+   for(const [x,y,z,id,root] of this.skyRows(d,I,reg)){if(x<X||x>=X+16||y<Y||y>=Y+16||z<Z||z>=Z+16)continue;const i=x-X+16*(z-Z)+256*(y-Y),b=out?out[i]:base;if(root?!b:!!b)continue;out??=new Uint16Array(4096).fill(base);if(id>65535&&out instanceof Uint16Array)out=Uint32Array.from(out);out[i]=id}
   }return out??base
  }
  wildChunk(cx,cy,cz,I,reg){

@@ -1,7 +1,7 @@
 // RL04–RL08. Persistent fictional political simulation and journey ledger.
 // Each title has a legal dynasty, a current holder, and a controller. No
 // operation restamps terrain. Cargo is reserved once, delivered once.
-import {itinerary} from './routes.mjs?v=LW07';
+import {itinerary} from './routes.mjs?v=LW07A';
 import {estateHash as hash} from './estate-layout.mjs';
 export const GRAIN='AL-F01-01',CABBAGE='MX-UT07C2-cabbage',BREAD='MX-UT05-bread',FLOUR='MX-UT05-flour',IRON='MX-CR02-iron',CLOTH='MX-CR02-cloth',HONEY='MX-UT07C4-honey',WOOD='MX-CR02-plank';
 export const GOODS=[GRAIN,CABBAGE,BREAD,FLOUR,IRON,CLOTH,HONEY];

@@ -1,5 +1,5 @@
 // PX01: cell-local vegetation geometry. No gameplay state is owned by this cache.
-import {growthMesh} from './growth-mesh.mjs?v=LW07';
+import {growthMesh} from './growth-mesh.mjs?v=LW07A';
 export const CELL_SIZE=8;
 const CPU_BYTES=28*1024*1024, MAX_TRIS=96000;
 function transform(v,r){

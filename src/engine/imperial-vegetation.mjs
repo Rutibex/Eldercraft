@@ -1,7 +1,7 @@
 // Native vegetation states occupy an authenticated free range after the
 // optional custom geometry catalog and before the old height encodings.
 // Shapes are immutable low-poly convex solids, not billboard objects.
-import {wildLayer,WILD_TEXTURE_KEYS} from './living-wilds-textures.mjs?v=LW07';
+import {wildLayer,WILD_TEXTURE_KEYS} from './living-wilds-textures.mjs?v=LW07A';
 import {hull,volume} from '../environment/geology.mjs';
 export const PLANT_START=6840;
 const oct=(y,r,cx=.5,cz=.5)=>Array.from({length:8},(_,i)=>[cx+r*Math.cos(Math.PI*i/4),y,cz+r*Math.sin(Math.PI*i/4)]);
@@ -107,7 +107,36 @@ for(let k=0;k<classes.length;k++){
 export function floraPart(kind,texture){
  const k=classes.indexOf(kind),j=WILD_TEXTURE_KEYS.indexOf(texture);return k<0||j<0?(Plant[kind]??Plant[kind+'0']??Plant.leaf0):WILD_VARIANT_START+k*128+j
 }
-export const isWildVariant=id=>id>=WILD_VARIANT_START&&vegetationStates.has(id);
+// LW07A: a native wooden junction is a regular rounded timber voxel plus
+// tapered limbs to every occupied face. The compact ID encodes the base
+// form, six connections, and bark, so saves and workers can decode it
+// without needing the original procedural tree record.
+export const WILD_JUNCTION_START=404000;
+const woodKinds=['root','trunk','thick','slim','branchX','branchZ','palm'];
+const woodDirs=[[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]];
+const woodParts=[root,trunk,thick,slim,turn(branch,0),turn(branch,2),palm],jointParts=new Map();
+const woodAxis=[12,12,12,12,3,48,12];
+const limb=(d)=>{const axis=d.findIndex(Boolean),u=(axis+1)%3,v=(axis+2)%3,pts=[];for(const [t,r] of [[.5,.205],[d[axis]>0?1:0,.16]])for(let i=0;i<8;i++){const a=i*Math.PI/4,P=[.5,.5,.5];P[axis]=t;P[u]+=(r*Math.cos(a));P[v]+=(r*Math.sin(a));pts.push(P)}return hull(pts)};
+const limbs=woodDirs.map(limb);
+function junctionState(id){
+ const i=id-WILD_JUNCTION_START,k=Math.floor(i/4096),mask=(i>>6)&63,tex=i&63,key=WILD_TEXTURE_KEYS[tex];
+ if(k<0||k>=woodKinds.length||!(mask&~woodAxis[k])||!key||!(key.endsWith('bark')||key==='fungalstem'))return undefined;
+ const b=vegetationStates.get(floraPart(woodKinds[k],key)),shape='wild_junction_'+k+'_'+mask,add=mask&~woodAxis[k],shared=k*64+add;
+ let parts=jointParts.get(shared);if(!parts){parts=[...woodParts[k],...limbs.filter((_,i)=>add&(1<<i))];jointParts.set(shared,parts)}
+ const row=Object.freeze({...b,id,name:key.replace(/bark$/,' wood')+' branch junction',shape,geometryId:1000+shared,parts,volume:Math.min(1,parts.reduce((n,p)=>n+volume(p),0)),solid:true,opaque:true,woodMask:mask});
+ vegetationStates.set(id,row);return row
+}
+export const isWood=id=>vegetationState(id)?.baseId===13;
+export function connectWood(rows){
+ const cells=new Map(rows.filter(r=>isWood(r[3])).map(r=>[r.slice(0,3).join(','),r]));
+ for(const r of cells.values()){
+  const b=vegetationState(r[3]),kind=woodKinds.indexOf(b.shape.replace('wild_','')),tex=WILD_TEXTURE_KEYS.indexOf(b.plantTexture);if(kind<0||tex<0||!(b.plantTexture.endsWith('bark')||b.plantTexture==='fungalstem'))continue;
+  let mask=0;for(let i=0;i<6;i++){const d=woodDirs[i];if(cells.has([r[0]+d[0],r[1]+d[1],r[2]+d[2]].join(',')))mask|=1<<i}
+  if(mask&~woodAxis[kind])r[3]=WILD_JUNCTION_START+kind*4096+mask*64+tex;
+ }
+ return rows
+}
+export const isWildVariant=id=>id>=WILD_VARIANT_START&&isVegetation(id);
 Object.freeze(Plant);
-export function vegetationState(id){return vegetationStates.get(id)}
-export function isVegetation(id){return vegetationStates.has(id)}
+export function vegetationState(id){return vegetationStates.get(id)??(id>=WILD_JUNCTION_START&&id<WILD_JUNCTION_START+woodKinds.length*4096?junctionState(id):undefined)}
+export function isVegetation(id){return !!vegetationState(id)}

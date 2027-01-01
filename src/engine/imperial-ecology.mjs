@@ -2,8 +2,8 @@
 // colonies. No global mutable RNG or per-frame scan. All sites have one owner.
 import {coordinateHash,noise,SEA} from './imperial-terrain.mjs';
 import {PROVINCES} from './imperial-provinces.mjs?v=BL09';
-import {groundPalette} from './living-wilds-flora.mjs?v=LW07';
-import {Plant,floraPart} from './imperial-vegetation.mjs?v=LW07';
+import {groundPalette} from './living-wilds-flora.mjs?v=LW07A';
+import {Plant,floraPart} from './imperial-vegetation.mjs?v=LW07A';
 const U=4294967296,unit=(s,x,z,k)=>coordinateHash(s,x,z,k)/U,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cache=(m,k,n,fn)=>{if(m.has(k)){const v=m.get(k);m.delete(k);m.set(k,v);return v}const v=fn();m.set(k,v);if(m.size>n)m.delete(m.keys().next().value);return v};
 const GRID=6,HS=12,TREE_GRID=7;

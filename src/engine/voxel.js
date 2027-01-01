@@ -4,7 +4,7 @@ import {UG_LIQUIDS,UG_ORES,UG_DECOS,UG_BY_ID} from './living-depths.mjs?v=RL08A'
 import {hull as ugHull,volume as ugVolume} from '../environment/geology.mjs';
 import {planQuestSite,surveyWrites} from './quest-sites.mjs';
 import {DRY as FARM_DRY,WET as FARM_WET,CROP as FARM_CROP,TRELLIS as FARM_TRELLIS,TRELLIS_Z as FARM_TRELLIS_Z,TRUNK as FARM_TRUNK,CACTUS as FARM_CACTUS,HIVE as FARM_HIVE,EXOTIC as FARM_EXOTIC} from './agriculture.mjs?v=IT17';
-import {WorldLightClient} from './world-light-client.mjs?v=LW07';
+import {WorldLightClient} from './world-light-client.mjs?v=LW07A';
 import {WorldLight,lightRule,shapeLightRule,AIR as LIGHT_AIR,BLOCK as LIGHT_BLOCK,lightBrightness} from './world-light.mjs';
 import {LightAtlas,LIGHT_GLSL,LIGHT_UNIFORMS} from './world-light-gpu.mjs?v=GP02';
 import {DEVICES as UT_DEVICES,KINDS as UT_KINDS,markerInfo as utMarkerInfo,markerId as utMarkerId,COLORS as utColors,UTILITY as UT_UTILITY,partKinds as utParts,STICKY_IDS as utSticky,STICKY_COLORS as utStickyColors,deviceParts} from './aetherstone.mjs?v=BL09';
@@ -30,20 +30,20 @@ import {grounds} from '../environment/grounds.mjs';
 import {setImperialSpatial} from '../environment/spatial.mjs';
 import {VisibilityIndex,StableOcclusion,TerrainLodController,boundsVisible,opaqueOrder} from './terrain-visibility.mjs';
 import {GameScheduler} from './game-scheduler.mjs';
-import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs?v=BL09';
+import {waterCell,waterPoint,waterTriangles,clipWater,subtractWaterSolid} from './imperial-water.mjs?v=LW07A';
 import {slopeKey,exactSlopeProfile,slopeHalo,maybeClampedSlope} from './imperial-slopes.mjs';
 import {poiFixtures} from './poi-system.mjs?v=RL08B';
-import {BIOMES} from './living-landscapes.mjs?v=LW07';
-import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=LW07';
-import {wildLayer,wildTextureData,WILD_TEXTURE_START} from './living-wilds-textures.mjs?v=LW07';
-import {vegetationState,isVegetation,isUnderstory,isWildVariant,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs?v=LW07';
-import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=LW07';
+import {BIOMES} from './living-landscapes.mjs?v=LW07A';
+import {IMPERIAL_03B_GENERATOR,ImperialWildsTerrain} from './imperial-wilds.mjs?v=LW07A';
+import {wildLayer,wildTextureData,WILD_TEXTURE_START} from './living-wilds-textures.mjs?v=LW07A';
+import {vegetationState,isVegetation,isUnderstory,isWildVariant,plantColors,Plant as NativePlants} from './imperial-vegetation.mjs?v=LW07A';
+import {IMPERIAL_03_GENERATOR,ImperialGeologyTerrain} from './imperial-geology.mjs?v=LW07A';
 import {IMPERIAL_02_GENERATOR,ImperialProvinceTerrain,PROVINCES,provinceTintCorners,isProvinceHeritage} from './imperial-provinces.mjs?v=BL09';
 import {ImperialTerrain,IMPERIAL_GENERATOR,IMPERIAL_SPAWN,HORIZONTAL_LIMIT,contains as imperialContains,intersects as imperialIntersects,isHeritage,terrainHeight as imperialHeight,terrainLabel as imperialLabel,cameraRelative} from './imperial-terrain.mjs';
 import {SkyRenderer,skyState} from './sky.mjs';
 import {GpuTimer,viewportSize,horizonBudget} from './graphics-budget.mjs';
 import {FrameUploadBudget} from './upload-budget.mjs';
-import {ProceduralHorizon} from './procedural-horizon.mjs?v=LW07';
+import {ProceduralHorizon} from './procedural-horizon.mjs?v=LW07A';
 import {ExecutionPolicy,executionMode,writeText,writeProp} from './execution-policy.mjs';
 // VX01: deterministic, renderer-independent world kernel. No dependencies.
 const SIZE=16, CELLS=4096, SCHEMA=1, GENERATOR='vx01-fixture-1';
@@ -249,7 +249,7 @@ class VoxelWorld{
  // RL08B adds native fixtures and shaped wall/roof cells above sea level,
  // including sky seats. A previously placed matching cell is now redundant,
  // not corrupt; keep all nonmatching edits as before.
- generatedRetrofit(x,y,z,value){if(this.generator!==IMPERIAL_03B_GENERATOR)return false;const p=this.provincePlanner;return y<96||!!p?.landscape&&(value===0||isVegetation(value))||!!p?.realmSites?.near(x,z,1)||!!p?.streets?.at(x,z)||!!p?.roadbed?.near([Math.floor(x/16),Math.floor(y/16),Math.floor(z/16)])}
+ generatedRetrofit(x,y,z,value){if(this.generator!==IMPERIAL_03B_GENERATOR)return false;const p=this.provincePlanner;return y<96||!!p?.landscape&&(value===0||value===ID.water||isVegetation(value))||!!p?.realmSites?.near(x,z,1)||!!p?.streets?.at(x,z)||!!p?.roadbed?.near([Math.floor(x/16),Math.floor(y/16),Math.floor(z/16)])}
 
  ugBaseBlock(x,y,z){const p=locate(x,y,z);return this.contains(x,y,z)?this.#base(p.cx,p.cy,p.cz).get(p.i):0}
  getBlock(x,y,z){const p=locate(x,y,z);if(!this.contains(x,y,z))return ID.air;const v=this.#edits.get(p.key)?.get(p.i);return v===undefined?this.#base(p.cx,p.cy,p.cz).get(p.i):v}
@@ -693,7 +693,10 @@ function shapeRay(id,origin,dir,lo,hi,shape=shapeOf(id)){let best=null;for(const
 
 // Face ownership: air emits nothing; opaque owns opaque/transparent interfaces;
 // identical transparent states disappear; smaller state ID owns unlike transparent interface.
-function ownsFace(a,b){if(!a)return false;if(!b)return true;const A=lookupState(a),B=lookupState(b);if(A.opaque)return !B.opaque;if(B.opaque||a===b)return false;return a<b}
+// Alpha-tested foliage does not geometrically occlude adjacent solid faces.
+const cutoutTextureLayers=(()=>{const {data,layers}=wildTextureData(),out=new Set();for(let i=0;i<layers;i++)for(let j=3;j<1024;j+=4)if(data[i*1024+j]<128){out.add(i+WILD_TEXTURE_START);break}return out})();
+const cutoutPlant=b=>!!b.plantTexture&&cutoutTextureLayers.has(wildLayer(b.plantTexture));
+function ownsFace(a,b){if(!a)return false;if(!b)return true;const A=lookupState(a),B=lookupState(b);if(cutoutPlant(B))return true;if(A.opaque)return !B.opaque;if(B.opaque||a===b)return false;return a<b}
 const HALO_OFFSETS=Object.freeze([[0,0,0],[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]].map(Object.freeze));
 const VERTEX_STRIDE=9; // xyz (chunk-local), normal xyz, repeating uv, texture layer
 function textureLayer(id,axis,sign){return id===1?(axis===1&&sign===1?1:axis===1?2:25):id}
@@ -900,7 +903,7 @@ function meshBytes(mesh){return [mesh.opaque,mesh.transparent].reduce((n,p)=>n+p
 
 // At shared interfaces opaque material owns against transparent material. Equal
 // transparent base material cancels overlap (orientation does not change material).
-function shapeOwns(a,b){if(!a)return false;if(!b)return true;const A=lookupState(a),B=lookupState(b);if(A.opaque)return !B.opaque;if(B.opaque||(A.baseId??a)===(B.baseId??b))return false;return (A.baseId??a)<(B.baseId??b)}
+function shapeOwns(a,b){if(!a)return false;if(!b)return true;const A=lookupState(a),B=lookupState(b);if(cutoutPlant(B))return true;if(A.opaque)return !B.opaque;if(B.opaque||(A.baseId??a)===(B.baseId??b))return false;return (A.baseId??a)<(B.baseId??b)}
 // Geometry-only lazy cache: face identities come from immutable registry; once
 // ownership is decided, material does not affect clipping. Finite shape/orientation keys.
 let clippedFaceCache=new WeakMap();
@@ -1003,8 +1006,8 @@ class MeshPool{
 function browserPoolOptions(source,concurrency){
  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL.createObjectURL!=='function')return {concurrency};
  // Capture only authored terrain inputs, once per pool; structured-clone to each slot.
- try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=LW07',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
- return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js?v=LW07',import.meta.url),{type:'module'})};
+ try{const input=typeof window.MaxxiaTerrainInput==='function'?window.MaxxiaTerrainInput():null,url=new URL('src/engine/terrain-mesh-worker.mjs?v=LW07A',document.baseURI);return {concurrency,terrain:true,createWorker:()=>{const worker=new Worker(url,{type:'module'});try{worker.postMessage({type:'terrain-init',input,routes:globalThis.iw07Network?{...globalThis.iw07Network,census:undefined}:null});return worker;}catch(e){worker.terminate();throw e;}}};}catch(e){console.warn('Terrain workers unavailable:',e.message);}
+ return {concurrency,createWorker:()=>new Worker(new URL('./mesh-worker.js?v=LW07A',import.meta.url),{type:'module'})};
 }
 // Copy only resident compressed packs relevant to the seven chunk snapshots. A hard
 // 128 KiB transfer cap prevents a large region from defeating frame dispatch budgets.

@@ -1,4 +1,4 @@
-import {scenarios} from './engine/placement.mjs?v=LW07'
+import {scenarios} from './engine/placement.mjs?v=LW07A'
 
 export function review(seed,call,active){
  const dialog=document.createElement('dialog')
@@ -92,7 +92,7 @@ export function review(seed,call,active){
    const data=await call('preview',{seed})
    if(rev!==revision)return
    source=data
-   worker=new Worker(new URL('./engine/placement-worker.mjs?v=LW07',import.meta.url),{type:'module'})
+   worker=new Worker(new URL('./engine/placement-worker.mjs?v=LW07A',import.meta.url),{type:'module'})
    worker.onerror=()=>{if(rev===revision){status.textContent='World preparation failed. Retry or refresh the page.';if(publicMode)run.hidden=false}}
    worker.onmessage=({data})=>{
     if(rev!==revision)return

@@ -1,8 +1,8 @@
 // PX08 presentation-only terrain summaries. Native lattice heights at every
 // tile boundary; coarse interior 4m (or 8m). Exceptional geology and shores
 // with ambiguous water intersections stay on the exact voxel renderer.
-import {wildLayer} from './living-wilds-textures.mjs?v=LW07';
-import {ImperialWildsTerrain,TREE_GRID} from './imperial-wilds.mjs?v=LW07';
+import {wildLayer} from './living-wilds-textures.mjs?v=LW07A';
+import {ImperialWildsTerrain,TREE_GRID} from './imperial-wilds.mjs?v=LW07A';
 import {SEA,intersects} from './imperial-terrain.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cross=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);return l>1e-9?n.map(x=>x/l):null};
@@ -12,11 +12,15 @@ function prism(out,x,y,z,r,h,layer,top=r){
  const a=[],b=[];for(let j=0;j<6;j++){const t=2*Math.PI*j/6;a.push([x+r*Math.cos(t),y,z+r*Math.sin(t)]);b.push([x+top*Math.cos(t),y+h,z+top*Math.sin(t)])}for(let j=0;j<6;j++){const k=(j+1)%6;out.poly([a[j],b[j],b[k],a[k]],layer,true)}out.poly([...b].reverse(),layer,true);
 }
 function crown(out,x,y,z,r,h,layer,top=0){const a=[],b=[];for(let j=0;j<6;j++){const t=2*Math.PI*j/6;a.push([x+r*Math.cos(t),y,z+r*Math.sin(t)]);b.push([x+r*.60*Math.cos(t),y+h*.60,z+r*.60*Math.sin(t)])}for(let j=0;j<6;j++){const k=(j+1)%6;out.poly([a[j],b[j],b[k],a[k]],layer,true);out.poly([b[j],[x,y+h,z],b[k]],layer,true);out.poly([a[k],[x,y-h*.35,z],a[j]],layer,true)}}
+function bough(out,a,b,layer,r=.19,tip=.09){
+ const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d);if(len<1e-6)return;const n=d.map(v=>v/len),u=Math.abs(n[1])<.95?[-n[2],0,n[0]]:[1,0,0],l=Math.hypot(...u);for(let i=0;i<3;i++)u[i]/=l;const v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]],ring=(p,r)=>Array.from({length:6},(_,i)=>p.map((q,k)=>q+r*(u[k]*Math.cos(i*Math.PI/3)+v[k]*Math.sin(i*Math.PI/3)))),A=ring(a,r),B=ring(b,tip);
+ for(let i=0;i<6;i++)out.poly([A[i],B[i],B[(i+1)%6],A[(i+1)%6]],layer,true);out.poly(B.slice().reverse(),layer,true)
+}
 function tree(out,t,X,Z){const {y,form,len,p}=t,x=t.x-X+.5,z=t.z-Z+.5,bark=t.barkTexture?wildLayer(t.barkTexture):26,leaf=t.leafTexture?wildLayer(t.leafTexture):32+(t.fol??p);
  if(form==='cactus'){prism(out,x,y,z,.42,len,leaf,.35);prism(out,x+.65,y+1,z,.24,len*.6,leaf,.18);return}
  if(form==='crystal'){prism(out,x,y,z,.43,len,42,.06);crown(out,x,y+len-.3,z,1.3,1.8,42);return}
  prism(out,x,y,z,form==='broad'||form==='jungle'?.55:.38,len,bark,.23);
- if(form==='dead'){prism(out,x+.7,y+len-2,z,.20,1.8,bark,.1);prism(out,x-.65,y+len-2,z,.2,1.5,bark,.1);return}
+ if(form==='dead'){for(const d of [-1,1]){const a=[x,y+len-3,z],b=[x+d*1.05,y+len-2.15,z],c=[x+d*1.5,y+len-.65,z+.16*d];bough(out,a,b,bark,.23,.16);bough(out,b,c,bark,.16,.08)}return}
  if(form==='pine'){for(let j=0;j<3;j++)crown(out,x,y+len*(.40+.19*j),z,2.55-j*.57,len*.43,leaf);return}
  if(form==='palm'){crown(out,x,y+len-.45,z,2.8,1.55,leaf);return}
  if(form==='mushroom'||form==='giantfungus'||form==='puffball'||form==='shelf fungus'){crown(out,x,y+len-.4,z,form==='giantfungus'?4.2:form==='puffball'?2.4:3.1,form==='puffball'?2.1:1.5,leaf);return}

@@ -1,7 +1,7 @@
 // Native opaque foliage: persistent cell buffers share terrain depth, fog and camera.
-import {appendGrowth,growthMesh,growthDefinitions,phaseIndex} from './growth-mesh.mjs?v=LW07';
-import {wildTextureData,WILD_TEXTURE_KEYS} from '../engine/living-wilds-textures.mjs?v=LW07';
-import {GrowthStream,CELL_SIZE} from './growth-stream.mjs?v=LW07';
+import {appendGrowth,growthMesh,growthDefinitions,phaseIndex} from './growth-mesh.mjs?v=LW07A';
+import {wildTextureData,WILD_TEXTURE_KEYS} from '../engine/living-wilds-textures.mjs?v=LW07A';
+import {GrowthStream,CELL_SIZE} from './growth-stream.mjs?v=LW07A';
 const vertex='#version 300 es\nprecision highp float;layout(location=0) in vec3 pos;layout(location=1) in vec3 color;layout(location=2) in vec2 texCoord;out vec2 leafUV;uniform vec3 eye,rightAxis,upAxis,forwardAxis;uniform vec4 lens;out vec3 rgb;out float dist;void main(){vec3 p=pos-eye;float z=dot(p,forwardAxis);gl_Position=vec4(dot(p,rightAxis)*lens.x,dot(p,upAxis)*lens.y,z*lens.z+lens.w,z);rgb=color;leafUV=texCoord;dist=length(p);}';
 const frag='#version 300 es\nprecision highp float;in vec3 rgb;in float dist;in vec2 leafUV;uniform sampler2D leafTex;uniform vec3 fog;uniform float lightLevel,fogEnd;out vec4 color;void main(){vec3 c=rgb;if(leafUV.x>.5){vec4 leaf=texture(leafTex,leafUV-1.);if(leaf.a<.5)discard;c*=.82+.32*leaf.g;}color=vec4(mix(c*lightLevel,fog,smoothstep(.58*fogEnd,fogEnd,dist)),1.);}';
 export const growthVertexShader=vertex,growthFragmentShader=frag;

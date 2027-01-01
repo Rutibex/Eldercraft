@@ -1,7 +1,7 @@
 // BL01/04–08: original data-driven province-local biomes.
 // Terrain, flora and aquatic habitat share one deterministic field; no borrowed assets.
 import {coordinateHash,noise,SEA} from './imperial-terrain.mjs';
-import {ECO_VARIANTS,speciesFor} from './living-wilds-flora.mjs?v=LW07';
+import {ECO_VARIANTS,speciesFor} from './living-wilds-flora.mjs?v=LW07A';
 import {PROVINCES} from './imperial-provinces.mjs?v=BL09';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,U=4294967296;
 const row=(name,shape,amp,flatten,soil,rock,tint,form,trees,habitat,cover,life,foliage=null)=>({name,shape,amp,flatten,soil,rock,tint,form,trees,habitat,cover,life,foliage});

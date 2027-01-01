@@ -6,7 +6,7 @@ import {coordinateHash,noise,SEA,intersects} from './imperial-terrain.mjs';
 import {ProvincePlanner,ImperialProvinceTerrain,PROVINCES,heritageDistance} from './imperial-provinces.mjs?v=BL09';
 import {encode,layerId,elevation} from '../environment/elevation.mjs';
 import {code as cavernCode} from '../environment/cave.mjs';
-import {waterSurfaceTile} from './imperial-water.mjs?v=BL09';
+import {waterSurfaceTile} from './imperial-water.mjs?v=LW07A';
 import {slopeTile} from './imperial-slopes.mjs';
 import {densityFields,densityDecision} from './wild-density.mjs';
 export const IMPERIAL_03_GENERATOR='maxxia-imperial-3';
@@ -35,8 +35,8 @@ function upper(p,x,z){
 const primitive=(p,x,y,z)=>overlap(p.box,x-.8,y-.8,z-.8,x+.8,y+.8,z+.8)?field(p,x,y,z):-Infinity;
 const neighbors=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
 export class GeologyPlanner extends ProvincePlanner{
- constructor(seed,options){super(seed,options);this.nodes=new Map();this.flows=new Map();this.hydroTiles=new Map();this.districts=new Map();this.featureTiles=new Map();this.links=new Map();this.linkTiles=new Map();this.lakeNodes=new Map();this.lakeTiles=new Map()}
- clear(){super.clear();for(const m of [this.nodes,this.flows,this.hydroTiles,this.districts,this.featureTiles,this.links,this.linkTiles,this.lakeNodes,this.lakeTiles])m.clear()}
+ constructor(seed,options){super(seed,options);this.nodes=new Map();this.flows=new Map();this.hydroTiles=new Map();this.districts=new Map();this.featureTiles=new Map();this.links=new Map();this.linkTiles=new Map();this.lakeNodes=new Map();this.lakeTiles=new Map();this.riverGrades=new WeakMap();this.riverRaw=new WeakMap();this.waterNodes=new Map()}
+ clear(){super.clear();for(const m of [this.nodes,this.flows,this.hydroTiles,this.districts,this.featureTiles,this.links,this.linkTiles,this.lakeNodes,this.lakeTiles,this.waterNodes])m.clear();this.riverGrades=new WeakMap();this.riverRaw=new WeakMap();this.waterNodes=new Map()}
  // Blend topology back to existing reserved capitals and untouched test terrain.
  protection(x,z){let t=smooth((heritageDistance(x,z)-20)/160);if(Math.hypot(x,z)<7000)for(const p of PROVINCES){const d=Math.hypot(x-p.x,z-p.z);if(d<105)t=Math.min(t,smooth((d-24)/81))}return t}
  // Carpathian-style independently varying rolling, ridged, and terraced terrain.
@@ -100,51 +100,102 @@ export class GeologyPlanner extends ProvincePlanner{
    if(f.island){const d=Math.hypot(u-f.island.x,v-f.island.z)/f.island.r;if(d<1)h=Math.max(h,level+3- f.depth*smooth(d))}
    // The shoreline is truly carved/raised to the chosen water level.
    // Keep the pre-existing outlet channel where it reaches the outer rim.
-   if(rad>=.93&&result.kind==='river'&&result.water<level-1)h=Math.min(h,result.height);
+   if(rad>=.93&&result.kind==='river'&&result.water<level-1)h=Math.min(h,Math.max(level-.35,result.height));
    if(rad>1)h=mix(result.height,Math.max(h,level+1.1),fade);
    else if(rad>.83)h=mix(h,Math.max(h,Math.min(raw,level+2)),smooth((rad-.83)/.17)*.45);
    const inside=rad<1&&h<level-.001;
    return {height:q4(h),water:inside?level:result.water,kind:inside?'lake':result.kind,near:Math.min(result.near,Math.abs(rad-1)*f.rx),fluid:inside?f.fluid:result.fluid,lake:inside?f.type:null}
  }
+ // LW07A: a river is a graded channel, never a skin attached to the
+ // height of each individual bank vertex. Limit its grade to the actual
+ // terrain along the course and the lower of its two banks.
+ rawGrade(f){
+  let grade=this.riverRaw.get(f);if(grade)return grade;
+  const a=f.a,b=f.b,m=f.mid,len1=Math.hypot(m.x-a.x,m.z-a.z),len2=Math.hypot(b.x-m.x,b.z-m.z),len=len1+len2,n=Math.max(2,Math.ceil(len/5)),step=len/n,levels=new Float64Array(n+1);
+  for(let i=0;i<=n;i++){
+   const d=i*step,first=d<=len1,A=first?a:m,B=first?m:b,L=first?len1:len2,t=first?d/len1:(d-len1)/len2,x=mix(A.x,B.x,t),z=mix(A.z,B.z,t),nx=-(B.z-A.z)/L,nz=(B.x-A.x)/L,side=f.w+1.8,nominal=mix(A.level,B.level,t);
+   levels[i]=Math.max(SEA,Math.min(nominal,this.raw(x,z)+1,this.raw(x+side*nx,z+side*nz)-.30,this.raw(x-side*nx,z-side*nz)-.30));
+  }
+  // Constrain both directions toward local pools, rather than forcing
+  // a stream uphill over a natural spill point. Use a shallow grade and canonical
+  // sampling independent of which chunk is being generated.
+  for(let i=1;i<=n;i++)levels[i]=Math.min(levels[i],levels[i-1]+step*.22);
+  for(let i=n-1;i>=0;i--)levels[i]=Math.min(levels[i],levels[i+1]+step*.22);
+  grade={levels,len,len1,len2,step};this.riverRaw.set(f,grade);return grade
+ }
+ // Shared junction elevations: the lowest spill constraint travels along
+ // the connected drainage graph. Both ends of every reach use identical
+ // levels. The search is bounded by sea level and the slope limit.
+ incident(a){
+  const out=[],f=this.flow(a.i,a.j);if(f?.wet)out.push([f,false]);
+  for(const [i,j] of neighbors){const q=this.flow(a.i+i,a.j+j);if(q?.wet&&q.b?.i===a.i&&q.b?.j===a.j)out.push([q,true])}
+  return out
+ }
+ basinGrade(f){const cached=this.riverRaw.get(f);if(cached!==undefined)return cached;let h=f.a.level;for(let i=0;i<16;i++){const a=i*Math.PI/8,r=f.w+1.8;h=Math.min(h,this.raw(f.a.x+Math.cos(a)*r,f.a.z+Math.sin(a)*r)-.3)}const level=Math.max(SEA,h);this.riverRaw.set(f,level);return level}
+ junctionLevel(a){return cacheGet(this.waterNodes,a.i+','+a.j,4096,()=>{
+  let best=a.level;const openings=[{a,d:0}],seen=new Set();
+  while(openings.length){openings.sort((a,b)=>b.d-a.d);const q=openings.pop(),k=q.a.i+','+q.a.j;if(seen.has(k)||SEA+q.d*.22>=best)continue;seen.add(k);best=Math.min(best,q.a.level+q.d*.22);
+   for(const [f,end] of this.incident(q.a)){
+    if(!f.b){best=Math.min(best,this.basinGrade(f)+q.d*.22);continue}
+    const g=this.rawGrade(f),edge=end?g.levels.at(-1):g.levels[0];best=Math.min(best,edge+q.d*.22);const d=q.d+g.len;if(SEA+d*.22<best)openings.push({a:end?f.a:f.b,d})
+   }
+  }
+  return Math.max(SEA,best)
+ })}
+ riverGrade(f){
+  let grade=this.riverGrades.get(f);if(grade)return grade;
+  const g=this.rawGrade(f),levels=Float64Array.from(g.levels),n=levels.length-1;
+  levels[0]=Math.min(levels[0],this.junctionLevel(f.a));levels[n]=Math.min(levels[n],this.junctionLevel(f.b));
+  for(let i=1;i<=n;i++)levels[i]=Math.min(levels[i],levels[i-1]+g.step*.22);
+  for(let i=n-1;i>=0;i--)levels[i]=Math.min(levels[i],levels[i+1]+g.step*.22);
+  grade={...g,levels};this.riverGrades.set(f,grade);return grade
+ }
+ reach(f,x,z){
+  if(!f.b){const d=Math.hypot(x-f.a.x,z-f.a.z),nominal=f.a.level;return {d,nominal,level:!f.wet?nominal:d>f.w+23?SEA:Math.min(this.basinGrade(f),this.junctionLevel(f.a))}}
+  const [d1,t1]=clipDist(x,z,f.a,f.mid),[d2,t2]=clipDist(x,z,f.mid,f.b),first=d1<=d2,d=first?d1:d2;
+  const nominal=first?mix(f.a.level,f.mid.level,t1):mix(f.mid.level,f.b.level,t2);if(!f.wet||d>f.w+23)return {d,nominal,level:nominal};
+  const g=this.riverGrade(f),at=(first?t1*g.len1:g.len1+t2*g.len2)/g.step,j=Math.min(g.levels.length-2,Math.floor(at));
+  return {d,nominal,level:mix(g.levels[j],g.levels[j+1],clamp(at-j,0,1))}
+ }
  hydrology(x,z,raw=this.raw(x,z)){
   let height=raw,water=SEA,kind=raw<SEA?'sea':null,near=Infinity;
   const protect=this.protection(x,z);if(protect<.05||this.rich&&this.startDistance?.(x,z)<36)return {height,water,kind,near};
+  let chosen=null;
   for(const f of this.edges(Math.floor(x/H),Math.floor(z/H))){
-   let d,level;
-   if(f.b){const [d1,t1]=clipDist(x,z,f.a,f.mid),[d2,t2]=clipDist(x,z,f.mid,f.b);
-    [d,level]=d1<=d2?[d1,mix(f.a.level,f.mid.level,t1)]:[d2,mix(f.mid.level,f.b.level,t2)]
-   }else {d=Math.hypot(x-f.a.x,z-f.a.z);level=f.a.level}
+   const {d,level,nominal}=this.reach(f,x,z);
    near=Math.min(near,d);
    const valley=f.w+16+(f.b?6:0),strength=(1-smooth((d-f.w)/Math.max(1,valley-f.w)))*protect;
    if(strength<=0)continue;
-   // Round still water to native metre cells. Sloping beds and dry gravel bars
-   // remain true shaped voxels rather than water planes without collision.
-   const surface=Math.max(SEA,Math.floor(level+1e-7)),depth=f.b?2.4:3.6;
-   const bed=surface-depth*(1-smooth(d/f.w))-.25+Math.max(0,d-f.w)*.48;
+   // The bed and source cells use the exact same grade as the water sheet.
+   // A little dry gravel at the rim contains the stream instead of making
+   // a high ribbon of water across a lower valley.
+   const surface=Math.max(SEA,level),depth=f.b?2.4:3.6;
+   const oldBed=Math.max(SEA,Math.floor(nominal+1e-7))-depth*(1-smooth(d/f.w))-.25+Math.max(0,d-f.w)*.48,newBed=surface-depth*(1-smooth(d/f.w))-.18+Math.max(0,d-f.w)*.72;
+   const bed=f.wet?mix(newBed,oldBed,smooth((d-f.w-1)/6)):oldBed;
    height=Math.min(height,mix(raw,Math.min(raw,bed),strength));
-   if(d<=f.w&&f.wet&&protect>.97&&surface>=water){water=surface;kind=f.b?'river':'lake'}
+   if(d<=f.w&&f.wet&&protect>.97&&(!chosen||level<chosen.level)){chosen={level,kind:f.b?'river':'lake'}}
    else if(d<valley&&kind===null)kind=f.b?'valley':'basin';
   }
+  if(chosen){const p=this.waterProfile(x,z,height);water=Math.floor((p.mask>=0?p.level:SEA)+1e-7);kind=chosen.kind}
   return this.landscape?this.applyLake(x,z,raw,{height:q4(height),water,kind,near}):{height:q4(height),water,kind,near}
  }
- // Continuous river grade for natural-water rendering and swimming only.
- // Source voxel IDs and the original quantized bed are not changed.
- waterSurface(x,z,bed,edges=this.edges(Math.floor(x/H),Math.floor(z/H))){
-  let h=SEA,protectedPoint=null;if(this.rich&&this.startDistance?.(x,z)<36)return h;
+ // The signed shore distance is separate from the water elevation. The
+ // renderer clips at the shoreline, rather than bending a wet polygon
+ // down to sea level or up a dry bank at the edge of the reach.
+ waterProfile(x,z,bed,edges=this.edges(Math.floor(x/H),Math.floor(z/H))){
+  const sea={level:SEA,mask:4,kind:'sea'};
+  if(this.rich&&this.startDistance?.(x,z)<36||this.protection(x,z)<.97)return sea;
+  if(this.landscape){const l=this.lakeAt(x,z);if(l&&l.rad<=1+2.5/Math.min(l.f.rx,l.f.rz)){return {level:l.f.level,mask:(1-l.rad)*Math.min(l.f.rx,l.f.rz),kind:'lake'}}}
+  let best=null,limit=Infinity;
   for(const f of edges){
-   if(!f.wet)continue;let d,level;
-   if(f.b){const [d1,t1]=clipDist(x,z,f.a,f.mid),[d2,t2]=clipDist(x,z,f.mid,f.b);[d,level]=d1<=d2?[d1,mix(f.a.level,f.mid.level,t1)]:[d2,mix(f.mid.level,f.b.level,t2)]}
-   else {d=Math.hypot(x-f.a.x,z-f.a.z);level=f.a.level}
-   if(d>f.w+2)continue;
-   if(protectedPoint===null)protectedPoint=this.protection(x,z)<.97;if(protectedPoint)return SEA;
-   // Water intersects the actual bed instead of leaving a vertical cube wall.
-   // Fade through a shallow beach/riffle strip; do not invent high water in
-   // a nearby lower disconnected valley. Beyond the channel depth is negative.
-   h=Math.max(h,Math.min(level,bed+(f.w+.55-d)*1.35));
+   if(!f.wet)continue;const {d,level}=this.reach(f,x,z),mask=f.w-d;if(mask>=-22)limit=Math.min(limit,level+Math.max(0,-mask)*.22);if(mask< -2.5)continue;
+   // At overlaps prefer the lower watercourse rather than flooding it
+   // with the level of an unrelated higher course crossing nearby.
+   if(!best||mask>=0&&best.mask<0||mask>=0&&best.mask>=0&&level<best.level||mask<0&&best.mask<0&&mask>best.mask)best={level,mask,kind:f.b?'river':'lake'};
   }
-  if(this.landscape){const l=this.lakeAt(x,z);if(l&&l.rad<=1.015){const q=l.f.level;return l.rad<=1?q:Math.min(q,bed-Math.max(0,l.rad-1)*l.f.rx)}}
-  return h
+  if(best)best.level=Math.min(best.level,limit);return best&&!(bed<SEA&&best.mask<0)?best:sea
  }
+ waterSurface(x,z,bed,edges){const p=this.waterProfile(x,z,bed,edges);return p.mask>=0?p.level:SEA}
  vertex(x,z,macro){return this.hydrology(x,z,this.raw(x,z,macro??this.sample(x,z))).height}
  geography(x,z){const m=this.sample(x,z),w=this.hydrology(x,z,this.raw(x,z,m)),h=Number.isInteger(x)&&Number.isInteger(z)?w.height:this.height(x,z),p=m.province,index=h<8?0:h>Math.max(55,p.base+26)?3:h>p.base+8?2:1;return {province:p.id,name:p.name,capital:p.capital,biome:h<SEA?'Open water':w.kind==='river'&&h<w.water?'River channel':w.kind==='lake'&&h<w.water?'Lake basin':p.biomes[index],height:h,temperature:clamp(m.heat-Math.max(0,h-15)*.003,0,1),humidity:clamp(m.humidity+(h<5?.08:0),0,1),magic:m.magic,weights:Array.from(m.weights),color:m.color,tint:m.tint,frontier:m.front>.5,water:w.water,landform:w.kind,fluid:w.fluid??21,waterBody:w.lake??null}}
 
@@ -250,12 +301,12 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
   this.misses++;const v=new Int16Array(289),materials=new Uint8Array(256),water=new Int16Array(256),rock=new Uint8Array(256),fluids=this.planner.landscape?new Uint32Array(256).fill(21):null,ice=fluids?new Uint8Array(256):null;let lo=Infinity,hi=-Infinity;const x0=cx*16,z0=cz*16;
   for(let z=0;z<=16;z++)for(let x=0;x<=16;x++){const y=this.planner.vertex(x0+x,z0+z)*8;v[x+17*z]=y;lo=Math.min(y,lo);hi=Math.max(y,hi)}
   for(let z=0;z<16;z++)for(let x=0;x<16;x++){const n=x+17*z,h=[v[n],v[n+1],v[n+18],v[n+17]],X=x0+x,Z=z0+z,m=this.planner.sample(X+.5,Z+.5),w=this.planner.hydrology(X+.5,Z+.5,elevation(h,.5,.5));const k=x+16*z;
-   water[k]=w.water;const bp=this.planner.biomeProfile?.(X+.5,Z+.5,m);if(fluids){fluids[k]=w.fluid??21;const l=this.planner.lakeAt(X+.5,Z+.5);if(l?.f.type==='Glacial lake'&&l.rad<.94&&w.water>Math.max(...h)/8+1.3&&noise(this.seed,X,Z,21,7261)>.03)ice[k]=1}rock[k]=bp?.rock??m.province.rock;
-   const op=this.planner.ocean&&w.water===SEA&&(w.fluid??21)===21?oceanProfile(this.seed,X+.5,Z+.5,elevation(h,.5,.5),m):null;
-   materials[k]=op?.bed??((this.planner.landscape?w.water>=SEA:w.water>SEA)&&Math.max(...h)<(w.water+1)*8?bp&&fluids[k]!==21?bp.rock:m.humidity>.45?5:3:
+   const profile=this.planner.waterProfile(X+.5,Z+.5,elevation(h,.5,.5));water[k]=(w.fluid??21)===21?(profile.mask>=0?Math.floor(profile.level+1e-7):SEA):w.water;const bp=this.planner.biomeProfile?.(X+.5,Z+.5,m);if(fluids){fluids[k]=w.fluid??21;const l=this.planner.lakeAt(X+.5,Z+.5);if(l?.f.type==='Glacial lake'&&l.rad<.94&&water[k]>Math.max(...h)/8+1.3&&noise(this.seed,X,Z,21,7261)>.03)ice[k]=1}rock[k]=bp?.rock??m.province.rock;
+   const op=this.planner.ocean&&water[k]===SEA&&(w.fluid??21)===21?oceanProfile(this.seed,X+.5,Z+.5,elevation(h,.5,.5),m):null;
+   materials[k]=op?.bed??((this.planner.landscape?water[k]>=SEA:water[k]>SEA)&&Math.max(...h)<(water[k]+1)*8?bp&&fluids[k]!==21?bp.rock:m.humidity>.45?5:3:
     bp?(Math.max(...h)-Math.min(...h)>7?bp.rock:bp.soil):this.planner.surface(X,Z,Math.max(...h),Math.min(...h),m))
   }
-  t={v,materials,water,rock,fluids,ice,lo:lo/8,hi:hi/8};this.tiles.set(k,t);if(this.tiles.size>this.cacheLimit)this.tiles.delete(this.tiles.keys().next().value);return t
+  t={v,materials,water,rock,fluids,ice,lo:lo/8,hi:hi/8};this.tiles.set(k,t);if(this.tiles.size>this.cacheLimit)this.tiles.delete(this.tiles.keys().next().value);this.waterTile(cx,cz);return t
  }
  slopeTile(cx,cz){return this.planner.isHeritage(cx*16,cz*16)?null:slopeTile(this.tile(cx,cz))}
  waterTile(cx,cz){if(this.planner.isHeritage(cx*16,cz*16))return null;const t=this.tile(cx,cz);
@@ -265,13 +316,13 @@ export class ImperialGeologyTerrain extends ImperialProvinceTerrain{
   const X=cx*16+8,Z=cz*16+8,edges=this.planner.edges(cx,cz).filter(f=>{
    if(!f.wet)return false;
    const d=f.b?Math.min(clipDist(X,Z,f.a,f.mid)[0],clipDist(X,Z,f.mid,f.b)[0]):Math.hypot(X-f.a.x,Z-f.a.z);
-   return d<=f.w+2+Math.SQRT2*8+1e-6
+   return d<=f.w+2.5+Math.SQRT2*8+1e-6
   });
   t.sheet=t.lo>=SEA&&!edges.length&&!this.planner.lakesNear(cx,cz).length?null:waterSurfaceTile(t,this.planner,cx,cz,edges);
   if(t.sheet&&!t.sheet.wet)t.sheet=null;
   return t.sheet
  }
- stats(){return {...super.stats(),geologyTileBytes:this.tiles.size*768,waterSheetTiles:[...this.tiles.values()].filter(t=>t.sheet).length,waterSheetBytes:[...this.tiles.values()].reduce((n,t)=>n+(t.sheet?t.sheet.surface.byteLength+t.sheet.active.byteLength:0),0),slopeProfileTiles:[...this.tiles.values()].filter(t=>t.steep).length,slopeProfileBytes:[...this.tiles.values()].reduce((n,t)=>n+(t.steep?.cells.byteLength??0),0)}}
+ stats(){return {...super.stats(),geologyTileBytes:this.tiles.size*768,waterSheetTiles:[...this.tiles.values()].filter(t=>t.sheet).length,waterSheetBytes:[...this.tiles.values()].reduce((n,t)=>n+(t.sheet?t.sheet.surface.byteLength+t.sheet.mask.byteLength+t.sheet.active.byteLength:0),0),slopeProfileTiles:[...this.tiles.values()].filter(t=>t.steep).length,slopeProfileBytes:[...this.tiles.values()].reduce((n,t)=>n+(t.steep?.cells.byteLength??0),0)}}
  chunk(cx,cy,cz,I,reg){
   if(!intersects(cx,cy,cz))return I.air;
   if(this.planner.isHeritage(cx*16,cz*16)&&this.legacyChunk)return this.legacyChunk(cx,cy,cz,I,reg);
